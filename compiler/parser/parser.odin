@@ -739,8 +739,10 @@ is_list_element :: proc(p: ^Parser, kind: Parsing_Context, in_error_recovery: bo
 		if token(p) == .From_Keyword && look_ahead(p, next_token_is_string_literal) { return false }
 		if token(p) == .String_Literal { return true }
 		return ast.is_identifier_or_keyword(token(p))
-	case .Jsx_Attributes, .Jsx_Children, .JSDoc_Comment:
-		return false
+	case .Jsx_Attributes:
+		return ast.is_identifier_or_keyword(token(p)) || token(p) == .Open_Brace_Token
+	case .Jsx_Children, .JSDoc_Comment:
+		return true
 	}
 	return false
 }
@@ -749,6 +751,10 @@ is_list_terminator :: proc(p: ^Parser, kind: Parsing_Context) -> bool {
 	if token(p) == .End_Of_File { return true }
 	t := token(p)
 	#partial switch kind {
+	case .Jsx_Attributes:
+		return t == .Greater_Than_Token || t == .Slash_Token
+	case .Jsx_Children:
+		return t == .Less_Than_Token && look_ahead(p, next_token_is_slash)
 	case .Block_Statements, .Switch_Clauses, .Type_Members, .Class_Members, .Enum_Members,
 	     .Object_Literal_Members, .Object_Binding_Elements, .Import_Or_Export_Specifiers, .Import_Attributes:
 		return t == .Close_Brace_Token
@@ -927,53 +933,82 @@ contains_import_meta :: proc(n: ^Node) -> bool {
 
 // Mirrors TransformFlags.ContainsPossibleTopLevelAwait: an `await`
 // identifier outside any function, module or type.
+// contains_possible_top_level_await mirrors TypeScript's
+// TransformFlags.ContainsPossibleTopLevelAwait propagation (nodeFactory.ts):
+// an `await` identifier anywhere except identifier *names*, function
+// bodies, types and declarations that are always parsed in an await context.
 contains_possible_top_level_await :: proc(n: ^Node) -> bool {
-	// Identifier *names* (after a dot, property names, labels...) never count.
-	visit_name_excluded :: proc(n: ^Node) -> bool {
-		if n == nil || n.kind == .Identifier { return false }
-		return visit(n, nil)
-	}
-	visit :: proc(n: ^Node, _: rawptr) -> bool {
-		#partial switch n.kind {
-		case .Identifier:
-			return n.data.(ast.Identifier).original_keyword == .Await_Keyword
-		case .Function_Declaration, .Function_Expression, .Arrow_Function, .Method_Declaration,
-		     .Constructor, .Get_Accessor, .Set_Accessor, .Module_Declaration, .Type_Parameter,
-		     .Interface_Declaration, .Type_Alias_Declaration, .Import_Declaration,
-		     .Import_Equals_Declaration, .Export_Declaration, .Method_Signature,
-		     .Property_Signature, .Index_Signature, .Call_Signature, .Construct_Signature:
-			return false
-		case .Property_Access_Expression:
-			d := n.data.(ast.Access)
-			return visit(d.expression, nil) || (d.question_dot_token != nil && visit(d.question_dot_token, nil)) || visit_name_excluded(d.name)
-		case .Qualified_Name:
-			d := n.data.(ast.Pair)
-			return visit(d.first, nil)
-		case .Meta_Property:
-			return false
-		case .Labeled_Statement:
-			return visit(n.data.(ast.Pair).second, nil)
-		case .Break_Statement, .Continue_Statement:
-			return false
-		case .Property_Assignment, .Property_Declaration, .Enum_Member, .Binding_Element:
-			d := n.data.(ast.Variable_Like)
-			if n.kind == .Property_Declaration && ast.has_modifier(n, .Declare_Keyword) { return false }
-			if d.modifiers != nil {
-				for m in d.modifiers.nodes { if visit(m, nil) { return true } }
-			}
-			if n.kind == .Binding_Element {
-				return visit_name_excluded(d.property_name) || (d.name != nil && visit(d.name, nil)) ||
-					(d.initializer != nil && visit(d.initializer, nil))
-			}
-			return visit_name_excluded(d.name) || (d.initializer != nil && visit(d.initializer, nil))
-		}
-		if n.kind >= ast.FIRST_TYPE_NODE && n.kind <= ast.LAST_TYPE_NODE { return false }
-		if n.kind >= .JSDoc_All_Type && n.kind <= .JSDoc_Variadic_Type { return false }
-		// Ambient declarations are TypeScript-only and never reparsed.
+	return tla_visit(n, nil)
+}
+
+@(private)
+tla_node :: proc(n: ^Node) -> bool {
+	return n != nil && tla_visit(n, nil)
+}
+
+@(private)
+tla_list :: proc(l: ^Node_List) -> bool {
+	if l == nil { return false }
+	for n in l.nodes { if tla_visit(n, nil) { return true } }
+	return false
+}
+
+// propagateNameFlags: an identifier used as a name may be `await`.
+@(private)
+tla_name :: proc(n: ^Node) -> bool {
+	return n != nil && n.kind != .Identifier && tla_visit(n, nil)
+}
+
+@(private)
+tla_visit :: proc(n: ^Node, _: rawptr) -> bool {
+	if n.kind >= ast.FIRST_TYPE_NODE && n.kind <= ast.LAST_TYPE_NODE { return false }
+	if n.kind >= .JSDoc_All_Type && n.kind <= .JSDoc_Variadic_Type { return false }
+	#partial switch n.kind {
+	case .Identifier:
+		return n.data.(ast.Identifier).original_keyword == .Await_Keyword
+	case .Function_Declaration, .Function_Expression, .Arrow_Function, .Method_Declaration,
+	     .Constructor, .Get_Accessor, .Set_Accessor:
+		d := n.data.(ast.Function_Like)
+		if n.kind != .Arrow_Function && (d.body == nil || ast.has_modifier(n, .Declare_Keyword)) { return false }
+		// the body never counts
+		return tla_list(d.modifiers) || tla_name(d.name) || tla_list(d.parameters)
+	case .Class_Static_Block_Declaration:
+		return tla_node(n.data.(ast.Function_Like).body)
+	case .Parameter:
+		d := n.data.(ast.Variable_Like)
+		if d.name != nil && d.name.kind == .Identifier && ast.identifier_text(d.name) == "this" { return false }
+		return tla_list(d.modifiers) || tla_name(d.name) || tla_node(d.initializer)
+	case .Variable_Declaration, .Property_Assignment:
+		d := n.data.(ast.Variable_Like)
+		return tla_name(d.name) || tla_node(d.initializer)
+	case .Property_Declaration:
+		d := n.data.(ast.Variable_Like)
+		return tla_list(d.modifiers) || tla_name(d.name) || tla_node(d.initializer)
+	case .Shorthand_Property_Assignment:
+		d := n.data.(ast.Variable_Like)
+		return tla_node(d.initializer)
+	case .Binding_Element:
+		d := n.data.(ast.Variable_Like)
+		return tla_name(d.property_name) || tla_name(d.name) || tla_node(d.initializer)
+	case .Class_Declaration, .Class_Expression:
 		if ast.has_modifier(n, .Declare_Keyword) { return false }
-		return ast.for_each_child(n, visit, nil)
+		d := n.data.(ast.Class_Like)
+		return tla_list(d.modifiers) || tla_name(d.name) || tla_list(d.heritage_clauses) || tla_list(d.members)
+	case .Property_Access_Expression:
+		d := n.data.(ast.Access)
+		return tla_node(d.expression) || tla_name(d.name)
+	case .Qualified_Name:
+		return tla_node(n.data.(ast.Pair).first)
+	case .Enum_Declaration, .Module_Declaration, .Import_Declaration, .Import_Equals_Declaration,
+	     .Export_Declaration, .Export_Assignment, .Namespace_Export_Declaration,
+	     .Interface_Declaration, .Type_Alias_Declaration, .Type_Parameter,
+	     .Method_Signature, .Property_Signature, .Index_Signature, .Call_Signature,
+	     .Construct_Signature:
+		return false
 	}
-	return visit(n, nil)
+	// Ambient declarations are TypeScript-only.
+	if ast.has_modifier(n, .Declare_Keyword) { return false }
+	return ast.for_each_child(n, tla_visit, nil)
 }
 
 reparse_top_level_await :: proc(p: ^Parser, original: ^Node_List) -> ^Node_List {

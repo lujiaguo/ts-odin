@@ -1395,8 +1395,21 @@ try_parse_modifier :: proc(p: ^Parser, has_seen_static: bool, permit_const_as_mo
 try_parse_decorator :: proc(p: ^Parser) -> ^Node {
 	pos := node_pos(p)
 	if !parse_optional(p, .At_Token) { return nil }
-	expression := with_context(p, {.Decorator}, {}, parse_left_hand_side_expression_or_higher)
+	expression := with_context(p, {.Decorator}, {}, parse_decorator_expression)
 	return finish(p, new_node(p, .Decorator, ast.Single{child = expression}), pos)
+}
+
+parse_decorator_expression :: proc(p: ^Parser) -> ^Node {
+	if in_context(p, .Await) && token(p) == .Await_Keyword {
+		// `@await` is is disallowed in an [Await] context, but can cause parsing to go off the rails
+		// This simply parses the missing identifier and moves on.
+		pos := node_pos(p)
+		await_expression := parse_identifier(p, diag.Expression_expected)
+		next_token(p)
+		member_expression := parse_member_expression_rest(p, pos, await_expression, true)
+		return parse_call_expression_rest(p, pos, member_expression)
+	}
+	return parse_left_hand_side_expression_or_higher(p)
 }
 
 parse_modifiers :: proc(p: ^Parser, allow_decorators: bool, permit_const_as_modifier := false, stop_on_start_of_class_static_block := false) -> ^Node_List {

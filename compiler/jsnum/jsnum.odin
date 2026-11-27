@@ -224,8 +224,15 @@ parse_decimal :: proc(text: string) -> f64 {
 	s := text
 	if strings.has_suffix(s, ".") { s = s[:len(s) - 1] }
 	if len(s) == 0 || s == "." { return 0 }
+	d0, dok0 := decimal_from_text(s, context.temp_allocator)
+	if dok0 {
+		if len(d0.digits) == 1 && d0.digits[0] == '0' { return 0 }
+		// 0.d × 10^point: beyond the double range either way
+		if d0.point > 310 { return math.inf_f64(1) }
+		if d0.point < -330 { return 0 }
+	}
 	v, ok := strconv.parse_f64(s)
-	if !ok { return 0 }
+	if !ok && !math.is_inf(v, 0) { return 0 }
 	if math.is_inf(v, 0) || v == 0 { return v }
 	// strconv.parse_f64 is not always correctly rounded; fix up by checking
 	// the neighbours against the exact decimal value.

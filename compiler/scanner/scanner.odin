@@ -995,7 +995,7 @@ check_for_identifier_start_after_numeric_literal :: proc(s: ^Scanner, numeric_st
 // Strings and escapes
 
 @(private)
-scan_string :: proc(s: ^Scanner) -> string {
+scan_string :: proc(s: ^Scanner, jsx_attribute_string := false) -> string {
 	quote := s.text[s.pos]
 	s.pos += 1
 	strings.builder_reset(&s.builder)
@@ -1013,13 +1013,13 @@ scan_string :: proc(s: ^Scanner) -> string {
 			s.pos += 1
 			break
 		}
-		if ch == '\\' {
+		if ch == '\\' && !jsx_attribute_string {
 			strings.write_string(&s.builder, s.text[start:s.pos])
 			scan_escape_sequence(s, {.String, .Report_Errors})
 			start = s.pos
 			continue
 		}
-		if (ch == '\n' || ch == '\r') {
+		if (ch == '\n' || ch == '\r') && !jsx_attribute_string {
 			// U+2028/U+2029 are allowed in string literals since ES2019.
 			strings.write_string(&s.builder, s.text[start:s.pos])
 			s.token_flags += {.Unterminated}
@@ -1348,25 +1348,23 @@ re_scan_greater_token :: proc(s: ^Scanner) -> ast.Kind {
 // literal when the parser expects an expression.
 re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
 	if s.token != .Slash_Token && s.token != .Slash_Equals_Token { return s.token }
-	p := s.token_start + 1
+	// Quickly get to the end of regex such that we know the flags
+	start_of_body := s.token_start + 1
+	p := start_of_body
 	in_escape := false
+	// No nested character classes in this first pass (see TypeScript).
 	in_character_class := false
 	for {
-		if p >= s.end {
-			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_regular_expression_literal, s.token_start, p - s.token_start)
-			break
-		}
+		// If we reach the end of a file, or hit a newline, then this is an
+		// unterminated regex.
 		ch, size := char_at(s, p)
-		if is_line_break(ch) {
+		if ch < 0 || is_line_break(ch) {
 			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_regular_expression_literal, s.token_start, p - s.token_start)
 			break
 		}
 		if in_escape {
 			in_escape = false
 		} else if ch == '/' && !in_character_class {
-			p += 1
 			break
 		} else if ch == '[' {
 			in_character_class = true
@@ -1377,8 +1375,52 @@ re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
 		}
 		p += size
 	}
-	if .Unterminated not_in s.token_flags {
-		// Flags.
+	end_of_body := p
+	if .Unterminated in s.token_flags {
+		// Search for the nearest unbalanced bracket for better recovery.
+		p = start_of_body
+		in_escape = false
+		character_class_depth := 0
+		in_decimal_quantifier := false
+		group_depth := 0
+		scan: for p < end_of_body {
+			ch := s.text[p]
+			if in_escape {
+				in_escape = false
+			} else if ch == '\\' {
+				in_escape = true
+			} else if ch == '[' {
+				character_class_depth += 1
+			} else if ch == ']' && character_class_depth > 0 {
+				character_class_depth -= 1
+			} else if character_class_depth == 0 {
+				if ch == '{' {
+					in_decimal_quantifier = true
+				} else if ch == '}' && in_decimal_quantifier {
+					in_decimal_quantifier = false
+				} else if !in_decimal_quantifier {
+					if ch == '(' {
+						group_depth += 1
+					} else if ch == ')' && group_depth > 0 {
+						group_depth -= 1
+					} else if ch == ')' || ch == ']' || ch == '}' {
+						// unbalanced bracket outside a character class: end of regex
+						break scan
+					}
+				}
+			}
+			p += 1
+		}
+		// Whitespaces and semicolons at the end are not likely to be part of the regex
+		for p > 0 {
+			last, size := utf8.decode_last_rune_in_string(s.text[:p])
+			if !(is_white_space_like(last) || last == ';') { break }
+			p -= size
+		}
+		error(s, diag.Unterminated_regular_expression_literal, s.token_start, p - s.token_start)
+	} else {
+		// Consume the slash character, then the flags.
+		p += 1
 		for p < s.end {
 			ch, size := char_at(s, p)
 			if !is_identifier_part(ch) { break }
@@ -1437,4 +1479,136 @@ scan_range :: proc(s: ^Scanner, start, length: int, callback: proc(s: ^Scanner) 
 	s.state = saved
 	resize(&s.diagnostics, saved_diags)
 	return result
+}
+
+// ---------------------------------------------------------------------------
+// JSX
+
+// scan_jsx_token scans JSX children: text, `<`, `</` or `{`.
+scan_jsx_token :: proc(s: ^Scanner, allow_multiline_jsx_text := true) -> ast.Kind {
+	s.full_start = s.pos
+	s.token_start = s.pos
+	if s.pos >= s.end {
+		s.token = .End_Of_File
+		return s.token
+	}
+	c := s.text[s.pos]
+	if c == '<' {
+		if byte_at(s, s.pos + 1) == '/' {
+			s.pos += 2
+			s.token = .Less_Than_Slash_Token
+			return s.token
+		}
+		s.pos += 1
+		s.token = .Less_Than_Token
+		return s.token
+	}
+	if c == '{' {
+		s.pos += 1
+		s.token = .Open_Brace_Token
+		return s.token
+	}
+	// First non-whitespace character on this line; 0 means only whitespace
+	// so far (leading whitespace wanted), -1 means whitespace then a newline.
+	first_non_whitespace := 0
+	for s.pos < s.end {
+		ch, size := char_at(s, s.pos)
+		if ch == '{' { break }
+		if ch == '<' {
+			if is_conflict_marker_trivia(s, s.pos) {
+				s.pos = scan_conflict_marker_trivia(s, s.pos)
+				s.token = .Conflict_Marker_Trivia
+				return s.token
+			}
+			break
+		}
+		if ch == '>' {
+			error(s, diag.Unexpected_token_Did_you_mean_or_gt, s.pos, 1)
+		}
+		if ch == '}' {
+			error(s, diag.Unexpected_token_Did_you_mean_or_rbrace, s.pos, 1)
+		}
+		if is_line_break(ch) && first_non_whitespace == 0 {
+			first_non_whitespace = -1
+		} else if !allow_multiline_jsx_text && is_line_break(ch) && first_non_whitespace > 0 {
+			// Stop JsxText on each line during formatting.
+			break
+		} else if !is_white_space_like(ch) {
+			first_non_whitespace = s.pos
+		}
+		s.pos += size
+	}
+	s.token_value = s.text[s.full_start:s.pos]
+	s.token = first_non_whitespace == -1 ? .Jsx_Text_All_White_Spaces : .Jsx_Text
+	return s.token
+}
+
+re_scan_jsx_token :: proc(s: ^Scanner, allow_multiline_jsx_text := true) -> ast.Kind {
+	s.pos = s.full_start
+	s.token_start = s.full_start
+	return scan_jsx_token(s, allow_multiline_jsx_text)
+}
+
+// scan_jsx_identifier extends an identifier or keyword token with `-` and
+// identifier parts (JSX names allow dashes). It mutates the current token
+// without moving to a new one.
+scan_jsx_identifier :: proc(s: ^Scanner) -> ast.Kind {
+	if !ast.is_identifier_or_keyword(s.token) { return s.token }
+	b := strings.builder_make(context.temp_allocator)
+	strings.write_string(&b, s.token_value)
+	for s.pos < s.end {
+		if s.text[s.pos] == '-' {
+			strings.write_byte(&b, '-')
+			s.pos += 1
+			continue
+		}
+		old_pos := s.pos
+		scan_identifier_parts(s, &b)
+		if s.pos == old_pos { break }
+	}
+	s.token_value = intern(s, strings.to_string(b))
+	return identifier_token(s)
+}
+
+// scan_identifier_parts appends identifier part characters (and unicode
+// escapes that decode to them) at s.pos to `b`.
+@(private)
+scan_identifier_parts :: proc(s: ^Scanner, b: ^strings.Builder) {
+	for s.pos < s.end {
+		ch, size := char_at(s, s.pos)
+		if is_identifier_part(ch) {
+			strings.write_string(b, s.text[s.pos:s.pos + size])
+			s.pos += size
+			continue
+		}
+		if ch == '\\' && byte_at(s, s.pos + 1) == 'u' {
+			esc_start := s.pos
+			cp := scan_identifier_escape(s)
+			if cp >= 0 && is_identifier_part(cp) {
+				s.token_flags += {.Unicode_Escape}
+				strings.write_rune(b, cp)
+				continue
+			}
+			s.pos = esc_start
+		}
+		break
+	}
+}
+
+scan_jsx_attribute_value :: proc(s: ^Scanner) -> ast.Kind {
+	s.full_start = s.pos
+	c := byte_at(s, s.pos)
+	if c == '"' || c == '\'' {
+		s.token_value = scan_string(s, true)
+		s.token = .String_Literal
+		return s.token
+	}
+	// If this scans anything other than `{`, it's a parse error.
+	return scan(s)
+}
+
+re_scan_jsx_attribute_value :: proc(s: ^Scanner) -> ast.Kind {
+	s.pos = s.full_start
+	s.token_start = s.full_start
+	return scan_jsx_attribute_value(s)
 }

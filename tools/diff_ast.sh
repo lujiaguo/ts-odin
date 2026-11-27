@@ -7,7 +7,7 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
 odin build "$here/cmd/tsodin" -o:speed -out:"$work/tsodin" || exit 1
-find "$@" \( -name '*.ts' -o -name '*.js' \) | sort > "$work/files"
+find "$@" \( -name '*.ts' -o -name '*.js' -o -name '*.tsx' -o -name '*.jsx' -o -name '*.mts' -o -name '*.cts' -o -name '*.mjs' -o -name '*.cjs' \) | sort > "$work/files"
 mkdir -p "$work/ref"
 node "$here/tools/ref_ast_batch.js" "$work/ref" < "$work/files"
 n=0; fail=0; dfail=0

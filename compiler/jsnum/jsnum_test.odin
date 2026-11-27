@@ -1,5 +1,6 @@
 package jsnum
 
+import "core:math"
 import "core:testing"
 
 @(test)
@@ -23,4 +24,15 @@ test_radix_to_decimal :: proc(t: ^testing.T) {
 	testing.expect_value(t, radix_to_decimal("0", 2, context.temp_allocator), "0")
 	testing.expect_value(t, radix_to_decimal("ffffffffffffffffffffffff", 16, context.temp_allocator), "79228162514264337593543950335")
 	testing.expect_value(t, radix_to_decimal("777", 8, context.temp_allocator), "511")
+}
+
+@(test)
+test_parse_decimal_extremes :: proc(t: ^testing.T) {
+	testing.expect(t, math.is_inf(parse_decimal("1e999"), 1))
+	testing.expect_value(t, parse_decimal("1e-999"), 0)
+	testing.expect_value(t, parse_decimal("1.7976931348623157e308"), math.F64_MAX)
+	testing.expect(t, math.is_inf(parse_decimal("1.7976931348623159e308"), 1))
+	testing.expect_value(t, parse_decimal("5e-324"), 5e-324)
+	testing.expect_value(t, parse_decimal("2e-324"), 0)
+	testing.expect_value(t, to_string(parse_decimal("1e999")), "Infinity")
 }

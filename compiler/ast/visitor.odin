@@ -96,6 +96,10 @@ for_each_child :: proc(node: ^Node, visit: Visitor, user: rawptr) -> bool {
 		return vl(d.modifiers, visit, user) || v(d.child, visit, user)
 	case Source_File_Data:
 		return vl(d.statements, visit, user) || v(d.end_of_file_token, visit, user)
+	case Jsx_Element:
+		return v(d.opening, visit, user) || vl(d.children, visit, user) || v(d.closing, visit, user)
+	case Jsx_Opening:
+		return v(d.tag_name, visit, user) || vl(d.type_arguments, visit, user) || v(d.attributes, visit, user)
 	}
 	return false
 }

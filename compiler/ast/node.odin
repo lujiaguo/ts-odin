@@ -70,6 +70,8 @@ Node_Data :: union {
 	Module_Import_Export,
 	Statement_Like,
 	Source_File_Data,
+	Jsx_Element,
+	Jsx_Opening,
 }
 
 // Identifier
@@ -93,7 +95,8 @@ Literal :: struct {
 // Parenthesized_Type, Array_Type, Optional_Type, Rest_Type, Type_Operator (op),
 // Literal_Type, Infer_Type, Meta_Property (op = keyword), Prefix/Postfix_Unary
 // (op = operator), Break/Continue_Statement (label), Namespace_Import,
-// Namespace_Export, JSDoc_Nullable/Non_Nullable/Optional/Variadic_Type
+// Namespace_Export, JSDoc_Nullable/Non_Nullable/Optional/Variadic_Type,
+// Jsx_Closing_Element (tag_name), Jsx_Spread_Attribute
 Single :: struct {
 	child: ^Node,
 	op:    Kind,
@@ -107,7 +110,8 @@ Single :: struct {
 // Import_Clause (name, named_bindings), Import_Attribute (name, value),
 // Import/Export_Specifier (property_name, name), Template_Span and
 // Template_Literal_Type_Span (expression/type, literal), Yield_Expression
-// (asterisk, expression).
+// (asterisk, expression), Jsx_Attribute (name, initializer), Jsx_Expression
+// (dot_dot_dot, expression), Jsx_Namespaced_Name (namespace, name).
 Pair :: struct {
 	first, second: ^Node,
 	is_type_only:  bool,
@@ -123,7 +127,7 @@ Triple :: struct {
 // Intersection_Type, Object/Array_Binding_Pattern, Array/Object_Literal_Expression,
 // Block, Module_Block, Case_Block, Variable_Declaration_List, Named_Imports,
 // Named_Exports, Heritage_Clause (op = extends/implements), Import_Attributes
-// (op = with/assert), Default_Clause.
+// (op = with/assert), Default_Clause, Jsx_Attributes.
 List_Node :: struct {
 	list:      ^Node_List,
 	op:        Kind,
@@ -297,6 +301,25 @@ Statement_Like :: struct {
 	child:           ^Node,
 	is_export_equals: bool,
 }
+
+// Jsx_Element (opening_element, children, closing_element), Jsx_Fragment
+// (opening_fragment, children, closing_fragment).
+Jsx_Element :: struct {
+	opening:  ^Node,
+	children: ^Node_List,
+	closing:  ^Node,
+}
+
+// Jsx_Opening_Element, Jsx_Self_Closing_Element.
+Jsx_Opening :: struct {
+	tag_name:       ^Node,
+	type_arguments: ^Node_List,
+	attributes:     ^Node,
+}
+
+// Jsx_Text uses Literal; this bit in token_flags marks
+// containsOnlyTriviaWhiteSpaces.
+JSX_TEXT_ALL_WHITE_SPACES :: u32(1) << 31
 
 Source_File_Data :: struct {
 	statements:        ^Node_List,

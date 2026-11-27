@@ -703,8 +703,7 @@ parse_simple_unary_expression :: proc(p: ^Parser) -> ^Node {
 		// Just like in parseUpdateExpression, we need to avoid parsing type assertions when
 		// in JSX and we see an expression like "+ <foo> bar".
 		if p.s.language_variant == .JSX {
-			error_at_current_token(p, diag.Jsx_Not_Supported)
-			return parse_update_expression(p)
+			return parse_jsx_element_or_self_closing_element_or_fragment(p, true, -1, nil, true)
 		}
 		// This is modified UnaryExpression grammar in TypeScript
 		//  UnaryExpression (modified):
@@ -758,9 +757,9 @@ parse_update_expression :: proc(p: ^Parser) -> ^Node {
 		next_token(p)
 		operand := parse_left_hand_side_expression_or_higher(p)
 		return finish(p, new_node(p, .Prefix_Unary_Expression, ast.Single{child = operand, op = operator}), pos)
-	} else if p.s.language_variant == .JSX && token(p) == .Less_Than_Token {
-		// TODO: JSX elements.
-		error_at_current_token(p, diag.Jsx_Not_Supported)
+	} else if p.s.language_variant == .JSX && token(p) == .Less_Than_Token && look_ahead(p, next_token_is_identifier_or_keyword_or_greater_than) {
+		// JSXElement is part of primaryExpression
+		return parse_jsx_element_or_self_closing_element_or_fragment(p, true)
 	}
 
 	expression := parse_left_hand_side_expression_or_higher(p)
@@ -919,7 +918,7 @@ is_start_of_optional_property_or_element_access_chain :: proc(p: ^Parser) -> boo
 	return token(p) == .Question_Dot_Token && look_ahead(p, next_token_is_identifier_or_keyword_or_open_bracket_or_template)
 }
 
-parse_right_side_of_dot :: proc(p: ^Parser, allow_identifier_names: bool, allow_private_identifiers: bool) -> ^Node {
+parse_right_side_of_dot :: proc(p: ^Parser, allow_identifier_names: bool, allow_private_identifiers: bool, allow_unicode_escape_sequence_in_identifier_name := true) -> ^Node {
 	// Technically a keyword is valid here as all identifiers and keywords are identifier names.
 	// However, often we'll encounter this in error situations when the identifier or keyword
 	// is actually starting another valid construct.
@@ -951,7 +950,10 @@ parse_right_side_of_dot :: proc(p: ^Parser, allow_identifier_names: bool, allow_
 		n := parse_private_identifier(p)
 		return allow_private_identifiers ? n : create_missing_node(p, .Identifier, true, diag.Identifier_expected)
 	}
-	return allow_identifier_names ? parse_identifier_name(p) : parse_identifier(p)
+	if allow_identifier_names {
+		return allow_unicode_escape_sequence_in_identifier_name ? parse_identifier_name(p) : parse_identifier_name_error_on_unicode_escape_sequence(p)
+	}
+	return parse_identifier(p)
 }
 
 try_reparse_optional_chain :: proc(node: ^Node) -> bool {

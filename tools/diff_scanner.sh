@@ -12,6 +12,6 @@ while IFS= read -r -d '' f; do
   if ! cmp -s <(node "$here/tools/ref_tokens.js" "$f") <("$bin" tokens "$f" 2>/dev/null); then
     fail=$((fail+1)); echo "DIFF $f"
   fi
-done < <(find "$@" \( -name '*.ts' -o -name '*.js' \) -print0)
+done < <(find "$@" \( -name '*.ts' -o -name '*.js' -o -name '*.tsx' -o -name '*.jsx' -o -name '*.mts' -o -name '*.cts' -o -name '*.mjs' -o -name '*.cjs' \) -print0)
 echo "$n files, $fail differ"
 [ "$fail" -eq 0 ]

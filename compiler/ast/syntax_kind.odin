@@ -325,6 +325,20 @@ Kind :: enum u16 {
 	// Module references
 	External_Module_Reference,
 
+	// JSX
+	Jsx_Element,
+	Jsx_Self_Closing_Element,
+	Jsx_Opening_Element,
+	Jsx_Closing_Element,
+	Jsx_Fragment,
+	Jsx_Opening_Fragment,
+	Jsx_Closing_Fragment,
+	Jsx_Attribute,
+	Jsx_Attributes,
+	Jsx_Spread_Attribute,
+	Jsx_Expression,
+	Jsx_Namespaced_Name,
+
 	// Clauses
 	Case_Clause,
 	Default_Clause,
