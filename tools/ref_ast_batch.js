@@ -25,13 +25,20 @@ files.forEach((path, idx) => {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, false);
   const out = [];
   (function visit(n) {
-    out.push(`${names[n.kind]} ${byteAt[n.pos]} ${byteAt[n.end]}`);
+    if (n.kind === ts.SyntaxKind.NumericLiteral || n.kind === ts.SyntaxKind.BigIntLiteral) {
+      out.push(`${names[n.kind]} ${byteAt[n.pos]} ${byteAt[n.end]} ${n.text}`);
+    } else {
+      out.push(`${names[n.kind]} ${byteAt[n.pos]} ${byteAt[n.end]}`);
+    }
     ts.forEachChild(n, visit);
   })(sf);
   fs.writeFileSync(`${outdir}/${idx}.ref`, out.join("\n") + "\n");
   fs.writeFileSync(`${outdir}/${idx}.referr`, String(sf.parseDiagnostics.length));
+  fs.writeFileSync(`${outdir}/${idx}.diag`, sf.parseDiagnostics.map(d =>
+    `${d.code} ${byteAt[d.start]} ${byteAt[d.start + d.length] - byteAt[d.start]} ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`).join("\n") + "\n");
   } catch (e) {
     fs.writeFileSync(`${outdir}/${idx}.ref`, "");
     fs.writeFileSync(`${outdir}/${idx}.referr`, "crash");
+    fs.writeFileSync(`${outdir}/${idx}.diag`, "crash\n");
   }
 });

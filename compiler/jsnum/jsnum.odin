@@ -3,6 +3,8 @@
 // literals, and decimal conversion of non-decimal bigint literals.
 package jsnum
 
+import "base:intrinsics"
+
 import "core:math"
 import "core:strconv"
 import "core:strings"
@@ -16,7 +18,8 @@ to_string :: proc(v: f64, allocator := context.allocator) -> string {
 
 	negative := v < 0
 	x := abs(v)
-	digits, n := shortest_digits(x)
+	buf: [32]u8
+	digits, n := shortest_digits(x, buf[:])
 	k := len(digits)
 
 	b := strings.builder_make(allocator)
@@ -116,19 +119,18 @@ in_interval :: proc(d, low, high: Decimal, inclusive: bool) -> bool {
 // `n` such that s × 10^(n - len(s)) round-trips to `x` (x > 0, finite),
 // choosing the candidate closest to `x` (ECMAScript Number::toString).
 @(private)
-shortest_digits :: proc(x: f64) -> (digits: string, n: int) {
+shortest_digits :: proc(x: f64, out: []u8) -> (digits: string, n: int) {
 	m, e2, _ := decompose(x)
 	exact := exact_decimal_of(m, e2, context.temp_allocator)
 	low, high, inclusive := rounding_interval(x, context.temp_allocator)
-	@(static) out: [800]u8
 	for prec in 1 ..= 17 {
-		count, point := round_digits(exact.digits, exact.point, prec, out[:])
+		count, point := round_digits(exact.digits, exact.point, prec, out)
 		for count > 1 && out[count - 1] == '0' { count -= 1 }
 		if in_interval(Decimal{out[:count], point}, low, high, inclusive) {
 			return string(out[:count]), point
 		}
 	}
-	count, point := round_digits(exact.digits, exact.point, 17, out[:])
+	count, point := round_digits(exact.digits, exact.point, 17, out)
 	for count > 1 && out[count - 1] == '0' { count -= 1 }
 	return string(out[:count]), point
 }
@@ -269,21 +271,107 @@ decimal_from_text :: proc(text: string, allocator := context.allocator) -> (Deci
 	return Decimal{digits[:], point + exp}, true
 }
 
-// parse_radix converts digits in base 2, 8 or 16 to a double, like
-// JavaScript's parseInt for these bases.
+// parse_radix converts digits in base 2, 8 or 16 to the correctly rounded
+// double, like JavaScript's parseInt for these bases.
 parse_radix :: proc(digits: string, base: int) -> f64 {
-	v: f64 = 0
+	bits_per_digit: uint = base == 2 ? 1 : base == 8 ? 3 : 4
+	// Skip leading zeros, then accumulate the top 64 bits exactly and
+	// remember whether anything non-zero was dropped below them.
+	acc: u64 = 0
+	acc_bits: uint = 0
+	dropped_bits: int = 0
+	sticky := false
+	started := false
 	for c in transmute([]u8)digits {
-		d: int
+		d: u64
 		switch c {
-		case '0' ..= '9': d = int(c - '0')
-		case 'a' ..= 'f': d = int(c - 'a' + 10)
-		case 'A' ..= 'F': d = int(c - 'A' + 10)
+		case '0' ..= '9': d = u64(c - '0')
+		case 'a' ..= 'f': d = u64(c - 'a' + 10)
+		case 'A' ..= 'F': d = u64(c - 'A' + 10)
 		case: continue
 		}
-		v = v * f64(base) + f64(d)
+		if !started {
+			if d == 0 { continue }
+			started = true
+		}
+		if acc_bits + bits_per_digit <= 64 {
+			acc = acc << bits_per_digit | d
+			acc_bits += bits_per_digit
+		} else {
+			// shift in what fits, the rest is dropped
+			room := 64 - acc_bits
+			if room > 0 {
+				acc = acc << room | d >> (bits_per_digit - room)
+				acc_bits = 64
+				if d & ((1 << (bits_per_digit - room)) - 1) != 0 { sticky = true }
+				dropped_bits += int(bits_per_digit - room)
+			} else {
+				if d != 0 { sticky = true }
+				dropped_bits += int(bits_per_digit)
+			}
+		}
 	}
-	return v
+	if acc == 0 { return 0 }
+	if acc_bits < 64 && dropped_bits == 0 && acc < (1 << 53) { return f64(acc) }
+	// normalise so the top bit is bit 63
+	lz := uint(intrinsics.count_leading_zeros(acc))
+	acc <<= lz
+	exp := dropped_bits - int(lz) // value = acc × 2^exp
+	mant := acc >> 11
+	rest := acc & 0x7FF
+	half: u64 = 0x400
+	if rest > half || (rest == half && (sticky || mant & 1 == 1)) || (rest == half && sticky) {
+		mant += 1
+		if mant == 1 << 53 { mant >>= 1; exp += 1 }
+	}
+	return math.ldexp(f64(mant), exp + 11)
+}
+
+// to_radix_string formats a non-negative integral double in base 2..36
+// (JavaScript's Number.prototype.toString(radix) for integers).
+to_radix_string :: proc(v: f64, radix: int, allocator := context.allocator) -> string {
+	if v == 0 { return strings.clone("0", allocator) }
+	m, e2, _ := decompose(v)
+	// big integer m × 2^e2 as little-endian u32 limbs
+	limbs := make([dynamic]u32, 0, 40, context.temp_allocator)
+	append(&limbs, u32(m), u32(m >> 32))
+	if e2 > 0 {
+		for _ in 0 ..< e2 {
+			carry: u32 = 0
+			for &l in limbs {
+				nl := l << 1 | carry
+				carry = l >> 31
+				l = nl
+			}
+			if carry != 0 { append(&limbs, carry) }
+		}
+	} else if e2 < 0 {
+		// integral: drop fractional zero bits
+		for _ in 0 ..< -e2 {
+			carry: u32 = 0
+			for i := len(limbs) - 1; i >= 0; i -= 1 {
+				nl := limbs[i] >> 1 | carry << 31
+				carry = limbs[i] & 1
+				limbs[i] = nl
+			}
+		}
+	}
+	out := make([dynamic]u8, 0, 64, context.temp_allocator)
+	digit_chars := "0123456789abcdefghijklmnopqrstuvwxyz"
+	for {
+		for len(limbs) > 0 && limbs[len(limbs) - 1] == 0 { pop(&limbs) }
+		if len(limbs) == 0 { break }
+		rem: u64 = 0
+		for i := len(limbs) - 1; i >= 0; i -= 1 {
+			cur := rem << 32 | u64(limbs[i])
+			limbs[i] = u32(cur / u64(radix))
+			rem = cur % u64(radix)
+		}
+		append(&out, digit_chars[rem])
+	}
+	res := make([]u8, len(out), allocator)
+	for c, i in out { res[len(out) - 1 - i] = c }
+	return string(res)
 }
 
 // radix_to_decimal converts an arbitrarily long base-2/8/16 digit string to

@@ -4,6 +4,7 @@
 // official Go port (typescript-go), rather than UTF-16 code unit offsets.
 package scanner
 
+import "core:math"
 import "core:mem"
 import "core:mem/virtual"
 import "core:strconv"
@@ -12,6 +13,7 @@ import "core:unicode/utf8"
 
 import "../ast"
 import diag "../diagnostics"
+import "../jsnum"
 
 Language_Variant :: enum u8 {
 	Standard,
@@ -46,7 +48,7 @@ NUMERIC_LITERAL_FLAGS :: Token_Flags{
 
 TEMPLATE_LITERAL_LIKE_FLAGS :: Token_Flags{.Contains_Invalid_Escape}
 
-Error_Callback :: #type proc(user: rawptr, message: diag.Message, start, length: int)
+Error_Callback :: #type proc(user: rawptr, message: diag.Message, start, length: int, arg: string)
 
 // State is the part of the scanner that changes while scanning. It can be
 // saved and restored to implement speculative scanning (look_ahead).
@@ -176,12 +178,12 @@ is_unterminated :: proc(s: ^Scanner) -> bool {
 }
 
 @(private)
-error :: proc(s: ^Scanner, message: diag.Message, at := -1, length := 0) {
+error :: proc(s: ^Scanner, message: diag.Message, at := -1, length := 0, arg := "") {
 	start := at < 0 ? s.pos : at
 	if s.on_error != nil {
-		s.on_error(s.on_error_user, message, start, length)
+		s.on_error(s.on_error_user, message, start, length, arg)
 	} else {
-		append(&s.diagnostics, diag.Diagnostic{message = message, start = start, length = length})
+		append(&s.diagnostics, diag.Diagnostic{message = message, start = start, length = length, args = {0 = arg}})
 	}
 }
 
@@ -367,7 +369,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 					s.token_flags += {.Preceding_JSDoc_Comment}
 				}
 				if !comment_closed {
-					error(s, diag.Asterisk_Slash_Expected)
+					error(s, diag.Asterisk_Slash_expected)
 				}
 				if s.skip_trivia { continue }
 				if !comment_closed {
@@ -381,14 +383,14 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 
 		case '0':
 			next := byte_at(s, s.pos + 1)
-			if next == 'x' || next == 'X' {
-				return scan_radix_number(s, 16, .Hex_Specifier, diag.Hexadecimal_Digit_Expected)
+			if s.pos + 2 < s.end && (next == 'x' || next == 'X') {
+				return scan_radix_number(s, 16, .Hex_Specifier, diag.Hexadecimal_digit_expected, "0x")
 			}
-			if next == 'b' || next == 'B' {
-				return scan_radix_number(s, 2, .Binary_Specifier, diag.Binary_Digit_Expected)
+			if s.pos + 2 < s.end && (next == 'b' || next == 'B') {
+				return scan_radix_number(s, 2, .Binary_Specifier, diag.Binary_digit_expected, "0b")
 			}
-			if next == 'o' || next == 'O' {
-				return scan_radix_number(s, 8, .Octal_Specifier, diag.Octal_Digit_Expected)
+			if s.pos + 2 < s.end && (next == 'o' || next == 'O') {
+				return scan_radix_number(s, 8, .Octal_Specifier, diag.Octal_digit_expected, "0o")
 			}
 			s.token = scan_number(s)
 			return s.token
@@ -489,14 +491,14 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 				s.token = scan_identifier(s)
 				return s.token
 			}
-			error(s, diag.Invalid_Character, s.pos, 1)
+			error(s, diag.Invalid_character)
 			s.pos += 1
 			s.token = .Unknown
 			return s.token
 
 		case '#':
 			if s.pos != 0 && byte_at(s, s.pos + 1) == '!' {
-				error(s, diag.Hash_Bang_Only_At_Start_Of_File, s.pos, 2)
+				error(s, diag.can_only_be_used_at_the_start_of_a_file, s.pos, 2)
 				s.pos += 1
 				s.token = .Unknown
 				return s.token
@@ -511,7 +513,8 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 					s.token = .Private_Identifier
 					return s.token
 				}
-				error(s, diag.Invalid_Character, s.pos, 1)
+				// not an escaped identifier: report the '#' itself
+				error(s, diag.Invalid_character, s.pos - 1, 1)
 				s.token_value = "#"
 				s.token = .Private_Identifier
 				return s.token
@@ -528,12 +531,19 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 			} else {
 				s.token_value = "#"
 				s.pos += 1
-				error(s, diag.Invalid_Character, s.pos - 1, 1)
+				error(s, diag.Invalid_character, s.pos - 1, 1)
 			}
 			s.token = .Private_Identifier
 			return s.token
 
 		case:
+			if ch == 0xFFFD {
+				// U+FFFD (also what invalid UTF-8 decodes to)
+				error(s, diag.File_appears_to_be_binary, 0, 0)
+				s.pos = s.end
+				s.token = .Non_Text_File_Marker_Trivia
+				return s.token
+			}
 			if is_identifier_start(ch) {
 				s.token = scan_identifier(s)
 				return s.token
@@ -556,7 +566,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 				s.token = .New_Line_Trivia
 				return s.token
 			}
-			error(s, diag.Invalid_Character, s.pos, size)
+			error(s, diag.Invalid_character, s.pos, size)
 			s.pos += size
 			s.token = .Unknown
 			return s.token
@@ -601,7 +611,7 @@ is_conflict_marker_trivia :: proc(s: ^Scanner, pos: int) -> bool {
 
 @(private)
 scan_conflict_marker_trivia :: proc(s: ^Scanner, start: int) -> int {
-	error(s, diag.Merge_Conflict_Marker_Encountered, start, MERGE_CONFLICT_MARKER_LENGTH)
+	error(s, diag.Merge_conflict_marker_encountered, start, MERGE_CONFLICT_MARKER_LENGTH)
 	pos := start
 	ch := s.text[pos]
 	if ch == '<' || ch == '>' {
@@ -716,12 +726,15 @@ identifier_token :: proc(s: ^Scanner) -> ast.Kind {
 // ---------------------------------------------------------------------------
 // Numbers
 
-// Scans digits with numeric separators. Writes the digits (without '_')
-// to the builder.
+// Scans digits with numeric separators (TypeScript's scanNumberFragment).
+// Returns the digits without separators (temp-allocated when needed).
 @(private)
-scan_number_fragment :: proc(s: ^Scanner) {
+scan_number_fragment :: proc(s: ^Scanner) -> string {
+	start := s.pos
 	allow_separator := false
 	is_previous_separator := false
+	has_separator := false
+	strings.builder_reset(&s.builder)
 	for s.pos < s.end {
 		ch := byte_at(s, s.pos)
 		if ch == '_' {
@@ -729,21 +742,23 @@ scan_number_fragment :: proc(s: ^Scanner) {
 			if allow_separator {
 				allow_separator = false
 				is_previous_separator = true
+				strings.write_string(&s.builder, s.text[start:s.pos])
+				has_separator = true
 			} else {
 				s.token_flags += {.Contains_Invalid_Separator}
 				if is_previous_separator {
-					error(s, diag.Multiple_Consecutive_Numeric_Separators, s.pos, 1)
+					error(s, diag.Multiple_consecutive_numeric_separators_are_not_permitted, s.pos, 1)
 				} else {
-					error(s, diag.Numeric_Separators_Not_Allowed_Here, s.pos, 1)
+					error(s, diag.Numeric_separators_are_not_allowed_here, s.pos, 1)
 				}
 			}
 			s.pos += 1
+			start = s.pos
 			continue
 		}
 		if is_digit(ch) {
 			allow_separator = true
 			is_previous_separator = false
-			strings.write_byte(&s.builder, u8(ch))
 			s.pos += 1
 			continue
 		}
@@ -751,146 +766,203 @@ scan_number_fragment :: proc(s: ^Scanner) {
 	}
 	if byte_at(s, s.pos - 1) == '_' {
 		s.token_flags += {.Contains_Invalid_Separator}
-		error(s, diag.Numeric_Separators_Not_Allowed_Here, s.pos - 1, 1)
+		error(s, diag.Numeric_separators_are_not_allowed_here, s.pos - 1, 1)
 	}
+	if !has_separator { return s.text[start:s.pos] }
+	strings.write_string(&s.builder, s.text[start:s.pos])
+	return strings.clone(strings.to_string(s.builder), context.temp_allocator)
+}
+
+// Scans decimal digits without separators; reports whether all are octal.
+@(private)
+scan_digits :: proc(s: ^Scanner) -> (digits: string, is_octal: bool) {
+	start := s.pos
+	is_octal = true
+	for is_digit(byte_at(s, s.pos)) {
+		if !is_octal_digit(byte_at(s, s.pos)) { is_octal = false }
+		s.pos += 1
+	}
+	return s.text[start:s.pos], is_octal
 }
 
 @(private)
+number_value :: proc(s: ^Scanner, v: f64) -> string {
+	return jsnum.to_string(v, s.allocator)
+}
+
+// scan_number mirrors TypeScript's scanNumber, including its token values
+// (`"" + +text`) and error recovery.
+@(private)
 scan_number :: proc(s: ^Scanner) -> ast.Kind {
 	start := s.pos
-	strings.builder_reset(&s.builder)
-
-	if byte_at(s, s.pos) == '0' && is_digit(byte_at(s, s.pos + 1)) {
-		// Legacy octal (`017`) or decimal with a leading zero (`089`).
+	main_fragment: string
+	if byte_at(s, s.pos) == '0' {
 		s.pos += 1
-		all_octal := true
-		p := s.pos
-		for is_digit(byte_at(s, p)) {
-			if !is_octal_digit(byte_at(s, p)) { all_octal = false }
-			p += 1
+		if byte_at(s, s.pos) == '_' {
+			s.token_flags += {.Contains_Separator, .Contains_Invalid_Separator}
+			error(s, diag.Numeric_separators_are_not_allowed_here, s.pos, 1)
+			s.pos -= 1
+			main_fragment = scan_number_fragment(s)
+		} else {
+			digits, is_octal := scan_digits(s)
+			if !is_octal {
+				// NonOctalDecimalIntegerLiteral, e.g. `089`
+				s.token_flags += {.Contains_Leading_Zero}
+				main_fragment = jsnum.to_string(jsnum.parse_decimal(digits), context.temp_allocator)
+			} else if len(digits) == 0 {
+				main_fragment = "0"
+			} else {
+				// LegacyOctalIntegerLiteral
+				value := jsnum.parse_radix(digits, 8)
+				s.token_value = number_value(s, value)
+				s.token_flags += {.Octal}
+				with_minus := s.token == .Minus_Token
+				octal := jsnum.to_radix_string(value, 8, context.temp_allocator)
+				literal := strings.concatenate({with_minus ? "-" : "", "0o", octal}, context.temp_allocator)
+				err_start := with_minus ? start - 1 : start
+				error(s, diag.Octal_literals_are_not_allowed_Use_the_syntax_0, err_start, s.pos - err_start, literal)
+				return .Numeric_Literal
+			}
 		}
-		if all_octal && byte_at(s, p) != '_' {
-			s.token_flags += {.Octal}
-			s.pos = p
-			text := s.text[start + 1:s.pos]
-			value, _ := strconv.parse_u64_of_base(text, 8)
-			s.token_value = u64_to_string(s, value)
-			check_for_identifier_start_after_numeric_literal(s, start, false)
-			return .Numeric_Literal
-		}
-		s.token_flags += {.Contains_Leading_Zero}
-		s.pos = start
+	} else {
+		main_fragment = scan_number_fragment(s)
 	}
 
-	scan_number_fragment(s)
-	is_scientific := false
-	has_fraction := false
-
+	decimal_fragment: string
+	has_decimal := false
+	scientific_fragment: string
 	if byte_at(s, s.pos) == '.' {
 		s.pos += 1
-		has_fraction = true
-		strings.write_byte(&s.builder, '.')
-		scan_number_fragment(s)
+		decimal_fragment = scan_number_fragment(s)
+		has_decimal = true
 	}
-
 	end := s.pos
 	if c := byte_at(s, s.pos); c == 'E' || c == 'e' {
 		s.pos += 1
-		strings.write_byte(&s.builder, 'e')
 		s.token_flags += {.Scientific}
-		is_scientific = true
-		if c2 := byte_at(s, s.pos); c2 == '+' || c2 == '-' {
-			strings.write_byte(&s.builder, u8(c2))
-			s.pos += 1
+		if c2 := byte_at(s, s.pos); c2 == '+' || c2 == '-' { s.pos += 1 }
+		pre_numeric_part := s.pos
+		final_fragment := scan_number_fragment(s)
+		if len(final_fragment) == 0 {
+			error(s, diag.Digit_expected)
+		} else {
+			scientific_fragment = strings.concatenate({s.text[end:pre_numeric_part], final_fragment}, context.temp_allocator)
+			end = s.pos
 		}
-		pre := s.pos
-		scan_number_fragment(s)
-		if s.pos == pre {
-			error(s, diag.Digit_Expected)
-		}
-		end = s.pos
-	}
-	_ = end
-
-	if .Contains_Leading_Zero in s.token_flags && (has_fraction || is_scientific) {
-		// e.g. `08.5`; tsc reports this but still produces a literal.
-		error(s, diag.Decimals_With_Leading_Zeros_Not_Allowed, start, s.pos - start)
 	}
 
-	digits := strings.to_string(s.builder)
-	if !has_fraction && !is_scientific && byte_at(s, s.pos) == 'n' {
+	result: string
+	if .Contains_Separator in s.token_flags {
+		result = main_fragment
+		if len(decimal_fragment) > 0 {
+			result = strings.concatenate({result, ".", decimal_fragment}, context.temp_allocator)
+		}
+		if len(scientific_fragment) > 0 {
+			result = strings.concatenate({result, scientific_fragment}, context.temp_allocator)
+		}
+	} else {
+		result = s.text[start:end]
+	}
+
+	if .Contains_Leading_Zero in s.token_flags {
+		error(s, diag.Decimals_with_leading_zeros_are_not_allowed, start, end - start)
+		s.token_value = number_value(s, js_to_number(result))
+		return .Numeric_Literal
+	}
+
+	if has_decimal || .Scientific in s.token_flags {
+		check_for_identifier_start_after_numeric_literal(s, start, !has_decimal && .Scientific in s.token_flags)
+		s.token_value = number_value(s, js_to_number(result))
+		return .Numeric_Literal
+	}
+	s.token_value = result
+	kind := check_big_int_suffix(s)
+	check_for_identifier_start_after_numeric_literal(s, start, false)
+	return kind
+}
+
+// js_to_number is JavaScript's ToNumber for the decimal literal texts the
+// scanner produces (digits, '.', exponent; possibly "1e" or "1.").
+@(private)
+js_to_number :: proc(text: string) -> f64 {
+	t := text
+	// ToNumber("1e") is NaN; scan_number only builds such text when the
+	// exponent digits are missing, in which case `end` excluded them.
+	if len(t) > 0 && (t[len(t) - 1] == 'e' || t[len(t) - 1] == 'E' || t[len(t) - 1] == '+' || t[len(t) - 1] == '-') {
+		return math.nan_f64()
+	}
+	return jsnum.parse_decimal(t)
+}
+
+@(private)
+check_big_int_suffix :: proc(s: ^Scanner) -> ast.Kind {
+	if byte_at(s, s.pos) == 'n' {
+		if .Binary_Specifier in s.token_flags || .Octal_Specifier in s.token_flags {
+			base := .Binary_Specifier in s.token_flags ? 2 : 8
+			dec := jsnum.radix_to_decimal(s.token_value[2:], base, context.temp_allocator)
+			s.token_value = strings.concatenate({dec, "n"}, s.allocator)
+		} else {
+			s.token_value = strings.concatenate({s.token_value, "n"}, s.allocator)
+		}
 		s.pos += 1
-		s.token_value = intern(s, strings.concatenate({strip_leading_zeros(digits), "n"}, context.temp_allocator))
-		strings.builder_reset(&s.builder)
-		check_for_identifier_start_after_numeric_literal(s, start, false)
 		return .Big_Int_Literal
 	}
-
-	s.token_value = normalize_decimal(s, digits)
-	strings.builder_reset(&s.builder)
-	check_for_identifier_start_after_numeric_literal(s, start, is_scientific)
+	v: f64
+	if .Binary_Specifier in s.token_flags {
+		v = jsnum.parse_radix(s.token_value[2:], 2)
+	} else if .Octal_Specifier in s.token_flags {
+		v = jsnum.parse_radix(s.token_value[2:], 8)
+	} else if .Hex_Specifier in s.token_flags {
+		v = jsnum.parse_radix(s.token_value[2:], 16)
+	} else {
+		v = jsnum.parse_decimal(s.token_value)
+	}
+	s.token_value = number_value(s, v)
 	return .Numeric_Literal
 }
 
 @(private)
-scan_radix_number :: proc(s: ^Scanner, base: int, flag: Token_Flag, expected: diag.Message) -> ast.Kind {
-	start := s.pos
+scan_radix_number :: proc(s: ^Scanner, base: int, flag: Token_Flag, expected: diag.Message, prefix: string) -> ast.Kind {
 	s.pos += 2
 	strings.builder_reset(&s.builder)
-	allow_separator := false
+	strings.write_string(&s.builder, prefix)
+	separator_allowed := false
 	is_previous_separator := false
-	for s.pos < s.end {
+	for {
 		ch := byte_at(s, s.pos)
 		if ch == '_' {
 			s.token_flags += {.Contains_Separator}
-			if allow_separator {
-				allow_separator = false
+			if separator_allowed {
+				separator_allowed = false
 				is_previous_separator = true
+			} else if is_previous_separator {
+				error(s, diag.Multiple_consecutive_numeric_separators_are_not_permitted, s.pos, 1)
 			} else {
-				s.token_flags += {.Contains_Invalid_Separator}
-				if is_previous_separator {
-					error(s, diag.Multiple_Consecutive_Numeric_Separators, s.pos, 1)
-				} else {
-					error(s, diag.Numeric_Separators_Not_Allowed_Here, s.pos, 1)
-				}
+				error(s, diag.Numeric_separators_are_not_allowed_here, s.pos, 1)
 			}
 			s.pos += 1
 			continue
 		}
+		separator_allowed = true
 		v := hex_value(ch)
 		if v < 0 || v >= base { break }
-		allow_separator = true
-		is_previous_separator = false
-		strings.write_byte(&s.builder, u8(ch))
+		c := u8(ch)
+		if c >= 'A' && c <= 'F' { c += 'a' - 'A' } // TypeScript lowercases hex digits
+		strings.write_byte(&s.builder, c)
 		s.pos += 1
+		is_previous_separator = false
 	}
 	if byte_at(s, s.pos - 1) == '_' {
-		error(s, diag.Numeric_Separators_Not_Allowed_Here, s.pos - 1, 1)
+		error(s, diag.Numeric_separators_are_not_allowed_here, s.pos - 1, 1)
 	}
-	s.token_flags += {flag}
-	digits := strings.to_string(s.builder)
-	if len(digits) == 0 {
+	if strings.builder_len(s.builder) == len(prefix) {
 		error(s, expected)
-		s.token_value = "0"
-	} else {
-		value, ok := strconv.parse_u64_of_base(digits, base)
-		if ok {
-			s.token_value = u64_to_string(s, value)
-		} else {
-			// Out of u64 range. TODO: JS double / arbitrary-precision bigint conversion.
-			s.token_value = intern(s, s.text[start:s.pos])
-		}
+		strings.write_byte(&s.builder, '0')
 	}
+	s.token_value = strings.clone(strings.to_string(s.builder), context.temp_allocator)
 	strings.builder_reset(&s.builder)
-
-	if byte_at(s, s.pos) == 'n' {
-		s.pos += 1
-		s.token_value = intern(s, strings.concatenate({s.token_value, "n"}, context.temp_allocator))
-		s.token = .Big_Int_Literal
-	} else {
-		s.token = .Numeric_Literal
-	}
-	check_for_identifier_start_after_numeric_literal(s, start, false)
+	s.token_flags += {flag}
+	s.token = check_big_int_suffix(s)
 	return s.token
 }
 
@@ -909,44 +981,14 @@ check_for_identifier_start_after_numeric_literal :: proc(s: ^Scanner, numeric_st
 	s.token = saved_token
 	if length == 1 && s.text[identifier_start] == 'n' {
 		if is_scientific {
-			error(s, diag.Identifier_Or_Keyword_Cannot_Follow_Numeric_Literal, numeric_start, identifier_start - numeric_start + 1)
+			error(s, diag.A_bigint_literal_cannot_use_exponential_notation, numeric_start, identifier_start - numeric_start + 1)
 		} else {
-			error(s, diag.Identifier_Or_Keyword_Cannot_Follow_Numeric_Literal, identifier_start, length)
+			error(s, diag.A_bigint_literal_must_be_an_integer, numeric_start, identifier_start - numeric_start + 1)
 		}
 		return
 	}
-	error(s, diag.Identifier_Or_Keyword_Cannot_Follow_Numeric_Literal, identifier_start, length)
+	error(s, diag.An_identifier_or_keyword_cannot_immediately_follow_a_numeric_literal, identifier_start, length)
 	s.pos = identifier_start
-}
-
-@(private)
-strip_leading_zeros :: proc(digits: string) -> string {
-	i := 0
-	for i < len(digits) - 1 && digits[i] == '0' { i += 1 }
-	return digits[i:]
-}
-
-@(private)
-u64_to_string :: proc(s: ^Scanner, value: u64) -> string {
-	buf: [32]u8
-	return intern(s, strconv.write_uint(buf[:], value, 10))
-}
-
-// normalize_decimal produces the token value for a decimal literal. For
-// plain integers that fit in 2^53 it matches JavaScript's Number#toString;
-// fractions and exponents are kept as written (minus separators).
-// TODO: full ECMAScript Number::toString for all doubles.
-@(private)
-normalize_decimal :: proc(s: ^Scanner, digits: string) -> string {
-	is_integer := true
-	for c in transmute([]u8)digits {
-		if c < '0' || c > '9' { is_integer = false; break }
-	}
-	if is_integer && len(digits) <= 15 {
-		value, _ := strconv.parse_u64_of_base(digits, 10)
-		return u64_to_string(s, value)
-	}
-	return intern(s, digits)
 }
 
 // ---------------------------------------------------------------------------
@@ -962,7 +1004,7 @@ scan_string :: proc(s: ^Scanner) -> string {
 		if s.pos >= s.end {
 			strings.write_string(&s.builder, s.text[start:s.pos])
 			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_String_Literal)
+			error(s, diag.Unterminated_string_literal)
 			break
 		}
 		ch, size := char_at(s, s.pos)
@@ -973,7 +1015,7 @@ scan_string :: proc(s: ^Scanner) -> string {
 		}
 		if ch == '\\' {
 			strings.write_string(&s.builder, s.text[start:s.pos])
-			scan_escape_sequence(s, false, true)
+			scan_escape_sequence(s, {.String, .Report_Errors})
 			start = s.pos
 			continue
 		}
@@ -981,7 +1023,7 @@ scan_string :: proc(s: ^Scanner) -> string {
 			// U+2028/U+2029 are allowed in string literals since ES2019.
 			strings.write_string(&s.builder, s.text[start:s.pos])
 			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_String_Literal)
+			error(s, diag.Unterminated_string_literal)
 			break
 		}
 		s.pos += size
@@ -993,46 +1035,71 @@ scan_string :: proc(s: ^Scanner) -> string {
 // value to the builder. In templates (`is_template`), invalid escapes set
 // Contains_Invalid_Escape instead of reporting when `should_emit_invalid_escape_error`
 // is false (tagged templates allow them).
+Escape_Flag :: enum {
+	String,
+	Report_Errors,
+	Regular_Expression,
+	Annex_B,
+	Any_Unicode_Mode,
+	Atom_Escape,
+}
+Escape_Flags :: bit_set[Escape_Flag]
+
 @(private)
-scan_escape_sequence :: proc(s: ^Scanner, is_template: bool, should_emit_invalid_escape_error: bool) {
+report_invalid_escape_errors :: #force_inline proc(flags: Escape_Flags) -> bool {
+	return .Regular_Expression in flags || .Report_Errors in flags
+}
+
+// scan_escape_sequence mirrors TypeScript's scanEscapeSequence; the cooked
+// value is appended to s.builder.
+@(private)
+scan_escape_sequence :: proc(s: ^Scanner, flags: Escape_Flags) {
 	start := s.pos
 	s.pos += 1 // backslash
 	if s.pos >= s.end {
-		error(s, diag.Unexpected_End_Of_Text)
+		error(s, diag.Unexpected_end_of_text)
 		return
 	}
 	ch, size := char_at(s, s.pos)
 	s.pos += size
 	switch ch {
-	case '0':
-		// `\0` not followed by a digit is the NUL character.
-		if !is_digit(byte_at(s, s.pos)) {
+	case '0' ..= '7':
+		if ch == '0' && (s.pos >= s.end || !is_digit(byte_at(s, s.pos))) {
 			strings.write_byte(&s.builder, 0)
 			return
 		}
-		fallthrough
-	case '1' ..= '7':
-		// Legacy octal escape: up to three digits, value <= 0o377.
-		if ch <= '3' && is_octal_digit(byte_at(s, s.pos)) { s.pos += 1 }
-		if is_octal_digit(byte_at(s, s.pos)) && s.pos - start < 4 { s.pos += 1 }
+		// '\1', '\17', '\177' (and '\01', '\011')
+		if ch <= '3' && s.pos < s.end && is_octal_digit(byte_at(s, s.pos)) { s.pos += 1 }
+		// '\4', '\47' but not '\477'
+		if s.pos < s.end && is_octal_digit(byte_at(s, s.pos)) { s.pos += 1 }
 		s.token_flags += {.Contains_Invalid_Escape}
-		if is_template {
-			if should_emit_invalid_escape_error {
-				error(s, diag.Octal_Digit_Expected, start, s.pos - start)
+		if report_invalid_escape_errors(flags) {
+			code, _ := strconv.parse_u64_of_base(s.text[start + 1:s.pos], 8)
+			hex_buf: [8]u8
+			hex := strconv.write_uint(hex_buf[:], code, 16)
+			syntax := strings.concatenate({"\\x", len(hex) < 2 ? "0" : "", hex}, context.temp_allocator)
+			if .Regular_Expression in flags && .Atom_Escape not_in flags && ch != '0' {
+				error(s, diag.Octal_escape_sequences_and_backreferences_are_not_allowed_in_a_character_class_If_this_was_intended_as_an_escape_sequence_use_the_syntax_0_instead, start, s.pos - start, syntax)
+			} else {
+				error(s, diag.Octal_escape_sequences_are_not_allowed_Use_the_syntax_0, start, s.pos - start, syntax)
 			}
-			strings.write_string(&s.builder, s.text[start:s.pos])
+			strings.write_rune(&s.builder, rune(code))
 			return
 		}
-		value, _ := strconv.parse_u64_of_base(s.text[start + 1:s.pos], 8)
-		strings.write_rune(&s.builder, rune(value))
+		strings.write_string(&s.builder, s.text[start:s.pos])
 		return
 	case '8', '9':
 		s.token_flags += {.Contains_Invalid_Escape}
-		if is_template {
-			strings.write_string(&s.builder, s.text[start:s.pos])
+		if report_invalid_escape_errors(flags) {
+			if .Regular_Expression in flags && .Atom_Escape not_in flags {
+				error(s, diag.Decimal_escape_sequences_and_backreferences_are_not_allowed_in_a_character_class, start, s.pos - start)
+			} else {
+				error(s, diag.Escape_sequence_0_is_not_allowed, start, s.pos - start, s.text[start:s.pos])
+			}
+			strings.write_rune(&s.builder, ch)
 			return
 		}
-		strings.write_rune(&s.builder, ch)
+		strings.write_string(&s.builder, s.text[start:s.pos])
 		return
 	case 'b': strings.write_byte(&s.builder, '\b')
 	case 't': strings.write_byte(&s.builder, '\t')
@@ -1043,86 +1110,121 @@ scan_escape_sequence :: proc(s: ^Scanner, is_template: bool, should_emit_invalid
 	case '\'': strings.write_byte(&s.builder, '\'')
 	case '"': strings.write_byte(&s.builder, '"')
 	case 'u':
-		if byte_at(s, s.pos) == '{' {
-			s.pos += 1
-			esc_start := s.pos
-			value, ok := scan_hex_digits(s, 1, true)
-			if !ok {
+		if s.pos < s.end && byte_at(s, s.pos) == '{' {
+			// '\u{DDDDDD}'
+			s.pos -= 2
+			scan_extended_unicode_escape(s, report_invalid_escape_errors(flags))
+			if .String not_in flags && .Any_Unicode_Mode not_in flags {
 				s.token_flags += {.Contains_Invalid_Escape}
-				if should_emit_invalid_escape_error {
-					error(s, diag.Hexadecimal_Digit_Expected)
+				if report_invalid_escape_errors(flags) {
+					error(s, diag.Unicode_escape_sequences_are_only_available_when_the_Unicode_u_flag_or_the_Unicode_Sets_v_flag_is_set, start, s.pos - start)
 				}
-				if is_template { strings.write_string(&s.builder, s.text[start:s.pos]) }
-				return
 			}
-			if value > 0x10FFFF {
-				s.token_flags += {.Contains_Invalid_Escape}
-				if should_emit_invalid_escape_error {
-					error(s, diag.Extended_Unicode_Escape_Out_Of_Range, esc_start, s.pos - esc_start)
-				}
-				if byte_at(s, s.pos) == '}' { s.pos += 1 }
-				if is_template { strings.write_string(&s.builder, s.text[start:s.pos]) }
-				return
-			}
-			if byte_at(s, s.pos) != '}' {
-				s.token_flags += {.Contains_Invalid_Escape}
-				if should_emit_invalid_escape_error {
-					error(s, diag.Unterminated_Unicode_Escape_Sequence)
-				}
-				if is_template { strings.write_string(&s.builder, s.text[start:s.pos]) }
-				return
-			}
-			s.pos += 1
-			s.token_flags += {.Extended_Unicode_Escape}
-			write_code_point(s, rune(value))
 			return
 		}
-		value, ok := scan_exact_hex_digits(s, 4)
-		if !ok {
-			s.token_flags += {.Contains_Invalid_Escape}
-			if should_emit_invalid_escape_error {
-				error(s, diag.Hexadecimal_Digit_Expected)
+		// '\uDDDD'
+		for ; s.pos < start + 6; s.pos += 1 {
+			if !(s.pos < s.end && is_hex_digit(byte_at(s, s.pos))) {
+				s.token_flags += {.Contains_Invalid_Escape}
+				if report_invalid_escape_errors(flags) {
+					error(s, diag.Hexadecimal_digit_expected)
+				}
+				strings.write_string(&s.builder, s.text[start:s.pos])
+				return
 			}
-			if is_template { strings.write_string(&s.builder, s.text[start:s.pos]) }
-			return
 		}
 		s.token_flags += {.Unicode_Escape}
-		// Combine a surrogate pair written as two \u escapes.
-		if value >= 0xD800 && value <= 0xDBFF && byte_at(s, s.pos) == '\\' && byte_at(s, s.pos + 1) == 'u' {
-			saved := s.pos
-			s.pos += 2
-			low, ok2 := scan_exact_hex_digits(s, 4)
-			if ok2 && low >= 0xDC00 && low <= 0xDFFF {
-				cp := 0x10000 + ((value - 0xD800) << 10) + (low - 0xDC00)
-				strings.write_rune(&s.builder, rune(cp))
-				return
+		value, _ := strconv.parse_u64_of_base(s.text[start + 2:s.pos], 16)
+		// A surrogate pair written as two \u escapes becomes one code point
+		// (UTF-8 cannot hold the halves separately).
+		if value >= 0xD800 && value <= 0xDBFF && s.pos + 6 <= s.end && s.text[s.pos] == '\\' && s.text[s.pos + 1] == 'u' {
+			all_hex := true
+			for i in 2 ..< 6 {
+				if !is_hex_digit(rune(s.text[s.pos + i])) { all_hex = false; break }
 			}
-			s.pos = saved
+			if all_hex {
+				low, _ := strconv.parse_u64_of_base(s.text[s.pos + 2:s.pos + 6], 16)
+				if low >= 0xDC00 && low <= 0xDFFF {
+					// TypeScript keeps the two UTF-16 halves; UTF-8 needs them joined.
+					s.pos += 6
+					cp := 0x10000 + ((value - 0xD800) << 10) + (low - 0xDC00)
+					strings.write_rune(&s.builder, rune(cp))
+					return
+				}
+			}
 		}
 		write_code_point(s, rune(value))
 		return
 	case 'x':
-		value, ok := scan_exact_hex_digits(s, 2)
-		if !ok {
-			s.token_flags += {.Contains_Invalid_Escape}
-			if should_emit_invalid_escape_error {
-				error(s, diag.Hexadecimal_Digit_Expected)
+		// '\xDD'
+		for ; s.pos < start + 4; s.pos += 1 {
+			if !(s.pos < s.end && is_hex_digit(byte_at(s, s.pos))) {
+				s.token_flags += {.Contains_Invalid_Escape}
+				if report_invalid_escape_errors(flags) {
+					error(s, diag.Hexadecimal_digit_expected)
+				}
+				strings.write_string(&s.builder, s.text[start:s.pos])
+				return
 			}
-			if is_template { strings.write_string(&s.builder, s.text[start:s.pos]) }
-			return
 		}
 		s.token_flags += {.Hex_Escape}
+		value, _ := strconv.parse_u64_of_base(s.text[start + 2:s.pos], 16)
 		strings.write_rune(&s.builder, rune(value))
 		return
 	case '\r':
 		// Line continuation.
-		if byte_at(s, s.pos) == '\n' { s.pos += 1 }
+		if s.pos < s.end && byte_at(s, s.pos) == '\n' { s.pos += 1 }
 		return
 	case '\n', 0x2028, 0x2029:
 		return
 	case:
+		if .Any_Unicode_Mode in flags || (.Regular_Expression in flags && .Annex_B not_in flags && is_identifier_part(ch)) {
+			error(s, diag.This_character_cannot_be_escaped_in_a_regular_expression, s.pos - size - 1, size + 1)
+		}
 		strings.write_rune(&s.builder, ch)
 	}
+}
+
+// scan_extended_unicode_escape scans '\u{...}' at s.pos (TypeScript's
+// scanExtendedUnicodeEscape), appending the cooked value to s.builder.
+@(private)
+scan_extended_unicode_escape :: proc(s: ^Scanner, should_emit_invalid_escape_error: bool) {
+	start := s.pos
+	s.pos += 3
+	escaped_start := s.pos
+	digits_start := s.pos
+	for s.pos < s.end && is_hex_digit(byte_at(s, s.pos)) { s.pos += 1 }
+	escaped_value: i64 = -1
+	if s.pos > digits_start {
+		v, ok := strconv.parse_i64_of_base(s.text[digits_start:s.pos], 16)
+		escaped_value = ok ? v : 0x7FFFFFFFFFFFFFFF
+	}
+	is_invalid := false
+	if escaped_value < 0 {
+		if should_emit_invalid_escape_error { error(s, diag.Hexadecimal_digit_expected) }
+		is_invalid = true
+	} else if escaped_value > 0x10FFFF {
+		if should_emit_invalid_escape_error {
+			error(s, diag.An_extended_Unicode_escape_value_must_be_between_0x0_and_0x10FFFF_inclusive, escaped_start, s.pos - escaped_start)
+		}
+		is_invalid = true
+	}
+	if s.pos >= s.end {
+		if should_emit_invalid_escape_error { error(s, diag.Unexpected_end_of_text) }
+		is_invalid = true
+	} else if byte_at(s, s.pos) == '}' {
+		s.pos += 1
+	} else {
+		if should_emit_invalid_escape_error { error(s, diag.Unterminated_Unicode_escape_sequence) }
+		is_invalid = true
+	}
+	if is_invalid {
+		s.token_flags += {.Contains_Invalid_Escape}
+		strings.write_string(&s.builder, s.text[start:s.pos])
+		return
+	}
+	s.token_flags += {.Extended_Unicode_Escape}
+	write_code_point(s, rune(escaped_value))
 }
 
 // Lone surrogates can't be represented in UTF-8; emit U+FFFD like Go does.
@@ -1176,7 +1278,7 @@ scan_template_and_set_token :: proc(s: ^Scanner, should_emit_invalid_escape_erro
 		if s.pos >= s.end {
 			strings.write_string(&s.builder, s.text[start:s.pos])
 			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_Template_Literal)
+			error(s, diag.Unterminated_template_literal)
 			kind = started_with_backtick ? .No_Substitution_Template_Literal : .Template_Tail
 			break
 		}
@@ -1195,7 +1297,7 @@ scan_template_and_set_token :: proc(s: ^Scanner, should_emit_invalid_escape_erro
 		}
 		if ch == '\\' {
 			strings.write_string(&s.builder, s.text[start:s.pos])
-			scan_escape_sequence(s, true, should_emit_invalid_escape_error)
+			scan_escape_sequence(s, should_emit_invalid_escape_error ? {.String, .Report_Errors} : {.String})
 			start = s.pos
 			continue
 		}
@@ -1252,13 +1354,13 @@ re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
 	for {
 		if p >= s.end {
 			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_Regular_Expression_Literal, s.token_start, p - s.token_start)
+			error(s, diag.Unterminated_regular_expression_literal, s.token_start, p - s.token_start)
 			break
 		}
 		ch, size := char_at(s, p)
 		if is_line_break(ch) {
 			s.token_flags += {.Unterminated}
-			error(s, diag.Unterminated_Regular_Expression_Literal, s.token_start, p - s.token_start)
+			error(s, diag.Unterminated_regular_expression_literal, s.token_start, p - s.token_start)
 			break
 		}
 		if in_escape {

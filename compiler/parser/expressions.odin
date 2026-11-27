@@ -2,6 +2,7 @@ package parser
 
 import "../ast"
 import diag "../diagnostics"
+import "../scanner"
 
 // TypeScript's OperatorPrecedence.
 Precedence :: enum i8 {
@@ -562,7 +563,7 @@ parse_conditional_expression_rest :: proc(p: ^Parser, left_operand: ^Node, pos: 
 	if !ast.node_is_missing(colon) {
 		when_false = parse_assignment_expression_or_higher(p, allow_return_type_in_arrow_function)
 	} else {
-		when_false = create_missing_node(p, .Identifier, false, diag.X_Expected, ":")
+		when_false = create_missing_node(p, .Identifier, false, diag._0_expected, ":")
 	}
 	return finish(p, new_node(p, .Conditional_Expression, ast.Conditional_Expression{
 		condition = left_operand, question_token = question, when_true = when_true,
@@ -675,9 +676,15 @@ parse_unary_expression_or_higher :: proc(p: ^Parser) -> ^Node {
 	//      6) - UpdateExpression[?yield]
 	//      7) ~ UpdateExpression[?yield]
 	//      8) ! UpdateExpression[?yield]
+	unary_operator := token(p)
 	simple := parse_simple_unary_expression(p)
 	if token(p) == .Asterisk_Asterisk_Token {
-		error_at_current_token(p, diag.Expression_Expected)
+		start := scanner.skip_trivia(p.s.text, simple.pos)
+		if simple.kind == .Type_Assertion_Expression {
+			error_at(p, start, simple.end - start, diag.A_type_assertion_expression_is_not_allowed_in_the_left_hand_side_of_an_exponentiation_expression_Consider_enclosing_the_expression_in_parentheses)
+		} else {
+			error_at(p, start, simple.end - start, diag.An_unary_expression_with_the_0_operator_is_not_allowed_in_the_left_hand_side_of_an_exponentiation_expression_Consider_enclosing_the_expression_in_parentheses, ast.token_text(unary_operator))
+		}
 	}
 	return simple
 }
@@ -886,12 +893,13 @@ parse_super_expression :: proc(p: ^Parser) -> ^Node {
 	pos := node_pos(p)
 	expression := parse_token_node(p)
 	if token(p) == .Less_Than_Token {
+		start_pos := node_pos(p)
 		m := mark(p)
 		type_arguments := parse_type_arguments_in_expression(p)
 		if type_arguments == nil {
 			rewind(p, m)
 		} else {
-			error_at(p, expression.pos, 0, diag.Expression_Expected)
+			error_at(p, start_pos, node_pos(p) - start_pos, diag.super_may_not_use_type_arguments)
 			if !is_template_start_of_tagged_template(p) {
 				expression = finish(p, new_node(p, .Expression_With_Type_Arguments, ast.Type_Reference{name = expression, type_arguments = type_arguments}), pos)
 			}
@@ -902,7 +910,7 @@ parse_super_expression :: proc(p: ^Parser) -> ^Node {
 	}
 	// If we have seen "super" it must be followed by '(' or '.'.
 	// If it wasn't then just try to parse out a '.' and report an error.
-	parse_expected_token(p, .Dot_Token)
+	parse_expected_token(p, .Dot_Token, diag.super_must_be_followed_by_an_argument_list_or_member_access)
 	name := parse_right_side_of_dot(p, true, true)
 	return finish(p, new_node(p, .Property_Access_Expression, ast.Access{expression = expression, name = name}), pos)
 }
@@ -936,14 +944,35 @@ parse_right_side_of_dot :: proc(p: ^Parser, allow_identifier_names: bool, allow_
 			// Report that we need an identifier.  However, report it right after the dot,
 			// and not on the next token.  This is because the next token might actually
 			// be an identifier and the error would be quite confusing.
-			return create_missing_node(p, .Identifier, true, diag.Identifier_Expected)
+			return create_missing_node(p, .Identifier, true, diag.Identifier_expected)
 		}
 	}
 	if token(p) == .Private_Identifier {
 		n := parse_private_identifier(p)
-		return allow_private_identifiers ? n : create_missing_node(p, .Identifier, true, diag.Identifier_Expected)
+		return allow_private_identifiers ? n : create_missing_node(p, .Identifier, true, diag.Identifier_expected)
 	}
 	return allow_identifier_names ? parse_identifier_name(p) : parse_identifier(p)
+}
+
+try_reparse_optional_chain :: proc(node: ^Node) -> bool {
+	if .Optional_Chain in node.flags { return true }
+	// check for an optional chain in a non-null expression
+	if node.kind == .Non_Null_Expression {
+		expr := node.data.(ast.Single).child
+		for expr.kind == .Non_Null_Expression && !(.Optional_Chain in expr.flags) {
+			expr = expr.data.(ast.Single).child
+		}
+		if .Optional_Chain in expr.flags {
+			// this is part of an optional chain. Walk down from `node` to `expression` and set the flag.
+			n := node
+			for n.kind == .Non_Null_Expression {
+				n.flags += {.Optional_Chain}
+				n = n.data.(ast.Single).child
+			}
+			return true
+		}
+	}
+	return false
 }
 
 parse_member_expression_rest :: proc(p: ^Parser, pos: int, expr: ^Node, allow_optional_chain: bool) -> ^Node {
@@ -961,8 +990,21 @@ parse_member_expression_rest :: proc(p: ^Parser, pos: int, expr: ^Node, allow_op
 		// property access
 		if is_property_access {
 			name := parse_right_side_of_dot(p, true, true)
+			is_optional_chain := question_dot != nil || try_reparse_optional_chain(expression)
 			n := finish(p, new_node(p, .Property_Access_Expression, ast.Access{expression = expression, question_dot_token = question_dot, name = name}), pos)
-			if question_dot != nil || .Optional_Chain in expression.flags { n.flags += {.Optional_Chain} }
+			if is_optional_chain {
+				n.flags += {.Optional_Chain}
+				if name.kind == .Private_Identifier {
+					error_at_range(p, name, diag.An_optional_chain_cannot_contain_private_identifiers)
+				}
+			}
+			if expression.kind == .Expression_With_Type_Arguments {
+				if targs := expression.data.(ast.Type_Reference).type_arguments; targs != nil {
+					start := targs.pos - 1
+					end := scanner.skip_trivia(p.s.text, targs.end) + 1
+					error_at(p, start, end - start, diag.An_instantiation_expression_cannot_be_followed_by_a_property_access)
+				}
+			}
 			expression = n
 			continue
 		}
@@ -1005,13 +1047,13 @@ parse_member_expression_rest :: proc(p: ^Parser, pos: int, expr: ^Node, allow_op
 parse_element_access_expression_rest :: proc(p: ^Parser, pos: int, expression, question_dot: ^Node) -> ^Node {
 	argument: ^Node
 	if token(p) == .Close_Bracket_Token {
-		argument = create_missing_node(p, .Identifier, true, diag.Element_Access_Should_Take_Argument)
+		argument = create_missing_node(p, .Identifier, true, diag.An_element_access_expression_should_take_an_argument)
 	} else {
 		argument = allow_in_and(p, parse_expression)
 	}
 	parse_expected(p, .Close_Bracket_Token)
 	n := finish(p, new_node(p, .Element_Access_Expression, ast.Access{expression = expression, question_dot_token = question_dot, name = argument}), pos)
-	if question_dot != nil || .Optional_Chain in expression.flags { n.flags += {.Optional_Chain} }
+	if question_dot != nil || try_reparse_optional_chain(expression) { n.flags += {.Optional_Chain} }
 	return n
 }
 
@@ -1052,13 +1094,13 @@ parse_call_expression_rest :: proc(p: ^Parser, pos: int, expr: ^Node) -> ^Node {
 			}
 			arguments := parse_argument_list(p)
 			n := finish(p, new_node(p, .Call_Expression, ast.Call{expression = expression, question_dot_token = question_dot, type_arguments = type_arguments, arguments = arguments}), pos)
-			if question_dot != nil || .Optional_Chain in expression.flags { n.flags += {.Optional_Chain} }
+			if question_dot != nil || try_reparse_optional_chain(expression) { n.flags += {.Optional_Chain} }
 			expression = n
 			continue
 		}
 		if question_dot != nil {
 			// We parsed `?.` but then failed to parse anything, so report a missing identifier here.
-			name := create_missing_node(p, .Identifier, false, diag.Identifier_Expected)
+			name := create_missing_node(p, .Identifier, false, diag.Identifier_expected)
 			expression = finish(p, new_node(p, .Property_Access_Expression, ast.Access{expression = expression, question_dot_token = question_dot, name = name}), pos)
 			expression.flags += {.Optional_Chain}
 		}
@@ -1173,7 +1215,7 @@ parse_primary_expression :: proc(p: ^Parser) -> ^Node {
 	case .Private_Identifier:
 		return parse_private_identifier(p)
 	}
-	return parse_identifier(p, diag.Expression_Expected)
+	return parse_identifier(p, diag.Expression_expected)
 }
 
 parse_parenthesized_expression :: proc(p: ^Parser) -> ^Node {
@@ -1294,7 +1336,7 @@ parse_decorated_expression :: proc(p: ^Parser) -> ^Node {
 	if token(p) == .Class_Keyword {
 		return parse_class_declaration_or_expression(p, pos, modifiers, .Class_Expression)
 	}
-	missing := create_missing_node(p, .Missing_Declaration, true, diag.Expression_Expected)
+	missing := create_missing_node(p, .Missing_Declaration, true, diag.Expression_expected)
 	missing.pos = pos
 	missing.data = ast.Declaration{modifiers = modifiers}
 	return missing
@@ -1317,7 +1359,8 @@ parse_new_expression_or_new_dot_target :: proc(p: ^Parser) -> ^Node {
 		expression = d.name
 	}
 	if token(p) == .Question_Dot_Token {
-		error_at_current_token(p, diag.Expression_Expected)
+		start := scanner.skip_trivia(p.s.text, expression.pos)
+		error_at_current_token(p, diag.Invalid_optional_chain_from_new_expression_Did_you_mean_to_call_0, p.s.text[start:expression.end])
 	}
 	arguments: ^Node_List
 	if token(p) == .Open_Paren_Token { arguments = parse_argument_list(p) }
@@ -1343,7 +1386,7 @@ parse_literal_of_template_span :: proc(p: ^Parser, is_tagged_template: bool) -> 
 		re_scan_template_token(p, is_tagged_template)
 		return parse_template_middle_or_tail(p)
 	}
-	return parse_expected_token(p, .Template_Tail, diag.X_Expected)
+	return parse_expected_token(p, .Template_Tail, diag._0_expected, "}")
 }
 
 parse_template_spans :: proc(p: ^Parser, is_tagged_template: bool) -> ^Node_List {

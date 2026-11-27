@@ -119,9 +119,9 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 }
 
 @(private)
-scan_error :: proc(user: rawptr, message: diag.Message, start, length: int) {
+scan_error :: proc(user: rawptr, message: diag.Message, start, length: int, arg: string) {
 	p := (^Parser)(user)
-	error_at(p, start, length, message)
+	error_at(p, start, length, message, strings.clone(arg, p.allocator))
 }
 
 parse_source_file_worker :: proc(p: ^Parser) -> ^Node {
@@ -143,6 +143,14 @@ parse_source_file_worker :: proc(p: ^Parser) -> ^Node {
 token :: #force_inline proc(p: ^Parser) -> Kind { return p.tok }
 
 next_token :: proc(p: ^Parser) -> Kind {
+	// a keyword written with escapes, e.g. `v\u0061r`
+	if ast.is_keyword(p.tok) && (.Unicode_Escape in p.s.token_flags || .Extended_Unicode_Escape in p.s.token_flags) {
+		error_at(p, p.s.token_start, p.s.pos - p.s.token_start, diag.Keywords_cannot_contain_escape_characters)
+	}
+	return next_token_without_check(p)
+}
+
+next_token_without_check :: proc(p: ^Parser) -> Kind {
 	p.tok = scanner.scan(&p.s)
 	return p.tok
 }
@@ -267,8 +275,12 @@ disallow_conditional_types_and :: proc(p: ^Parser, f: proc(p: ^Parser) -> ^Node)
 error_at :: proc(p: ^Parser, start, length: int, message: diag.Message, arg := "") {
 	diags := &p.file.diagnostics
 	if len(diags) == 0 || diags[len(diags) - 1].start != start {
-		append(diags, diag.Diagnostic{message = message, start = start, length = length, arg = arg})
+		append(diags, diag.Diagnostic{message = message, start = start, length = length, args = {0 = arg}})
 	}
+}
+
+error_at_range :: proc(p: ^Parser, n: ^Node, message: diag.Message, arg := "") {
+	error_at(p, n.pos, n.end - n.pos, message, arg)
 }
 
 error_at_current_token :: proc(p: ^Parser, message: diag.Message, arg := "") {
@@ -338,7 +350,7 @@ parse_expected :: proc(p: ^Parser, kind: Kind, message: Maybe(diag.Message) = ni
 	if m, ok := message.?; ok {
 		error_at_current_token(p, m)
 	} else {
-		error_at_current_token(p, diag.X_Expected, ast.token_text(kind))
+		error_at_current_token(p, diag._0_expected, ast.token_text(kind))
 	}
 	return false
 }
@@ -348,7 +360,7 @@ parse_expected_matching_brackets :: proc(p: ^Parser, open, close: Kind, open_par
 		next_token(p)
 		return
 	}
-	error_at_current_token(p, diag.X_Expected, ast.token_text(close))
+	error_at_current_token(p, diag._0_expected, ast.token_text(close))
 }
 
 parse_optional :: proc(p: ^Parser, kind: Kind) -> bool {
@@ -364,12 +376,12 @@ parse_optional_token :: proc(p: ^Parser, kind: Kind) -> ^Node {
 	return nil
 }
 
-parse_expected_token :: proc(p: ^Parser, kind: Kind, message: Maybe(diag.Message) = nil) -> ^Node {
+parse_expected_token :: proc(p: ^Parser, kind: Kind, message: Maybe(diag.Message) = nil, arg := "") -> ^Node {
 	if n := parse_optional_token(p, kind); n != nil { return n }
 	if m, ok := message.?; ok {
-		return create_missing_node(p, kind, false, m)
+		return create_missing_node(p, kind, false, m, arg)
 	}
-	return create_missing_node(p, kind, false, diag.X_Expected, ast.token_text(kind))
+	return create_missing_node(p, kind, false, diag._0_expected, ast.token_text(kind))
 }
 
 parse_token_node :: proc(p: ^Parser) -> ^Node {
@@ -430,34 +442,35 @@ is_identifier :: proc(p: ^Parser) -> bool {
 	return token(p) > ast.LAST_RESERVED_WORD
 }
 
-create_identifier :: proc(p: ^Parser, is_ident: bool, message: Maybe(diag.Message) = nil) -> ^Node {
+create_identifier :: proc(p: ^Parser, is_ident: bool, message: Maybe(diag.Message) = nil, private_identifier_message: Maybe(diag.Message) = nil) -> ^Node {
 	if is_ident {
 		pos := node_pos(p)
 		original := token(p)
 		text := p.s.token_value
-		next_token(p)
+		next_token_without_check(p)
 		return finish(p, new_node(p, .Identifier, ast.Identifier{text = text, original_keyword = original == .Identifier ? .Unknown : original}), pos)
 	}
 	if token(p) == .Private_Identifier {
-		error_at_current_token(p, diag.Identifier_Expected)
+		error_at_current_token(p, private_identifier_message.? or_else diag.Private_identifiers_are_not_allowed_outside_class_bodies)
 		return create_identifier(p, true)
 	}
 	report_at_current := token(p) == .End_Of_File
+	arg := strings.clone(scanner.token_text(&p.s), p.allocator)
 	if m, ok := message.?; ok {
-		return create_missing_node(p, .Identifier, report_at_current, m)
+		return create_missing_node(p, .Identifier, report_at_current, m, arg)
 	}
 	if ast.is_reserved_word(token(p)) {
-		return create_missing_node(p, .Identifier, report_at_current, diag.Reserved_Word_Identifier_Expected, scanner.token_text(&p.s))
+		return create_missing_node(p, .Identifier, report_at_current, diag.Identifier_expected_0_is_a_reserved_word_that_cannot_be_used_here, arg)
 	}
-	return create_missing_node(p, .Identifier, report_at_current, diag.Identifier_Expected)
+	return create_missing_node(p, .Identifier, report_at_current, diag.Identifier_expected)
 }
 
-parse_binding_identifier :: proc(p: ^Parser, message: Maybe(diag.Message) = nil) -> ^Node {
-	return create_identifier(p, is_binding_identifier(p), message)
+parse_binding_identifier :: proc(p: ^Parser, private_identifier_message: Maybe(diag.Message) = nil) -> ^Node {
+	return create_identifier(p, is_binding_identifier(p), nil, private_identifier_message)
 }
 
-parse_identifier :: proc(p: ^Parser, message: Maybe(diag.Message) = nil) -> ^Node {
-	return create_identifier(p, is_identifier(p), message)
+parse_identifier :: proc(p: ^Parser, message: Maybe(diag.Message) = nil, private_identifier_message: Maybe(diag.Message) = nil) -> ^Node {
+	return create_identifier(p, is_identifier(p), message, private_identifier_message)
 }
 
 parse_identifier_name :: proc(p: ^Parser, message: Maybe(diag.Message) = nil) -> ^Node {
@@ -578,7 +591,11 @@ parse_delimited_list :: proc(p: ^Parser, kind: Parsing_Context, parse_element: p
 			if parse_optional(p, .Comma_Token) { continue }
 			comma_start = -1
 			if is_list_terminator(p, kind) { break }
-			parse_expected(p, .Comma_Token)
+			if kind == .Enum_Members {
+				parse_expected(p, .Comma_Token, diag.An_enum_member_name_must_be_followed_by_a_or)
+			} else {
+				parse_expected(p, .Comma_Token)
+			}
 			if consider_semicolon_as_delimiter && token(p) == .Semicolon_Token && !has_preceding_line_break(p) {
 				next_token(p)
 			}
@@ -604,7 +621,7 @@ parse_bracketed_list :: proc(p: ^Parser, kind: Parsing_Context, parse_element: p
 }
 
 abort_parsing_list_or_move_to_next_token :: proc(p: ^Parser, kind: Parsing_Context) -> bool {
-	error_at_current_token(p, parsing_context_error(p, kind))
+	parsing_context_errors(p, kind)
 	if is_in_some_parsing_context(p) { return true }
 	next_token(p)
 	return false
@@ -619,31 +636,52 @@ is_in_some_parsing_context :: proc(p: ^Parser) -> bool {
 	return false
 }
 
-parsing_context_error :: proc(p: ^Parser, kind: Parsing_Context) -> diag.Message {
+parsing_context_errors :: proc(p: ^Parser, kind: Parsing_Context) {
 	switch kind {
-	case .Source_Elements, .Block_Statements: return diag.Declaration_Or_Statement_Expected
-	case .Switch_Clauses: return diag.Case_Or_Default_Expected
-	case .Switch_Clause_Statements: return diag.Statement_Expected
-	case .Rest_Properties, .Type_Members: return diag.Property_Or_Signature_Expected
-	case .Class_Members: return diag.Unexpected_Token_Class_Member_Expected
-	case .Enum_Members: return diag.Enum_Member_Expected
-	case .Heritage_Clause_Element: return diag.Expression_Expected
-	case .Variable_Declarations: return diag.Variable_Declaration_Expected
-	case .Object_Binding_Elements: return diag.Property_Destructuring_Pattern_Expected
-	case .Array_Binding_Elements: return diag.Array_Element_Destructuring_Pattern_Expected
-	case .Argument_Expressions: return diag.Argument_Expression_Expected
-	case .Object_Literal_Members: return diag.Property_Assignment_Expected
-	case .Array_Literal_Members: return diag.Expression_Or_Comma_Expected
-	case .JSDoc_Parameters, .Parameters: return diag.Parameter_Declaration_Expected
-	case .Type_Parameters: return diag.Type_Parameter_Declaration_Expected
-	case .Type_Arguments: return diag.Type_Argument_Expected
-	case .Tuple_Element_Types: return diag.Type_Expected
-	case .Heritage_Clauses: return diag.Unexpected_Token_Brace_Expected
-	case .Import_Or_Export_Specifiers: return diag.Identifier_Expected
-	case .Import_Attributes: return diag.Identifier_Or_String_Literal_Expected
-	case .Jsx_Attributes, .Jsx_Children, .JSDoc_Comment: return diag.Identifier_Expected
+	case .Source_Elements:
+		if token(p) == .Default_Keyword {
+			error_at_current_token(p, diag._0_expected, "export")
+		} else {
+			error_at_current_token(p, diag.Declaration_or_statement_expected)
+		}
+	case .Block_Statements: error_at_current_token(p, diag.Declaration_or_statement_expected)
+	case .Switch_Clauses: error_at_current_token(p, diag.case_or_default_expected)
+	case .Switch_Clause_Statements: error_at_current_token(p, diag.Statement_expected)
+	case .Rest_Properties, .Type_Members: error_at_current_token(p, diag.Property_or_signature_expected)
+	case .Class_Members: error_at_current_token(p, diag.Unexpected_token_A_constructor_method_accessor_or_property_was_expected)
+	case .Enum_Members: error_at_current_token(p, diag.Enum_member_expected)
+	case .Heritage_Clause_Element: error_at_current_token(p, diag.Expression_expected)
+	case .Variable_Declarations:
+		if ast.is_keyword(token(p)) {
+			error_at_current_token(p, diag._0_is_not_allowed_as_a_variable_declaration_name, ast.token_text(token(p)))
+		} else {
+			error_at_current_token(p, diag.Variable_declaration_expected)
+		}
+	case .Object_Binding_Elements: error_at_current_token(p, diag.Property_destructuring_pattern_expected)
+	case .Array_Binding_Elements: error_at_current_token(p, diag.Array_element_destructuring_pattern_expected)
+	case .Argument_Expressions: error_at_current_token(p, diag.Argument_expression_expected)
+	case .Object_Literal_Members: error_at_current_token(p, diag.Property_assignment_expected)
+	case .Array_Literal_Members: error_at_current_token(p, diag.Expression_or_comma_expected)
+	case .JSDoc_Parameters: error_at_current_token(p, diag.Parameter_declaration_expected)
+	case .Parameters:
+		if ast.is_keyword(token(p)) {
+			error_at_current_token(p, diag._0_is_not_allowed_as_a_parameter_name, ast.token_text(token(p)))
+		} else {
+			error_at_current_token(p, diag.Parameter_declaration_expected)
+		}
+	case .Type_Parameters: error_at_current_token(p, diag.Type_parameter_declaration_expected)
+	case .Type_Arguments: error_at_current_token(p, diag.Type_argument_expected)
+	case .Tuple_Element_Types: error_at_current_token(p, diag.Type_expected)
+	case .Heritage_Clauses: error_at_current_token(p, diag.Unexpected_token_expected)
+	case .Import_Or_Export_Specifiers:
+		if token(p) == .From_Keyword {
+			error_at_current_token(p, diag._0_expected, "}")
+		} else {
+			error_at_current_token(p, diag.Identifier_expected)
+		}
+	case .Import_Attributes: error_at_current_token(p, diag.Identifier_or_string_literal_expected)
+	case .Jsx_Attributes, .Jsx_Children, .JSDoc_Comment: error_at_current_token(p, diag.Identifier_expected)
 	}
-	return diag.Identifier_Expected
 }
 
 is_list_element :: proc(p: ^Parser, kind: Parsing_Context, in_error_recovery: bool) -> bool {

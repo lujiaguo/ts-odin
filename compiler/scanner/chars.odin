@@ -1,5 +1,7 @@
 package scanner
 
+import "core:unicode/utf8"
+
 is_line_break :: proc "contextless" (ch: rune) -> bool {
 	// ES2015 11.3 Line Terminators
 	return ch == '\n' || ch == '\r' || ch == 0x2028 || ch == 0x2029
@@ -110,4 +112,118 @@ is_identifier_text :: proc(name: string) -> bool {
 		}
 	}
 	return true
+}
+
+// skip_trivia returns the position of the first non-trivia character at or
+// after `pos` (TypeScript's skipTrivia, without JSDoc handling).
+skip_trivia :: proc(text: string, pos: int, stop_after_line_break := false, stop_at_comments := false) -> int {
+	pos := pos
+	can_consume_star := false
+	for pos < len(text) {
+		c := text[pos]
+		switch c {
+		case '\r':
+			if pos + 1 < len(text) && text[pos + 1] == '\n' { pos += 1 }
+			fallthrough
+		case '\n':
+			pos += 1
+			if stop_after_line_break { return pos }
+			can_consume_star = false
+			continue
+		case '\t', '\v', '\f', ' ':
+			pos += 1
+			continue
+		case '/':
+			if stop_at_comments { return pos }
+			if pos + 1 < len(text) && text[pos + 1] == '/' {
+				pos += 2
+				for pos < len(text) {
+					ch, size := decode(text, pos)
+					if is_line_break(ch) { break }
+					pos += size
+				}
+				can_consume_star = false
+				continue
+			}
+			if pos + 1 < len(text) && text[pos + 1] == '*' {
+				pos += 2
+				for pos < len(text) {
+					if text[pos] == '*' && pos + 1 < len(text) && text[pos + 1] == '/' {
+						pos += 2
+						break
+					}
+					pos += 1
+				}
+				can_consume_star = false
+				continue
+			}
+		case '<', '|', '=', '>':
+			if is_conflict_marker_at(text, pos) {
+				pos = skip_conflict_marker_at(text, pos)
+				can_consume_star = false
+				continue
+			}
+		case '#':
+			if pos == 0 && pos + 1 < len(text) && text[pos + 1] == '!' {
+				for pos < len(text) {
+					ch, size := decode(text, pos)
+					if is_line_break(ch) { break }
+					pos += size
+				}
+				can_consume_star = false
+				continue
+			}
+		case '*':
+			if can_consume_star {
+				pos += 1
+				can_consume_star = false
+				continue
+			}
+		case:
+			if c > 0x7F {
+				ch, size := decode(text, pos)
+				if is_white_space_like(ch) {
+					pos += size
+					continue
+				}
+			}
+		}
+		return pos
+	}
+	return pos
+}
+
+@(private)
+decode :: proc(text: string, pos: int) -> (rune, int) {
+	if text[pos] < 0x80 { return rune(text[pos]), 1 }
+	return utf8.decode_rune_in_string(text[pos:])
+}
+
+@(private)
+is_conflict_marker_at :: proc(text: string, pos: int) -> bool {
+	MERGE_CONFLICT_MARKER_LENGTH :: 7
+	if pos > 0 && !is_line_break(rune(text[pos - 1])) { return false }
+	if pos + MERGE_CONFLICT_MARKER_LENGTH >= len(text) { return false }
+	ch := text[pos]
+	for i in 0 ..< MERGE_CONFLICT_MARKER_LENGTH {
+		if text[pos + i] != ch { return false }
+	}
+	return ch == '=' || text[pos + MERGE_CONFLICT_MARKER_LENGTH] == ' '
+}
+
+@(private)
+skip_conflict_marker_at :: proc(text: string, pos: int) -> int {
+	pos := pos
+	ch := text[pos]
+	if ch == '<' || ch == '>' {
+		for pos < len(text) && !is_line_break(rune(text[pos])) { pos += 1 }
+	} else {
+		// '|||||||' or '=======': skip to the next '=======' or '>>>>>>>'
+		for pos < len(text) {
+			c := text[pos]
+			if (c == '=' || c == '>') && c != ch && is_conflict_marker_at(text, pos) { break }
+			pos += 1
+		}
+	}
+	return pos
 }

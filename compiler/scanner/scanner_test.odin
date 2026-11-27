@@ -151,7 +151,7 @@ test_unicode_escape_identifier :: proc(t: ^testing.T) {
 test_private_identifier :: proc(t: ^testing.T) {
 	expect_single(t, "#foo", .Private_Identifier, "#foo")
 	expect_kinds(t, "this.#x", .This_Keyword, .Dot_Token, .Private_Identifier)
-	expect_error(t, "# x", diag.Invalid_Character.code)
+	expect_error(t, "# x", diag.Invalid_character.code)
 }
 
 @(test)
@@ -160,37 +160,46 @@ test_numbers :: proc(t: ^testing.T) {
 	expect_single(t, "123", .Numeric_Literal, "123")
 	expect_single(t, "1_000_000", .Numeric_Literal, "1000000")
 	expect_single(t, "1.5", .Numeric_Literal, "1.5")
-	expect_single(t, ".5", .Numeric_Literal, ".5")
-	expect_single(t, "1e10", .Numeric_Literal, "1e10")
+	expect_single(t, ".5", .Numeric_Literal, "0.5")
+	expect_single(t, "1e10", .Numeric_Literal, "10000000000")
 	expect_single(t, "1E-7", .Numeric_Literal, "1e-7")
+	expect_single(t, "1.50", .Numeric_Literal, "1.5")
+	expect_single(t, "1e21", .Numeric_Literal, "1e+21")
+	expect_single(t, "0.1e-6", .Numeric_Literal, "1e-7")
+	expect_single(t, "9007199254740993", .Numeric_Literal, "9007199254740992")
+	expect_single(t, "0x1fffffffffffff1", .Numeric_Literal, "144115188075855860")
 	expect_single(t, "0xFF", .Numeric_Literal, "255")
 	expect_single(t, "0b1010", .Numeric_Literal, "10")
 	expect_single(t, "0o17", .Numeric_Literal, "15")
-	expect_single(t, "017", .Numeric_Literal, "15")
 	expect_single(t, "123n", .Big_Int_Literal, "123n")
-	expect_single(t, "0x10n", .Big_Int_Literal, "16n")
+	expect_single(t, "0x1Fn", .Big_Int_Literal, "0x1fn")
+	expect_single(t, "0b101n", .Big_Int_Literal, "5n")
+	expect_single(t, "0o777777777777777777777n", .Big_Int_Literal, "9223372036854775807n")
 }
 
 @(test)
 test_number_flags :: proc(t: ^testing.T) {
 	s: Scanner
 	defer destroy(&s)
-	init(&s, "017 0x1 1_0 089")
-	scan(&s); testing.expect(t, .Octal in s.token_flags)
+	init(&s, "0o17 0x1 1_0 089")
+	scan(&s); testing.expect(t, .Octal_Specifier in s.token_flags)
 	scan(&s); testing.expect(t, .Hex_Specifier in s.token_flags)
 	scan(&s); testing.expect(t, .Contains_Separator in s.token_flags)
 	scan(&s); testing.expect(t, .Contains_Leading_Zero in s.token_flags)
-	testing.expect_value(t, len(s.diagnostics), 0)
+	testing.expect_value(t, len(s.diagnostics), 1) // 089: decimals with leading zeros
 }
 
 @(test)
 test_number_errors :: proc(t: ^testing.T) {
-	expect_error(t, "1__0", diag.Multiple_Consecutive_Numeric_Separators.code)
-	expect_error(t, "1_", diag.Numeric_Separators_Not_Allowed_Here.code)
-	expect_error(t, "0x", diag.Hexadecimal_Digit_Expected.code)
-	expect_error(t, "0b2", diag.Binary_Digit_Expected.code)
-	expect_error(t, "1e", diag.Digit_Expected.code)
-	expect_error(t, "3in[x]", diag.Identifier_Or_Keyword_Cannot_Follow_Numeric_Literal.code)
+	expect_error(t, "1__0", diag.Multiple_consecutive_numeric_separators_are_not_permitted.code)
+	expect_error(t, "1_", diag.Numeric_separators_are_not_allowed_here.code)
+	expect_error(t, "0x;", diag.Hexadecimal_digit_expected.code)
+	expect_error(t, "017", diag.Octal_literals_are_not_allowed_Use_the_syntax_0.code)
+	expect_error(t, "1.5n", diag.A_bigint_literal_must_be_an_integer.code)
+	expect_error(t, "1e5n", diag.A_bigint_literal_cannot_use_exponential_notation.code)
+	expect_error(t, "0b2", diag.Binary_digit_expected.code)
+	expect_error(t, "1e", diag.Digit_expected.code)
+	expect_error(t, "3in[x]", diag.An_identifier_or_keyword_cannot_immediately_follow_a_numeric_literal.code)
 }
 
 @(test)
@@ -204,17 +213,17 @@ test_strings :: proc(t: ^testing.T) {
 	expect_single(t, `"\'\"\\"`, .String_Literal, "'\"\\")
 	expect_single(t, "\"a\\\nb\"", .String_Literal, "ab")
 	expect_single(t, `"\0"`, .String_Literal, "\x00")
-	expect_single(t, `"\101"`, .String_Literal, "A")
+	expect_error(t, `"\101"`, diag.Octal_escape_sequences_are_not_allowed_Use_the_syntax_0.code)
 	expect_single(t, `"中文"`, .String_Literal, "中文")
 }
 
 @(test)
 test_string_errors :: proc(t: ^testing.T) {
-	expect_error(t, `"abc`, diag.Unterminated_String_Literal.code)
-	expect_error(t, "\"abc\nd\"", diag.Unterminated_String_Literal.code)
-	expect_error(t, `"\u{110000}"`, diag.Extended_Unicode_Escape_Out_Of_Range.code)
-	expect_error(t, `"\u{41"`, diag.Unterminated_Unicode_Escape_Sequence.code)
-	expect_error(t, `"\xZ"`, diag.Hexadecimal_Digit_Expected.code)
+	expect_error(t, `"abc`, diag.Unterminated_string_literal.code)
+	expect_error(t, "\"abc\nd\"", diag.Unterminated_string_literal.code)
+	expect_error(t, `"\u{110000}"`, diag.An_extended_Unicode_escape_value_must_be_between_0x0_and_0x10FFFF_inclusive.code)
+	expect_error(t, `"\u{41"`, diag.Unterminated_Unicode_escape_sequence.code)
+	expect_error(t, `"\xZ"`, diag.Hexadecimal_digit_expected.code)
 }
 
 @(test)
@@ -256,7 +265,7 @@ test_tagged_template_invalid_escape :: proc(t: ^testing.T) {
 
 @(test)
 test_unterminated_template :: proc(t: ^testing.T) {
-	expect_error(t, "`abc", diag.Unterminated_Template_Literal.code)
+	expect_error(t, "`abc", diag.Unterminated_template_literal.code)
 }
 
 @(test)
@@ -307,7 +316,7 @@ test_comments_and_trivia :: proc(t: ^testing.T) {
 			testing.expectf(t, tok.kind == kinds[i], "token %d: %v want %v", i, tok.kind, kinds[i])
 		}
 	}
-	expect_error(t, "/* never closed", diag.Asterisk_Slash_Expected.code)
+	expect_error(t, "/* never closed", diag.Asterisk_Slash_expected.code)
 }
 
 @(test)
@@ -333,7 +342,7 @@ test_jsdoc_flag :: proc(t: ^testing.T) {
 @(test)
 test_conflict_markers :: proc(t: ^testing.T) {
 	src := "<<<<<<< HEAD\na\n=======\nb\n>>>>>>> branch\n"
-	expect_error(t, src, diag.Merge_Conflict_Marker_Encountered.code)
+	expect_error(t, src, diag.Merge_conflict_marker_encountered.code)
 	s: Scanner
 	defer destroy(&s)
 	toks := scan_all(&s, src)
@@ -344,8 +353,8 @@ test_conflict_markers :: proc(t: ^testing.T) {
 
 @(test)
 test_invalid_character :: proc(t: ^testing.T) {
-	expect_error(t, "a ¬ b", diag.Invalid_Character.code)
-	expect_error(t, "x #!y", diag.Hash_Bang_Only_At_Start_Of_File.code)
+	expect_error(t, "a ¬ b", diag.Invalid_character.code)
+	expect_error(t, "x #!y", diag.can_only_be_used_at_the_start_of_a_file.code)
 }
 
 @(test)

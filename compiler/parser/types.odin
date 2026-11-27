@@ -160,7 +160,13 @@ parse_function_or_constructor_type_to_error :: proc(p: ^Parser, is_in_union_type
 	// try to parse them gracefully and issue a helpful message.
 	if is_start_of_function_type_or_constructor_type(p) {
 		type := parse_function_or_constructor_type(p)
-		error_at(p, type.pos, type.end - type.pos, diag.Type_Expected)
+		message: diag.Message
+		if type.kind == .Function_Type {
+			message = is_in_union_type ? diag.Function_type_notation_must_be_parenthesized_when_used_in_a_union_type : diag.Function_type_notation_must_be_parenthesized_when_used_in_an_intersection_type
+		} else {
+			message = is_in_union_type ? diag.Constructor_type_notation_must_be_parenthesized_when_used_in_a_union_type : diag.Constructor_type_notation_must_be_parenthesized_when_used_in_an_intersection_type
+		}
+		error_at_range(p, type, message)
 		return type
 	}
 	return nil
@@ -315,7 +321,7 @@ parse_entity_name :: proc(p: ^Parser, allow_reserved_words: bool, message: Maybe
 }
 
 parse_entity_name_of_type_reference :: proc(p: ^Parser) -> ^Node {
-	return parse_entity_name(p, true, diag.Type_Expected)
+	return parse_entity_name(p, true, diag.Type_expected)
 }
 
 parse_type_arguments_of_type_reference :: proc(p: ^Parser) -> ^Node_List {
@@ -367,7 +373,7 @@ parse_import_type :: proc(p: ^Parser) -> ^Node {
 		if current == .With_Keyword || current == .Assert_Keyword {
 			next_token(p)
 		} else {
-			error_at_current_token(p, diag.X_Expected, "with")
+			error_at_current_token(p, diag._0_expected, "with")
 		}
 		parse_expected(p, .Colon_Token)
 		attributes = parse_import_attributes(p, current, true)

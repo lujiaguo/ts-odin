@@ -15,6 +15,7 @@ Kind :: enum u16 {
 	Whitespace_Trivia,
 	Shebang_Trivia,
 	Conflict_Marker_Trivia,
+	Non_Text_File_Marker_Trivia,
 
 	// Literals
 	Numeric_Literal,

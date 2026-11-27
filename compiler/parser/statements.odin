@@ -2,6 +2,7 @@ package parser
 
 import "../ast"
 import diag "../diagnostics"
+import "../scanner"
 
 // ---------------------------------------------------------------------------
 // Statement classification
@@ -162,7 +163,7 @@ parse_block :: proc(p: ^Parser, ignore_missing_open_brace: bool, message: Maybe(
 		parse_expected_matching_brackets(p, .Open_Brace_Token, .Close_Brace_Token, open_brace_parsed, open_brace_position)
 		result := finish(p, new_node(p, .Block, ast.List_Node{list = statements, multiline = multiline}), pos)
 		if token(p) == .Equals_Token {
-			error_at_current_token(p, diag.Declaration_Or_Statement_Expected)
+			error_at_current_token(p, diag.Declaration_or_statement_expected_This_follows_a_block_of_statements_so_if_you_intended_to_write_a_destructuring_assignment_you_might_need_to_wrap_the_whole_assignment_in_parentheses)
 			next_token(p)
 		}
 		return result
@@ -347,7 +348,7 @@ parse_try_statement :: proc(p: ^Parser) -> ^Node {
 	if token(p) == .Catch_Keyword { catch_clause = parse_catch_clause(p) }
 	finally_block: ^Node
 	if catch_clause == nil || token(p) == .Finally_Keyword {
-		parse_expected(p, .Finally_Keyword, diag.Catch_Or_Finally_Expected)
+		parse_expected(p, .Finally_Keyword, diag.catch_or_finally_expected)
 		finally_block = parse_block(p, false)
 	}
 	return finish(p, new_node(p, .Try_Statement, ast.Triple{try_block, catch_clause, finally_block}), pos)
@@ -385,12 +386,6 @@ parse_expression_or_labeled_statement :: proc(p: ^Parser) -> ^Node {
 	return finish(p, new_node(p, .Expression_Statement, ast.Single{child = expression}), pos)
 }
 
-parse_error_for_missing_semicolon_after :: proc(p: ^Parser, node: ^Node) {
-	// TypeScript tries hard to give a targeted message here; for now report
-	// the generic one at the current token.
-	_ = node
-	parse_expected(p, .Semicolon_Token)
-}
 
 // ---------------------------------------------------------------------------
 // Variable declarations
@@ -439,7 +434,7 @@ parse_variable_declaration_no_exclamation :: proc(p: ^Parser) -> ^Node { return 
 
 parse_variable_declaration :: proc(p: ^Parser, allow_exclamation: bool) -> ^Node {
 	pos := node_pos(p)
-	name := parse_identifier_or_pattern(p)
+	name := parse_identifier_or_pattern(p, diag.Private_identifiers_are_not_allowed_in_variable_declarations)
 	exclamation_token: ^Node
 	if allow_exclamation && name.kind == .Identifier && token(p) == .Exclamation_Token && !has_preceding_line_break(p) {
 		exclamation_token = parse_token_node(p)
@@ -468,10 +463,10 @@ is_binding_identifier_or_private_identifier_or_pattern :: proc(p: ^Parser) -> bo
 	return t == .Open_Brace_Token || t == .Open_Bracket_Token || t == .Private_Identifier || is_binding_identifier(p)
 }
 
-parse_identifier_or_pattern :: proc(p: ^Parser) -> ^Node {
+parse_identifier_or_pattern :: proc(p: ^Parser, private_identifier_message: Maybe(diag.Message) = nil) -> ^Node {
 	if token(p) == .Open_Bracket_Token { return parse_array_binding_pattern(p) }
 	if token(p) == .Open_Brace_Token { return parse_object_binding_pattern(p) }
-	return parse_binding_identifier(p)
+	return parse_binding_identifier(p, private_identifier_message)
 }
 
 parse_array_binding_element :: proc(p: ^Parser) -> ^Node {
@@ -579,7 +574,7 @@ parse_declaration_worker :: proc(p: ^Parser, pos: int, modifiers: ^Node_List) ->
 		return parse_export_declaration(p, pos, modifiers)
 	}
 	if modifiers != nil {
-		missing := create_missing_node(p, .Missing_Declaration, true, diag.Declaration_Expected)
+		missing := create_missing_node(p, .Missing_Declaration, true, diag.Declaration_expected)
 		missing.pos = pos
 		missing.data = ast.Declaration{modifiers = modifiers}
 		return missing
@@ -601,7 +596,7 @@ parse_function_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node_List) 
 	if modifiers_has(modifiers, .Export_Keyword) { set_context(p, .Await, true) }
 	parameters := parse_parameters(p, flags)
 	type := parse_return_type(p, .Colon_Token, false)
-	body := parse_function_block_or_semicolon(p, flags, diag.Brace_Or_Semicolon_Expected)
+	body := parse_function_block_or_semicolon(p, flags, diag.or_expected)
 	set_context(p, .Await, saved_await)
 	return finish(p, new_node(p, .Function_Declaration, ast.Function_Like{
 		modifiers = modifiers, asterisk_token = asterisk, name = name,
@@ -768,7 +763,7 @@ parse_class_element :: proc(p: ^Parser) -> ^Node {
 	}
 	// It is very important that we check this *after* checking indexers because
 	// the [ token can start an index signature or a computed property name.
-	name := create_missing_node(p, .Identifier, true, diag.Declaration_Expected)
+	name := create_missing_node(p, .Identifier, true, diag.Declaration_expected)
 	return parse_property_declaration(p, pos, modifiers, name, nil)
 }
 
@@ -802,7 +797,7 @@ try_parse_constructor_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node
 		type_parameters := parse_type_parameters(p)
 		parameters := parse_parameters(p, {})
 		type := parse_return_type(p, .Colon_Token, false)
-		body := parse_function_block_or_semicolon(p, {}, diag.Brace_Or_Semicolon_Expected)
+		body := parse_function_block_or_semicolon(p, {}, diag.or_expected)
 		return finish(p, new_node(p, .Constructor, ast.Function_Like{
 			modifiers = modifiers, type_parameters = type_parameters, parameters = parameters,
 			type = type, body = body,
@@ -817,7 +812,7 @@ parse_property_or_method_declaration :: proc(p: ^Parser, pos: int, modifiers: ^N
 	name := parse_property_name(p)
 	question := parse_optional_token(p, .Question_Token)
 	if asterisk != nil || token(p) == .Open_Paren_Token || token(p) == .Less_Than_Token {
-		return parse_method_declaration(p, pos, modifiers, asterisk, name, question, nil, diag.Brace_Or_Semicolon_Expected)
+		return parse_method_declaration(p, pos, modifiers, asterisk, name, question, nil, diag.or_expected)
 	}
 	return parse_property_declaration(p, pos, modifiers, name, question)
 }
@@ -853,25 +848,25 @@ parse_property_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node_List, 
 
 parse_semicolon_after_property_name :: proc(p: ^Parser, name, type, initializer: ^Node) {
 	if token(p) == .At_Token && !has_preceding_line_break(p) {
-		error_at_current_token(p, diag.X_Expected, ";")
+		error_at_current_token(p, diag.Decorators_must_precede_the_name_and_all_keywords_of_property_declarations)
 		return
 	}
 	if token(p) == .Open_Paren_Token {
-		error_at_current_token(p, diag.X_Expected, ";")
+		error_at_current_token(p, diag.Cannot_start_a_function_call_in_a_type_annotation)
 		next_token(p)
 		return
 	}
 	if type != nil && !can_parse_semicolon(p) {
 		if initializer != nil {
-			error_at_current_token(p, diag.X_Expected, ";")
+			error_at_current_token(p, diag._0_expected, ";")
 		} else {
-			error_at_current_token(p, diag.X_Expected, "=")
+			error_at_current_token(p, diag.Expected_for_property_initializer)
 		}
 		return
 	}
 	if try_parse_semicolon(p) { return }
 	if initializer != nil {
-		error_at_current_token(p, diag.X_Expected, ";")
+		error_at_current_token(p, diag._0_expected, ";")
 		return
 	}
 	parse_error_for_missing_semicolon_after(p, name)
@@ -904,7 +899,7 @@ parse_interface_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node_List)
 parse_type_alias_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node_List) -> ^Node {
 	parse_expected(p, .Type_Keyword)
 	if has_preceding_line_break(p) {
-		error_at_current_token(p, diag.Line_Break_Not_Permitted_Here)
+		error_at_current_token(p, diag.Line_break_not_permitted_here)
 	}
 	name := parse_identifier(p)
 	type_parameters := parse_type_parameters(p)
@@ -1146,50 +1141,95 @@ parse_module_export_name :: proc(p: ^Parser) -> ^Node {
 	return parse_identifier_name(p)
 }
 
+Keyword_Check :: struct {
+	is_keyword: bool,
+	start, end: int,
+}
+
+@(private)
+record_keyword_check :: proc(p: ^Parser, check: ^Keyword_Check) {
+	check.is_keyword = ast.is_keyword(token(p)) && !is_identifier(p)
+	check.start = p.s.token_start
+	check.end = p.s.pos
+}
+
+// parseModuleExportName(parseNameWithKeywordCheck)
+@(private)
+parse_module_export_name_with_keyword_check :: proc(p: ^Parser, check: ^Keyword_Check) -> ^Node {
+	if token(p) == .String_Literal { return parse_literal_node(p) }
+	record_keyword_check(p, check)
+	return parse_identifier_name(p)
+}
+
 parse_import_or_export_specifier :: proc(p: ^Parser, kind: Kind) -> ^Node {
 	pos := node_pos(p)
+	// ImportSpecifier:
+	//   BindingIdentifier
+	//   ModuleExportName as BindingIdentifier
+	// ExportSpecifier:
+	//   ModuleExportName
+	//   ModuleExportName as ModuleExportName
+	check: Keyword_Check
+	record_keyword_check(p, &check)
 	is_type_only := false
 	property_name: ^Node
 	can_parse_as_keyword := true
 	name := parse_module_export_name(p)
 	if name.kind == .Identifier && ast.identifier_text(name) == "type" {
-		// import { type } from "mod";          - name: type
-		// import { type as } from "mod";       - name: as
-		// import { type as as } from "mod";    - name: as, propertyName: type
-		// import { type as as as } from "mod"; - name: as, propertyName: as, isTypeOnly
+		// import { type } from "mod";          - isTypeOnly: false,   name: type
+		// import { type as } from "mod";       - isTypeOnly: true,    name: as
+		// import { type as as } from "mod";    - isTypeOnly: false,   name: as,    propertyName: type
+		// import { type as as as } from "mod"; - isTypeOnly: true,    name: as,    propertyName: as
 		if token(p) == .As_Keyword {
 			first_as := parse_identifier_name(p)
 			if token(p) == .As_Keyword {
 				second_as := parse_identifier_name(p)
-				if ast.is_identifier_or_keyword(token(p)) || token(p) == .String_Literal {
+				if can_parse_module_export_name(p) {
 					is_type_only = true
 					property_name = first_as
-					name = parse_module_export_name(p)
+					name = parse_module_export_name_with_keyword_check(p, &check)
 					can_parse_as_keyword = false
 				} else {
 					property_name = name
 					name = second_as
 					can_parse_as_keyword = false
 				}
-			} else if ast.is_identifier_or_keyword(token(p)) || token(p) == .String_Literal {
+			} else if can_parse_module_export_name(p) {
 				property_name = name
 				can_parse_as_keyword = false
-				name = parse_module_export_name(p)
+				name = parse_module_export_name_with_keyword_check(p, &check)
 			} else {
 				is_type_only = true
 				name = first_as
 			}
-		} else if ast.is_identifier_or_keyword(token(p)) || token(p) == .String_Literal {
+		} else if can_parse_module_export_name(p) {
 			is_type_only = true
-			name = parse_module_export_name(p)
+			name = parse_module_export_name_with_keyword_check(p, &check)
 		}
 	}
 	if can_parse_as_keyword && token(p) == .As_Keyword {
 		property_name = name
 		parse_expected(p, .As_Keyword)
-		name = parse_module_export_name(p)
+		name = parse_module_export_name_with_keyword_check(p, &check)
+	}
+	if kind == .Import_Specifier {
+		if name.kind != .Identifier {
+			// ImportSpecifier's name must be an identifier
+			start := scanner.skip_trivia(p.s.text, name.pos)
+			error_at(p, start, name.end - start, diag.Identifier_expected)
+			missing := create_missing_node(p, .Identifier, false)
+			missing.pos = name.pos
+			missing.end = name.pos
+			name = missing
+		} else if check.is_keyword {
+			error_at(p, check.start, check.end - check.start, diag.Identifier_expected)
+		}
 	}
 	return finish(p, new_node(p, kind, ast.Pair{first = property_name, second = name, is_type_only = is_type_only}), pos)
+}
+
+can_parse_module_export_name :: proc(p: ^Parser) -> bool {
+	return ast.is_identifier_or_keyword(token(p)) || token(p) == .String_Literal
 }
 
 parse_export_assignment :: proc(p: ^Parser, pos: int, modifiers: ^Node_List) -> ^Node {
@@ -1439,7 +1479,7 @@ is_parameter_name_start :: proc(p: ^Parser) -> bool {
 parse_name_of_parameter :: proc(p: ^Parser, modifiers: ^Node_List) -> ^Node {
 	// FormalParameter [Yield,Await]:
 	//      BindingElement[?Yield,?Await]
-	name := parse_identifier_or_pattern(p)
+	name := parse_identifier_or_pattern(p, diag.Private_identifiers_cannot_be_used_as_parameters)
 	if name.end - name.pos == 0 && ast.list_len(modifiers) == 0 && is_modifier_kind(token(p)) {
 		// in cases like
 		// 'use strict'
@@ -1464,6 +1504,9 @@ parse_parameter_worker :: proc(p: ^Parser, in_outer_await_context: bool, allow_a
 	if token(p) == .This_Keyword {
 		name := create_identifier(p, true)
 		type := parse_type_annotation(p)
+		if ast.list_len(modifiers) > 0 {
+			error_at_range(p, modifiers.nodes[0], diag.Neither_decorators_nor_modifiers_may_be_applied_to_this_parameters)
+		}
 		return finish(p, new_node(p, .Parameter, ast.Variable_Like{modifiers = modifiers, name = name, type = type}), pos)
 	}
 
@@ -1551,7 +1594,7 @@ should_parse_return_type :: proc(p: ^Parser, return_token: Kind, is_type: bool) 
 		return true
 	} else if is_type && token(p) == .Equals_Greater_Than_Token {
 		// This is easy to get backward, especially in type contexts, so parse the type anyway
-		error_at_current_token(p, diag.X_Expected, ":")
+		error_at_current_token(p, diag._0_expected, ":")
 		next_token(p)
 		return true
 	}
