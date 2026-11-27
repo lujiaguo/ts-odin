@@ -138,7 +138,7 @@ parse_source_file_worker :: proc(p: ^Parser) -> ^Node {
 		statements = reparse_top_level_await(p, statements)
 	}
 	p.file.external_module_indicator = external_module_indicator(statements)
-	n := new_node(p, .Source_File, ast.Source_File_Data{statements = statements, end_of_file_token = eof})
+	n := new_node(p, .Source_File, ast.Source_File_Data{statements = statements, end_of_file_token = eof, file = p.file})
 	n.pos = 0
 	n.end = len(p.file.text)
 	n.flags = p.source_flags

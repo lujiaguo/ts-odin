@@ -122,6 +122,9 @@ Symbol :: struct {
 	is_replaceable_by_method: bool,
 	// detected late-bound assignment declarations, keyed by node id
 	assignment_declaration_members: ^map[u32]^Node,
+	// set by the checker
+	check_flags: u32,    // CheckFlags of a transient symbol
+	links:       rawptr, // checker's Symbol_Links
 }
 
 // Symbol_Table is an insertion-ordered map from escaped name to symbol, so

@@ -72,6 +72,7 @@ Node :: struct {
 	locals:         ^Symbol_Table, // containers with locals
 	next_container: ^Node,         // next container with locals, in declaration order
 	flow_node:      ^Flow_Node,
+	links:          rawptr, // checker's Node_Links
 }
 
 Node_Data :: union {
@@ -363,6 +364,7 @@ Source_File_Data :: struct {
 	statements:        ^Node_List,
 	end_of_file_token: ^Node,
 	end_flow_node:     ^Flow_Node, // set by the binder
+	file:              ^Source_File,
 }
 
 // Source_File owns every node parsed from one file.
@@ -503,4 +505,22 @@ list_len :: proc(l: ^Node_List) -> int {
 node_is_missing :: proc(n: ^Node) -> bool {
 	if n == nil { return true }
 	return n.pos == n.end && n.pos >= 0 && n.kind != .End_Of_File
+}
+
+// nodes: the elements of a possibly-nil list.
+nodes :: #force_inline proc(l: ^Node_List) -> []^Node {
+	return l == nil ? nil : l.nodes
+}
+
+module_specifier_of :: proc(n: ^Node) -> ^Node {
+	if d, ok := n.data.(Module_Import_Export); ok { return d.module_specifier }
+	return nil
+}
+
+// get_source_file_of_node: the Source_File containing a node.
+get_source_file_of_node :: proc(n: ^Node) -> ^Source_File {
+	n := n
+	for n != nil && n.kind != .Source_File { n = n.parent }
+	if n == nil { return nil }
+	return n.data.(Source_File_Data).file
 }

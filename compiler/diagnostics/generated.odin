@@ -2,2124 +2,2124 @@
 // diagnosticMessages.json. DO NOT EDIT.
 package diagnostics
 
-Unterminated_string_literal :: Message{1002, .Error, "Unterminated string literal."}
-Identifier_expected :: Message{1003, .Error, "Identifier expected."}
-_0_expected :: Message{1005, .Error, "'{0}' expected."}
-A_file_cannot_have_a_reference_to_itself :: Message{1006, .Error, "A file cannot have a reference to itself."}
-The_parser_expected_to_find_a_1_to_match_the_0_token_here :: Message{1007, .Error, "The parser expected to find a '{1}' to match the '{0}' token here."}
-Trailing_comma_not_allowed :: Message{1009, .Error, "Trailing comma not allowed."}
-Asterisk_Slash_expected :: Message{1010, .Error, "'*/' expected."}
-An_element_access_expression_should_take_an_argument :: Message{1011, .Error, "An element access expression should take an argument."}
-Unexpected_token :: Message{1012, .Error, "Unexpected token."}
-A_rest_parameter_or_binding_pattern_may_not_have_a_trailing_comma :: Message{1013, .Error, "A rest parameter or binding pattern may not have a trailing comma."}
-A_rest_parameter_must_be_last_in_a_parameter_list :: Message{1014, .Error, "A rest parameter must be last in a parameter list."}
-Parameter_cannot_have_question_mark_and_initializer :: Message{1015, .Error, "Parameter cannot have question mark and initializer."}
-A_required_parameter_cannot_follow_an_optional_parameter :: Message{1016, .Error, "A required parameter cannot follow an optional parameter."}
-An_index_signature_cannot_have_a_rest_parameter :: Message{1017, .Error, "An index signature cannot have a rest parameter."}
-An_index_signature_parameter_cannot_have_an_accessibility_modifier :: Message{1018, .Error, "An index signature parameter cannot have an accessibility modifier."}
-An_index_signature_parameter_cannot_have_a_question_mark :: Message{1019, .Error, "An index signature parameter cannot have a question mark."}
-An_index_signature_parameter_cannot_have_an_initializer :: Message{1020, .Error, "An index signature parameter cannot have an initializer."}
-An_index_signature_must_have_a_type_annotation :: Message{1021, .Error, "An index signature must have a type annotation."}
-An_index_signature_parameter_must_have_a_type_annotation :: Message{1022, .Error, "An index signature parameter must have a type annotation."}
-readonly_modifier_can_only_appear_on_a_property_declaration_or_index_signature :: Message{1024, .Error, "'readonly' modifier can only appear on a property declaration or index signature."}
-An_index_signature_cannot_have_a_trailing_comma :: Message{1025, .Error, "An index signature cannot have a trailing comma."}
-Accessibility_modifier_already_seen :: Message{1028, .Error, "Accessibility modifier already seen."}
-_0_modifier_must_precede_1_modifier :: Message{1029, .Error, "'{0}' modifier must precede '{1}' modifier."}
-_0_modifier_already_seen :: Message{1030, .Error, "'{0}' modifier already seen."}
-_0_modifier_cannot_appear_on_class_elements_of_this_kind :: Message{1031, .Error, "'{0}' modifier cannot appear on class elements of this kind."}
-super_must_be_followed_by_an_argument_list_or_member_access :: Message{1034, .Error, "'super' must be followed by an argument list or member access."}
-Only_ambient_modules_can_use_quoted_names :: Message{1035, .Error, "Only ambient modules can use quoted names."}
-Statements_are_not_allowed_in_ambient_contexts :: Message{1036, .Error, "Statements are not allowed in ambient contexts."}
-A_declare_modifier_cannot_be_used_in_an_already_ambient_context :: Message{1038, .Error, "A 'declare' modifier cannot be used in an already ambient context."}
-Initializers_are_not_allowed_in_ambient_contexts :: Message{1039, .Error, "Initializers are not allowed in ambient contexts."}
-_0_modifier_cannot_be_used_in_an_ambient_context :: Message{1040, .Error, "'{0}' modifier cannot be used in an ambient context."}
-_0_modifier_cannot_be_used_here :: Message{1042, .Error, "'{0}' modifier cannot be used here."}
-_0_modifier_cannot_appear_on_a_module_or_namespace_element :: Message{1044, .Error, "'{0}' modifier cannot appear on a module or namespace element."}
-Top_level_declarations_in_d_ts_files_must_start_with_either_a_declare_or_export_modifier :: Message{1046, .Error, "Top-level declarations in .d.ts files must start with either a 'declare' or 'export' modifier."}
-A_rest_parameter_cannot_be_optional :: Message{1047, .Error, "A rest parameter cannot be optional."}
-A_rest_parameter_cannot_have_an_initializer :: Message{1048, .Error, "A rest parameter cannot have an initializer."}
-A_set_accessor_must_have_exactly_one_parameter :: Message{1049, .Error, "A 'set' accessor must have exactly one parameter."}
-A_set_accessor_cannot_have_an_optional_parameter :: Message{1051, .Error, "A 'set' accessor cannot have an optional parameter."}
-A_set_accessor_parameter_cannot_have_an_initializer :: Message{1052, .Error, "A 'set' accessor parameter cannot have an initializer."}
-A_set_accessor_cannot_have_rest_parameter :: Message{1053, .Error, "A 'set' accessor cannot have rest parameter."}
-A_get_accessor_cannot_have_parameters :: Message{1054, .Error, "A 'get' accessor cannot have parameters."}
-Type_0_is_not_a_valid_async_function_return_type_in_ES5_because_it_does_not_refer_to_a_Promise_compatible_constructor_value :: Message{1055, .Error, "Type '{0}' is not a valid async function return type in ES5 because it does not refer to a Promise-compatible constructor value."}
-Accessors_are_only_available_when_targeting_ECMAScript_5_and_higher :: Message{1056, .Error, "Accessors are only available when targeting ECMAScript 5 and higher."}
-The_return_type_of_an_async_function_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{1058, .Error, "The return type of an async function must either be a valid promise or must not contain a callable 'then' member."}
-A_promise_must_have_a_then_method :: Message{1059, .Error, "A promise must have a 'then' method."}
-The_first_parameter_of_the_then_method_of_a_promise_must_be_a_callback :: Message{1060, .Error, "The first parameter of the 'then' method of a promise must be a callback."}
-Enum_member_must_have_initializer :: Message{1061, .Error, "Enum member must have initializer."}
-Type_is_referenced_directly_or_indirectly_in_the_fulfillment_callback_of_its_own_then_method :: Message{1062, .Error, "Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method."}
-An_export_assignment_cannot_be_used_in_a_namespace :: Message{1063, .Error, "An export assignment cannot be used in a namespace."}
-The_return_type_of_an_async_function_or_method_must_be_the_global_Promise_T_type_Did_you_mean_to_write_Promise_0 :: Message{1064, .Error, "The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<{0}>'?"}
-The_return_type_of_an_async_function_or_method_must_be_the_global_Promise_T_type :: Message{1065, .Error, "The return type of an async function or method must be the global Promise<T> type."}
-In_ambient_enum_declarations_member_initializer_must_be_constant_expression :: Message{1066, .Error, "In ambient enum declarations member initializer must be constant expression."}
-Unexpected_token_A_constructor_method_accessor_or_property_was_expected :: Message{1068, .Error, "Unexpected token. A constructor, method, accessor, or property was expected."}
-Unexpected_token_A_type_parameter_name_was_expected_without_curly_braces :: Message{1069, .Error, "Unexpected token. A type parameter name was expected without curly braces."}
-_0_modifier_cannot_appear_on_a_type_member :: Message{1070, .Error, "'{0}' modifier cannot appear on a type member."}
-_0_modifier_cannot_appear_on_an_index_signature :: Message{1071, .Error, "'{0}' modifier cannot appear on an index signature."}
-A_0_modifier_cannot_be_used_with_an_import_declaration :: Message{1079, .Error, "A '{0}' modifier cannot be used with an import declaration."}
-Invalid_reference_directive_syntax :: Message{1084, .Error, "Invalid 'reference' directive syntax."}
-_0_modifier_cannot_appear_on_a_constructor_declaration :: Message{1089, .Error, "'{0}' modifier cannot appear on a constructor declaration."}
-_0_modifier_cannot_appear_on_a_parameter :: Message{1090, .Error, "'{0}' modifier cannot appear on a parameter."}
-Only_a_single_variable_declaration_is_allowed_in_a_for_in_statement :: Message{1091, .Error, "Only a single variable declaration is allowed in a 'for...in' statement."}
-Type_parameters_cannot_appear_on_a_constructor_declaration :: Message{1092, .Error, "Type parameters cannot appear on a constructor declaration."}
-Type_annotation_cannot_appear_on_a_constructor_declaration :: Message{1093, .Error, "Type annotation cannot appear on a constructor declaration."}
-An_accessor_cannot_have_type_parameters :: Message{1094, .Error, "An accessor cannot have type parameters."}
-A_set_accessor_cannot_have_a_return_type_annotation :: Message{1095, .Error, "A 'set' accessor cannot have a return type annotation."}
-An_index_signature_must_have_exactly_one_parameter :: Message{1096, .Error, "An index signature must have exactly one parameter."}
-_0_list_cannot_be_empty :: Message{1097, .Error, "'{0}' list cannot be empty."}
-Type_parameter_list_cannot_be_empty :: Message{1098, .Error, "Type parameter list cannot be empty."}
-Type_argument_list_cannot_be_empty :: Message{1099, .Error, "Type argument list cannot be empty."}
-Invalid_use_of_0_in_strict_mode :: Message{1100, .Error, "Invalid use of '{0}' in strict mode."}
-with_statements_are_not_allowed_in_strict_mode :: Message{1101, .Error, "'with' statements are not allowed in strict mode."}
-delete_cannot_be_called_on_an_identifier_in_strict_mode :: Message{1102, .Error, "'delete' cannot be called on an identifier in strict mode."}
-for_await_loops_are_only_allowed_within_async_functions_and_at_the_top_levels_of_modules :: Message{1103, .Error, "'for await' loops are only allowed within async functions and at the top levels of modules."}
-A_continue_statement_can_only_be_used_within_an_enclosing_iteration_statement :: Message{1104, .Error, "A 'continue' statement can only be used within an enclosing iteration statement."}
-A_break_statement_can_only_be_used_within_an_enclosing_iteration_or_switch_statement :: Message{1105, .Error, "A 'break' statement can only be used within an enclosing iteration or switch statement."}
-The_left_hand_side_of_a_for_of_statement_may_not_be_async :: Message{1106, .Error, "The left-hand side of a 'for...of' statement may not be 'async'."}
-Jump_target_cannot_cross_function_boundary :: Message{1107, .Error, "Jump target cannot cross function boundary."}
-A_return_statement_can_only_be_used_within_a_function_body :: Message{1108, .Error, "A 'return' statement can only be used within a function body."}
-Expression_expected :: Message{1109, .Error, "Expression expected."}
-Type_expected :: Message{1110, .Error, "Type expected."}
-Private_field_0_must_be_declared_in_an_enclosing_class :: Message{1111, .Error, "Private field '{0}' must be declared in an enclosing class."}
-A_default_clause_cannot_appear_more_than_once_in_a_switch_statement :: Message{1113, .Error, "A 'default' clause cannot appear more than once in a 'switch' statement."}
-Duplicate_label_0 :: Message{1114, .Error, "Duplicate label '{0}'."}
-A_continue_statement_can_only_jump_to_a_label_of_an_enclosing_iteration_statement :: Message{1115, .Error, "A 'continue' statement can only jump to a label of an enclosing iteration statement."}
-A_break_statement_can_only_jump_to_a_label_of_an_enclosing_statement :: Message{1116, .Error, "A 'break' statement can only jump to a label of an enclosing statement."}
-An_object_literal_cannot_have_multiple_properties_with_the_same_name :: Message{1117, .Error, "An object literal cannot have multiple properties with the same name."}
-An_object_literal_cannot_have_multiple_get_Slashset_accessors_with_the_same_name :: Message{1118, .Error, "An object literal cannot have multiple get/set accessors with the same name."}
-An_object_literal_cannot_have_property_and_accessor_with_the_same_name :: Message{1119, .Error, "An object literal cannot have property and accessor with the same name."}
-An_export_assignment_cannot_have_modifiers :: Message{1120, .Error, "An export assignment cannot have modifiers."}
-Octal_literals_are_not_allowed_Use_the_syntax_0 :: Message{1121, .Error, "Octal literals are not allowed. Use the syntax '{0}'."}
-Variable_declaration_list_cannot_be_empty :: Message{1123, .Error, "Variable declaration list cannot be empty."}
-Digit_expected :: Message{1124, .Error, "Digit expected."}
-Hexadecimal_digit_expected :: Message{1125, .Error, "Hexadecimal digit expected."}
-Unexpected_end_of_text :: Message{1126, .Error, "Unexpected end of text."}
-Invalid_character :: Message{1127, .Error, "Invalid character."}
-Declaration_or_statement_expected :: Message{1128, .Error, "Declaration or statement expected."}
-Statement_expected :: Message{1129, .Error, "Statement expected."}
-case_or_default_expected :: Message{1130, .Error, "'case' or 'default' expected."}
-Property_or_signature_expected :: Message{1131, .Error, "Property or signature expected."}
-Enum_member_expected :: Message{1132, .Error, "Enum member expected."}
-Variable_declaration_expected :: Message{1134, .Error, "Variable declaration expected."}
-Argument_expression_expected :: Message{1135, .Error, "Argument expression expected."}
-Property_assignment_expected :: Message{1136, .Error, "Property assignment expected."}
-Expression_or_comma_expected :: Message{1137, .Error, "Expression or comma expected."}
-Parameter_declaration_expected :: Message{1138, .Error, "Parameter declaration expected."}
-Type_parameter_declaration_expected :: Message{1139, .Error, "Type parameter declaration expected."}
-Type_argument_expected :: Message{1140, .Error, "Type argument expected."}
-String_literal_expected :: Message{1141, .Error, "String literal expected."}
-Line_break_not_permitted_here :: Message{1142, .Error, "Line break not permitted here."}
-or_expected :: Message{1144, .Error, "'{' or ';' expected."}
-or_JSX_element_expected :: Message{1145, .Error, "'{' or JSX element expected."}
-Declaration_expected :: Message{1146, .Error, "Declaration expected."}
-Import_declarations_in_a_namespace_cannot_reference_a_module :: Message{1147, .Error, "Import declarations in a namespace cannot reference a module."}
-Cannot_use_imports_exports_or_module_augmentations_when_module_is_none :: Message{1148, .Error, "Cannot use imports, exports, or module augmentations when '--module' is 'none'."}
-File_name_0_differs_from_already_included_file_name_1_only_in_casing :: Message{1149, .Error, "File name '{0}' differs from already included file name '{1}' only in casing."}
-_0_declarations_must_be_initialized :: Message{1155, .Error, "'{0}' declarations must be initialized."}
-_0_declarations_can_only_be_declared_inside_a_block :: Message{1156, .Error, "'{0}' declarations can only be declared inside a block."}
-Unterminated_template_literal :: Message{1160, .Error, "Unterminated template literal."}
-Unterminated_regular_expression_literal :: Message{1161, .Error, "Unterminated regular expression literal."}
-An_object_member_cannot_be_declared_optional :: Message{1162, .Error, "An object member cannot be declared optional."}
-A_yield_expression_is_only_allowed_in_a_generator_body :: Message{1163, .Error, "A 'yield' expression is only allowed in a generator body."}
-Computed_property_names_are_not_allowed_in_enums :: Message{1164, .Error, "Computed property names are not allowed in enums."}
-A_computed_property_name_in_an_ambient_context_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{1165, .Error, "A computed property name in an ambient context must refer to an expression whose type is a literal type or a 'unique symbol' type."}
-A_computed_property_name_in_a_class_property_declaration_must_have_a_simple_literal_type_or_a_unique_symbol_type :: Message{1166, .Error, "A computed property name in a class property declaration must have a simple literal type or a 'unique symbol' type."}
-A_computed_property_name_in_a_method_overload_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{1168, .Error, "A computed property name in a method overload must refer to an expression whose type is a literal type or a 'unique symbol' type."}
-A_computed_property_name_in_an_interface_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{1169, .Error, "A computed property name in an interface must refer to an expression whose type is a literal type or a 'unique symbol' type."}
-A_computed_property_name_in_a_type_literal_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{1170, .Error, "A computed property name in a type literal must refer to an expression whose type is a literal type or a 'unique symbol' type."}
-A_comma_expression_is_not_allowed_in_a_computed_property_name :: Message{1171, .Error, "A comma expression is not allowed in a computed property name."}
-extends_clause_already_seen :: Message{1172, .Error, "'extends' clause already seen."}
-extends_clause_must_precede_implements_clause :: Message{1173, .Error, "'extends' clause must precede 'implements' clause."}
-Classes_can_only_extend_a_single_class :: Message{1174, .Error, "Classes can only extend a single class."}
-implements_clause_already_seen :: Message{1175, .Error, "'implements' clause already seen."}
-Interface_declaration_cannot_have_implements_clause :: Message{1176, .Error, "Interface declaration cannot have 'implements' clause."}
-Binary_digit_expected :: Message{1177, .Error, "Binary digit expected."}
-Octal_digit_expected :: Message{1178, .Error, "Octal digit expected."}
-Unexpected_token_expected :: Message{1179, .Error, "Unexpected token. '{' expected."}
-Property_destructuring_pattern_expected :: Message{1180, .Error, "Property destructuring pattern expected."}
-Array_element_destructuring_pattern_expected :: Message{1181, .Error, "Array element destructuring pattern expected."}
-A_destructuring_declaration_must_have_an_initializer :: Message{1182, .Error, "A destructuring declaration must have an initializer."}
-An_implementation_cannot_be_declared_in_ambient_contexts :: Message{1183, .Error, "An implementation cannot be declared in ambient contexts."}
-Modifiers_cannot_appear_here :: Message{1184, .Error, "Modifiers cannot appear here."}
-Merge_conflict_marker_encountered :: Message{1185, .Error, "Merge conflict marker encountered."}
-A_rest_element_cannot_have_an_initializer :: Message{1186, .Error, "A rest element cannot have an initializer."}
-A_parameter_property_may_not_be_declared_using_a_binding_pattern :: Message{1187, .Error, "A parameter property may not be declared using a binding pattern."}
-Only_a_single_variable_declaration_is_allowed_in_a_for_of_statement :: Message{1188, .Error, "Only a single variable declaration is allowed in a 'for...of' statement."}
-The_variable_declaration_of_a_for_in_statement_cannot_have_an_initializer :: Message{1189, .Error, "The variable declaration of a 'for...in' statement cannot have an initializer."}
-The_variable_declaration_of_a_for_of_statement_cannot_have_an_initializer :: Message{1190, .Error, "The variable declaration of a 'for...of' statement cannot have an initializer."}
-An_import_declaration_cannot_have_modifiers :: Message{1191, .Error, "An import declaration cannot have modifiers."}
-Module_0_has_no_default_export :: Message{1192, .Error, "Module '{0}' has no default export."}
-An_export_declaration_cannot_have_modifiers :: Message{1193, .Error, "An export declaration cannot have modifiers."}
-Export_declarations_are_not_permitted_in_a_namespace :: Message{1194, .Error, "Export declarations are not permitted in a namespace."}
-export_Asterisk_does_not_re_export_a_default :: Message{1195, .Error, "'export *' does not re-export a default."}
-Catch_clause_variable_type_annotation_must_be_any_or_unknown_if_specified :: Message{1196, .Error, "Catch clause variable type annotation must be 'any' or 'unknown' if specified."}
-Catch_clause_variable_cannot_have_an_initializer :: Message{1197, .Error, "Catch clause variable cannot have an initializer."}
-An_extended_Unicode_escape_value_must_be_between_0x0_and_0x10FFFF_inclusive :: Message{1198, .Error, "An extended Unicode escape value must be between 0x0 and 0x10FFFF inclusive."}
-Unterminated_Unicode_escape_sequence :: Message{1199, .Error, "Unterminated Unicode escape sequence."}
-Line_terminator_not_permitted_before_arrow :: Message{1200, .Error, "Line terminator not permitted before arrow."}
-Import_assignment_cannot_be_used_when_targeting_ECMAScript_modules_Consider_using_import_Asterisk_as_ns_from_mod_import_a_from_mod_import_d_from_mod_or_another_module_format_instead :: Message{1202, .Error, "Import assignment cannot be used when targeting ECMAScript modules. Consider using 'import * as ns from \"mod\"', 'import {a} from \"mod\"', 'import d from \"mod\"', or another module format instead."}
-Export_assignment_cannot_be_used_when_targeting_ECMAScript_modules_Consider_using_export_default_or_another_module_format_instead :: Message{1203, .Error, "Export assignment cannot be used when targeting ECMAScript modules. Consider using 'export default' or another module format instead."}
-Re_exporting_a_type_when_0_is_enabled_requires_using_export_type :: Message{1205, .Error, "Re-exporting a type when '{0}' is enabled requires using 'export type'."}
-Decorators_are_not_valid_here :: Message{1206, .Error, "Decorators are not valid here."}
-Decorators_cannot_be_applied_to_multiple_get_Slashset_accessors_of_the_same_name :: Message{1207, .Error, "Decorators cannot be applied to multiple get/set accessors of the same name."}
-Invalid_optional_chain_from_new_expression_Did_you_mean_to_call_0 :: Message{1209, .Error, "Invalid optional chain from new expression. Did you mean to call '{0}()'?"}
-Code_contained_in_a_class_is_evaluated_in_JavaScript_s_strict_mode_which_does_not_allow_this_use_of_0_For_more_information_see_https_Colon_Slash_Slashdeveloper_mozilla_org_Slashen_US_Slashdocs_SlashWeb_SlashJavaScript_SlashReference_SlashStrict_mode :: Message{1210, .Error, "Code contained in a class is evaluated in JavaScript's strict mode which does not allow this use of '{0}'. For more information, see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode."}
-A_class_declaration_without_the_default_modifier_must_have_a_name :: Message{1211, .Error, "A class declaration without the 'default' modifier must have a name."}
-Identifier_expected_0_is_a_reserved_word_in_strict_mode :: Message{1212, .Error, "Identifier expected. '{0}' is a reserved word in strict mode."}
-Identifier_expected_0_is_a_reserved_word_in_strict_mode_Class_definitions_are_automatically_in_strict_mode :: Message{1213, .Error, "Identifier expected. '{0}' is a reserved word in strict mode. Class definitions are automatically in strict mode."}
-Identifier_expected_0_is_a_reserved_word_in_strict_mode_Modules_are_automatically_in_strict_mode :: Message{1214, .Error, "Identifier expected. '{0}' is a reserved word in strict mode. Modules are automatically in strict mode."}
-Invalid_use_of_0_Modules_are_automatically_in_strict_mode :: Message{1215, .Error, "Invalid use of '{0}'. Modules are automatically in strict mode."}
-Identifier_expected_esModule_is_reserved_as_an_exported_marker_when_transforming_ECMAScript_modules :: Message{1216, .Error, "Identifier expected. '__esModule' is reserved as an exported marker when transforming ECMAScript modules."}
-Export_assignment_is_not_supported_when_module_flag_is_system :: Message{1218, .Error, "Export assignment is not supported when '--module' flag is 'system'."}
-Generators_are_not_allowed_in_an_ambient_context :: Message{1221, .Error, "Generators are not allowed in an ambient context."}
-An_overload_signature_cannot_be_declared_as_a_generator :: Message{1222, .Error, "An overload signature cannot be declared as a generator."}
-_0_tag_already_specified :: Message{1223, .Error, "'{0}' tag already specified."}
-Signature_0_must_be_a_type_predicate :: Message{1224, .Error, "Signature '{0}' must be a type predicate."}
-Cannot_find_parameter_0 :: Message{1225, .Error, "Cannot find parameter '{0}'."}
-Type_predicate_0_is_not_assignable_to_1 :: Message{1226, .Error, "Type predicate '{0}' is not assignable to '{1}'."}
-Parameter_0_is_not_in_the_same_position_as_parameter_1 :: Message{1227, .Error, "Parameter '{0}' is not in the same position as parameter '{1}'."}
-A_type_predicate_is_only_allowed_in_return_type_position_for_functions_and_methods :: Message{1228, .Error, "A type predicate is only allowed in return type position for functions and methods."}
-A_type_predicate_cannot_reference_a_rest_parameter :: Message{1229, .Error, "A type predicate cannot reference a rest parameter."}
-A_type_predicate_cannot_reference_element_0_in_a_binding_pattern :: Message{1230, .Error, "A type predicate cannot reference element '{0}' in a binding pattern."}
-An_export_assignment_must_be_at_the_top_level_of_a_file_or_module_declaration :: Message{1231, .Error, "An export assignment must be at the top level of a file or module declaration."}
-An_import_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module :: Message{1232, .Error, "An import declaration can only be used at the top level of a namespace or module."}
-An_export_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module :: Message{1233, .Error, "An export declaration can only be used at the top level of a namespace or module."}
-An_ambient_module_declaration_is_only_allowed_at_the_top_level_in_a_file :: Message{1234, .Error, "An ambient module declaration is only allowed at the top level in a file."}
-A_namespace_declaration_is_only_allowed_at_the_top_level_of_a_namespace_or_module :: Message{1235, .Error, "A namespace declaration is only allowed at the top level of a namespace or module."}
-The_return_type_of_a_property_decorator_function_must_be_either_void_or_any :: Message{1236, .Error, "The return type of a property decorator function must be either 'void' or 'any'."}
-The_return_type_of_a_parameter_decorator_function_must_be_either_void_or_any :: Message{1237, .Error, "The return type of a parameter decorator function must be either 'void' or 'any'."}
-Unable_to_resolve_signature_of_class_decorator_when_called_as_an_expression :: Message{1238, .Error, "Unable to resolve signature of class decorator when called as an expression."}
-Unable_to_resolve_signature_of_parameter_decorator_when_called_as_an_expression :: Message{1239, .Error, "Unable to resolve signature of parameter decorator when called as an expression."}
-Unable_to_resolve_signature_of_property_decorator_when_called_as_an_expression :: Message{1240, .Error, "Unable to resolve signature of property decorator when called as an expression."}
-Unable_to_resolve_signature_of_method_decorator_when_called_as_an_expression :: Message{1241, .Error, "Unable to resolve signature of method decorator when called as an expression."}
-abstract_modifier_can_only_appear_on_a_class_method_or_property_declaration :: Message{1242, .Error, "'abstract' modifier can only appear on a class, method, or property declaration."}
-_0_modifier_cannot_be_used_with_1_modifier :: Message{1243, .Error, "'{0}' modifier cannot be used with '{1}' modifier."}
-Abstract_methods_can_only_appear_within_an_abstract_class :: Message{1244, .Error, "Abstract methods can only appear within an abstract class."}
-Method_0_cannot_have_an_implementation_because_it_is_marked_abstract :: Message{1245, .Error, "Method '{0}' cannot have an implementation because it is marked abstract."}
-An_interface_property_cannot_have_an_initializer :: Message{1246, .Error, "An interface property cannot have an initializer."}
-A_type_literal_property_cannot_have_an_initializer :: Message{1247, .Error, "A type literal property cannot have an initializer."}
-A_class_member_cannot_have_the_0_keyword :: Message{1248, .Error, "A class member cannot have the '{0}' keyword."}
-A_decorator_can_only_decorate_a_method_implementation_not_an_overload :: Message{1249, .Error, "A decorator can only decorate a method implementation, not an overload."}
-Function_declarations_are_not_allowed_inside_blocks_in_strict_mode_when_targeting_ES5 :: Message{1250, .Error, "Function declarations are not allowed inside blocks in strict mode when targeting 'ES5'."}
-Function_declarations_are_not_allowed_inside_blocks_in_strict_mode_when_targeting_ES5_Class_definitions_are_automatically_in_strict_mode :: Message{1251, .Error, "Function declarations are not allowed inside blocks in strict mode when targeting 'ES5'. Class definitions are automatically in strict mode."}
-Function_declarations_are_not_allowed_inside_blocks_in_strict_mode_when_targeting_ES5_Modules_are_automatically_in_strict_mode :: Message{1252, .Error, "Function declarations are not allowed inside blocks in strict mode when targeting 'ES5'. Modules are automatically in strict mode."}
-Abstract_properties_can_only_appear_within_an_abstract_class :: Message{1253, .Error, "Abstract properties can only appear within an abstract class."}
-A_const_initializer_in_an_ambient_context_must_be_a_string_or_numeric_literal_or_literal_enum_reference :: Message{1254, .Error, "A 'const' initializer in an ambient context must be a string or numeric literal or literal enum reference."}
-A_definite_assignment_assertion_is_not_permitted_in_this_context :: Message{1255, .Error, "A definite assignment assertion '!' is not permitted in this context."}
-A_required_element_cannot_follow_an_optional_element :: Message{1257, .Error, "A required element cannot follow an optional element."}
-A_default_export_must_be_at_the_top_level_of_a_file_or_module_declaration :: Message{1258, .Error, "A default export must be at the top level of a file or module declaration."}
-Module_0_can_only_be_default_imported_using_the_1_flag :: Message{1259, .Error, "Module '{0}' can only be default-imported using the '{1}' flag"}
-Keywords_cannot_contain_escape_characters :: Message{1260, .Error, "Keywords cannot contain escape characters."}
-Already_included_file_name_0_differs_from_file_name_1_only_in_casing :: Message{1261, .Error, "Already included file name '{0}' differs from file name '{1}' only in casing."}
-Identifier_expected_0_is_a_reserved_word_at_the_top_level_of_a_module :: Message{1262, .Error, "Identifier expected. '{0}' is a reserved word at the top-level of a module."}
-Declarations_with_initializers_cannot_also_have_definite_assignment_assertions :: Message{1263, .Error, "Declarations with initializers cannot also have definite assignment assertions."}
-Declarations_with_definite_assignment_assertions_must_also_have_type_annotations :: Message{1264, .Error, "Declarations with definite assignment assertions must also have type annotations."}
-A_rest_element_cannot_follow_another_rest_element :: Message{1265, .Error, "A rest element cannot follow another rest element."}
-An_optional_element_cannot_follow_a_rest_element :: Message{1266, .Error, "An optional element cannot follow a rest element."}
-Property_0_cannot_have_an_initializer_because_it_is_marked_abstract :: Message{1267, .Error, "Property '{0}' cannot have an initializer because it is marked abstract."}
-An_index_signature_parameter_type_must_be_string_number_symbol_or_a_template_literal_type :: Message{1268, .Error, "An index signature parameter type must be 'string', 'number', 'symbol', or a template literal type."}
-Cannot_use_export_import_on_a_type_or_type_only_namespace_when_0_is_enabled :: Message{1269, .Error, "Cannot use 'export import' on a type or type-only namespace when '{0}' is enabled."}
-Decorator_function_return_type_0_is_not_assignable_to_type_1 :: Message{1270, .Error, "Decorator function return type '{0}' is not assignable to type '{1}'."}
-Decorator_function_return_type_is_0_but_is_expected_to_be_void_or_any :: Message{1271, .Error, "Decorator function return type is '{0}' but is expected to be 'void' or 'any'."}
-A_type_referenced_in_a_decorated_signature_must_be_imported_with_import_type_or_a_namespace_import_when_isolatedModules_and_emitDecoratorMetadata_are_enabled :: Message{1272, .Error, "A type referenced in a decorated signature must be imported with 'import type' or a namespace import when 'isolatedModules' and 'emitDecoratorMetadata' are enabled."}
-_0_modifier_cannot_appear_on_a_type_parameter :: Message{1273, .Error, "'{0}' modifier cannot appear on a type parameter"}
-_0_modifier_can_only_appear_on_a_type_parameter_of_a_class_interface_or_type_alias :: Message{1274, .Error, "'{0}' modifier can only appear on a type parameter of a class, interface or type alias"}
-accessor_modifier_can_only_appear_on_a_property_declaration :: Message{1275, .Error, "'accessor' modifier can only appear on a property declaration."}
-An_accessor_property_cannot_be_declared_optional :: Message{1276, .Error, "An 'accessor' property cannot be declared optional."}
-_0_modifier_can_only_appear_on_a_type_parameter_of_a_function_method_or_class :: Message{1277, .Error, "'{0}' modifier can only appear on a type parameter of a function, method or class"}
-The_runtime_will_invoke_the_decorator_with_1_arguments_but_the_decorator_expects_0 :: Message{1278, .Error, "The runtime will invoke the decorator with {1} arguments, but the decorator expects {0}."}
-The_runtime_will_invoke_the_decorator_with_1_arguments_but_the_decorator_expects_at_least_0 :: Message{1279, .Error, "The runtime will invoke the decorator with {1} arguments, but the decorator expects at least {0}."}
-Namespaces_are_not_allowed_in_global_script_files_when_0_is_enabled_If_this_file_is_not_intended_to_be_a_global_script_set_moduleDetection_to_force_or_add_an_empty_export_statement :: Message{1280, .Error, "Namespaces are not allowed in global script files when '{0}' is enabled. If this file is not intended to be a global script, set 'moduleDetection' to 'force' or add an empty 'export {}' statement."}
-Cannot_access_0_from_another_file_without_qualification_when_1_is_enabled_Use_2_instead :: Message{1281, .Error, "Cannot access '{0}' from another file without qualification when '{1}' is enabled. Use '{2}' instead."}
-An_export_declaration_must_reference_a_value_when_verbatimModuleSyntax_is_enabled_but_0_only_refers_to_a_type :: Message{1282, .Error, "An 'export =' declaration must reference a value when 'verbatimModuleSyntax' is enabled, but '{0}' only refers to a type."}
-An_export_declaration_must_reference_a_real_value_when_verbatimModuleSyntax_is_enabled_but_0_resolves_to_a_type_only_declaration :: Message{1283, .Error, "An 'export =' declaration must reference a real value when 'verbatimModuleSyntax' is enabled, but '{0}' resolves to a type-only declaration."}
-An_export_default_must_reference_a_value_when_verbatimModuleSyntax_is_enabled_but_0_only_refers_to_a_type :: Message{1284, .Error, "An 'export default' must reference a value when 'verbatimModuleSyntax' is enabled, but '{0}' only refers to a type."}
-An_export_default_must_reference_a_real_value_when_verbatimModuleSyntax_is_enabled_but_0_resolves_to_a_type_only_declaration :: Message{1285, .Error, "An 'export default' must reference a real value when 'verbatimModuleSyntax' is enabled, but '{0}' resolves to a type-only declaration."}
-ECMAScript_imports_and_exports_cannot_be_written_in_a_CommonJS_file_under_verbatimModuleSyntax :: Message{1286, .Error, "ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'."}
-A_top_level_export_modifier_cannot_be_used_on_value_declarations_in_a_CommonJS_module_when_verbatimModuleSyntax_is_enabled :: Message{1287, .Error, "A top-level 'export' modifier cannot be used on value declarations in a CommonJS module when 'verbatimModuleSyntax' is enabled."}
-An_import_alias_cannot_resolve_to_a_type_or_type_only_declaration_when_verbatimModuleSyntax_is_enabled :: Message{1288, .Error, "An import alias cannot resolve to a type or type-only declaration when 'verbatimModuleSyntax' is enabled."}
-_0_resolves_to_a_type_only_declaration_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_import_type_where_0_is_imported :: Message{1289, .Error, "'{0}' resolves to a type-only declaration and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'import type' where '{0}' is imported."}
-_0_resolves_to_a_type_only_declaration_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_export_type_0_as_default :: Message{1290, .Error, "'{0}' resolves to a type-only declaration and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'export type { {0} as default }'."}
-_0_resolves_to_a_type_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_import_type_where_0_is_imported :: Message{1291, .Error, "'{0}' resolves to a type and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'import type' where '{0}' is imported."}
-_0_resolves_to_a_type_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_export_type_0_as_default :: Message{1292, .Error, "'{0}' resolves to a type and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'export type { {0} as default }'."}
-ECMAScript_module_syntax_is_not_allowed_in_a_CommonJS_module_when_module_is_set_to_preserve :: Message{1293, .Error, "ECMAScript module syntax is not allowed in a CommonJS module when 'module' is set to 'preserve'."}
-This_syntax_is_not_allowed_when_erasableSyntaxOnly_is_enabled :: Message{1294, .Error, "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."}
-ECMAScript_imports_and_exports_cannot_be_written_in_a_CommonJS_file_under_verbatimModuleSyntax_Adjust_the_type_field_in_the_nearest_package_json_to_make_this_file_an_ECMAScript_module_or_adjust_your_verbatimModuleSyntax_module_and_moduleResolution_settings_in_TypeScript :: Message{1295, .Error, "ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'. Adjust the 'type' field in the nearest 'package.json' to make this file an ECMAScript module, or adjust your 'verbatimModuleSyntax', 'module', and 'moduleResolution' settings in TypeScript."}
-with_statements_are_not_allowed_in_an_async_function_block :: Message{1300, .Error, "'with' statements are not allowed in an async function block."}
-await_expressions_are_only_allowed_within_async_functions_and_at_the_top_levels_of_modules :: Message{1308, .Error, "'await' expressions are only allowed within async functions and at the top levels of modules."}
-The_current_file_is_a_CommonJS_module_and_cannot_use_await_at_the_top_level :: Message{1309, .Error, "The current file is a CommonJS module and cannot use 'await' at the top level."}
-Did_you_mean_to_use_a_Colon_An_can_only_follow_a_property_name_when_the_containing_object_literal_is_part_of_a_destructuring_pattern :: Message{1312, .Error, "Did you mean to use a ':'? An '=' can only follow a property name when the containing object literal is part of a destructuring pattern."}
-The_body_of_an_if_statement_cannot_be_the_empty_statement :: Message{1313, .Error, "The body of an 'if' statement cannot be the empty statement."}
-Global_module_exports_may_only_appear_in_module_files :: Message{1314, .Error, "Global module exports may only appear in module files."}
-Global_module_exports_may_only_appear_in_declaration_files :: Message{1315, .Error, "Global module exports may only appear in declaration files."}
-Global_module_exports_may_only_appear_at_top_level :: Message{1316, .Error, "Global module exports may only appear at top level."}
-A_parameter_property_cannot_be_declared_using_a_rest_parameter :: Message{1317, .Error, "A parameter property cannot be declared using a rest parameter."}
-An_abstract_accessor_cannot_have_an_implementation :: Message{1318, .Error, "An abstract accessor cannot have an implementation."}
-A_default_export_can_only_be_used_in_an_ECMAScript_style_module :: Message{1319, .Error, "A default export can only be used in an ECMAScript-style module."}
-Type_of_await_operand_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{1320, .Error, "Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member."}
-Type_of_yield_operand_in_an_async_generator_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{1321, .Error, "Type of 'yield' operand in an async generator must either be a valid promise or must not contain a callable 'then' member."}
-Type_of_iterated_elements_of_a_yield_Asterisk_operand_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{1322, .Error, "Type of iterated elements of a 'yield*' operand must either be a valid promise or must not contain a callable 'then' member."}
-Dynamic_imports_are_only_supported_when_the_module_flag_is_set_to_es2020_es2022_esnext_commonjs_amd_system_umd_node16_node18_node20_or_nodenext :: Message{1323, .Error, "Dynamic imports are only supported when the '--module' flag is set to 'es2020', 'es2022', 'esnext', 'commonjs', 'amd', 'system', 'umd', 'node16', 'node18', 'node20', or 'nodenext'."}
-Dynamic_imports_only_support_a_second_argument_when_the_module_option_is_set_to_esnext_node16_node18_node20_nodenext_or_preserve :: Message{1324, .Error, "Dynamic imports only support a second argument when the '--module' option is set to 'esnext', 'node16', 'node18', 'node20', 'nodenext', or 'preserve'."}
-Argument_of_dynamic_import_cannot_be_spread_element :: Message{1325, .Error, "Argument of dynamic import cannot be spread element."}
-This_use_of_import_is_invalid_import_calls_can_be_written_but_they_must_have_parentheses_and_cannot_have_type_arguments :: Message{1326, .Error, "This use of 'import' is invalid. 'import()' calls can be written, but they must have parentheses and cannot have type arguments."}
-String_literal_with_double_quotes_expected :: Message{1327, .Error, "String literal with double quotes expected."}
-Property_value_can_only_be_string_literal_numeric_literal_true_false_null_object_literal_or_array_literal :: Message{1328, .Error, "Property value can only be string literal, numeric literal, 'true', 'false', 'null', object literal or array literal."}
-_0_accepts_too_few_arguments_to_be_used_as_a_decorator_here_Did_you_mean_to_call_it_first_and_write_0 :: Message{1329, .Error, "'{0}' accepts too few arguments to be used as a decorator here. Did you mean to call it first and write '@{0}()'?"}
-A_property_of_an_interface_or_type_literal_whose_type_is_a_unique_symbol_type_must_be_readonly :: Message{1330, .Error, "A property of an interface or type literal whose type is a 'unique symbol' type must be 'readonly'."}
-A_property_of_a_class_whose_type_is_a_unique_symbol_type_must_be_both_static_and_readonly :: Message{1331, .Error, "A property of a class whose type is a 'unique symbol' type must be both 'static' and 'readonly'."}
-A_variable_whose_type_is_a_unique_symbol_type_must_be_const :: Message{1332, .Error, "A variable whose type is a 'unique symbol' type must be 'const'."}
-unique_symbol_types_may_not_be_used_on_a_variable_declaration_with_a_binding_name :: Message{1333, .Error, "'unique symbol' types may not be used on a variable declaration with a binding name."}
-unique_symbol_types_are_only_allowed_on_variables_in_a_variable_statement :: Message{1334, .Error, "'unique symbol' types are only allowed on variables in a variable statement."}
-unique_symbol_types_are_not_allowed_here :: Message{1335, .Error, "'unique symbol' types are not allowed here."}
-An_index_signature_parameter_type_cannot_be_a_literal_type_or_generic_type_Consider_using_a_mapped_object_type_instead :: Message{1337, .Error, "An index signature parameter type cannot be a literal type or generic type. Consider using a mapped object type instead."}
-infer_declarations_are_only_permitted_in_the_extends_clause_of_a_conditional_type :: Message{1338, .Error, "'infer' declarations are only permitted in the 'extends' clause of a conditional type."}
-Module_0_does_not_refer_to_a_value_but_is_used_as_a_value_here :: Message{1339, .Error, "Module '{0}' does not refer to a value, but is used as a value here."}
-Module_0_does_not_refer_to_a_type_but_is_used_as_a_type_here_Did_you_mean_typeof_import_0 :: Message{1340, .Error, "Module '{0}' does not refer to a type, but is used as a type here. Did you mean 'typeof import('{0}')'?"}
-Class_constructor_may_not_be_an_accessor :: Message{1341, .Error, "Class constructor may not be an accessor."}
-The_import_meta_meta_property_is_only_allowed_when_the_module_option_is_es2020_es2022_esnext_system_node16_node18_node20_or_nodenext :: Message{1343, .Error, "The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'."}
-A_label_is_not_allowed_here :: Message{1344, .Error, "'A label is not allowed here."}
-An_expression_of_type_void_cannot_be_tested_for_truthiness :: Message{1345, .Error, "An expression of type 'void' cannot be tested for truthiness."}
-This_parameter_is_not_allowed_with_use_strict_directive :: Message{1346, .Error, "This parameter is not allowed with 'use strict' directive."}
-use_strict_directive_cannot_be_used_with_non_simple_parameter_list :: Message{1347, .Error, "'use strict' directive cannot be used with non-simple parameter list."}
-Non_simple_parameter_declared_here :: Message{1348, .Error, "Non-simple parameter declared here."}
-use_strict_directive_used_here :: Message{1349, .Error, "'use strict' directive used here."}
-Print_the_final_configuration_instead_of_building :: Message{1350, .Message, "Print the final configuration instead of building."}
-An_identifier_or_keyword_cannot_immediately_follow_a_numeric_literal :: Message{1351, .Error, "An identifier or keyword cannot immediately follow a numeric literal."}
-A_bigint_literal_cannot_use_exponential_notation :: Message{1352, .Error, "A bigint literal cannot use exponential notation."}
-A_bigint_literal_must_be_an_integer :: Message{1353, .Error, "A bigint literal must be an integer."}
-readonly_type_modifier_is_only_permitted_on_array_and_tuple_literal_types :: Message{1354, .Error, "'readonly' type modifier is only permitted on array and tuple literal types."}
-A_const_assertions_can_only_be_applied_to_references_to_enum_members_or_string_number_boolean_array_or_object_literals :: Message{1355, .Error, "A 'const' assertions can only be applied to references to enum members, or string, number, boolean, array, or object literals."}
-Did_you_mean_to_mark_this_function_as_async :: Message{1356, .Error, "Did you mean to mark this function as 'async'?"}
-An_enum_member_name_must_be_followed_by_a_or :: Message{1357, .Error, "An enum member name must be followed by a ',', '=', or '}'."}
-Tagged_template_expressions_are_not_permitted_in_an_optional_chain :: Message{1358, .Error, "Tagged template expressions are not permitted in an optional chain."}
-Identifier_expected_0_is_a_reserved_word_that_cannot_be_used_here :: Message{1359, .Error, "Identifier expected. '{0}' is a reserved word that cannot be used here."}
-Type_0_does_not_satisfy_the_expected_type_1 :: Message{1360, .Error, "Type '{0}' does not satisfy the expected type '{1}'."}
-_0_cannot_be_used_as_a_value_because_it_was_imported_using_import_type :: Message{1361, .Error, "'{0}' cannot be used as a value because it was imported using 'import type'."}
-_0_cannot_be_used_as_a_value_because_it_was_exported_using_export_type :: Message{1362, .Error, "'{0}' cannot be used as a value because it was exported using 'export type'."}
-A_type_only_import_can_specify_a_default_import_or_named_bindings_but_not_both :: Message{1363, .Error, "A type-only import can specify a default import or named bindings, but not both."}
-Convert_to_type_only_export :: Message{1364, .Message, "Convert to type-only export"}
-Convert_all_re_exported_types_to_type_only_exports :: Message{1365, .Message, "Convert all re-exported types to type-only exports"}
-Split_into_two_separate_import_declarations :: Message{1366, .Message, "Split into two separate import declarations"}
-Split_all_invalid_type_only_imports :: Message{1367, .Message, "Split all invalid type-only imports"}
-Class_constructor_may_not_be_a_generator :: Message{1368, .Error, "Class constructor may not be a generator."}
-Did_you_mean_0 :: Message{1369, .Message, "Did you mean '{0}'?"}
-await_expressions_are_only_allowed_at_the_top_level_of_a_file_when_that_file_is_a_module_but_this_file_has_no_imports_or_exports_Consider_adding_an_empty_export_to_make_this_file_a_module :: Message{1375, .Error, "'await' expressions are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module."}
-_0_was_imported_here :: Message{1376, .Message, "'{0}' was imported here."}
-_0_was_exported_here :: Message{1377, .Message, "'{0}' was exported here."}
-Top_level_await_expressions_are_only_allowed_when_the_module_option_is_set_to_es2022_esnext_system_node16_node18_node20_nodenext_or_preserve_and_the_target_option_is_set_to_es2017_or_higher :: Message{1378, .Error, "Top-level 'await' expressions are only allowed when the 'module' option is set to 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', 'nodenext', or 'preserve', and the 'target' option is set to 'es2017' or higher."}
-An_import_alias_cannot_reference_a_declaration_that_was_exported_using_export_type :: Message{1379, .Error, "An import alias cannot reference a declaration that was exported using 'export type'."}
-An_import_alias_cannot_reference_a_declaration_that_was_imported_using_import_type :: Message{1380, .Error, "An import alias cannot reference a declaration that was imported using 'import type'."}
-Unexpected_token_Did_you_mean_or_rbrace :: Message{1381, .Error, "Unexpected token. Did you mean `{'}'}` or `&rbrace;`?"}
-Unexpected_token_Did_you_mean_or_gt :: Message{1382, .Error, "Unexpected token. Did you mean `{'>'}` or `&gt;`?"}
-Function_type_notation_must_be_parenthesized_when_used_in_a_union_type :: Message{1385, .Error, "Function type notation must be parenthesized when used in a union type."}
-Constructor_type_notation_must_be_parenthesized_when_used_in_a_union_type :: Message{1386, .Error, "Constructor type notation must be parenthesized when used in a union type."}
-Function_type_notation_must_be_parenthesized_when_used_in_an_intersection_type :: Message{1387, .Error, "Function type notation must be parenthesized when used in an intersection type."}
-Constructor_type_notation_must_be_parenthesized_when_used_in_an_intersection_type :: Message{1388, .Error, "Constructor type notation must be parenthesized when used in an intersection type."}
-_0_is_not_allowed_as_a_variable_declaration_name :: Message{1389, .Error, "'{0}' is not allowed as a variable declaration name."}
-_0_is_not_allowed_as_a_parameter_name :: Message{1390, .Error, "'{0}' is not allowed as a parameter name."}
-An_import_alias_cannot_use_import_type :: Message{1392, .Error, "An import alias cannot use 'import type'"}
-Imported_via_0_from_file_1 :: Message{1393, .Message, "Imported via {0} from file '{1}'"}
-Imported_via_0_from_file_1_with_packageId_2 :: Message{1394, .Message, "Imported via {0} from file '{1}' with packageId '{2}'"}
-Imported_via_0_from_file_1_to_import_importHelpers_as_specified_in_compilerOptions :: Message{1395, .Message, "Imported via {0} from file '{1}' to import 'importHelpers' as specified in compilerOptions"}
-Imported_via_0_from_file_1_with_packageId_2_to_import_importHelpers_as_specified_in_compilerOptions :: Message{1396, .Message, "Imported via {0} from file '{1}' with packageId '{2}' to import 'importHelpers' as specified in compilerOptions"}
-Imported_via_0_from_file_1_to_import_jsx_and_jsxs_factory_functions :: Message{1397, .Message, "Imported via {0} from file '{1}' to import 'jsx' and 'jsxs' factory functions"}
-Imported_via_0_from_file_1_with_packageId_2_to_import_jsx_and_jsxs_factory_functions :: Message{1398, .Message, "Imported via {0} from file '{1}' with packageId '{2}' to import 'jsx' and 'jsxs' factory functions"}
-File_is_included_via_import_here :: Message{1399, .Message, "File is included via import here."}
-Referenced_via_0_from_file_1 :: Message{1400, .Message, "Referenced via '{0}' from file '{1}'"}
-File_is_included_via_reference_here :: Message{1401, .Message, "File is included via reference here."}
-Type_library_referenced_via_0_from_file_1 :: Message{1402, .Message, "Type library referenced via '{0}' from file '{1}'"}
-Type_library_referenced_via_0_from_file_1_with_packageId_2 :: Message{1403, .Message, "Type library referenced via '{0}' from file '{1}' with packageId '{2}'"}
-File_is_included_via_type_library_reference_here :: Message{1404, .Message, "File is included via type library reference here."}
-Library_referenced_via_0_from_file_1 :: Message{1405, .Message, "Library referenced via '{0}' from file '{1}'"}
-File_is_included_via_library_reference_here :: Message{1406, .Message, "File is included via library reference here."}
-Matched_by_include_pattern_0_in_1 :: Message{1407, .Message, "Matched by include pattern '{0}' in '{1}'"}
-File_is_matched_by_include_pattern_specified_here :: Message{1408, .Message, "File is matched by include pattern specified here."}
-Part_of_files_list_in_tsconfig_json :: Message{1409, .Message, "Part of 'files' list in tsconfig.json"}
-File_is_matched_by_files_list_specified_here :: Message{1410, .Message, "File is matched by 'files' list specified here."}
-Output_from_referenced_project_0_included_because_1_specified :: Message{1411, .Message, "Output from referenced project '{0}' included because '{1}' specified"}
-Output_from_referenced_project_0_included_because_module_is_specified_as_none :: Message{1412, .Message, "Output from referenced project '{0}' included because '--module' is specified as 'none'"}
-File_is_output_from_referenced_project_specified_here :: Message{1413, .Message, "File is output from referenced project specified here."}
-Source_from_referenced_project_0_included_because_1_specified :: Message{1414, .Message, "Source from referenced project '{0}' included because '{1}' specified"}
-Source_from_referenced_project_0_included_because_module_is_specified_as_none :: Message{1415, .Message, "Source from referenced project '{0}' included because '--module' is specified as 'none'"}
-File_is_source_from_referenced_project_specified_here :: Message{1416, .Message, "File is source from referenced project specified here."}
-Entry_point_of_type_library_0_specified_in_compilerOptions :: Message{1417, .Message, "Entry point of type library '{0}' specified in compilerOptions"}
-Entry_point_of_type_library_0_specified_in_compilerOptions_with_packageId_1 :: Message{1418, .Message, "Entry point of type library '{0}' specified in compilerOptions with packageId '{1}'"}
-File_is_entry_point_of_type_library_specified_here :: Message{1419, .Message, "File is entry point of type library specified here."}
-Entry_point_for_implicit_type_library_0 :: Message{1420, .Message, "Entry point for implicit type library '{0}'"}
-Entry_point_for_implicit_type_library_0_with_packageId_1 :: Message{1421, .Message, "Entry point for implicit type library '{0}' with packageId '{1}'"}
-Library_0_specified_in_compilerOptions :: Message{1422, .Message, "Library '{0}' specified in compilerOptions"}
-File_is_library_specified_here :: Message{1423, .Message, "File is library specified here."}
-Default_library :: Message{1424, .Message, "Default library"}
-Default_library_for_target_0 :: Message{1425, .Message, "Default library for target '{0}'"}
-File_is_default_library_for_target_specified_here :: Message{1426, .Message, "File is default library for target specified here."}
-Root_file_specified_for_compilation :: Message{1427, .Message, "Root file specified for compilation"}
-File_is_output_of_project_reference_source_0 :: Message{1428, .Message, "File is output of project reference source '{0}'"}
-File_redirects_to_file_0 :: Message{1429, .Message, "File redirects to file '{0}'"}
-The_file_is_in_the_program_because_Colon :: Message{1430, .Message, "The file is in the program because:"}
-for_await_loops_are_only_allowed_at_the_top_level_of_a_file_when_that_file_is_a_module_but_this_file_has_no_imports_or_exports_Consider_adding_an_empty_export_to_make_this_file_a_module :: Message{1431, .Error, "'for await' loops are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module."}
-Top_level_for_await_loops_are_only_allowed_when_the_module_option_is_set_to_es2022_esnext_system_node16_node18_node20_nodenext_or_preserve_and_the_target_option_is_set_to_es2017_or_higher :: Message{1432, .Error, "Top-level 'for await' loops are only allowed when the 'module' option is set to 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', 'nodenext', or 'preserve', and the 'target' option is set to 'es2017' or higher."}
-Neither_decorators_nor_modifiers_may_be_applied_to_this_parameters :: Message{1433, .Error, "Neither decorators nor modifiers may be applied to 'this' parameters."}
-Unexpected_keyword_or_identifier :: Message{1434, .Error, "Unexpected keyword or identifier."}
-Unknown_keyword_or_identifier_Did_you_mean_0 :: Message{1435, .Error, "Unknown keyword or identifier. Did you mean '{0}'?"}
-Decorators_must_precede_the_name_and_all_keywords_of_property_declarations :: Message{1436, .Error, "Decorators must precede the name and all keywords of property declarations."}
-Namespace_must_be_given_a_name :: Message{1437, .Error, "Namespace must be given a name."}
-Interface_must_be_given_a_name :: Message{1438, .Error, "Interface must be given a name."}
-Type_alias_must_be_given_a_name :: Message{1439, .Error, "Type alias must be given a name."}
-Variable_declaration_not_allowed_at_this_location :: Message{1440, .Error, "Variable declaration not allowed at this location."}
-Cannot_start_a_function_call_in_a_type_annotation :: Message{1441, .Error, "Cannot start a function call in a type annotation."}
-Expected_for_property_initializer :: Message{1442, .Error, "Expected '=' for property initializer."}
-Module_declaration_names_may_only_use_or_quoted_strings :: Message{1443, .Error, "Module declaration names may only use ' or \" quoted strings."}
-_0_resolves_to_a_type_only_declaration_and_must_be_re_exported_using_a_type_only_re_export_when_1_is_enabled :: Message{1448, .Error, "'{0}' resolves to a type-only declaration and must be re-exported using a type-only re-export when '{1}' is enabled."}
-Preserve_unused_imported_values_in_the_JavaScript_output_that_would_otherwise_be_removed :: Message{1449, .Message, "Preserve unused imported values in the JavaScript output that would otherwise be removed."}
-Dynamic_imports_can_only_accept_a_module_specifier_and_an_optional_set_of_attributes_as_arguments :: Message{1450, .Message, "Dynamic imports can only accept a module specifier and an optional set of attributes as arguments"}
-Private_identifiers_are_only_allowed_in_class_bodies_and_may_only_be_used_as_part_of_a_class_member_declaration_property_access_or_on_the_left_hand_side_of_an_in_expression :: Message{1451, .Error, "Private identifiers are only allowed in class bodies and may only be used as part of a class member declaration, property access, or on the left-hand-side of an 'in' expression"}
-resolution_mode_should_be_either_require_or_import :: Message{1453, .Error, "`resolution-mode` should be either `require` or `import`."}
-resolution_mode_can_only_be_set_for_type_only_imports :: Message{1454, .Error, "`resolution-mode` can only be set for type-only imports."}
-resolution_mode_is_the_only_valid_key_for_type_import_assertions :: Message{1455, .Error, "`resolution-mode` is the only valid key for type import assertions."}
-Type_import_assertions_should_have_exactly_one_key_resolution_mode_with_value_import_or_require :: Message{1456, .Error, "Type import assertions should have exactly one key - `resolution-mode` - with value `import` or `require`."}
-Matched_by_default_include_pattern_Asterisk_Asterisk_Slash_Asterisk :: Message{1457, .Message, "Matched by default include pattern '**/*'"}
-File_is_ECMAScript_module_because_0_has_field_type_with_value_module :: Message{1458, .Message, "File is ECMAScript module because '{0}' has field \"type\" with value \"module\""}
-File_is_CommonJS_module_because_0_has_field_type_whose_value_is_not_module :: Message{1459, .Message, "File is CommonJS module because '{0}' has field \"type\" whose value is not \"module\""}
-File_is_CommonJS_module_because_0_does_not_have_field_type :: Message{1460, .Message, "File is CommonJS module because '{0}' does not have field \"type\""}
-File_is_CommonJS_module_because_package_json_was_not_found :: Message{1461, .Message, "File is CommonJS module because 'package.json' was not found"}
-resolution_mode_is_the_only_valid_key_for_type_import_attributes :: Message{1463, .Error, "'resolution-mode' is the only valid key for type import attributes."}
-Type_import_attributes_should_have_exactly_one_key_resolution_mode_with_value_import_or_require :: Message{1464, .Error, "Type import attributes should have exactly one key - 'resolution-mode' - with value 'import' or 'require'."}
-The_import_meta_meta_property_is_not_allowed_in_files_which_will_build_into_CommonJS_output :: Message{1470, .Error, "The 'import.meta' meta-property is not allowed in files which will build into CommonJS output."}
-Module_0_cannot_be_imported_using_this_construct_The_specifier_only_resolves_to_an_ES_module_which_cannot_be_imported_with_require_Use_an_ECMAScript_import_instead :: Message{1471, .Error, "Module '{0}' cannot be imported using this construct. The specifier only resolves to an ES module, which cannot be imported with 'require'. Use an ECMAScript import instead."}
-catch_or_finally_expected :: Message{1472, .Error, "'catch' or 'finally' expected."}
-An_import_declaration_can_only_be_used_at_the_top_level_of_a_module :: Message{1473, .Error, "An import declaration can only be used at the top level of a module."}
-An_export_declaration_can_only_be_used_at_the_top_level_of_a_module :: Message{1474, .Error, "An export declaration can only be used at the top level of a module."}
-Control_what_method_is_used_to_detect_module_format_JS_files :: Message{1475, .Message, "Control what method is used to detect module-format JS files."}
-auto_Colon_Treat_files_with_imports_exports_import_meta_jsx_with_jsx_Colon_react_jsx_or_esm_format_with_module_Colon_node16_as_modules :: Message{1476, .Message, "\"auto\": Treat files with imports, exports, import.meta, jsx (with jsx: react-jsx), or esm format (with module: node16+) as modules."}
-An_instantiation_expression_cannot_be_followed_by_a_property_access :: Message{1477, .Error, "An instantiation expression cannot be followed by a property access."}
-Identifier_or_string_literal_expected :: Message{1478, .Error, "Identifier or string literal expected."}
-The_current_file_is_a_CommonJS_module_whose_imports_will_produce_require_calls_however_the_referenced_file_is_an_ECMAScript_module_and_cannot_be_imported_with_require_Consider_writing_a_dynamic_import_0_call_instead :: Message{1479, .Error, "The current file is a CommonJS module whose imports will produce 'require' calls; however, the referenced file is an ECMAScript module and cannot be imported with 'require'. Consider writing a dynamic 'import(\"{0}\")' call instead."}
-To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_create_a_local_package_json_file_with_type_Colon_module :: Message{1480, .Message, "To convert this file to an ECMAScript module, change its file extension to '{0}' or create a local package.json file with `{ \"type\": \"module\" }`."}
-To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_add_the_field_type_Colon_module_to_1 :: Message{1481, .Message, "To convert this file to an ECMAScript module, change its file extension to '{0}', or add the field `\"type\": \"module\"` to '{1}'."}
-To_convert_this_file_to_an_ECMAScript_module_add_the_field_type_Colon_module_to_0 :: Message{1482, .Message, "To convert this file to an ECMAScript module, add the field `\"type\": \"module\"` to '{0}'."}
-To_convert_this_file_to_an_ECMAScript_module_create_a_local_package_json_file_with_type_Colon_module :: Message{1483, .Message, "To convert this file to an ECMAScript module, create a local package.json file with `{ \"type\": \"module\" }`."}
-_0_is_a_type_and_must_be_imported_using_a_type_only_import_when_verbatimModuleSyntax_is_enabled :: Message{1484, .Error, "'{0}' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled."}
-_0_resolves_to_a_type_only_declaration_and_must_be_imported_using_a_type_only_import_when_verbatimModuleSyntax_is_enabled :: Message{1485, .Error, "'{0}' resolves to a type-only declaration and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled."}
-Decorator_used_before_export_here :: Message{1486, .Error, "Decorator used before 'export' here."}
-Octal_escape_sequences_are_not_allowed_Use_the_syntax_0 :: Message{1487, .Error, "Octal escape sequences are not allowed. Use the syntax '{0}'."}
-Escape_sequence_0_is_not_allowed :: Message{1488, .Error, "Escape sequence '{0}' is not allowed."}
-Decimals_with_leading_zeros_are_not_allowed :: Message{1489, .Error, "Decimals with leading zeros are not allowed."}
-File_appears_to_be_binary :: Message{1490, .Error, "File appears to be binary."}
-_0_modifier_cannot_appear_on_a_using_declaration :: Message{1491, .Error, "'{0}' modifier cannot appear on a 'using' declaration."}
-_0_declarations_may_not_have_binding_patterns :: Message{1492, .Error, "'{0}' declarations may not have binding patterns."}
-The_left_hand_side_of_a_for_in_statement_cannot_be_a_using_declaration :: Message{1493, .Error, "The left-hand side of a 'for...in' statement cannot be a 'using' declaration."}
-The_left_hand_side_of_a_for_in_statement_cannot_be_an_await_using_declaration :: Message{1494, .Error, "The left-hand side of a 'for...in' statement cannot be an 'await using' declaration."}
-_0_modifier_cannot_appear_on_an_await_using_declaration :: Message{1495, .Error, "'{0}' modifier cannot appear on an 'await using' declaration."}
-Identifier_string_literal_or_number_literal_expected :: Message{1496, .Error, "Identifier, string literal, or number literal expected."}
-Expression_must_be_enclosed_in_parentheses_to_be_used_as_a_decorator :: Message{1497, .Error, "Expression must be enclosed in parentheses to be used as a decorator."}
-Invalid_syntax_in_decorator :: Message{1498, .Error, "Invalid syntax in decorator."}
-Unknown_regular_expression_flag :: Message{1499, .Error, "Unknown regular expression flag."}
-Duplicate_regular_expression_flag :: Message{1500, .Error, "Duplicate regular expression flag."}
-This_regular_expression_flag_is_only_available_when_targeting_0_or_later :: Message{1501, .Error, "This regular expression flag is only available when targeting '{0}' or later."}
-The_Unicode_u_flag_and_the_Unicode_Sets_v_flag_cannot_be_set_simultaneously :: Message{1502, .Error, "The Unicode (u) flag and the Unicode Sets (v) flag cannot be set simultaneously."}
-Named_capturing_groups_are_only_available_when_targeting_ES2018_or_later :: Message{1503, .Error, "Named capturing groups are only available when targeting 'ES2018' or later."}
-Subpattern_flags_must_be_present_when_there_is_a_minus_sign :: Message{1504, .Error, "Subpattern flags must be present when there is a minus sign."}
-Incomplete_quantifier_Digit_expected :: Message{1505, .Error, "Incomplete quantifier. Digit expected."}
-Numbers_out_of_order_in_quantifier :: Message{1506, .Error, "Numbers out of order in quantifier."}
-There_is_nothing_available_for_repetition :: Message{1507, .Error, "There is nothing available for repetition."}
-Unexpected_0_Did_you_mean_to_escape_it_with_backslash :: Message{1508, .Error, "Unexpected '{0}'. Did you mean to escape it with backslash?"}
-This_regular_expression_flag_cannot_be_toggled_within_a_subpattern :: Message{1509, .Error, "This regular expression flag cannot be toggled within a subpattern."}
-k_must_be_followed_by_a_capturing_group_name_enclosed_in_angle_brackets :: Message{1510, .Error, "'\\k' must be followed by a capturing group name enclosed in angle brackets."}
-q_is_only_available_inside_character_class :: Message{1511, .Error, "'\\q' is only available inside character class."}
-c_must_be_followed_by_an_ASCII_letter :: Message{1512, .Error, "'\\c' must be followed by an ASCII letter."}
-Undetermined_character_escape :: Message{1513, .Error, "Undetermined character escape."}
-Expected_a_capturing_group_name :: Message{1514, .Error, "Expected a capturing group name."}
-Named_capturing_groups_with_the_same_name_must_be_mutually_exclusive_to_each_other :: Message{1515, .Error, "Named capturing groups with the same name must be mutually exclusive to each other."}
-A_character_class_range_must_not_be_bounded_by_another_character_class :: Message{1516, .Error, "A character class range must not be bounded by another character class."}
-Range_out_of_order_in_character_class :: Message{1517, .Error, "Range out of order in character class."}
-Anything_that_would_possibly_match_more_than_a_single_character_is_invalid_inside_a_negated_character_class :: Message{1518, .Error, "Anything that would possibly match more than a single character is invalid inside a negated character class."}
-Operators_must_not_be_mixed_within_a_character_class_Wrap_it_in_a_nested_class_instead :: Message{1519, .Error, "Operators must not be mixed within a character class. Wrap it in a nested class instead."}
-Expected_a_class_set_operand :: Message{1520, .Error, "Expected a class set operand."}
-q_must_be_followed_by_string_alternatives_enclosed_in_braces :: Message{1521, .Error, "'\\q' must be followed by string alternatives enclosed in braces."}
-A_character_class_must_not_contain_a_reserved_double_punctuator_Did_you_mean_to_escape_it_with_backslash :: Message{1522, .Error, "A character class must not contain a reserved double punctuator. Did you mean to escape it with backslash?"}
-Expected_a_Unicode_property_name :: Message{1523, .Error, "Expected a Unicode property name."}
-Unknown_Unicode_property_name :: Message{1524, .Error, "Unknown Unicode property name."}
-Expected_a_Unicode_property_value :: Message{1525, .Error, "Expected a Unicode property value."}
-Unknown_Unicode_property_value :: Message{1526, .Error, "Unknown Unicode property value."}
-Expected_a_Unicode_property_name_or_value :: Message{1527, .Error, "Expected a Unicode property name or value."}
-Any_Unicode_property_that_would_possibly_match_more_than_a_single_character_is_only_available_when_the_Unicode_Sets_v_flag_is_set :: Message{1528, .Error, "Any Unicode property that would possibly match more than a single character is only available when the Unicode Sets (v) flag is set."}
-Unknown_Unicode_property_name_or_value :: Message{1529, .Error, "Unknown Unicode property name or value."}
-Unicode_property_value_expressions_are_only_available_when_the_Unicode_u_flag_or_the_Unicode_Sets_v_flag_is_set :: Message{1530, .Error, "Unicode property value expressions are only available when the Unicode (u) flag or the Unicode Sets (v) flag is set."}
-_0_must_be_followed_by_a_Unicode_property_value_expression_enclosed_in_braces :: Message{1531, .Error, "'\\{0}' must be followed by a Unicode property value expression enclosed in braces."}
-There_is_no_capturing_group_named_0_in_this_regular_expression :: Message{1532, .Error, "There is no capturing group named '{0}' in this regular expression."}
-This_backreference_refers_to_a_group_that_does_not_exist_There_are_only_0_capturing_groups_in_this_regular_expression :: Message{1533, .Error, "This backreference refers to a group that does not exist. There are only {0} capturing groups in this regular expression."}
-This_backreference_refers_to_a_group_that_does_not_exist_There_are_no_capturing_groups_in_this_regular_expression :: Message{1534, .Error, "This backreference refers to a group that does not exist. There are no capturing groups in this regular expression."}
-This_character_cannot_be_escaped_in_a_regular_expression :: Message{1535, .Error, "This character cannot be escaped in a regular expression."}
-Octal_escape_sequences_and_backreferences_are_not_allowed_in_a_character_class_If_this_was_intended_as_an_escape_sequence_use_the_syntax_0_instead :: Message{1536, .Error, "Octal escape sequences and backreferences are not allowed in a character class. If this was intended as an escape sequence, use the syntax '{0}' instead."}
-Decimal_escape_sequences_and_backreferences_are_not_allowed_in_a_character_class :: Message{1537, .Error, "Decimal escape sequences and backreferences are not allowed in a character class."}
-Unicode_escape_sequences_are_only_available_when_the_Unicode_u_flag_or_the_Unicode_Sets_v_flag_is_set :: Message{1538, .Error, "Unicode escape sequences are only available when the Unicode (u) flag or the Unicode Sets (v) flag is set."}
-A_bigint_literal_cannot_be_used_as_a_property_name :: Message{1539, .Error, "A 'bigint' literal cannot be used as a property name."}
-A_namespace_declaration_should_not_be_declared_using_the_module_keyword_Please_use_the_namespace_keyword_instead :: Message{1540, .Suggestion, "A 'namespace' declaration should not be declared using the 'module' keyword. Please use the 'namespace' keyword instead."}
-Type_only_import_of_an_ECMAScript_module_from_a_CommonJS_module_must_have_a_resolution_mode_attribute :: Message{1541, .Error, "Type-only import of an ECMAScript module from a CommonJS module must have a 'resolution-mode' attribute."}
-Type_import_of_an_ECMAScript_module_from_a_CommonJS_module_must_have_a_resolution_mode_attribute :: Message{1542, .Error, "Type import of an ECMAScript module from a CommonJS module must have a 'resolution-mode' attribute."}
-Importing_a_JSON_file_into_an_ECMAScript_module_requires_a_type_Colon_json_import_attribute_when_module_is_set_to_0 :: Message{1543, .Error, "Importing a JSON file into an ECMAScript module requires a 'type: \"json\"' import attribute when 'module' is set to '{0}'."}
-Named_imports_from_a_JSON_file_into_an_ECMAScript_module_are_not_allowed_when_module_is_set_to_0 :: Message{1544, .Error, "Named imports from a JSON file into an ECMAScript module are not allowed when 'module' is set to '{0}'."}
-using_declarations_are_not_allowed_in_ambient_contexts :: Message{1545, .Error, "'using' declarations are not allowed in ambient contexts."}
-await_using_declarations_are_not_allowed_in_ambient_contexts :: Message{1546, .Error, "'await using' declarations are not allowed in ambient contexts."}
-The_types_of_0_are_incompatible_between_these_types :: Message{2200, .Error, "The types of '{0}' are incompatible between these types."}
-The_types_returned_by_0_are_incompatible_between_these_types :: Message{2201, .Error, "The types returned by '{0}' are incompatible between these types."}
-Call_signature_return_types_0_and_1_are_incompatible :: Message{2202, .Error, "Call signature return types '{0}' and '{1}' are incompatible."}
-Construct_signature_return_types_0_and_1_are_incompatible :: Message{2203, .Error, "Construct signature return types '{0}' and '{1}' are incompatible."}
-Call_signatures_with_no_arguments_have_incompatible_return_types_0_and_1 :: Message{2204, .Error, "Call signatures with no arguments have incompatible return types '{0}' and '{1}'."}
-Construct_signatures_with_no_arguments_have_incompatible_return_types_0_and_1 :: Message{2205, .Error, "Construct signatures with no arguments have incompatible return types '{0}' and '{1}'."}
-The_type_modifier_cannot_be_used_on_a_named_import_when_import_type_is_used_on_its_import_statement :: Message{2206, .Error, "The 'type' modifier cannot be used on a named import when 'import type' is used on its import statement."}
-The_type_modifier_cannot_be_used_on_a_named_export_when_export_type_is_used_on_its_export_statement :: Message{2207, .Error, "The 'type' modifier cannot be used on a named export when 'export type' is used on its export statement."}
-This_type_parameter_might_need_an_extends_0_constraint :: Message{2208, .Error, "This type parameter might need an `extends {0}` constraint."}
-The_project_root_is_ambiguous_but_is_required_to_resolve_export_map_entry_0_in_file_1_Supply_the_rootDir_compiler_option_to_disambiguate :: Message{2209, .Error, "The project root is ambiguous, but is required to resolve export map entry '{0}' in file '{1}'. Supply the `rootDir` compiler option to disambiguate."}
-The_project_root_is_ambiguous_but_is_required_to_resolve_import_map_entry_0_in_file_1_Supply_the_rootDir_compiler_option_to_disambiguate :: Message{2210, .Error, "The project root is ambiguous, but is required to resolve import map entry '{0}' in file '{1}'. Supply the `rootDir` compiler option to disambiguate."}
-Add_extends_constraint :: Message{2211, .Message, "Add `extends` constraint."}
-Add_extends_constraint_to_all_type_parameters :: Message{2212, .Message, "Add `extends` constraint to all type parameters"}
-Duplicate_identifier_0 :: Message{2300, .Error, "Duplicate identifier '{0}'."}
-Initializer_of_instance_member_variable_0_cannot_reference_identifier_1_declared_in_the_constructor :: Message{2301, .Error, "Initializer of instance member variable '{0}' cannot reference identifier '{1}' declared in the constructor."}
-Static_members_cannot_reference_class_type_parameters :: Message{2302, .Error, "Static members cannot reference class type parameters."}
-Circular_definition_of_import_alias_0 :: Message{2303, .Error, "Circular definition of import alias '{0}'."}
-Cannot_find_name_0 :: Message{2304, .Error, "Cannot find name '{0}'."}
-Module_0_has_no_exported_member_1 :: Message{2305, .Error, "Module '{0}' has no exported member '{1}'."}
-File_0_is_not_a_module :: Message{2306, .Error, "File '{0}' is not a module."}
-Cannot_find_module_0_or_its_corresponding_type_declarations :: Message{2307, .Error, "Cannot find module '{0}' or its corresponding type declarations."}
-Module_0_has_already_exported_a_member_named_1_Consider_explicitly_re_exporting_to_resolve_the_ambiguity :: Message{2308, .Error, "Module {0} has already exported a member named '{1}'. Consider explicitly re-exporting to resolve the ambiguity."}
-An_export_assignment_cannot_be_used_in_a_module_with_other_exported_elements :: Message{2309, .Error, "An export assignment cannot be used in a module with other exported elements."}
-Type_0_recursively_references_itself_as_a_base_type :: Message{2310, .Error, "Type '{0}' recursively references itself as a base type."}
-Cannot_find_name_0_Did_you_mean_to_write_this_in_an_async_function :: Message{2311, .Error, "Cannot find name '{0}'. Did you mean to write this in an async function?"}
-An_interface_can_only_extend_an_object_type_or_intersection_of_object_types_with_statically_known_members :: Message{2312, .Error, "An interface can only extend an object type or intersection of object types with statically known members."}
-Type_parameter_0_has_a_circular_constraint :: Message{2313, .Error, "Type parameter '{0}' has a circular constraint."}
-Generic_type_0_requires_1_type_argument_s :: Message{2314, .Error, "Generic type '{0}' requires {1} type argument(s)."}
-Type_0_is_not_generic :: Message{2315, .Error, "Type '{0}' is not generic."}
-Global_type_0_must_be_a_class_or_interface_type :: Message{2316, .Error, "Global type '{0}' must be a class or interface type."}
-Global_type_0_must_have_1_type_parameter_s :: Message{2317, .Error, "Global type '{0}' must have {1} type parameter(s)."}
-Cannot_find_global_type_0 :: Message{2318, .Error, "Cannot find global type '{0}'."}
-Named_property_0_of_types_1_and_2_are_not_identical :: Message{2319, .Error, "Named property '{0}' of types '{1}' and '{2}' are not identical."}
-Interface_0_cannot_simultaneously_extend_types_1_and_2 :: Message{2320, .Error, "Interface '{0}' cannot simultaneously extend types '{1}' and '{2}'."}
-Excessive_stack_depth_comparing_types_0_and_1 :: Message{2321, .Error, "Excessive stack depth comparing types '{0}' and '{1}'."}
-Type_0_is_not_assignable_to_type_1 :: Message{2322, .Error, "Type '{0}' is not assignable to type '{1}'."}
-Cannot_redeclare_exported_variable_0 :: Message{2323, .Error, "Cannot redeclare exported variable '{0}'."}
-Property_0_is_missing_in_type_1 :: Message{2324, .Error, "Property '{0}' is missing in type '{1}'."}
-Property_0_is_private_in_type_1_but_not_in_type_2 :: Message{2325, .Error, "Property '{0}' is private in type '{1}' but not in type '{2}'."}
-Types_of_property_0_are_incompatible :: Message{2326, .Error, "Types of property '{0}' are incompatible."}
-Property_0_is_optional_in_type_1_but_required_in_type_2 :: Message{2327, .Error, "Property '{0}' is optional in type '{1}' but required in type '{2}'."}
-Types_of_parameters_0_and_1_are_incompatible :: Message{2328, .Error, "Types of parameters '{0}' and '{1}' are incompatible."}
-Index_signature_for_type_0_is_missing_in_type_1 :: Message{2329, .Error, "Index signature for type '{0}' is missing in type '{1}'."}
-_0_and_1_index_signatures_are_incompatible :: Message{2330, .Error, "'{0}' and '{1}' index signatures are incompatible."}
-this_cannot_be_referenced_in_a_module_or_namespace_body :: Message{2331, .Error, "'this' cannot be referenced in a module or namespace body."}
-this_cannot_be_referenced_in_current_location :: Message{2332, .Error, "'this' cannot be referenced in current location."}
-this_cannot_be_referenced_in_a_static_property_initializer :: Message{2334, .Error, "'this' cannot be referenced in a static property initializer."}
-super_can_only_be_referenced_in_a_derived_class :: Message{2335, .Error, "'super' can only be referenced in a derived class."}
-super_cannot_be_referenced_in_constructor_arguments :: Message{2336, .Error, "'super' cannot be referenced in constructor arguments."}
-Super_calls_are_not_permitted_outside_constructors_or_in_nested_functions_inside_constructors :: Message{2337, .Error, "Super calls are not permitted outside constructors or in nested functions inside constructors."}
-super_property_access_is_permitted_only_in_a_constructor_member_function_or_member_accessor_of_a_derived_class :: Message{2338, .Error, "'super' property access is permitted only in a constructor, member function, or member accessor of a derived class."}
-Property_0_does_not_exist_on_type_1 :: Message{2339, .Error, "Property '{0}' does not exist on type '{1}'."}
-Only_public_and_protected_methods_of_the_base_class_are_accessible_via_the_super_keyword :: Message{2340, .Error, "Only public and protected methods of the base class are accessible via the 'super' keyword."}
-Property_0_is_private_and_only_accessible_within_class_1 :: Message{2341, .Error, "Property '{0}' is private and only accessible within class '{1}'."}
-This_syntax_requires_an_imported_helper_named_1_which_does_not_exist_in_0_Consider_upgrading_your_version_of_0 :: Message{2343, .Error, "This syntax requires an imported helper named '{1}' which does not exist in '{0}'. Consider upgrading your version of '{0}'."}
-Type_0_does_not_satisfy_the_constraint_1 :: Message{2344, .Error, "Type '{0}' does not satisfy the constraint '{1}'."}
-Argument_of_type_0_is_not_assignable_to_parameter_of_type_1 :: Message{2345, .Error, "Argument of type '{0}' is not assignable to parameter of type '{1}'."}
-Call_target_does_not_contain_any_signatures :: Message{2346, .Error, "Call target does not contain any signatures."}
-Untyped_function_calls_may_not_accept_type_arguments :: Message{2347, .Error, "Untyped function calls may not accept type arguments."}
-Value_of_type_0_is_not_callable_Did_you_mean_to_include_new :: Message{2348, .Error, "Value of type '{0}' is not callable. Did you mean to include 'new'?"}
-This_expression_is_not_callable :: Message{2349, .Error, "This expression is not callable."}
-Only_a_void_function_can_be_called_with_the_new_keyword :: Message{2350, .Error, "Only a void function can be called with the 'new' keyword."}
-This_expression_is_not_constructable :: Message{2351, .Error, "This expression is not constructable."}
-Conversion_of_type_0_to_type_1_may_be_a_mistake_because_neither_type_sufficiently_overlaps_with_the_other_If_this_was_intentional_convert_the_expression_to_unknown_first :: Message{2352, .Error, "Conversion of type '{0}' to type '{1}' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."}
-Object_literal_may_only_specify_known_properties_and_0_does_not_exist_in_type_1 :: Message{2353, .Error, "Object literal may only specify known properties, and '{0}' does not exist in type '{1}'."}
-This_syntax_requires_an_imported_helper_but_module_0_cannot_be_found :: Message{2354, .Error, "This syntax requires an imported helper but module '{0}' cannot be found."}
-A_function_whose_declared_type_is_neither_undefined_void_nor_any_must_return_a_value :: Message{2355, .Error, "A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
-An_arithmetic_operand_must_be_of_type_any_number_bigint_or_an_enum_type :: Message{2356, .Error, "An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type."}
-The_operand_of_an_increment_or_decrement_operator_must_be_a_variable_or_a_property_access :: Message{2357, .Error, "The operand of an increment or decrement operator must be a variable or a property access."}
-The_left_hand_side_of_an_instanceof_expression_must_be_of_type_any_an_object_type_or_a_type_parameter :: Message{2358, .Error, "The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter."}
-The_right_hand_side_of_an_instanceof_expression_must_be_either_of_type_any_a_class_function_or_other_type_assignable_to_the_Function_interface_type_or_an_object_type_with_a_Symbol_hasInstance_method :: Message{2359, .Error, "The right-hand side of an 'instanceof' expression must be either of type 'any', a class, function, or other type assignable to the 'Function' interface type, or an object type with a 'Symbol.hasInstance' method."}
-The_left_hand_side_of_an_arithmetic_operation_must_be_of_type_any_number_bigint_or_an_enum_type :: Message{2362, .Error, "The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type."}
-The_right_hand_side_of_an_arithmetic_operation_must_be_of_type_any_number_bigint_or_an_enum_type :: Message{2363, .Error, "The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type."}
-The_left_hand_side_of_an_assignment_expression_must_be_a_variable_or_a_property_access :: Message{2364, .Error, "The left-hand side of an assignment expression must be a variable or a property access."}
-Operator_0_cannot_be_applied_to_types_1_and_2 :: Message{2365, .Error, "Operator '{0}' cannot be applied to types '{1}' and '{2}'."}
-Function_lacks_ending_return_statement_and_return_type_does_not_include_undefined :: Message{2366, .Error, "Function lacks ending return statement and return type does not include 'undefined'."}
-This_comparison_appears_to_be_unintentional_because_the_types_0_and_1_have_no_overlap :: Message{2367, .Error, "This comparison appears to be unintentional because the types '{0}' and '{1}' have no overlap."}
-Type_parameter_name_cannot_be_0 :: Message{2368, .Error, "Type parameter name cannot be '{0}'."}
-A_parameter_property_is_only_allowed_in_a_constructor_implementation :: Message{2369, .Error, "A parameter property is only allowed in a constructor implementation."}
-A_rest_parameter_must_be_of_an_array_type :: Message{2370, .Error, "A rest parameter must be of an array type."}
-A_parameter_initializer_is_only_allowed_in_a_function_or_constructor_implementation :: Message{2371, .Error, "A parameter initializer is only allowed in a function or constructor implementation."}
-Parameter_0_cannot_reference_itself :: Message{2372, .Error, "Parameter '{0}' cannot reference itself."}
-Parameter_0_cannot_reference_identifier_1_declared_after_it :: Message{2373, .Error, "Parameter '{0}' cannot reference identifier '{1}' declared after it."}
-Duplicate_index_signature_for_type_0 :: Message{2374, .Error, "Duplicate index signature for type '{0}'."}
-Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_types_of_the_target_s_properties :: Message{2375, .Error, "Type '{0}' is not assignable to type '{1}' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties."}
-A_super_call_must_be_the_first_statement_in_the_constructor_to_refer_to_super_or_this_when_a_derived_class_contains_initialized_properties_parameter_properties_or_private_identifiers :: Message{2376, .Error, "A 'super' call must be the first statement in the constructor to refer to 'super' or 'this' when a derived class contains initialized properties, parameter properties, or private identifiers."}
-Constructors_for_derived_classes_must_contain_a_super_call :: Message{2377, .Error, "Constructors for derived classes must contain a 'super' call."}
-A_get_accessor_must_return_a_value :: Message{2378, .Error, "A 'get' accessor must return a value."}
-Argument_of_type_0_is_not_assignable_to_parameter_of_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_types_of_the_target_s_properties :: Message{2379, .Error, "Argument of type '{0}' is not assignable to parameter of type '{1}' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties."}
-Overload_signatures_must_all_be_exported_or_non_exported :: Message{2383, .Error, "Overload signatures must all be exported or non-exported."}
-Overload_signatures_must_all_be_ambient_or_non_ambient :: Message{2384, .Error, "Overload signatures must all be ambient or non-ambient."}
-Overload_signatures_must_all_be_public_private_or_protected :: Message{2385, .Error, "Overload signatures must all be public, private or protected."}
-Overload_signatures_must_all_be_optional_or_required :: Message{2386, .Error, "Overload signatures must all be optional or required."}
-Function_overload_must_be_static :: Message{2387, .Error, "Function overload must be static."}
-Function_overload_must_not_be_static :: Message{2388, .Error, "Function overload must not be static."}
-Function_implementation_name_must_be_0 :: Message{2389, .Error, "Function implementation name must be '{0}'."}
-Constructor_implementation_is_missing :: Message{2390, .Error, "Constructor implementation is missing."}
-Function_implementation_is_missing_or_not_immediately_following_the_declaration :: Message{2391, .Error, "Function implementation is missing or not immediately following the declaration."}
-Multiple_constructor_implementations_are_not_allowed :: Message{2392, .Error, "Multiple constructor implementations are not allowed."}
-Duplicate_function_implementation :: Message{2393, .Error, "Duplicate function implementation."}
-This_overload_signature_is_not_compatible_with_its_implementation_signature :: Message{2394, .Error, "This overload signature is not compatible with its implementation signature."}
-Individual_declarations_in_merged_declaration_0_must_be_all_exported_or_all_local :: Message{2395, .Error, "Individual declarations in merged declaration '{0}' must be all exported or all local."}
-Duplicate_identifier_arguments_Compiler_uses_arguments_to_initialize_rest_parameters :: Message{2396, .Error, "Duplicate identifier 'arguments'. Compiler uses 'arguments' to initialize rest parameters."}
-Declaration_name_conflicts_with_built_in_global_identifier_0 :: Message{2397, .Error, "Declaration name conflicts with built-in global identifier '{0}'."}
-constructor_cannot_be_used_as_a_parameter_property_name :: Message{2398, .Error, "'constructor' cannot be used as a parameter property name."}
-Duplicate_identifier_this_Compiler_uses_variable_declaration_this_to_capture_this_reference :: Message{2399, .Error, "Duplicate identifier '_this'. Compiler uses variable declaration '_this' to capture 'this' reference."}
-Expression_resolves_to_variable_declaration_this_that_compiler_uses_to_capture_this_reference :: Message{2400, .Error, "Expression resolves to variable declaration '_this' that compiler uses to capture 'this' reference."}
-A_super_call_must_be_a_root_level_statement_within_a_constructor_of_a_derived_class_that_contains_initialized_properties_parameter_properties_or_private_identifiers :: Message{2401, .Error, "A 'super' call must be a root-level statement within a constructor of a derived class that contains initialized properties, parameter properties, or private identifiers."}
-Expression_resolves_to_super_that_compiler_uses_to_capture_base_class_reference :: Message{2402, .Error, "Expression resolves to '_super' that compiler uses to capture base class reference."}
-Subsequent_variable_declarations_must_have_the_same_type_Variable_0_must_be_of_type_1_but_here_has_type_2 :: Message{2403, .Error, "Subsequent variable declarations must have the same type.  Variable '{0}' must be of type '{1}', but here has type '{2}'."}
-The_left_hand_side_of_a_for_in_statement_cannot_use_a_type_annotation :: Message{2404, .Error, "The left-hand side of a 'for...in' statement cannot use a type annotation."}
-The_left_hand_side_of_a_for_in_statement_must_be_of_type_string_or_any :: Message{2405, .Error, "The left-hand side of a 'for...in' statement must be of type 'string' or 'any'."}
-The_left_hand_side_of_a_for_in_statement_must_be_a_variable_or_a_property_access :: Message{2406, .Error, "The left-hand side of a 'for...in' statement must be a variable or a property access."}
-The_right_hand_side_of_a_for_in_statement_must_be_of_type_any_an_object_type_or_a_type_parameter_but_here_has_type_0 :: Message{2407, .Error, "The right-hand side of a 'for...in' statement must be of type 'any', an object type or a type parameter, but here has type '{0}'."}
-Setters_cannot_return_a_value :: Message{2408, .Error, "Setters cannot return a value."}
-Return_type_of_constructor_signature_must_be_assignable_to_the_instance_type_of_the_class :: Message{2409, .Error, "Return type of constructor signature must be assignable to the instance type of the class."}
-The_with_statement_is_not_supported_All_symbols_in_a_with_block_will_have_type_any :: Message{2410, .Error, "The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'."}
-Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_type_of_the_target :: Message{2412, .Error, "Type '{0}' is not assignable to type '{1}' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the type of the target."}
-Property_0_of_type_1_is_not_assignable_to_2_index_type_3 :: Message{2411, .Error, "Property '{0}' of type '{1}' is not assignable to '{2}' index type '{3}'."}
-_0_index_type_1_is_not_assignable_to_2_index_type_3 :: Message{2413, .Error, "'{0}' index type '{1}' is not assignable to '{2}' index type '{3}'."}
-Class_name_cannot_be_0 :: Message{2414, .Error, "Class name cannot be '{0}'."}
-Class_0_incorrectly_extends_base_class_1 :: Message{2415, .Error, "Class '{0}' incorrectly extends base class '{1}'."}
-Property_0_in_type_1_is_not_assignable_to_the_same_property_in_base_type_2 :: Message{2416, .Error, "Property '{0}' in type '{1}' is not assignable to the same property in base type '{2}'."}
-Class_static_side_0_incorrectly_extends_base_class_static_side_1 :: Message{2417, .Error, "Class static side '{0}' incorrectly extends base class static side '{1}'."}
-Type_of_computed_property_s_value_is_0_which_is_not_assignable_to_type_1 :: Message{2418, .Error, "Type of computed property's value is '{0}', which is not assignable to type '{1}'."}
-Types_of_construct_signatures_are_incompatible :: Message{2419, .Error, "Types of construct signatures are incompatible."}
-Class_0_incorrectly_implements_interface_1 :: Message{2420, .Error, "Class '{0}' incorrectly implements interface '{1}'."}
-A_class_can_only_implement_an_object_type_or_intersection_of_object_types_with_statically_known_members :: Message{2422, .Error, "A class can only implement an object type or intersection of object types with statically known members."}
-Class_0_defines_instance_member_function_1_but_extended_class_2_defines_it_as_instance_member_accessor :: Message{2423, .Error, "Class '{0}' defines instance member function '{1}', but extended class '{2}' defines it as instance member accessor."}
-Class_0_defines_instance_member_property_1_but_extended_class_2_defines_it_as_instance_member_function :: Message{2425, .Error, "Class '{0}' defines instance member property '{1}', but extended class '{2}' defines it as instance member function."}
-Class_0_defines_instance_member_accessor_1_but_extended_class_2_defines_it_as_instance_member_function :: Message{2426, .Error, "Class '{0}' defines instance member accessor '{1}', but extended class '{2}' defines it as instance member function."}
-Interface_name_cannot_be_0 :: Message{2427, .Error, "Interface name cannot be '{0}'."}
-All_declarations_of_0_must_have_identical_type_parameters :: Message{2428, .Error, "All declarations of '{0}' must have identical type parameters."}
-Interface_0_incorrectly_extends_interface_1 :: Message{2430, .Error, "Interface '{0}' incorrectly extends interface '{1}'."}
-Enum_name_cannot_be_0 :: Message{2431, .Error, "Enum name cannot be '{0}'."}
-In_an_enum_with_multiple_declarations_only_one_declaration_can_omit_an_initializer_for_its_first_enum_element :: Message{2432, .Error, "In an enum with multiple declarations, only one declaration can omit an initializer for its first enum element."}
-A_namespace_declaration_cannot_be_in_a_different_file_from_a_class_or_function_with_which_it_is_merged :: Message{2433, .Error, "A namespace declaration cannot be in a different file from a class or function with which it is merged."}
-A_namespace_declaration_cannot_be_located_prior_to_a_class_or_function_with_which_it_is_merged :: Message{2434, .Error, "A namespace declaration cannot be located prior to a class or function with which it is merged."}
-Ambient_modules_cannot_be_nested_in_other_modules_or_namespaces :: Message{2435, .Error, "Ambient modules cannot be nested in other modules or namespaces."}
-Ambient_module_declaration_cannot_specify_relative_module_name :: Message{2436, .Error, "Ambient module declaration cannot specify relative module name."}
-Module_0_is_hidden_by_a_local_declaration_with_the_same_name :: Message{2437, .Error, "Module '{0}' is hidden by a local declaration with the same name."}
-Import_name_cannot_be_0 :: Message{2438, .Error, "Import name cannot be '{0}'."}
-Import_or_export_declaration_in_an_ambient_module_declaration_cannot_reference_module_through_relative_module_name :: Message{2439, .Error, "Import or export declaration in an ambient module declaration cannot reference module through relative module name."}
-Import_declaration_conflicts_with_local_declaration_of_0 :: Message{2440, .Error, "Import declaration conflicts with local declaration of '{0}'."}
-Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module :: Message{2441, .Error, "Duplicate identifier '{0}'. Compiler reserves name '{1}' in top level scope of a module."}
-Types_have_separate_declarations_of_a_private_property_0 :: Message{2442, .Error, "Types have separate declarations of a private property '{0}'."}
-Property_0_is_protected_but_type_1_is_not_a_class_derived_from_2 :: Message{2443, .Error, "Property '{0}' is protected but type '{1}' is not a class derived from '{2}'."}
-Property_0_is_protected_in_type_1_but_public_in_type_2 :: Message{2444, .Error, "Property '{0}' is protected in type '{1}' but public in type '{2}'."}
-Property_0_is_protected_and_only_accessible_within_class_1_and_its_subclasses :: Message{2445, .Error, "Property '{0}' is protected and only accessible within class '{1}' and its subclasses."}
-Property_0_is_protected_and_only_accessible_through_an_instance_of_class_1_This_is_an_instance_of_class_2 :: Message{2446, .Error, "Property '{0}' is protected and only accessible through an instance of class '{1}'. This is an instance of class '{2}'."}
-The_0_operator_is_not_allowed_for_boolean_types_Consider_using_1_instead :: Message{2447, .Error, "The '{0}' operator is not allowed for boolean types. Consider using '{1}' instead."}
-Block_scoped_variable_0_used_before_its_declaration :: Message{2448, .Error, "Block-scoped variable '{0}' used before its declaration."}
-Class_0_used_before_its_declaration :: Message{2449, .Error, "Class '{0}' used before its declaration."}
-Enum_0_used_before_its_declaration :: Message{2450, .Error, "Enum '{0}' used before its declaration."}
-Cannot_redeclare_block_scoped_variable_0 :: Message{2451, .Error, "Cannot redeclare block-scoped variable '{0}'."}
-An_enum_member_cannot_have_a_numeric_name :: Message{2452, .Error, "An enum member cannot have a numeric name."}
-Variable_0_is_used_before_being_assigned :: Message{2454, .Error, "Variable '{0}' is used before being assigned."}
-Type_alias_0_circularly_references_itself :: Message{2456, .Error, "Type alias '{0}' circularly references itself."}
-Type_alias_name_cannot_be_0 :: Message{2457, .Error, "Type alias name cannot be '{0}'."}
-An_AMD_module_cannot_have_multiple_name_assignments :: Message{2458, .Error, "An AMD module cannot have multiple name assignments."}
-Module_0_declares_1_locally_but_it_is_not_exported :: Message{2459, .Error, "Module '{0}' declares '{1}' locally, but it is not exported."}
-Module_0_declares_1_locally_but_it_is_exported_as_2 :: Message{2460, .Error, "Module '{0}' declares '{1}' locally, but it is exported as '{2}'."}
-Type_0_is_not_an_array_type :: Message{2461, .Error, "Type '{0}' is not an array type."}
-A_rest_element_must_be_last_in_a_destructuring_pattern :: Message{2462, .Error, "A rest element must be last in a destructuring pattern."}
-A_binding_pattern_parameter_cannot_be_optional_in_an_implementation_signature :: Message{2463, .Error, "A binding pattern parameter cannot be optional in an implementation signature."}
-A_computed_property_name_must_be_of_type_string_number_symbol_or_any :: Message{2464, .Error, "A computed property name must be of type 'string', 'number', 'symbol', or 'any'."}
-this_cannot_be_referenced_in_a_computed_property_name :: Message{2465, .Error, "'this' cannot be referenced in a computed property name."}
-super_cannot_be_referenced_in_a_computed_property_name :: Message{2466, .Error, "'super' cannot be referenced in a computed property name."}
-A_computed_property_name_cannot_reference_a_type_parameter_from_its_containing_type :: Message{2467, .Error, "A computed property name cannot reference a type parameter from its containing type."}
-Cannot_find_global_value_0 :: Message{2468, .Error, "Cannot find global value '{0}'."}
-The_0_operator_cannot_be_applied_to_type_symbol :: Message{2469, .Error, "The '{0}' operator cannot be applied to type 'symbol'."}
-Spread_operator_in_new_expressions_is_only_available_when_targeting_ECMAScript_5_and_higher :: Message{2472, .Error, "Spread operator in 'new' expressions is only available when targeting ECMAScript 5 and higher."}
-Enum_declarations_must_all_be_const_or_non_const :: Message{2473, .Error, "Enum declarations must all be const or non-const."}
-const_enum_member_initializers_must_be_constant_expressions :: Message{2474, .Error, "const enum member initializers must be constant expressions."}
-const_enums_can_only_be_used_in_property_or_index_access_expressions_or_the_right_hand_side_of_an_import_declaration_or_export_assignment_or_type_query :: Message{2475, .Error, "'const' enums can only be used in property or index access expressions or the right hand side of an import declaration or export assignment or type query."}
-A_const_enum_member_can_only_be_accessed_using_a_string_literal :: Message{2476, .Error, "A const enum member can only be accessed using a string literal."}
-const_enum_member_initializer_was_evaluated_to_a_non_finite_value :: Message{2477, .Error, "'const' enum member initializer was evaluated to a non-finite value."}
-const_enum_member_initializer_was_evaluated_to_disallowed_value_NaN :: Message{2478, .Error, "'const' enum member initializer was evaluated to disallowed value 'NaN'."}
-let_is_not_allowed_to_be_used_as_a_name_in_let_or_const_declarations :: Message{2480, .Error, "'let' is not allowed to be used as a name in 'let' or 'const' declarations."}
-Cannot_initialize_outer_scoped_variable_0_in_the_same_scope_as_block_scoped_declaration_1 :: Message{2481, .Error, "Cannot initialize outer scoped variable '{0}' in the same scope as block scoped declaration '{1}'."}
-The_left_hand_side_of_a_for_of_statement_cannot_use_a_type_annotation :: Message{2483, .Error, "The left-hand side of a 'for...of' statement cannot use a type annotation."}
-Export_declaration_conflicts_with_exported_declaration_of_0 :: Message{2484, .Error, "Export declaration conflicts with exported declaration of '{0}'."}
-The_left_hand_side_of_a_for_of_statement_must_be_a_variable_or_a_property_access :: Message{2487, .Error, "The left-hand side of a 'for...of' statement must be a variable or a property access."}
-Type_0_must_have_a_Symbol_iterator_method_that_returns_an_iterator :: Message{2488, .Error, "Type '{0}' must have a '[Symbol.iterator]()' method that returns an iterator."}
-An_iterator_must_have_a_next_method :: Message{2489, .Error, "An iterator must have a 'next()' method."}
-The_type_returned_by_the_0_method_of_an_iterator_must_have_a_value_property :: Message{2490, .Error, "The type returned by the '{0}()' method of an iterator must have a 'value' property."}
-The_left_hand_side_of_a_for_in_statement_cannot_be_a_destructuring_pattern :: Message{2491, .Error, "The left-hand side of a 'for...in' statement cannot be a destructuring pattern."}
-Cannot_redeclare_identifier_0_in_catch_clause :: Message{2492, .Error, "Cannot redeclare identifier '{0}' in catch clause."}
-Tuple_type_0_of_length_1_has_no_element_at_index_2 :: Message{2493, .Error, "Tuple type '{0}' of length '{1}' has no element at index '{2}'."}
-Using_a_string_in_a_for_of_statement_is_only_supported_in_ECMAScript_5_and_higher :: Message{2494, .Error, "Using a string in a 'for...of' statement is only supported in ECMAScript 5 and higher."}
-Type_0_is_not_an_array_type_or_a_string_type :: Message{2495, .Error, "Type '{0}' is not an array type or a string type."}
-The_arguments_object_cannot_be_referenced_in_an_arrow_function_in_ES5_Consider_using_a_standard_function_expression :: Message{2496, .Error, "The 'arguments' object cannot be referenced in an arrow function in ES5. Consider using a standard function expression."}
-This_module_can_only_be_referenced_with_ECMAScript_imports_Slashexports_by_turning_on_the_0_flag_and_referencing_its_default_export :: Message{2497, .Error, "This module can only be referenced with ECMAScript imports/exports by turning on the '{0}' flag and referencing its default export."}
-Module_0_uses_export_and_cannot_be_used_with_export_Asterisk :: Message{2498, .Error, "Module '{0}' uses 'export =' and cannot be used with 'export *'."}
-An_interface_can_only_extend_an_identifier_Slashqualified_name_with_optional_type_arguments :: Message{2499, .Error, "An interface can only extend an identifier/qualified-name with optional type arguments."}
-A_class_can_only_implement_an_identifier_Slashqualified_name_with_optional_type_arguments :: Message{2500, .Error, "A class can only implement an identifier/qualified-name with optional type arguments."}
-A_rest_element_cannot_contain_a_binding_pattern :: Message{2501, .Error, "A rest element cannot contain a binding pattern."}
-_0_is_referenced_directly_or_indirectly_in_its_own_type_annotation :: Message{2502, .Error, "'{0}' is referenced directly or indirectly in its own type annotation."}
-Cannot_find_namespace_0 :: Message{2503, .Error, "Cannot find namespace '{0}'."}
-Type_0_must_have_a_Symbol_asyncIterator_method_that_returns_an_async_iterator :: Message{2504, .Error, "Type '{0}' must have a '[Symbol.asyncIterator]()' method that returns an async iterator."}
-A_generator_cannot_have_a_void_type_annotation :: Message{2505, .Error, "A generator cannot have a 'void' type annotation."}
-_0_is_referenced_directly_or_indirectly_in_its_own_base_expression :: Message{2506, .Error, "'{0}' is referenced directly or indirectly in its own base expression."}
-Type_0_is_not_a_constructor_function_type :: Message{2507, .Error, "Type '{0}' is not a constructor function type."}
-No_base_constructor_has_the_specified_number_of_type_arguments :: Message{2508, .Error, "No base constructor has the specified number of type arguments."}
-Base_constructor_return_type_0_is_not_an_object_type_or_intersection_of_object_types_with_statically_known_members :: Message{2509, .Error, "Base constructor return type '{0}' is not an object type or intersection of object types with statically known members."}
-Base_constructors_must_all_have_the_same_return_type :: Message{2510, .Error, "Base constructors must all have the same return type."}
-Cannot_create_an_instance_of_an_abstract_class :: Message{2511, .Error, "Cannot create an instance of an abstract class."}
-Overload_signatures_must_all_be_abstract_or_non_abstract :: Message{2512, .Error, "Overload signatures must all be abstract or non-abstract."}
-Abstract_method_0_in_class_1_cannot_be_accessed_via_super_expression :: Message{2513, .Error, "Abstract method '{0}' in class '{1}' cannot be accessed via super expression."}
-A_tuple_type_cannot_be_indexed_with_a_negative_value :: Message{2514, .Error, "A tuple type cannot be indexed with a negative value."}
-Non_abstract_class_0_does_not_implement_inherited_abstract_member_1_from_class_2 :: Message{2515, .Error, "Non-abstract class '{0}' does not implement inherited abstract member {1} from class '{2}'."}
-All_declarations_of_an_abstract_method_must_be_consecutive :: Message{2516, .Error, "All declarations of an abstract method must be consecutive."}
-Cannot_assign_an_abstract_constructor_type_to_a_non_abstract_constructor_type :: Message{2517, .Error, "Cannot assign an abstract constructor type to a non-abstract constructor type."}
-A_this_based_type_guard_is_not_compatible_with_a_parameter_based_type_guard :: Message{2518, .Error, "A 'this'-based type guard is not compatible with a parameter-based type guard."}
-An_async_iterator_must_have_a_next_method :: Message{2519, .Error, "An async iterator must have a 'next()' method."}
-Duplicate_identifier_0_Compiler_uses_declaration_1_to_support_async_functions :: Message{2520, .Error, "Duplicate identifier '{0}'. Compiler uses declaration '{1}' to support async functions."}
-The_arguments_object_cannot_be_referenced_in_an_async_function_or_method_in_ES5_Consider_using_a_standard_function_or_method :: Message{2522, .Error, "The 'arguments' object cannot be referenced in an async function or method in ES5. Consider using a standard function or method."}
-yield_expressions_cannot_be_used_in_a_parameter_initializer :: Message{2523, .Error, "'yield' expressions cannot be used in a parameter initializer."}
-await_expressions_cannot_be_used_in_a_parameter_initializer :: Message{2524, .Error, "'await' expressions cannot be used in a parameter initializer."}
-A_this_type_is_available_only_in_a_non_static_member_of_a_class_or_interface :: Message{2526, .Error, "A 'this' type is available only in a non-static member of a class or interface."}
-The_inferred_type_of_0_references_an_inaccessible_1_type_A_type_annotation_is_necessary :: Message{2527, .Error, "The inferred type of '{0}' references an inaccessible '{1}' type. A type annotation is necessary."}
-A_module_cannot_have_multiple_default_exports :: Message{2528, .Error, "A module cannot have multiple default exports."}
-Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module_containing_async_functions :: Message{2529, .Error, "Duplicate identifier '{0}'. Compiler reserves name '{1}' in top level scope of a module containing async functions."}
-Property_0_is_incompatible_with_index_signature :: Message{2530, .Error, "Property '{0}' is incompatible with index signature."}
-Object_is_possibly_null :: Message{2531, .Error, "Object is possibly 'null'."}
-Object_is_possibly_undefined :: Message{2532, .Error, "Object is possibly 'undefined'."}
-Object_is_possibly_null_or_undefined :: Message{2533, .Error, "Object is possibly 'null' or 'undefined'."}
-A_function_returning_never_cannot_have_a_reachable_end_point :: Message{2534, .Error, "A function returning 'never' cannot have a reachable end point."}
-Type_0_cannot_be_used_to_index_type_1 :: Message{2536, .Error, "Type '{0}' cannot be used to index type '{1}'."}
-Type_0_has_no_matching_index_signature_for_type_1 :: Message{2537, .Error, "Type '{0}' has no matching index signature for type '{1}'."}
-Type_0_cannot_be_used_as_an_index_type :: Message{2538, .Error, "Type '{0}' cannot be used as an index type."}
-Cannot_assign_to_0_because_it_is_not_a_variable :: Message{2539, .Error, "Cannot assign to '{0}' because it is not a variable."}
-Cannot_assign_to_0_because_it_is_a_read_only_property :: Message{2540, .Error, "Cannot assign to '{0}' because it is a read-only property."}
-Index_signature_in_type_0_only_permits_reading :: Message{2542, .Error, "Index signature in type '{0}' only permits reading."}
-Duplicate_identifier_newTarget_Compiler_uses_variable_declaration_newTarget_to_capture_new_target_meta_property_reference :: Message{2543, .Error, "Duplicate identifier '_newTarget'. Compiler uses variable declaration '_newTarget' to capture 'new.target' meta-property reference."}
-Expression_resolves_to_variable_declaration_newTarget_that_compiler_uses_to_capture_new_target_meta_property_reference :: Message{2544, .Error, "Expression resolves to variable declaration '_newTarget' that compiler uses to capture 'new.target' meta-property reference."}
-A_mixin_class_must_have_a_constructor_with_a_single_rest_parameter_of_type_any :: Message{2545, .Error, "A mixin class must have a constructor with a single rest parameter of type 'any[]'."}
-The_type_returned_by_the_0_method_of_an_async_iterator_must_be_a_promise_for_a_type_with_a_value_property :: Message{2547, .Error, "The type returned by the '{0}()' method of an async iterator must be a promise for a type with a 'value' property."}
-Type_0_is_not_an_array_type_or_does_not_have_a_Symbol_iterator_method_that_returns_an_iterator :: Message{2548, .Error, "Type '{0}' is not an array type or does not have a '[Symbol.iterator]()' method that returns an iterator."}
-Type_0_is_not_an_array_type_or_a_string_type_or_does_not_have_a_Symbol_iterator_method_that_returns_an_iterator :: Message{2549, .Error, "Type '{0}' is not an array type or a string type or does not have a '[Symbol.iterator]()' method that returns an iterator."}
-Property_0_does_not_exist_on_type_1_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_2_or_later :: Message{2550, .Error, "Property '{0}' does not exist on type '{1}'. Do you need to change your target library? Try changing the 'lib' compiler option to '{2}' or later."}
-Property_0_does_not_exist_on_type_1_Did_you_mean_2 :: Message{2551, .Error, "Property '{0}' does not exist on type '{1}'. Did you mean '{2}'?"}
-Cannot_find_name_0_Did_you_mean_1 :: Message{2552, .Error, "Cannot find name '{0}'. Did you mean '{1}'?"}
-Computed_values_are_not_permitted_in_an_enum_with_string_valued_members :: Message{2553, .Error, "Computed values are not permitted in an enum with string valued members."}
-Expected_0_arguments_but_got_1 :: Message{2554, .Error, "Expected {0} arguments, but got {1}."}
-Expected_at_least_0_arguments_but_got_1 :: Message{2555, .Error, "Expected at least {0} arguments, but got {1}."}
-A_spread_argument_must_either_have_a_tuple_type_or_be_passed_to_a_rest_parameter :: Message{2556, .Error, "A spread argument must either have a tuple type or be passed to a rest parameter."}
-Expected_0_type_arguments_but_got_1 :: Message{2558, .Error, "Expected {0} type arguments, but got {1}."}
-Type_0_has_no_properties_in_common_with_type_1 :: Message{2559, .Error, "Type '{0}' has no properties in common with type '{1}'."}
-Value_of_type_0_has_no_properties_in_common_with_type_1_Did_you_mean_to_call_it :: Message{2560, .Error, "Value of type '{0}' has no properties in common with type '{1}'. Did you mean to call it?"}
-Object_literal_may_only_specify_known_properties_but_0_does_not_exist_in_type_1_Did_you_mean_to_write_2 :: Message{2561, .Error, "Object literal may only specify known properties, but '{0}' does not exist in type '{1}'. Did you mean to write '{2}'?"}
-Base_class_expressions_cannot_reference_class_type_parameters :: Message{2562, .Error, "Base class expressions cannot reference class type parameters."}
-The_containing_function_or_module_body_is_too_large_for_control_flow_analysis :: Message{2563, .Error, "The containing function or module body is too large for control flow analysis."}
-Property_0_has_no_initializer_and_is_not_definitely_assigned_in_the_constructor :: Message{2564, .Error, "Property '{0}' has no initializer and is not definitely assigned in the constructor."}
-Property_0_is_used_before_being_assigned :: Message{2565, .Error, "Property '{0}' is used before being assigned."}
-A_rest_element_cannot_have_a_property_name :: Message{2566, .Error, "A rest element cannot have a property name."}
-Enum_declarations_can_only_merge_with_namespace_or_other_enum_declarations :: Message{2567, .Error, "Enum declarations can only merge with namespace or other enum declarations."}
-Property_0_may_not_exist_on_type_1_Did_you_mean_2 :: Message{2568, .Error, "Property '{0}' may not exist on type '{1}'. Did you mean '{2}'?"}
-Could_not_find_name_0_Did_you_mean_1 :: Message{2570, .Error, "Could not find name '{0}'. Did you mean '{1}'?"}
-Object_is_of_type_unknown :: Message{2571, .Error, "Object is of type 'unknown'."}
-A_rest_element_type_must_be_an_array_type :: Message{2574, .Error, "A rest element type must be an array type."}
-No_overload_expects_0_arguments_but_overloads_do_exist_that_expect_either_1_or_2_arguments :: Message{2575, .Error, "No overload expects {0} arguments, but overloads do exist that expect either {1} or {2} arguments."}
-Property_0_does_not_exist_on_type_1_Did_you_mean_to_access_the_static_member_2_instead :: Message{2576, .Error, "Property '{0}' does not exist on type '{1}'. Did you mean to access the static member '{2}' instead?"}
-Return_type_annotation_circularly_references_itself :: Message{2577, .Error, "Return type annotation circularly references itself."}
-Unused_ts_expect_error_directive :: Message{2578, .Error, "Unused '@ts-expect-error' directive."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_node_Try_npm_i_save_dev_types_Slashnode :: Message{2580, .Error, "Cannot find name '{0}'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_jQuery_Try_npm_i_save_dev_types_Slashjquery :: Message{2581, .Error, "Cannot find name '{0}'. Do you need to install type definitions for jQuery? Try `npm i --save-dev @types/jquery`."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_a_test_runner_Try_npm_i_save_dev_types_Slashjest_or_npm_i_save_dev_types_Slashmocha :: Message{2582, .Error, "Cannot find name '{0}'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`."}
-Cannot_find_name_0_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_1_or_later :: Message{2583, .Error, "Cannot find name '{0}'. Do you need to change your target library? Try changing the 'lib' compiler option to '{1}' or later."}
-Cannot_find_name_0_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_include_dom :: Message{2584, .Error, "Cannot find name '{0}'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."}
-_0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_es2015_or_later :: Message{2585, .Error, "'{0}' only refers to a type, but is being used as a value here. Do you need to change your target library? Try changing the 'lib' compiler option to es2015 or later."}
-Cannot_assign_to_0_because_it_is_a_constant :: Message{2588, .Error, "Cannot assign to '{0}' because it is a constant."}
-Type_instantiation_is_excessively_deep_and_possibly_infinite :: Message{2589, .Error, "Type instantiation is excessively deep and possibly infinite."}
-Expression_produces_a_union_type_that_is_too_complex_to_represent :: Message{2590, .Error, "Expression produces a union type that is too complex to represent."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_node_Try_npm_i_save_dev_types_Slashnode_and_then_add_node_to_the_types_field_in_your_tsconfig :: Message{2591, .Error, "Cannot find name '{0}'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_jQuery_Try_npm_i_save_dev_types_Slashjquery_and_then_add_jquery_to_the_types_field_in_your_tsconfig :: Message{2592, .Error, "Cannot find name '{0}'. Do you need to install type definitions for jQuery? Try `npm i --save-dev @types/jquery` and then add 'jquery' to the types field in your tsconfig."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_a_test_runner_Try_npm_i_save_dev_types_Slashjest_or_npm_i_save_dev_types_Slashmocha_and_then_add_jest_or_mocha_to_the_types_field_in_your_tsconfig :: Message{2593, .Error, "Cannot find name '{0}'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha` and then add 'jest' or 'mocha' to the types field in your tsconfig."}
-This_module_is_declared_with_export_and_can_only_be_used_with_a_default_import_when_using_the_0_flag :: Message{2594, .Error, "This module is declared with 'export =', and can only be used with a default import when using the '{0}' flag."}
-_0_can_only_be_imported_by_using_a_default_import :: Message{2595, .Error, "'{0}' can only be imported by using a default import."}
-_0_can_only_be_imported_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import :: Message{2596, .Error, "'{0}' can only be imported by turning on the 'esModuleInterop' flag and using a default import."}
-_0_can_only_be_imported_by_using_a_require_call_or_by_using_a_default_import :: Message{2597, .Error, "'{0}' can only be imported by using a 'require' call or by using a default import."}
-_0_can_only_be_imported_by_using_a_require_call_or_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import :: Message{2598, .Error, "'{0}' can only be imported by using a 'require' call or by turning on the 'esModuleInterop' flag and using a default import."}
-JSX_element_implicitly_has_type_any_because_the_global_type_JSX_Element_does_not_exist :: Message{2602, .Error, "JSX element implicitly has type 'any' because the global type 'JSX.Element' does not exist."}
-Property_0_in_type_1_is_not_assignable_to_type_2 :: Message{2603, .Error, "Property '{0}' in type '{1}' is not assignable to type '{2}'."}
-JSX_element_type_0_does_not_have_any_construct_or_call_signatures :: Message{2604, .Error, "JSX element type '{0}' does not have any construct or call signatures."}
-Property_0_of_JSX_spread_attribute_is_not_assignable_to_target_property :: Message{2606, .Error, "Property '{0}' of JSX spread attribute is not assignable to target property."}
-JSX_element_class_does_not_support_attributes_because_it_does_not_have_a_0_property :: Message{2607, .Error, "JSX element class does not support attributes because it does not have a '{0}' property."}
-The_global_type_JSX_0_may_not_have_more_than_one_property :: Message{2608, .Error, "The global type 'JSX.{0}' may not have more than one property."}
-JSX_spread_child_must_be_an_array_type :: Message{2609, .Error, "JSX spread child must be an array type."}
-_0_is_defined_as_an_accessor_in_class_1_but_is_overridden_here_in_2_as_an_instance_property :: Message{2610, .Error, "'{0}' is defined as an accessor in class '{1}', but is overridden here in '{2}' as an instance property."}
-_0_is_defined_as_a_property_in_class_1_but_is_overridden_here_in_2_as_an_accessor :: Message{2611, .Error, "'{0}' is defined as a property in class '{1}', but is overridden here in '{2}' as an accessor."}
-Property_0_will_overwrite_the_base_property_in_1_If_this_is_intentional_add_an_initializer_Otherwise_add_a_declare_modifier_or_remove_the_redundant_declaration :: Message{2612, .Error, "Property '{0}' will overwrite the base property in '{1}'. If this is intentional, add an initializer. Otherwise, add a 'declare' modifier or remove the redundant declaration."}
-Module_0_has_no_default_export_Did_you_mean_to_use_import_1_from_0_instead :: Message{2613, .Error, "Module '{0}' has no default export. Did you mean to use 'import { {1} } from {0}' instead?"}
-Module_0_has_no_exported_member_1_Did_you_mean_to_use_import_1_from_0_instead :: Message{2614, .Error, "Module '{0}' has no exported member '{1}'. Did you mean to use 'import {1} from {0}' instead?"}
-Type_of_property_0_circularly_references_itself_in_mapped_type_1 :: Message{2615, .Error, "Type of property '{0}' circularly references itself in mapped type '{1}'."}
-_0_can_only_be_imported_by_using_import_1_require_2_or_a_default_import :: Message{2616, .Error, "'{0}' can only be imported by using 'import {1} = require({2})' or a default import."}
-_0_can_only_be_imported_by_using_import_1_require_2_or_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import :: Message{2617, .Error, "'{0}' can only be imported by using 'import {1} = require({2})' or by turning on the 'esModuleInterop' flag and using a default import."}
-Source_has_0_element_s_but_target_requires_1 :: Message{2618, .Error, "Source has {0} element(s) but target requires {1}."}
-Source_has_0_element_s_but_target_allows_only_1 :: Message{2619, .Error, "Source has {0} element(s) but target allows only {1}."}
-Target_requires_0_element_s_but_source_may_have_fewer :: Message{2620, .Error, "Target requires {0} element(s) but source may have fewer."}
-Target_allows_only_0_element_s_but_source_may_have_more :: Message{2621, .Error, "Target allows only {0} element(s) but source may have more."}
-Source_provides_no_match_for_required_element_at_position_0_in_target :: Message{2623, .Error, "Source provides no match for required element at position {0} in target."}
-Source_provides_no_match_for_variadic_element_at_position_0_in_target :: Message{2624, .Error, "Source provides no match for variadic element at position {0} in target."}
-Variadic_element_at_position_0_in_source_does_not_match_element_at_position_1_in_target :: Message{2625, .Error, "Variadic element at position {0} in source does not match element at position {1} in target."}
-Type_at_position_0_in_source_is_not_compatible_with_type_at_position_1_in_target :: Message{2626, .Error, "Type at position {0} in source is not compatible with type at position {1} in target."}
-Type_at_positions_0_through_1_in_source_is_not_compatible_with_type_at_position_2_in_target :: Message{2627, .Error, "Type at positions {0} through {1} in source is not compatible with type at position {2} in target."}
-Cannot_assign_to_0_because_it_is_an_enum :: Message{2628, .Error, "Cannot assign to '{0}' because it is an enum."}
-Cannot_assign_to_0_because_it_is_a_class :: Message{2629, .Error, "Cannot assign to '{0}' because it is a class."}
-Cannot_assign_to_0_because_it_is_a_function :: Message{2630, .Error, "Cannot assign to '{0}' because it is a function."}
-Cannot_assign_to_0_because_it_is_a_namespace :: Message{2631, .Error, "Cannot assign to '{0}' because it is a namespace."}
-Cannot_assign_to_0_because_it_is_an_import :: Message{2632, .Error, "Cannot assign to '{0}' because it is an import."}
-JSX_property_access_expressions_cannot_include_JSX_namespace_names :: Message{2633, .Error, "JSX property access expressions cannot include JSX namespace names"}
-_0_index_signatures_are_incompatible :: Message{2634, .Error, "'{0}' index signatures are incompatible."}
-Type_0_has_no_signatures_for_which_the_type_argument_list_is_applicable :: Message{2635, .Error, "Type '{0}' has no signatures for which the type argument list is applicable."}
-Type_0_is_not_assignable_to_type_1_as_implied_by_variance_annotation :: Message{2636, .Error, "Type '{0}' is not assignable to type '{1}' as implied by variance annotation."}
-Variance_annotations_are_only_supported_in_type_aliases_for_object_function_constructor_and_mapped_types :: Message{2637, .Error, "Variance annotations are only supported in type aliases for object, function, constructor, and mapped types."}
-Type_0_may_represent_a_primitive_value_which_is_not_permitted_as_the_right_operand_of_the_in_operator :: Message{2638, .Error, "Type '{0}' may represent a primitive value, which is not permitted as the right operand of the 'in' operator."}
-React_components_cannot_include_JSX_namespace_names :: Message{2639, .Error, "React components cannot include JSX namespace names"}
-Cannot_augment_module_0_with_value_exports_because_it_resolves_to_a_non_module_entity :: Message{2649, .Error, "Cannot augment module '{0}' with value exports because it resolves to a non-module entity."}
-Non_abstract_class_expression_is_missing_implementations_for_the_following_members_of_0_Colon_1_and_2_more :: Message{2650, .Error, "Non-abstract class expression is missing implementations for the following members of '{0}': {1} and {2} more."}
-A_member_initializer_in_a_enum_declaration_cannot_reference_members_declared_after_it_including_members_defined_in_other_enums :: Message{2651, .Error, "A member initializer in a enum declaration cannot reference members declared after it, including members defined in other enums."}
-Merged_declaration_0_cannot_include_a_default_export_declaration_Consider_adding_a_separate_export_default_0_declaration_instead :: Message{2652, .Error, "Merged declaration '{0}' cannot include a default export declaration. Consider adding a separate 'export default {0}' declaration instead."}
-Non_abstract_class_expression_does_not_implement_inherited_abstract_member_0_from_class_1 :: Message{2653, .Error, "Non-abstract class expression does not implement inherited abstract member '{0}' from class '{1}'."}
-Non_abstract_class_0_is_missing_implementations_for_the_following_members_of_1_Colon_2 :: Message{2654, .Error, "Non-abstract class '{0}' is missing implementations for the following members of '{1}': {2}."}
-Non_abstract_class_0_is_missing_implementations_for_the_following_members_of_1_Colon_2_and_3_more :: Message{2655, .Error, "Non-abstract class '{0}' is missing implementations for the following members of '{1}': {2} and {3} more."}
-Non_abstract_class_expression_is_missing_implementations_for_the_following_members_of_0_Colon_1 :: Message{2656, .Error, "Non-abstract class expression is missing implementations for the following members of '{0}': {1}."}
-JSX_expressions_must_have_one_parent_element :: Message{2657, .Error, "JSX expressions must have one parent element."}
-Type_0_provides_no_match_for_the_signature_1 :: Message{2658, .Error, "Type '{0}' provides no match for the signature '{1}'."}
-super_is_only_allowed_in_members_of_object_literal_expressions_when_option_target_is_ES2015_or_higher :: Message{2659, .Error, "'super' is only allowed in members of object literal expressions when option 'target' is 'ES2015' or higher."}
-super_can_only_be_referenced_in_members_of_derived_classes_or_object_literal_expressions :: Message{2660, .Error, "'super' can only be referenced in members of derived classes or object literal expressions."}
-Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module :: Message{2661, .Error, "Cannot export '{0}'. Only local declarations can be exported from a module."}
-Cannot_find_name_0_Did_you_mean_the_static_member_1_0 :: Message{2662, .Error, "Cannot find name '{0}'. Did you mean the static member '{1}.{0}'?"}
-Cannot_find_name_0_Did_you_mean_the_instance_member_this_0 :: Message{2663, .Error, "Cannot find name '{0}'. Did you mean the instance member 'this.{0}'?"}
-Invalid_module_name_in_augmentation_module_0_cannot_be_found :: Message{2664, .Error, "Invalid module name in augmentation, module '{0}' cannot be found."}
-Invalid_module_name_in_augmentation_Module_0_resolves_to_an_untyped_module_at_1_which_cannot_be_augmented :: Message{2665, .Error, "Invalid module name in augmentation. Module '{0}' resolves to an untyped module at '{1}', which cannot be augmented."}
-Exports_and_export_assignments_are_not_permitted_in_module_augmentations :: Message{2666, .Error, "Exports and export assignments are not permitted in module augmentations."}
-Imports_are_not_permitted_in_module_augmentations_Consider_moving_them_to_the_enclosing_external_module :: Message{2667, .Error, "Imports are not permitted in module augmentations. Consider moving them to the enclosing external module."}
-export_modifier_cannot_be_applied_to_ambient_modules_and_module_augmentations_since_they_are_always_visible :: Message{2668, .Error, "'export' modifier cannot be applied to ambient modules and module augmentations since they are always visible."}
-Augmentations_for_the_global_scope_can_only_be_directly_nested_in_external_modules_or_ambient_module_declarations :: Message{2669, .Error, "Augmentations for the global scope can only be directly nested in external modules or ambient module declarations."}
-Augmentations_for_the_global_scope_should_have_declare_modifier_unless_they_appear_in_already_ambient_context :: Message{2670, .Error, "Augmentations for the global scope should have 'declare' modifier unless they appear in already ambient context."}
-Cannot_augment_module_0_because_it_resolves_to_a_non_module_entity :: Message{2671, .Error, "Cannot augment module '{0}' because it resolves to a non-module entity."}
-Cannot_assign_a_0_constructor_type_to_a_1_constructor_type :: Message{2672, .Error, "Cannot assign a '{0}' constructor type to a '{1}' constructor type."}
-Constructor_of_class_0_is_private_and_only_accessible_within_the_class_declaration :: Message{2673, .Error, "Constructor of class '{0}' is private and only accessible within the class declaration."}
-Constructor_of_class_0_is_protected_and_only_accessible_within_the_class_declaration :: Message{2674, .Error, "Constructor of class '{0}' is protected and only accessible within the class declaration."}
-Cannot_extend_a_class_0_Class_constructor_is_marked_as_private :: Message{2675, .Error, "Cannot extend a class '{0}'. Class constructor is marked as private."}
-Accessors_must_both_be_abstract_or_non_abstract :: Message{2676, .Error, "Accessors must both be abstract or non-abstract."}
-A_type_predicate_s_type_must_be_assignable_to_its_parameter_s_type :: Message{2677, .Error, "A type predicate's type must be assignable to its parameter's type."}
-Type_0_is_not_comparable_to_type_1 :: Message{2678, .Error, "Type '{0}' is not comparable to type '{1}'."}
-A_function_that_is_called_with_the_new_keyword_cannot_have_a_this_type_that_is_void :: Message{2679, .Error, "A function that is called with the 'new' keyword cannot have a 'this' type that is 'void'."}
-A_0_parameter_must_be_the_first_parameter :: Message{2680, .Error, "A '{0}' parameter must be the first parameter."}
-A_constructor_cannot_have_a_this_parameter :: Message{2681, .Error, "A constructor cannot have a 'this' parameter."}
-this_implicitly_has_type_any_because_it_does_not_have_a_type_annotation :: Message{2683, .Error, "'this' implicitly has type 'any' because it does not have a type annotation."}
-The_this_context_of_type_0_is_not_assignable_to_method_s_this_of_type_1 :: Message{2684, .Error, "The 'this' context of type '{0}' is not assignable to method's 'this' of type '{1}'."}
-The_this_types_of_each_signature_are_incompatible :: Message{2685, .Error, "The 'this' types of each signature are incompatible."}
-_0_refers_to_a_UMD_global_but_the_current_file_is_a_module_Consider_adding_an_import_instead :: Message{2686, .Error, "'{0}' refers to a UMD global, but the current file is a module. Consider adding an import instead."}
-All_declarations_of_0_must_have_identical_modifiers :: Message{2687, .Error, "All declarations of '{0}' must have identical modifiers."}
-Cannot_find_type_definition_file_for_0 :: Message{2688, .Error, "Cannot find type definition file for '{0}'."}
-Cannot_extend_an_interface_0_Did_you_mean_implements :: Message{2689, .Error, "Cannot extend an interface '{0}'. Did you mean 'implements'?"}
-_0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Did_you_mean_to_use_1_in_0 :: Message{2690, .Error, "'{0}' only refers to a type, but is being used as a value here. Did you mean to use '{1} in {0}'?"}
-_0_is_a_primitive_but_1_is_a_wrapper_object_Prefer_using_0_when_possible :: Message{2692, .Error, "'{0}' is a primitive, but '{1}' is a wrapper object. Prefer using '{0}' when possible."}
-_0_only_refers_to_a_type_but_is_being_used_as_a_value_here :: Message{2693, .Error, "'{0}' only refers to a type, but is being used as a value here."}
-Namespace_0_has_no_exported_member_1 :: Message{2694, .Error, "Namespace '{0}' has no exported member '{1}'."}
-Left_side_of_comma_operator_is_unused_and_has_no_side_effects :: Message{2695, .Error, "Left side of comma operator is unused and has no side effects."}
-The_Object_type_is_assignable_to_very_few_other_types_Did_you_mean_to_use_the_any_type_instead :: Message{2696, .Error, "The 'Object' type is assignable to very few other types. Did you mean to use the 'any' type instead?"}
-An_async_function_or_method_must_return_a_Promise_Make_sure_you_have_a_declaration_for_Promise_or_include_ES2015_in_your_lib_option :: Message{2697, .Error, "An async function or method must return a 'Promise'. Make sure you have a declaration for 'Promise' or include 'ES2015' in your '--lib' option."}
-Spread_types_may_only_be_created_from_object_types :: Message{2698, .Error, "Spread types may only be created from object types."}
-Static_property_0_conflicts_with_built_in_property_Function_0_of_constructor_function_1 :: Message{2699, .Error, "Static property '{0}' conflicts with built-in property 'Function.{0}' of constructor function '{1}'."}
-Rest_types_may_only_be_created_from_object_types :: Message{2700, .Error, "Rest types may only be created from object types."}
-The_target_of_an_object_rest_assignment_must_be_a_variable_or_a_property_access :: Message{2701, .Error, "The target of an object rest assignment must be a variable or a property access."}
-_0_only_refers_to_a_type_but_is_being_used_as_a_namespace_here :: Message{2702, .Error, "'{0}' only refers to a type, but is being used as a namespace here."}
-The_operand_of_a_delete_operator_must_be_a_property_reference :: Message{2703, .Error, "The operand of a 'delete' operator must be a property reference."}
-The_operand_of_a_delete_operator_cannot_be_a_read_only_property :: Message{2704, .Error, "The operand of a 'delete' operator cannot be a read-only property."}
-An_async_function_or_method_in_ES5_requires_the_Promise_constructor_Make_sure_you_have_a_declaration_for_the_Promise_constructor_or_include_ES2015_in_your_lib_option :: Message{2705, .Error, "An async function or method in ES5 requires the 'Promise' constructor.  Make sure you have a declaration for the 'Promise' constructor or include 'ES2015' in your '--lib' option."}
-Required_type_parameters_may_not_follow_optional_type_parameters :: Message{2706, .Error, "Required type parameters may not follow optional type parameters."}
-Generic_type_0_requires_between_1_and_2_type_arguments :: Message{2707, .Error, "Generic type '{0}' requires between {1} and {2} type arguments."}
-Cannot_use_namespace_0_as_a_value :: Message{2708, .Error, "Cannot use namespace '{0}' as a value."}
-Cannot_use_namespace_0_as_a_type :: Message{2709, .Error, "Cannot use namespace '{0}' as a type."}
-_0_are_specified_twice_The_attribute_named_0_will_be_overwritten :: Message{2710, .Error, "'{0}' are specified twice. The attribute named '{0}' will be overwritten."}
-A_dynamic_import_call_returns_a_Promise_Make_sure_you_have_a_declaration_for_Promise_or_include_ES2015_in_your_lib_option :: Message{2711, .Error, "A dynamic import call returns a 'Promise'. Make sure you have a declaration for 'Promise' or include 'ES2015' in your '--lib' option."}
-A_dynamic_import_call_in_ES5_requires_the_Promise_constructor_Make_sure_you_have_a_declaration_for_the_Promise_constructor_or_include_ES2015_in_your_lib_option :: Message{2712, .Error, "A dynamic import call in ES5 requires the 'Promise' constructor.  Make sure you have a declaration for the 'Promise' constructor or include 'ES2015' in your '--lib' option."}
-Cannot_access_0_1_because_0_is_a_type_but_not_a_namespace_Did_you_mean_to_retrieve_the_type_of_the_property_1_in_0_with_0_1 :: Message{2713, .Error, "Cannot access '{0}.{1}' because '{0}' is a type, but not a namespace. Did you mean to retrieve the type of the property '{1}' in '{0}' with '{0}[\"{1}\"]'?"}
-The_expression_of_an_export_assignment_must_be_an_identifier_or_qualified_name_in_an_ambient_context :: Message{2714, .Error, "The expression of an export assignment must be an identifier or qualified name in an ambient context."}
-Abstract_property_0_in_class_1_cannot_be_accessed_in_the_constructor :: Message{2715, .Error, "Abstract property '{0}' in class '{1}' cannot be accessed in the constructor."}
-Type_parameter_0_has_a_circular_default :: Message{2716, .Error, "Type parameter '{0}' has a circular default."}
-Subsequent_property_declarations_must_have_the_same_type_Property_0_must_be_of_type_1_but_here_has_type_2 :: Message{2717, .Error, "Subsequent property declarations must have the same type.  Property '{0}' must be of type '{1}', but here has type '{2}'."}
-Duplicate_property_0 :: Message{2718, .Error, "Duplicate property '{0}'."}
-Type_0_is_not_assignable_to_type_1_Two_different_types_with_this_name_exist_but_they_are_unrelated :: Message{2719, .Error, "Type '{0}' is not assignable to type '{1}'. Two different types with this name exist, but they are unrelated."}
-Class_0_incorrectly_implements_class_1_Did_you_mean_to_extend_1_and_inherit_its_members_as_a_subclass :: Message{2720, .Error, "Class '{0}' incorrectly implements class '{1}'. Did you mean to extend '{1}' and inherit its members as a subclass?"}
-Cannot_invoke_an_object_which_is_possibly_null :: Message{2721, .Error, "Cannot invoke an object which is possibly 'null'."}
-Cannot_invoke_an_object_which_is_possibly_undefined :: Message{2722, .Error, "Cannot invoke an object which is possibly 'undefined'."}
-Cannot_invoke_an_object_which_is_possibly_null_or_undefined :: Message{2723, .Error, "Cannot invoke an object which is possibly 'null' or 'undefined'."}
-_0_has_no_exported_member_named_1_Did_you_mean_2 :: Message{2724, .Error, "'{0}' has no exported member named '{1}'. Did you mean '{2}'?"}
-Class_name_cannot_be_Object_when_targeting_ES5_and_above_with_module_0 :: Message{2725, .Error, "Class name cannot be 'Object' when targeting ES5 and above with module {0}."}
-Cannot_find_lib_definition_for_0 :: Message{2726, .Error, "Cannot find lib definition for '{0}'."}
-Cannot_find_lib_definition_for_0_Did_you_mean_1 :: Message{2727, .Error, "Cannot find lib definition for '{0}'. Did you mean '{1}'?"}
-_0_is_declared_here :: Message{2728, .Message, "'{0}' is declared here."}
-Property_0_is_used_before_its_initialization :: Message{2729, .Error, "Property '{0}' is used before its initialization."}
-An_arrow_function_cannot_have_a_this_parameter :: Message{2730, .Error, "An arrow function cannot have a 'this' parameter."}
-Implicit_conversion_of_a_symbol_to_a_string_will_fail_at_runtime_Consider_wrapping_this_expression_in_String :: Message{2731, .Error, "Implicit conversion of a 'symbol' to a 'string' will fail at runtime. Consider wrapping this expression in 'String(...)'."}
-Cannot_find_module_0_Consider_using_resolveJsonModule_to_import_module_with_json_extension :: Message{2732, .Error, "Cannot find module '{0}'. Consider using '--resolveJsonModule' to import module with '.json' extension."}
-Property_0_was_also_declared_here :: Message{2733, .Error, "Property '{0}' was also declared here."}
-Are_you_missing_a_semicolon :: Message{2734, .Error, "Are you missing a semicolon?"}
-Did_you_mean_for_0_to_be_constrained_to_type_new_args_Colon_any_1 :: Message{2735, .Error, "Did you mean for '{0}' to be constrained to type 'new (...args: any[]) => {1}'?"}
-Operator_0_cannot_be_applied_to_type_1 :: Message{2736, .Error, "Operator '{0}' cannot be applied to type '{1}'."}
-BigInt_literals_are_not_available_when_targeting_lower_than_ES2020 :: Message{2737, .Error, "BigInt literals are not available when targeting lower than ES2020."}
-An_outer_value_of_this_is_shadowed_by_this_container :: Message{2738, .Message, "An outer value of 'this' is shadowed by this container."}
-Type_0_is_missing_the_following_properties_from_type_1_Colon_2 :: Message{2739, .Error, "Type '{0}' is missing the following properties from type '{1}': {2}"}
-Type_0_is_missing_the_following_properties_from_type_1_Colon_2_and_3_more :: Message{2740, .Error, "Type '{0}' is missing the following properties from type '{1}': {2}, and {3} more."}
-Property_0_is_missing_in_type_1_but_required_in_type_2 :: Message{2741, .Error, "Property '{0}' is missing in type '{1}' but required in type '{2}'."}
-The_inferred_type_of_0_cannot_be_named_without_a_reference_to_1_This_is_likely_not_portable_A_type_annotation_is_necessary :: Message{2742, .Error, "The inferred type of '{0}' cannot be named without a reference to '{1}'. This is likely not portable. A type annotation is necessary."}
-No_overload_expects_0_type_arguments_but_overloads_do_exist_that_expect_either_1_or_2_type_arguments :: Message{2743, .Error, "No overload expects {0} type arguments, but overloads do exist that expect either {1} or {2} type arguments."}
-Type_parameter_defaults_can_only_reference_previously_declared_type_parameters :: Message{2744, .Error, "Type parameter defaults can only reference previously declared type parameters."}
-This_JSX_tag_s_0_prop_expects_type_1_which_requires_multiple_children_but_only_a_single_child_was_provided :: Message{2745, .Error, "This JSX tag's '{0}' prop expects type '{1}' which requires multiple children, but only a single child was provided."}
-This_JSX_tag_s_0_prop_expects_a_single_child_of_type_1_but_multiple_children_were_provided :: Message{2746, .Error, "This JSX tag's '{0}' prop expects a single child of type '{1}', but multiple children were provided."}
-_0_components_don_t_accept_text_as_child_elements_Text_in_JSX_has_the_type_string_but_the_expected_type_of_1_is_2 :: Message{2747, .Error, "'{0}' components don't accept text as child elements. Text in JSX has the type 'string', but the expected type of '{1}' is '{2}'."}
-Cannot_access_ambient_const_enums_when_0_is_enabled :: Message{2748, .Error, "Cannot access ambient const enums when '{0}' is enabled."}
-_0_refers_to_a_value_but_is_being_used_as_a_type_here_Did_you_mean_typeof_0 :: Message{2749, .Error, "'{0}' refers to a value, but is being used as a type here. Did you mean 'typeof {0}'?"}
-The_implementation_signature_is_declared_here :: Message{2750, .Error, "The implementation signature is declared here."}
-Circularity_originates_in_type_at_this_location :: Message{2751, .Error, "Circularity originates in type at this location."}
-The_first_export_default_is_here :: Message{2752, .Error, "The first export default is here."}
-Another_export_default_is_here :: Message{2753, .Error, "Another export default is here."}
-super_may_not_use_type_arguments :: Message{2754, .Error, "'super' may not use type arguments."}
-No_constituent_of_type_0_is_callable :: Message{2755, .Error, "No constituent of type '{0}' is callable."}
-Not_all_constituents_of_type_0_are_callable :: Message{2756, .Error, "Not all constituents of type '{0}' are callable."}
-Type_0_has_no_call_signatures :: Message{2757, .Error, "Type '{0}' has no call signatures."}
-Each_member_of_the_union_type_0_has_signatures_but_none_of_those_signatures_are_compatible_with_each_other :: Message{2758, .Error, "Each member of the union type '{0}' has signatures, but none of those signatures are compatible with each other."}
-No_constituent_of_type_0_is_constructable :: Message{2759, .Error, "No constituent of type '{0}' is constructable."}
-Not_all_constituents_of_type_0_are_constructable :: Message{2760, .Error, "Not all constituents of type '{0}' are constructable."}
-Type_0_has_no_construct_signatures :: Message{2761, .Error, "Type '{0}' has no construct signatures."}
-Each_member_of_the_union_type_0_has_construct_signatures_but_none_of_those_signatures_are_compatible_with_each_other :: Message{2762, .Error, "Each member of the union type '{0}' has construct signatures, but none of those signatures are compatible with each other."}
-Cannot_iterate_value_because_the_next_method_of_its_iterator_expects_type_1_but_for_of_will_always_send_0 :: Message{2763, .Error, "Cannot iterate value because the 'next' method of its iterator expects type '{1}', but for-of will always send '{0}'."}
-Cannot_iterate_value_because_the_next_method_of_its_iterator_expects_type_1_but_array_spread_will_always_send_0 :: Message{2764, .Error, "Cannot iterate value because the 'next' method of its iterator expects type '{1}', but array spread will always send '{0}'."}
-Cannot_iterate_value_because_the_next_method_of_its_iterator_expects_type_1_but_array_destructuring_will_always_send_0 :: Message{2765, .Error, "Cannot iterate value because the 'next' method of its iterator expects type '{1}', but array destructuring will always send '{0}'."}
-Cannot_delegate_iteration_to_value_because_the_next_method_of_its_iterator_expects_type_1_but_the_containing_generator_will_always_send_0 :: Message{2766, .Error, "Cannot delegate iteration to value because the 'next' method of its iterator expects type '{1}', but the containing generator will always send '{0}'."}
-The_0_property_of_an_iterator_must_be_a_method :: Message{2767, .Error, "The '{0}' property of an iterator must be a method."}
-The_0_property_of_an_async_iterator_must_be_a_method :: Message{2768, .Error, "The '{0}' property of an async iterator must be a method."}
-No_overload_matches_this_call :: Message{2769, .Error, "No overload matches this call."}
-The_last_overload_gave_the_following_error :: Message{2770, .Error, "The last overload gave the following error."}
-The_last_overload_is_declared_here :: Message{2771, .Error, "The last overload is declared here."}
-Overload_0_of_1_2_gave_the_following_error :: Message{2772, .Error, "Overload {0} of {1}, '{2}', gave the following error."}
-Did_you_forget_to_use_await :: Message{2773, .Error, "Did you forget to use 'await'?"}
-This_condition_will_always_return_true_since_this_function_is_always_defined_Did_you_mean_to_call_it_instead :: Message{2774, .Error, "This condition will always return true since this function is always defined. Did you mean to call it instead?"}
-Assertions_require_every_name_in_the_call_target_to_be_declared_with_an_explicit_type_annotation :: Message{2775, .Error, "Assertions require every name in the call target to be declared with an explicit type annotation."}
-Assertions_require_the_call_target_to_be_an_identifier_or_qualified_name :: Message{2776, .Error, "Assertions require the call target to be an identifier or qualified name."}
-The_operand_of_an_increment_or_decrement_operator_may_not_be_an_optional_property_access :: Message{2777, .Error, "The operand of an increment or decrement operator may not be an optional property access."}
-The_target_of_an_object_rest_assignment_may_not_be_an_optional_property_access :: Message{2778, .Error, "The target of an object rest assignment may not be an optional property access."}
-The_left_hand_side_of_an_assignment_expression_may_not_be_an_optional_property_access :: Message{2779, .Error, "The left-hand side of an assignment expression may not be an optional property access."}
-The_left_hand_side_of_a_for_in_statement_may_not_be_an_optional_property_access :: Message{2780, .Error, "The left-hand side of a 'for...in' statement may not be an optional property access."}
-The_left_hand_side_of_a_for_of_statement_may_not_be_an_optional_property_access :: Message{2781, .Error, "The left-hand side of a 'for...of' statement may not be an optional property access."}
-_0_needs_an_explicit_type_annotation :: Message{2782, .Message, "'{0}' needs an explicit type annotation."}
-_0_is_specified_more_than_once_so_this_usage_will_be_overwritten :: Message{2783, .Error, "'{0}' is specified more than once, so this usage will be overwritten."}
-get_and_set_accessors_cannot_declare_this_parameters :: Message{2784, .Error, "'get' and 'set' accessors cannot declare 'this' parameters."}
-This_spread_always_overwrites_this_property :: Message{2785, .Error, "This spread always overwrites this property."}
-_0_cannot_be_used_as_a_JSX_component :: Message{2786, .Error, "'{0}' cannot be used as a JSX component."}
-Its_return_type_0_is_not_a_valid_JSX_element :: Message{2787, .Error, "Its return type '{0}' is not a valid JSX element."}
-Its_instance_type_0_is_not_a_valid_JSX_element :: Message{2788, .Error, "Its instance type '{0}' is not a valid JSX element."}
-Its_element_type_0_is_not_a_valid_JSX_element :: Message{2789, .Error, "Its element type '{0}' is not a valid JSX element."}
-The_operand_of_a_delete_operator_must_be_optional :: Message{2790, .Error, "The operand of a 'delete' operator must be optional."}
-Exponentiation_cannot_be_performed_on_bigint_values_unless_the_target_option_is_set_to_es2016_or_later :: Message{2791, .Error, "Exponentiation cannot be performed on 'bigint' values unless the 'target' option is set to 'es2016' or later."}
-Cannot_find_module_0_Did_you_mean_to_set_the_moduleResolution_option_to_nodenext_or_to_add_aliases_to_the_paths_option :: Message{2792, .Error, "Cannot find module '{0}'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"}
-The_call_would_have_succeeded_against_this_implementation_but_implementation_signatures_of_overloads_are_not_externally_visible :: Message{2793, .Error, "The call would have succeeded against this implementation, but implementation signatures of overloads are not externally visible."}
-Expected_0_arguments_but_got_1_Did_you_forget_to_include_void_in_your_type_argument_to_Promise :: Message{2794, .Error, "Expected {0} arguments, but got {1}. Did you forget to include 'void' in your type argument to 'Promise'?"}
-The_intrinsic_keyword_can_only_be_used_to_declare_compiler_provided_intrinsic_types :: Message{2795, .Error, "The 'intrinsic' keyword can only be used to declare compiler provided intrinsic types."}
-It_is_likely_that_you_are_missing_a_comma_to_separate_these_two_template_expressions_They_form_a_tagged_template_expression_which_cannot_be_invoked :: Message{2796, .Error, "It is likely that you are missing a comma to separate these two template expressions. They form a tagged template expression which cannot be invoked."}
-A_mixin_class_that_extends_from_a_type_variable_containing_an_abstract_construct_signature_must_also_be_declared_abstract :: Message{2797, .Error, "A mixin class that extends from a type variable containing an abstract construct signature must also be declared 'abstract'."}
-The_declaration_was_marked_as_deprecated_here :: Message{2798, .Error, "The declaration was marked as deprecated here."}
-Type_produces_a_tuple_type_that_is_too_large_to_represent :: Message{2799, .Error, "Type produces a tuple type that is too large to represent."}
-Expression_produces_a_tuple_type_that_is_too_large_to_represent :: Message{2800, .Error, "Expression produces a tuple type that is too large to represent."}
-This_condition_will_always_return_true_since_this_0_is_always_defined :: Message{2801, .Error, "This condition will always return true since this '{0}' is always defined."}
-Type_0_can_only_be_iterated_through_when_using_the_downlevelIteration_flag_or_with_a_target_of_es2015_or_higher :: Message{2802, .Error, "Type '{0}' can only be iterated through when using the '--downlevelIteration' flag or with a '--target' of 'es2015' or higher."}
-Cannot_assign_to_private_method_0_Private_methods_are_not_writable :: Message{2803, .Error, "Cannot assign to private method '{0}'. Private methods are not writable."}
-Duplicate_identifier_0_Static_and_instance_elements_cannot_share_the_same_private_name :: Message{2804, .Error, "Duplicate identifier '{0}'. Static and instance elements cannot share the same private name."}
-Private_accessor_was_defined_without_a_getter :: Message{2806, .Error, "Private accessor was defined without a getter."}
-This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0 :: Message{2807, .Error, "This syntax requires an imported helper named '{1}' with {2} parameters, which is not compatible with the one in '{0}'. Consider upgrading your version of '{0}'."}
-A_get_accessor_must_be_at_least_as_accessible_as_the_setter :: Message{2808, .Error, "A get accessor must be at least as accessible as the setter"}
-Declaration_or_statement_expected_This_follows_a_block_of_statements_so_if_you_intended_to_write_a_destructuring_assignment_you_might_need_to_wrap_the_whole_assignment_in_parentheses :: Message{2809, .Error, "Declaration or statement expected. This '=' follows a block of statements, so if you intended to write a destructuring assignment, you might need to wrap the whole assignment in parentheses."}
-Expected_1_argument_but_got_0_new_Promise_needs_a_JSDoc_hint_to_produce_a_resolve_that_can_be_called_without_arguments :: Message{2810, .Error, "Expected 1 argument, but got 0. 'new Promise()' needs a JSDoc hint to produce a 'resolve' that can be called without arguments."}
-Initializer_for_property_0 :: Message{2811, .Error, "Initializer for property '{0}'"}
-Property_0_does_not_exist_on_type_1_Try_changing_the_lib_compiler_option_to_include_dom :: Message{2812, .Error, "Property '{0}' does not exist on type '{1}'. Try changing the 'lib' compiler option to include 'dom'."}
-Class_declaration_cannot_implement_overload_list_for_0 :: Message{2813, .Error, "Class declaration cannot implement overload list for '{0}'."}
-Function_with_bodies_can_only_merge_with_classes_that_are_ambient :: Message{2814, .Error, "Function with bodies can only merge with classes that are ambient."}
-arguments_cannot_be_referenced_in_property_initializers_or_class_static_initialization_blocks :: Message{2815, .Error, "'arguments' cannot be referenced in property initializers or class static initialization blocks."}
-Cannot_use_this_in_a_static_property_initializer_of_a_decorated_class :: Message{2816, .Error, "Cannot use 'this' in a static property initializer of a decorated class."}
-Property_0_has_no_initializer_and_is_not_definitely_assigned_in_a_class_static_block :: Message{2817, .Error, "Property '{0}' has no initializer and is not definitely assigned in a class static block."}
-Duplicate_identifier_0_Compiler_reserves_name_1_when_emitting_super_references_in_static_initializers :: Message{2818, .Error, "Duplicate identifier '{0}'. Compiler reserves name '{1}' when emitting 'super' references in static initializers."}
-Namespace_name_cannot_be_0 :: Message{2819, .Error, "Namespace name cannot be '{0}'."}
-Type_0_is_not_assignable_to_type_1_Did_you_mean_2 :: Message{2820, .Error, "Type '{0}' is not assignable to type '{1}'. Did you mean '{2}'?"}
-Import_assertions_are_only_supported_when_the_module_option_is_set_to_esnext_node18_node20_nodenext_or_preserve :: Message{2821, .Error, "Import assertions are only supported when the '--module' option is set to 'esnext', 'node18', 'node20', 'nodenext', or 'preserve'."}
-Import_assertions_cannot_be_used_with_type_only_imports_or_exports :: Message{2822, .Error, "Import assertions cannot be used with type-only imports or exports."}
-Import_attributes_are_only_supported_when_the_module_option_is_set_to_esnext_node18_node20_nodenext_or_preserve :: Message{2823, .Error, "Import attributes are only supported when the '--module' option is set to 'esnext', 'node18', 'node20', 'nodenext', or 'preserve'."}
-Cannot_find_namespace_0_Did_you_mean_1 :: Message{2833, .Error, "Cannot find namespace '{0}'. Did you mean '{1}'?"}
-Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Consider_adding_an_extension_to_the_import_path :: Message{2834, .Error, "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path."}
-Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Did_you_mean_0 :: Message{2835, .Error, "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '{0}'?"}
-Import_assertions_are_not_allowed_on_statements_that_compile_to_CommonJS_require_calls :: Message{2836, .Error, "Import assertions are not allowed on statements that compile to CommonJS 'require' calls."}
-Import_assertion_values_must_be_string_literal_expressions :: Message{2837, .Error, "Import assertion values must be string literal expressions."}
-All_declarations_of_0_must_have_identical_constraints :: Message{2838, .Error, "All declarations of '{0}' must have identical constraints."}
-This_condition_will_always_return_0_since_JavaScript_compares_objects_by_reference_not_value :: Message{2839, .Error, "This condition will always return '{0}' since JavaScript compares objects by reference, not value."}
-An_interface_cannot_extend_a_primitive_type_like_0_It_can_only_extend_other_named_object_types :: Message{2840, .Error, "An interface cannot extend a primitive type like '{0}'. It can only extend other named object types."}
-_0_is_an_unused_renaming_of_1_Did_you_intend_to_use_it_as_a_type_annotation :: Message{2842, .Error, "'{0}' is an unused renaming of '{1}'. Did you intend to use it as a type annotation?"}
-We_can_only_write_a_type_for_0_by_adding_a_type_for_the_entire_parameter_here :: Message{2843, .Error, "We can only write a type for '{0}' by adding a type for the entire parameter here."}
-Type_of_instance_member_variable_0_cannot_reference_identifier_1_declared_in_the_constructor :: Message{2844, .Error, "Type of instance member variable '{0}' cannot reference identifier '{1}' declared in the constructor."}
-This_condition_will_always_return_0 :: Message{2845, .Error, "This condition will always return '{0}'."}
-A_declaration_file_cannot_be_imported_without_import_type_Did_you_mean_to_import_an_implementation_file_0_instead :: Message{2846, .Error, "A declaration file cannot be imported without 'import type'. Did you mean to import an implementation file '{0}' instead?"}
-The_right_hand_side_of_an_instanceof_expression_must_not_be_an_instantiation_expression :: Message{2848, .Error, "The right-hand side of an 'instanceof' expression must not be an instantiation expression."}
-Target_signature_provides_too_few_arguments_Expected_0_or_more_but_got_1 :: Message{2849, .Error, "Target signature provides too few arguments. Expected {0} or more, but got {1}."}
-The_initializer_of_a_using_declaration_must_be_either_an_object_with_a_Symbol_dispose_method_or_be_null_or_undefined :: Message{2850, .Error, "The initializer of a 'using' declaration must be either an object with a '[Symbol.dispose]()' method, or be 'null' or 'undefined'."}
-The_initializer_of_an_await_using_declaration_must_be_either_an_object_with_a_Symbol_asyncDispose_or_Symbol_dispose_method_or_be_null_or_undefined :: Message{2851, .Error, "The initializer of an 'await using' declaration must be either an object with a '[Symbol.asyncDispose]()' or '[Symbol.dispose]()' method, or be 'null' or 'undefined'."}
-await_using_statements_are_only_allowed_within_async_functions_and_at_the_top_levels_of_modules :: Message{2852, .Error, "'await using' statements are only allowed within async functions and at the top levels of modules."}
-await_using_statements_are_only_allowed_at_the_top_level_of_a_file_when_that_file_is_a_module_but_this_file_has_no_imports_or_exports_Consider_adding_an_empty_export_to_make_this_file_a_module :: Message{2853, .Error, "'await using' statements are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module."}
-Top_level_await_using_statements_are_only_allowed_when_the_module_option_is_set_to_es2022_esnext_system_node16_node18_node20_nodenext_or_preserve_and_the_target_option_is_set_to_es2017_or_higher :: Message{2854, .Error, "Top-level 'await using' statements are only allowed when the 'module' option is set to 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', 'nodenext', or 'preserve', and the 'target' option is set to 'es2017' or higher."}
-Class_field_0_defined_by_the_parent_class_is_not_accessible_in_the_child_class_via_super :: Message{2855, .Error, "Class field '{0}' defined by the parent class is not accessible in the child class via super."}
-Import_attributes_are_not_allowed_on_statements_that_compile_to_CommonJS_require_calls :: Message{2856, .Error, "Import attributes are not allowed on statements that compile to CommonJS 'require' calls."}
-Import_attributes_cannot_be_used_with_type_only_imports_or_exports :: Message{2857, .Error, "Import attributes cannot be used with type-only imports or exports."}
-Import_attribute_values_must_be_string_literal_expressions :: Message{2858, .Error, "Import attribute values must be string literal expressions."}
-Excessive_complexity_comparing_types_0_and_1 :: Message{2859, .Error, "Excessive complexity comparing types '{0}' and '{1}'."}
-The_left_hand_side_of_an_instanceof_expression_must_be_assignable_to_the_first_argument_of_the_right_hand_side_s_Symbol_hasInstance_method :: Message{2860, .Error, "The left-hand side of an 'instanceof' expression must be assignable to the first argument of the right-hand side's '[Symbol.hasInstance]' method."}
-An_object_s_Symbol_hasInstance_method_must_return_a_boolean_value_for_it_to_be_used_on_the_right_hand_side_of_an_instanceof_expression :: Message{2861, .Error, "An object's '[Symbol.hasInstance]' method must return a boolean value for it to be used on the right-hand side of an 'instanceof' expression."}
-Type_0_is_generic_and_can_only_be_indexed_for_reading :: Message{2862, .Error, "Type '{0}' is generic and can only be indexed for reading."}
-A_class_cannot_extend_a_primitive_type_like_0_Classes_can_only_extend_constructable_values :: Message{2863, .Error, "A class cannot extend a primitive type like '{0}'. Classes can only extend constructable values."}
-A_class_cannot_implement_a_primitive_type_like_0_It_can_only_implement_other_named_object_types :: Message{2864, .Error, "A class cannot implement a primitive type like '{0}'. It can only implement other named object types."}
-Import_0_conflicts_with_local_value_so_must_be_declared_with_a_type_only_import_when_isolatedModules_is_enabled :: Message{2865, .Error, "Import '{0}' conflicts with local value, so must be declared with a type-only import when 'isolatedModules' is enabled."}
-Import_0_conflicts_with_global_value_used_in_this_file_so_must_be_declared_with_a_type_only_import_when_isolatedModules_is_enabled :: Message{2866, .Error, "Import '{0}' conflicts with global value used in this file, so must be declared with a type-only import when 'isolatedModules' is enabled."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_Bun_Try_npm_i_save_dev_types_Slashbun :: Message{2867, .Error, "Cannot find name '{0}'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun`."}
-Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_Bun_Try_npm_i_save_dev_types_Slashbun_and_then_add_bun_to_the_types_field_in_your_tsconfig :: Message{2868, .Error, "Cannot find name '{0}'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig."}
-Right_operand_of_is_unreachable_because_the_left_operand_is_never_nullish :: Message{2869, .Error, "Right operand of ?? is unreachable because the left operand is never nullish."}
-This_binary_expression_is_never_nullish_Are_you_missing_parentheses :: Message{2870, .Error, "This binary expression is never nullish. Are you missing parentheses?"}
-This_expression_is_always_nullish :: Message{2871, .Error, "This expression is always nullish."}
-This_kind_of_expression_is_always_truthy :: Message{2872, .Error, "This kind of expression is always truthy."}
-This_kind_of_expression_is_always_falsy :: Message{2873, .Error, "This kind of expression is always falsy."}
-This_JSX_tag_requires_0_to_be_in_scope_but_it_could_not_be_found :: Message{2874, .Error, "This JSX tag requires '{0}' to be in scope, but it could not be found."}
-This_JSX_tag_requires_the_module_path_0_to_exist_but_none_could_be_found_Make_sure_you_have_types_for_the_appropriate_package_installed :: Message{2875, .Error, "This JSX tag requires the module path '{0}' to exist, but none could be found. Make sure you have types for the appropriate package installed."}
-This_relative_import_path_is_unsafe_to_rewrite_because_it_looks_like_a_file_name_but_actually_resolves_to_0 :: Message{2876, .Error, "This relative import path is unsafe to rewrite because it looks like a file name, but actually resolves to \"{0}\"."}
-This_import_uses_a_0_extension_to_resolve_to_an_input_TypeScript_file_but_will_not_be_rewritten_during_emit_because_it_is_not_a_relative_path :: Message{2877, .Error, "This import uses a '{0}' extension to resolve to an input TypeScript file, but will not be rewritten during emit because it is not a relative path."}
-This_import_path_is_unsafe_to_rewrite_because_it_resolves_to_another_project_and_the_relative_path_between_the_projects_output_files_is_not_the_same_as_the_relative_path_between_its_input_files :: Message{2878, .Error, "This import path is unsafe to rewrite because it resolves to another project, and the relative path between the projects' output files is not the same as the relative path between its input files."}
-Using_JSX_fragments_requires_fragment_factory_0_to_be_in_scope_but_it_could_not_be_found :: Message{2879, .Error, "Using JSX fragments requires fragment factory '{0}' to be in scope, but it could not be found."}
-Import_assertions_have_been_replaced_by_import_attributes_Use_with_instead_of_assert :: Message{2880, .Error, "Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'."}
-This_expression_is_never_nullish :: Message{2881, .Error, "This expression is never nullish."}
-Import_declaration_0_is_using_private_name_1 :: Message{4000, .Error, "Import declaration '{0}' is using private name '{1}'."}
-Type_parameter_0_of_exported_class_has_or_is_using_private_name_1 :: Message{4002, .Error, "Type parameter '{0}' of exported class has or is using private name '{1}'."}
-Type_parameter_0_of_exported_interface_has_or_is_using_private_name_1 :: Message{4004, .Error, "Type parameter '{0}' of exported interface has or is using private name '{1}'."}
-Type_parameter_0_of_constructor_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{4006, .Error, "Type parameter '{0}' of constructor signature from exported interface has or is using private name '{1}'."}
-Type_parameter_0_of_call_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{4008, .Error, "Type parameter '{0}' of call signature from exported interface has or is using private name '{1}'."}
-Type_parameter_0_of_public_static_method_from_exported_class_has_or_is_using_private_name_1 :: Message{4010, .Error, "Type parameter '{0}' of public static method from exported class has or is using private name '{1}'."}
-Type_parameter_0_of_public_method_from_exported_class_has_or_is_using_private_name_1 :: Message{4012, .Error, "Type parameter '{0}' of public method from exported class has or is using private name '{1}'."}
-Type_parameter_0_of_method_from_exported_interface_has_or_is_using_private_name_1 :: Message{4014, .Error, "Type parameter '{0}' of method from exported interface has or is using private name '{1}'."}
-Type_parameter_0_of_exported_function_has_or_is_using_private_name_1 :: Message{4016, .Error, "Type parameter '{0}' of exported function has or is using private name '{1}'."}
-Implements_clause_of_exported_class_0_has_or_is_using_private_name_1 :: Message{4019, .Error, "Implements clause of exported class '{0}' has or is using private name '{1}'."}
-extends_clause_of_exported_class_0_has_or_is_using_private_name_1 :: Message{4020, .Error, "'extends' clause of exported class '{0}' has or is using private name '{1}'."}
-extends_clause_of_exported_class_has_or_is_using_private_name_0 :: Message{4021, .Error, "'extends' clause of exported class has or is using private name '{0}'."}
-extends_clause_of_exported_interface_0_has_or_is_using_private_name_1 :: Message{4022, .Error, "'extends' clause of exported interface '{0}' has or is using private name '{1}'."}
-Exported_variable_0_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4023, .Error, "Exported variable '{0}' has or is using name '{1}' from external module {2} but cannot be named."}
-Exported_variable_0_has_or_is_using_name_1_from_private_module_2 :: Message{4024, .Error, "Exported variable '{0}' has or is using name '{1}' from private module '{2}'."}
-Exported_variable_0_has_or_is_using_private_name_1 :: Message{4025, .Error, "Exported variable '{0}' has or is using private name '{1}'."}
-Public_static_property_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4026, .Error, "Public static property '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Public_static_property_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4027, .Error, "Public static property '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
-Public_static_property_0_of_exported_class_has_or_is_using_private_name_1 :: Message{4028, .Error, "Public static property '{0}' of exported class has or is using private name '{1}'."}
-Public_property_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4029, .Error, "Public property '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Public_property_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4030, .Error, "Public property '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
-Public_property_0_of_exported_class_has_or_is_using_private_name_1 :: Message{4031, .Error, "Public property '{0}' of exported class has or is using private name '{1}'."}
-Property_0_of_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{4032, .Error, "Property '{0}' of exported interface has or is using name '{1}' from private module '{2}'."}
-Property_0_of_exported_interface_has_or_is_using_private_name_1 :: Message{4033, .Error, "Property '{0}' of exported interface has or is using private name '{1}'."}
-Parameter_type_of_public_static_setter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4034, .Error, "Parameter type of public static setter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
-Parameter_type_of_public_static_setter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{4035, .Error, "Parameter type of public static setter '{0}' from exported class has or is using private name '{1}'."}
-Parameter_type_of_public_setter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4036, .Error, "Parameter type of public setter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
-Parameter_type_of_public_setter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{4037, .Error, "Parameter type of public setter '{0}' from exported class has or is using private name '{1}'."}
-Return_type_of_public_static_getter_0_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4038, .Error, "Return type of public static getter '{0}' from exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Return_type_of_public_static_getter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4039, .Error, "Return type of public static getter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
-Return_type_of_public_static_getter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{4040, .Error, "Return type of public static getter '{0}' from exported class has or is using private name '{1}'."}
-Return_type_of_public_getter_0_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4041, .Error, "Return type of public getter '{0}' from exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Return_type_of_public_getter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4042, .Error, "Return type of public getter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
-Return_type_of_public_getter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{4043, .Error, "Return type of public getter '{0}' from exported class has or is using private name '{1}'."}
-Return_type_of_constructor_signature_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{4044, .Error, "Return type of constructor signature from exported interface has or is using name '{0}' from private module '{1}'."}
-Return_type_of_constructor_signature_from_exported_interface_has_or_is_using_private_name_0 :: Message{4045, .Error, "Return type of constructor signature from exported interface has or is using private name '{0}'."}
-Return_type_of_call_signature_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{4046, .Error, "Return type of call signature from exported interface has or is using name '{0}' from private module '{1}'."}
-Return_type_of_call_signature_from_exported_interface_has_or_is_using_private_name_0 :: Message{4047, .Error, "Return type of call signature from exported interface has or is using private name '{0}'."}
-Return_type_of_index_signature_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{4048, .Error, "Return type of index signature from exported interface has or is using name '{0}' from private module '{1}'."}
-Return_type_of_index_signature_from_exported_interface_has_or_is_using_private_name_0 :: Message{4049, .Error, "Return type of index signature from exported interface has or is using private name '{0}'."}
-Return_type_of_public_static_method_from_exported_class_has_or_is_using_name_0_from_external_module_1_but_cannot_be_named :: Message{4050, .Error, "Return type of public static method from exported class has or is using name '{0}' from external module {1} but cannot be named."}
-Return_type_of_public_static_method_from_exported_class_has_or_is_using_name_0_from_private_module_1 :: Message{4051, .Error, "Return type of public static method from exported class has or is using name '{0}' from private module '{1}'."}
-Return_type_of_public_static_method_from_exported_class_has_or_is_using_private_name_0 :: Message{4052, .Error, "Return type of public static method from exported class has or is using private name '{0}'."}
-Return_type_of_public_method_from_exported_class_has_or_is_using_name_0_from_external_module_1_but_cannot_be_named :: Message{4053, .Error, "Return type of public method from exported class has or is using name '{0}' from external module {1} but cannot be named."}
-Return_type_of_public_method_from_exported_class_has_or_is_using_name_0_from_private_module_1 :: Message{4054, .Error, "Return type of public method from exported class has or is using name '{0}' from private module '{1}'."}
-Return_type_of_public_method_from_exported_class_has_or_is_using_private_name_0 :: Message{4055, .Error, "Return type of public method from exported class has or is using private name '{0}'."}
-Return_type_of_method_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{4056, .Error, "Return type of method from exported interface has or is using name '{0}' from private module '{1}'."}
-Return_type_of_method_from_exported_interface_has_or_is_using_private_name_0 :: Message{4057, .Error, "Return type of method from exported interface has or is using private name '{0}'."}
-Return_type_of_exported_function_has_or_is_using_name_0_from_external_module_1_but_cannot_be_named :: Message{4058, .Error, "Return type of exported function has or is using name '{0}' from external module {1} but cannot be named."}
-Return_type_of_exported_function_has_or_is_using_name_0_from_private_module_1 :: Message{4059, .Error, "Return type of exported function has or is using name '{0}' from private module '{1}'."}
-Return_type_of_exported_function_has_or_is_using_private_name_0 :: Message{4060, .Error, "Return type of exported function has or is using private name '{0}'."}
-Parameter_0_of_constructor_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4061, .Error, "Parameter '{0}' of constructor from exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Parameter_0_of_constructor_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4062, .Error, "Parameter '{0}' of constructor from exported class has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_constructor_from_exported_class_has_or_is_using_private_name_1 :: Message{4063, .Error, "Parameter '{0}' of constructor from exported class has or is using private name '{1}'."}
-Parameter_0_of_constructor_signature_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{4064, .Error, "Parameter '{0}' of constructor signature from exported interface has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_constructor_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{4065, .Error, "Parameter '{0}' of constructor signature from exported interface has or is using private name '{1}'."}
-Parameter_0_of_call_signature_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{4066, .Error, "Parameter '{0}' of call signature from exported interface has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_call_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{4067, .Error, "Parameter '{0}' of call signature from exported interface has or is using private name '{1}'."}
-Parameter_0_of_public_static_method_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4068, .Error, "Parameter '{0}' of public static method from exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Parameter_0_of_public_static_method_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4069, .Error, "Parameter '{0}' of public static method from exported class has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_public_static_method_from_exported_class_has_or_is_using_private_name_1 :: Message{4070, .Error, "Parameter '{0}' of public static method from exported class has or is using private name '{1}'."}
-Parameter_0_of_public_method_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4071, .Error, "Parameter '{0}' of public method from exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Parameter_0_of_public_method_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4072, .Error, "Parameter '{0}' of public method from exported class has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_public_method_from_exported_class_has_or_is_using_private_name_1 :: Message{4073, .Error, "Parameter '{0}' of public method from exported class has or is using private name '{1}'."}
-Parameter_0_of_method_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{4074, .Error, "Parameter '{0}' of method from exported interface has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_method_from_exported_interface_has_or_is_using_private_name_1 :: Message{4075, .Error, "Parameter '{0}' of method from exported interface has or is using private name '{1}'."}
-Parameter_0_of_exported_function_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4076, .Error, "Parameter '{0}' of exported function has or is using name '{1}' from external module {2} but cannot be named."}
-Parameter_0_of_exported_function_has_or_is_using_name_1_from_private_module_2 :: Message{4077, .Error, "Parameter '{0}' of exported function has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_exported_function_has_or_is_using_private_name_1 :: Message{4078, .Error, "Parameter '{0}' of exported function has or is using private name '{1}'."}
-Exported_type_alias_0_has_or_is_using_private_name_1 :: Message{4081, .Error, "Exported type alias '{0}' has or is using private name '{1}'."}
-Default_export_of_the_module_has_or_is_using_private_name_0 :: Message{4082, .Error, "Default export of the module has or is using private name '{0}'."}
-Type_parameter_0_of_exported_type_alias_has_or_is_using_private_name_1 :: Message{4083, .Error, "Type parameter '{0}' of exported type alias has or is using private name '{1}'."}
-Exported_type_alias_0_has_or_is_using_private_name_1_from_module_2 :: Message{4084, .Error, "Exported type alias '{0}' has or is using private name '{1}' from module {2}."}
-Extends_clause_for_inferred_type_0_has_or_is_using_private_name_1 :: Message{4085, .Error, "Extends clause for inferred type '{0}' has or is using private name '{1}'."}
-Parameter_0_of_index_signature_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{4091, .Error, "Parameter '{0}' of index signature from exported interface has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_index_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{4092, .Error, "Parameter '{0}' of index signature from exported interface has or is using private name '{1}'."}
-Property_0_of_exported_anonymous_class_type_may_not_be_private_or_protected :: Message{4094, .Error, "Property '{0}' of exported anonymous class type may not be private or protected."}
-Public_static_method_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4095, .Error, "Public static method '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Public_static_method_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4096, .Error, "Public static method '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
-Public_static_method_0_of_exported_class_has_or_is_using_private_name_1 :: Message{4097, .Error, "Public static method '{0}' of exported class has or is using private name '{1}'."}
-Public_method_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4098, .Error, "Public method '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
-Public_method_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{4099, .Error, "Public method '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
-Public_method_0_of_exported_class_has_or_is_using_private_name_1 :: Message{4100, .Error, "Public method '{0}' of exported class has or is using private name '{1}'."}
-Method_0_of_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{4101, .Error, "Method '{0}' of exported interface has or is using name '{1}' from private module '{2}'."}
-Method_0_of_exported_interface_has_or_is_using_private_name_1 :: Message{4102, .Error, "Method '{0}' of exported interface has or is using private name '{1}'."}
-Type_parameter_0_of_exported_mapped_object_type_is_using_private_name_1 :: Message{4103, .Error, "Type parameter '{0}' of exported mapped object type is using private name '{1}'."}
-The_type_0_is_readonly_and_cannot_be_assigned_to_the_mutable_type_1 :: Message{4104, .Error, "The type '{0}' is 'readonly' and cannot be assigned to the mutable type '{1}'."}
-Private_or_protected_member_0_cannot_be_accessed_on_a_type_parameter :: Message{4105, .Error, "Private or protected member '{0}' cannot be accessed on a type parameter."}
-Parameter_0_of_accessor_has_or_is_using_private_name_1 :: Message{4106, .Error, "Parameter '{0}' of accessor has or is using private name '{1}'."}
-Parameter_0_of_accessor_has_or_is_using_name_1_from_private_module_2 :: Message{4107, .Error, "Parameter '{0}' of accessor has or is using name '{1}' from private module '{2}'."}
-Parameter_0_of_accessor_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{4108, .Error, "Parameter '{0}' of accessor has or is using name '{1}' from external module '{2}' but cannot be named."}
-Type_arguments_for_0_circularly_reference_themselves :: Message{4109, .Error, "Type arguments for '{0}' circularly reference themselves."}
-Tuple_type_arguments_circularly_reference_themselves :: Message{4110, .Error, "Tuple type arguments circularly reference themselves."}
-Property_0_comes_from_an_index_signature_so_it_must_be_accessed_with_0 :: Message{4111, .Error, "Property '{0}' comes from an index signature, so it must be accessed with ['{0}']."}
-This_member_cannot_have_an_override_modifier_because_its_containing_class_0_does_not_extend_another_class :: Message{4112, .Error, "This member cannot have an 'override' modifier because its containing class '{0}' does not extend another class."}
-This_member_cannot_have_an_override_modifier_because_it_is_not_declared_in_the_base_class_0 :: Message{4113, .Error, "This member cannot have an 'override' modifier because it is not declared in the base class '{0}'."}
-This_member_must_have_an_override_modifier_because_it_overrides_a_member_in_the_base_class_0 :: Message{4114, .Error, "This member must have an 'override' modifier because it overrides a member in the base class '{0}'."}
-This_parameter_property_must_have_an_override_modifier_because_it_overrides_a_member_in_base_class_0 :: Message{4115, .Error, "This parameter property must have an 'override' modifier because it overrides a member in base class '{0}'."}
-This_member_must_have_an_override_modifier_because_it_overrides_an_abstract_method_that_is_declared_in_the_base_class_0 :: Message{4116, .Error, "This member must have an 'override' modifier because it overrides an abstract method that is declared in the base class '{0}'."}
-This_member_cannot_have_an_override_modifier_because_it_is_not_declared_in_the_base_class_0_Did_you_mean_1 :: Message{4117, .Error, "This member cannot have an 'override' modifier because it is not declared in the base class '{0}'. Did you mean '{1}'?"}
-The_type_of_this_node_cannot_be_serialized_because_its_property_0_cannot_be_serialized :: Message{4118, .Error, "The type of this node cannot be serialized because its property '{0}' cannot be serialized."}
-This_member_must_have_a_JSDoc_comment_with_an_override_tag_because_it_overrides_a_member_in_the_base_class_0 :: Message{4119, .Error, "This member must have a JSDoc comment with an '@override' tag because it overrides a member in the base class '{0}'."}
-This_parameter_property_must_have_a_JSDoc_comment_with_an_override_tag_because_it_overrides_a_member_in_the_base_class_0 :: Message{4120, .Error, "This parameter property must have a JSDoc comment with an '@override' tag because it overrides a member in the base class '{0}'."}
-This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_its_containing_class_0_does_not_extend_another_class :: Message{4121, .Error, "This member cannot have a JSDoc comment with an '@override' tag because its containing class '{0}' does not extend another class."}
-This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_it_is_not_declared_in_the_base_class_0 :: Message{4122, .Error, "This member cannot have a JSDoc comment with an '@override' tag because it is not declared in the base class '{0}'."}
-This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_it_is_not_declared_in_the_base_class_0_Did_you_mean_1 :: Message{4123, .Error, "This member cannot have a JSDoc comment with an 'override' tag because it is not declared in the base class '{0}'. Did you mean '{1}'?"}
-Compiler_option_0_of_value_1_is_unstable_Use_nightly_TypeScript_to_silence_this_error_Try_updating_with_npm_install_D_typescript_next :: Message{4124, .Error, "Compiler option '{0}' of value '{1}' is unstable. Use nightly TypeScript to silence this error. Try updating with 'npm install -D typescript@next'."}
-Each_declaration_of_0_1_differs_in_its_value_where_2_was_expected_but_3_was_given :: Message{4125, .Error, "Each declaration of '{0}.{1}' differs in its value, where '{2}' was expected but '{3}' was given."}
-One_value_of_0_1_is_the_string_2_and_the_other_is_assumed_to_be_an_unknown_numeric_value :: Message{4126, .Error, "One value of '{0}.{1}' is the string '{2}', and the other is assumed to be an unknown numeric value."}
-This_member_cannot_have_an_override_modifier_because_its_name_is_dynamic :: Message{4127, .Error, "This member cannot have an 'override' modifier because its name is dynamic."}
-This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_its_name_is_dynamic :: Message{4128, .Error, "This member cannot have a JSDoc comment with an '@override' tag because its name is dynamic."}
-The_current_host_does_not_support_the_0_option :: Message{5001, .Error, "The current host does not support the '{0}' option."}
-Cannot_find_the_common_subdirectory_path_for_the_input_files :: Message{5009, .Error, "Cannot find the common subdirectory path for the input files."}
-File_specification_cannot_end_in_a_recursive_directory_wildcard_Asterisk_Asterisk_Colon_0 :: Message{5010, .Error, "File specification cannot end in a recursive directory wildcard ('**'): '{0}'."}
-Cannot_read_file_0_Colon_1 :: Message{5012, .Error, "Cannot read file '{0}': {1}."}
-Unknown_compiler_option_0 :: Message{5023, .Error, "Unknown compiler option '{0}'."}
-Compiler_option_0_requires_a_value_of_type_1 :: Message{5024, .Error, "Compiler option '{0}' requires a value of type {1}."}
-Unknown_compiler_option_0_Did_you_mean_1 :: Message{5025, .Error, "Unknown compiler option '{0}'. Did you mean '{1}'?"}
-Could_not_write_file_0_Colon_1 :: Message{5033, .Error, "Could not write file '{0}': {1}."}
-Option_project_cannot_be_mixed_with_source_files_on_a_command_line :: Message{5042, .Error, "Option 'project' cannot be mixed with source files on a command line."}
-Option_isolatedModules_can_only_be_used_when_either_option_module_is_provided_or_option_target_is_ES2015_or_higher :: Message{5047, .Error, "Option 'isolatedModules' can only be used when either option '--module' is provided or option 'target' is 'ES2015' or higher."}
-Option_0_can_only_be_used_when_either_option_inlineSourceMap_or_option_sourceMap_is_provided :: Message{5051, .Error, "Option '{0} can only be used when either option '--inlineSourceMap' or option '--sourceMap' is provided."}
-Option_0_cannot_be_specified_without_specifying_option_1 :: Message{5052, .Error, "Option '{0}' cannot be specified without specifying option '{1}'."}
-Option_0_cannot_be_specified_with_option_1 :: Message{5053, .Error, "Option '{0}' cannot be specified with option '{1}'."}
-A_tsconfig_json_file_is_already_defined_at_Colon_0 :: Message{5054, .Error, "A 'tsconfig.json' file is already defined at: '{0}'."}
-Cannot_write_file_0_because_it_would_overwrite_input_file :: Message{5055, .Error, "Cannot write file '{0}' because it would overwrite input file."}
-Cannot_write_file_0_because_it_would_be_overwritten_by_multiple_input_files :: Message{5056, .Error, "Cannot write file '{0}' because it would be overwritten by multiple input files."}
-Cannot_find_a_tsconfig_json_file_at_the_specified_directory_Colon_0 :: Message{5057, .Error, "Cannot find a tsconfig.json file at the specified directory: '{0}'."}
-The_specified_path_does_not_exist_Colon_0 :: Message{5058, .Error, "The specified path does not exist: '{0}'."}
-Invalid_value_for_reactNamespace_0_is_not_a_valid_identifier :: Message{5059, .Error, "Invalid value for '--reactNamespace'. '{0}' is not a valid identifier."}
-Pattern_0_can_have_at_most_one_Asterisk_character :: Message{5061, .Error, "Pattern '{0}' can have at most one '*' character."}
-Substitution_0_in_pattern_1_can_have_at_most_one_Asterisk_character :: Message{5062, .Error, "Substitution '{0}' in pattern '{1}' can have at most one '*' character."}
-Substitutions_for_pattern_0_should_be_an_array :: Message{5063, .Error, "Substitutions for pattern '{0}' should be an array."}
-Substitution_0_for_pattern_1_has_incorrect_type_expected_string_got_2 :: Message{5064, .Error, "Substitution '{0}' for pattern '{1}' has incorrect type, expected 'string', got '{2}'."}
-File_specification_cannot_contain_a_parent_directory_that_appears_after_a_recursive_directory_wildcard_Asterisk_Asterisk_Colon_0 :: Message{5065, .Error, "File specification cannot contain a parent directory ('..') that appears after a recursive directory wildcard ('**'): '{0}'."}
-Substitutions_for_pattern_0_shouldn_t_be_an_empty_array :: Message{5066, .Error, "Substitutions for pattern '{0}' shouldn't be an empty array."}
-Invalid_value_for_jsxFactory_0_is_not_a_valid_identifier_or_qualified_name :: Message{5067, .Error, "Invalid value for 'jsxFactory'. '{0}' is not a valid identifier or qualified-name."}
-Adding_a_tsconfig_json_file_will_help_organize_projects_that_contain_both_TypeScript_and_JavaScript_files_Learn_more_at_https_Colon_Slash_Slashaka_ms_Slashtsconfig :: Message{5068, .Error, "Adding a tsconfig.json file will help organize projects that contain both TypeScript and JavaScript files. Learn more at https://aka.ms/tsconfig."}
-Option_0_cannot_be_specified_without_specifying_option_1_or_option_2 :: Message{5069, .Error, "Option '{0}' cannot be specified without specifying option '{1}' or option '{2}'."}
-Option_resolveJsonModule_cannot_be_specified_when_moduleResolution_is_set_to_classic :: Message{5070, .Error, "Option '--resolveJsonModule' cannot be specified when 'moduleResolution' is set to 'classic'."}
-Option_resolveJsonModule_cannot_be_specified_when_module_is_set_to_none_system_or_umd :: Message{5071, .Error, "Option '--resolveJsonModule' cannot be specified when 'module' is set to 'none', 'system', or 'umd'."}
-Unknown_build_option_0 :: Message{5072, .Error, "Unknown build option '{0}'."}
-Build_option_0_requires_a_value_of_type_1 :: Message{5073, .Error, "Build option '{0}' requires a value of type {1}."}
-Option_incremental_can_only_be_specified_using_tsconfig_emitting_to_single_file_or_when_option_tsBuildInfoFile_is_specified :: Message{5074, .Error, "Option '--incremental' can only be specified using tsconfig, emitting to single file or when option '--tsBuildInfoFile' is specified."}
-_0_is_assignable_to_the_constraint_of_type_1_but_1_could_be_instantiated_with_a_different_subtype_of_constraint_2 :: Message{5075, .Error, "'{0}' is assignable to the constraint of type '{1}', but '{1}' could be instantiated with a different subtype of constraint '{2}'."}
-_0_and_1_operations_cannot_be_mixed_without_parentheses :: Message{5076, .Error, "'{0}' and '{1}' operations cannot be mixed without parentheses."}
-Unknown_build_option_0_Did_you_mean_1 :: Message{5077, .Error, "Unknown build option '{0}'. Did you mean '{1}'?"}
-Unknown_watch_option_0 :: Message{5078, .Error, "Unknown watch option '{0}'."}
-Unknown_watch_option_0_Did_you_mean_1 :: Message{5079, .Error, "Unknown watch option '{0}'. Did you mean '{1}'?"}
-Watch_option_0_requires_a_value_of_type_1 :: Message{5080, .Error, "Watch option '{0}' requires a value of type {1}."}
-Cannot_find_a_tsconfig_json_file_at_the_current_directory_Colon_0 :: Message{5081, .Error, "Cannot find a tsconfig.json file at the current directory: {0}."}
-_0_could_be_instantiated_with_an_arbitrary_type_which_could_be_unrelated_to_1 :: Message{5082, .Error, "'{0}' could be instantiated with an arbitrary type which could be unrelated to '{1}'."}
-Cannot_read_file_0 :: Message{5083, .Error, "Cannot read file '{0}'."}
-A_tuple_member_cannot_be_both_optional_and_rest :: Message{5085, .Error, "A tuple member cannot be both optional and rest."}
-A_labeled_tuple_element_is_declared_as_optional_with_a_question_mark_after_the_name_and_before_the_colon_rather_than_after_the_type :: Message{5086, .Error, "A labeled tuple element is declared as optional with a question mark after the name and before the colon, rather than after the type."}
-A_labeled_tuple_element_is_declared_as_rest_with_a_before_the_name_rather_than_before_the_type :: Message{5087, .Error, "A labeled tuple element is declared as rest with a '...' before the name, rather than before the type."}
-The_inferred_type_of_0_references_a_type_with_a_cyclic_structure_which_cannot_be_trivially_serialized_A_type_annotation_is_necessary :: Message{5088, .Error, "The inferred type of '{0}' references a type with a cyclic structure which cannot be trivially serialized. A type annotation is necessary."}
-Option_0_cannot_be_specified_when_option_jsx_is_1 :: Message{5089, .Error, "Option '{0}' cannot be specified when option 'jsx' is '{1}'."}
-Non_relative_paths_are_not_allowed_when_baseUrl_is_not_set_Did_you_forget_a_leading_Slash :: Message{5090, .Error, "Non-relative paths are not allowed when 'baseUrl' is not set. Did you forget a leading './'?"}
-Option_preserveConstEnums_cannot_be_disabled_when_0_is_enabled :: Message{5091, .Error, "Option 'preserveConstEnums' cannot be disabled when '{0}' is enabled."}
-The_root_value_of_a_0_file_must_be_an_object :: Message{5092, .Error, "The root value of a '{0}' file must be an object."}
-Compiler_option_0_may_only_be_used_with_build :: Message{5093, .Error, "Compiler option '--{0}' may only be used with '--build'."}
-Compiler_option_0_may_not_be_used_with_build :: Message{5094, .Error, "Compiler option '--{0}' may not be used with '--build'."}
-Option_0_can_only_be_used_when_module_is_set_to_preserve_or_to_es2015_or_later :: Message{5095, .Error, "Option '{0}' can only be used when 'module' is set to 'preserve' or to 'es2015' or later."}
-Option_allowImportingTsExtensions_can_only_be_used_when_either_noEmit_or_emitDeclarationOnly_is_set :: Message{5096, .Error, "Option 'allowImportingTsExtensions' can only be used when either 'noEmit' or 'emitDeclarationOnly' is set."}
-An_import_path_can_only_end_with_a_0_extension_when_allowImportingTsExtensions_is_enabled :: Message{5097, .Error, "An import path can only end with a '{0}' extension when 'allowImportingTsExtensions' is enabled."}
-Option_0_can_only_be_used_when_moduleResolution_is_set_to_node16_nodenext_or_bundler :: Message{5098, .Error, "Option '{0}' can only be used when 'moduleResolution' is set to 'node16', 'nodenext', or 'bundler'."}
-Option_0_is_deprecated_and_will_stop_functioning_in_TypeScript_1_Specify_compilerOption_ignoreDeprecations_Colon_2_to_silence_this_error :: Message{5101, .Error, "Option '{0}' is deprecated and will stop functioning in TypeScript {1}. Specify compilerOption '\"ignoreDeprecations\": \"{2}\"' to silence this error."}
-Option_0_has_been_removed_Please_remove_it_from_your_configuration :: Message{5102, .Error, "Option '{0}' has been removed. Please remove it from your configuration."}
-Invalid_value_for_ignoreDeprecations :: Message{5103, .Error, "Invalid value for '--ignoreDeprecations'."}
-Option_0_is_redundant_and_cannot_be_specified_with_option_1 :: Message{5104, .Error, "Option '{0}' is redundant and cannot be specified with option '{1}'."}
-Option_verbatimModuleSyntax_cannot_be_used_when_module_is_set_to_UMD_AMD_or_System :: Message{5105, .Error, "Option 'verbatimModuleSyntax' cannot be used when 'module' is set to 'UMD', 'AMD', or 'System'."}
-Use_0_instead :: Message{5106, .Message, "Use '{0}' instead."}
-Option_0_1_is_deprecated_and_will_stop_functioning_in_TypeScript_2_Specify_compilerOption_ignoreDeprecations_Colon_3_to_silence_this_error :: Message{5107, .Error, "Option '{0}={1}' is deprecated and will stop functioning in TypeScript {2}. Specify compilerOption '\"ignoreDeprecations\": \"{3}\"' to silence this error."}
-Option_0_1_has_been_removed_Please_remove_it_from_your_configuration :: Message{5108, .Error, "Option '{0}={1}' has been removed. Please remove it from your configuration."}
-Option_moduleResolution_must_be_set_to_0_or_left_unspecified_when_option_module_is_set_to_1 :: Message{5109, .Error, "Option 'moduleResolution' must be set to '{0}' (or left unspecified) when option 'module' is set to '{1}'."}
-Option_module_must_be_set_to_0_when_option_moduleResolution_is_set_to_1 :: Message{5110, .Error, "Option 'module' must be set to '{0}' when option 'moduleResolution' is set to '{1}'."}
-Generates_a_sourcemap_for_each_corresponding_d_ts_file :: Message{6000, .Message, "Generates a sourcemap for each corresponding '.d.ts' file."}
-Concatenate_and_emit_output_to_single_file :: Message{6001, .Message, "Concatenate and emit output to single file."}
-Generates_corresponding_d_ts_file :: Message{6002, .Message, "Generates corresponding '.d.ts' file."}
-Specify_the_location_where_debugger_should_locate_TypeScript_files_instead_of_source_locations :: Message{6004, .Message, "Specify the location where debugger should locate TypeScript files instead of source locations."}
-Watch_input_files :: Message{6005, .Message, "Watch input files."}
-Redirect_output_structure_to_the_directory :: Message{6006, .Message, "Redirect output structure to the directory."}
-Do_not_erase_const_enum_declarations_in_generated_code :: Message{6007, .Message, "Do not erase const enum declarations in generated code."}
-Do_not_emit_outputs_if_any_errors_were_reported :: Message{6008, .Message, "Do not emit outputs if any errors were reported."}
-Do_not_emit_comments_to_output :: Message{6009, .Message, "Do not emit comments to output."}
-Do_not_emit_outputs :: Message{6010, .Message, "Do not emit outputs."}
-Allow_default_imports_from_modules_with_no_default_export_This_does_not_affect_code_emit_just_typechecking :: Message{6011, .Message, "Allow default imports from modules with no default export. This does not affect code emit, just typechecking."}
-Skip_type_checking_of_declaration_files :: Message{6012, .Message, "Skip type checking of declaration files."}
-Do_not_resolve_the_real_path_of_symlinks :: Message{6013, .Message, "Do not resolve the real path of symlinks."}
-Only_emit_d_ts_declaration_files :: Message{6014, .Message, "Only emit '.d.ts' declaration files."}
-Specify_ECMAScript_target_version :: Message{6015, .Message, "Specify ECMAScript target version."}
-Specify_module_code_generation :: Message{6016, .Message, "Specify module code generation."}
-Print_this_message :: Message{6017, .Message, "Print this message."}
-Print_the_compiler_s_version :: Message{6019, .Message, "Print the compiler's version."}
-Compile_the_project_given_the_path_to_its_configuration_file_or_to_a_folder_with_a_tsconfig_json :: Message{6020, .Message, "Compile the project given the path to its configuration file, or to a folder with a 'tsconfig.json'."}
-Syntax_Colon_0 :: Message{6023, .Message, "Syntax: {0}"}
-options :: Message{6024, .Message, "options"}
-file :: Message{6025, .Message, "file"}
-Examples_Colon_0 :: Message{6026, .Message, "Examples: {0}"}
-Options_Colon :: Message{6027, .Message, "Options:"}
-Version_0 :: Message{6029, .Message, "Version {0}"}
-Insert_command_line_options_and_files_from_a_file :: Message{6030, .Message, "Insert command line options and files from a file."}
-Starting_compilation_in_watch_mode :: Message{6031, .Message, "Starting compilation in watch mode..."}
-File_change_detected_Starting_incremental_compilation :: Message{6032, .Message, "File change detected. Starting incremental compilation..."}
-KIND :: Message{6034, .Message, "KIND"}
-FILE :: Message{6035, .Message, "FILE"}
-VERSION :: Message{6036, .Message, "VERSION"}
-LOCATION :: Message{6037, .Message, "LOCATION"}
-DIRECTORY :: Message{6038, .Message, "DIRECTORY"}
-STRATEGY :: Message{6039, .Message, "STRATEGY"}
-FILE_OR_DIRECTORY :: Message{6040, .Message, "FILE OR DIRECTORY"}
-Errors_Files :: Message{6041, .Message, "Errors  Files"}
-Generates_corresponding_map_file :: Message{6043, .Message, "Generates corresponding '.map' file."}
-Compiler_option_0_expects_an_argument :: Message{6044, .Error, "Compiler option '{0}' expects an argument."}
-Unterminated_quoted_string_in_response_file_0 :: Message{6045, .Error, "Unterminated quoted string in response file '{0}'."}
-Argument_for_0_option_must_be_Colon_1 :: Message{6046, .Error, "Argument for '{0}' option must be: {1}."}
-Locale_must_be_of_the_form_language_or_language_territory_For_example_0_or_1 :: Message{6048, .Error, "Locale must be of the form <language> or <language>-<territory>. For example '{0}' or '{1}'."}
-Unable_to_open_file_0 :: Message{6050, .Error, "Unable to open file '{0}'."}
-Corrupted_locale_file_0 :: Message{6051, .Error, "Corrupted locale file {0}."}
-Raise_error_on_expressions_and_declarations_with_an_implied_any_type :: Message{6052, .Message, "Raise error on expressions and declarations with an implied 'any' type."}
-File_0_not_found :: Message{6053, .Error, "File '{0}' not found."}
-File_0_has_an_unsupported_extension_The_only_supported_extensions_are_1 :: Message{6054, .Error, "File '{0}' has an unsupported extension. The only supported extensions are {1}."}
-Suppress_noImplicitAny_errors_for_indexing_objects_lacking_index_signatures :: Message{6055, .Message, "Suppress noImplicitAny errors for indexing objects lacking index signatures."}
-Do_not_emit_declarations_for_code_that_has_an_internal_annotation :: Message{6056, .Message, "Do not emit declarations for code that has an '@internal' annotation."}
-Specify_the_root_directory_of_input_files_Use_to_control_the_output_directory_structure_with_outDir :: Message{6058, .Message, "Specify the root directory of input files. Use to control the output directory structure with --outDir."}
-File_0_is_not_under_rootDir_1_rootDir_is_expected_to_contain_all_source_files :: Message{6059, .Error, "File '{0}' is not under 'rootDir' '{1}'. 'rootDir' is expected to contain all source files."}
-Specify_the_end_of_line_sequence_to_be_used_when_emitting_files_Colon_CRLF_dos_or_LF_unix :: Message{6060, .Message, "Specify the end of line sequence to be used when emitting files: 'CRLF' (dos) or 'LF' (unix)."}
-NEWLINE :: Message{6061, .Message, "NEWLINE"}
-Option_0_can_only_be_specified_in_tsconfig_json_file_or_set_to_null_on_command_line :: Message{6064, .Error, "Option '{0}' can only be specified in 'tsconfig.json' file or set to 'null' on command line."}
-Enables_experimental_support_for_ES7_decorators :: Message{6065, .Message, "Enables experimental support for ES7 decorators."}
-Enables_experimental_support_for_emitting_type_metadata_for_decorators :: Message{6066, .Message, "Enables experimental support for emitting type metadata for decorators."}
-Initializes_a_TypeScript_project_and_creates_a_tsconfig_json_file :: Message{6070, .Message, "Initializes a TypeScript project and creates a tsconfig.json file."}
-Successfully_created_a_tsconfig_json_file :: Message{6071, .Message, "Successfully created a tsconfig.json file."}
-Suppress_excess_property_checks_for_object_literals :: Message{6072, .Message, "Suppress excess property checks for object literals."}
-Stylize_errors_and_messages_using_color_and_context_experimental :: Message{6073, .Message, "Stylize errors and messages using color and context (experimental)."}
-Do_not_report_errors_on_unused_labels :: Message{6074, .Message, "Do not report errors on unused labels."}
-Report_error_when_not_all_code_paths_in_function_return_a_value :: Message{6075, .Message, "Report error when not all code paths in function return a value."}
-Report_errors_for_fallthrough_cases_in_switch_statement :: Message{6076, .Message, "Report errors for fallthrough cases in switch statement."}
-Do_not_report_errors_on_unreachable_code :: Message{6077, .Message, "Do not report errors on unreachable code."}
-Disallow_inconsistently_cased_references_to_the_same_file :: Message{6078, .Message, "Disallow inconsistently-cased references to the same file."}
-Specify_library_files_to_be_included_in_the_compilation :: Message{6079, .Message, "Specify library files to be included in the compilation."}
-Specify_JSX_code_generation :: Message{6080, .Message, "Specify JSX code generation."}
-Only_amd_and_system_modules_are_supported_alongside_0 :: Message{6082, .Error, "Only 'amd' and 'system' modules are supported alongside --{0}."}
-Base_directory_to_resolve_non_absolute_module_names :: Message{6083, .Message, "Base directory to resolve non-absolute module names."}
-Deprecated_Use_jsxFactory_instead_Specify_the_object_invoked_for_createElement_when_targeting_react_JSX_emit :: Message{6084, .Message, "[Deprecated] Use '--jsxFactory' instead. Specify the object invoked for createElement when targeting 'react' JSX emit"}
-Enable_tracing_of_the_name_resolution_process :: Message{6085, .Message, "Enable tracing of the name resolution process."}
-Resolving_module_0_from_1 :: Message{6086, .Message, "======== Resolving module '{0}' from '{1}'. ========"}
-Explicitly_specified_module_resolution_kind_Colon_0 :: Message{6087, .Message, "Explicitly specified module resolution kind: '{0}'."}
-Module_resolution_kind_is_not_specified_using_0 :: Message{6088, .Message, "Module resolution kind is not specified, using '{0}'."}
-Module_name_0_was_successfully_resolved_to_1 :: Message{6089, .Message, "======== Module name '{0}' was successfully resolved to '{1}'. ========"}
-Module_name_0_was_not_resolved :: Message{6090, .Message, "======== Module name '{0}' was not resolved. ========"}
-paths_option_is_specified_looking_for_a_pattern_to_match_module_name_0 :: Message{6091, .Message, "'paths' option is specified, looking for a pattern to match module name '{0}'."}
-Module_name_0_matched_pattern_1 :: Message{6092, .Message, "Module name '{0}', matched pattern '{1}'."}
-Trying_substitution_0_candidate_module_location_Colon_1 :: Message{6093, .Message, "Trying substitution '{0}', candidate module location: '{1}'."}
-Resolving_module_name_0_relative_to_base_url_1_2 :: Message{6094, .Message, "Resolving module name '{0}' relative to base url '{1}' - '{2}'."}
-Loading_module_as_file_Slash_folder_candidate_module_location_0_target_file_types_Colon_1 :: Message{6095, .Message, "Loading module as file / folder, candidate module location '{0}', target file types: {1}."}
-File_0_does_not_exist :: Message{6096, .Message, "File '{0}' does not exist."}
-File_0_exists_use_it_as_a_name_resolution_result :: Message{6097, .Message, "File '{0}' exists - use it as a name resolution result."}
-Loading_module_0_from_node_modules_folder_target_file_types_Colon_1 :: Message{6098, .Message, "Loading module '{0}' from 'node_modules' folder, target file types: {1}."}
-Found_package_json_at_0 :: Message{6099, .Message, "Found 'package.json' at '{0}'."}
-package_json_does_not_have_a_0_field :: Message{6100, .Message, "'package.json' does not have a '{0}' field."}
-package_json_has_0_field_1_that_references_2 :: Message{6101, .Message, "'package.json' has '{0}' field '{1}' that references '{2}'."}
-Allow_javascript_files_to_be_compiled :: Message{6102, .Message, "Allow javascript files to be compiled."}
-Checking_if_0_is_the_longest_matching_prefix_for_1_2 :: Message{6104, .Message, "Checking if '{0}' is the longest matching prefix for '{1}' - '{2}'."}
-Expected_type_of_0_field_in_package_json_to_be_1_got_2 :: Message{6105, .Message, "Expected type of '{0}' field in 'package.json' to be '{1}', got '{2}'."}
-baseUrl_option_is_set_to_0_using_this_value_to_resolve_non_relative_module_name_1 :: Message{6106, .Message, "'baseUrl' option is set to '{0}', using this value to resolve non-relative module name '{1}'."}
-rootDirs_option_is_set_using_it_to_resolve_relative_module_name_0 :: Message{6107, .Message, "'rootDirs' option is set, using it to resolve relative module name '{0}'."}
-Longest_matching_prefix_for_0_is_1 :: Message{6108, .Message, "Longest matching prefix for '{0}' is '{1}'."}
-Loading_0_from_the_root_dir_1_candidate_location_2 :: Message{6109, .Message, "Loading '{0}' from the root dir '{1}', candidate location '{2}'."}
-Trying_other_entries_in_rootDirs :: Message{6110, .Message, "Trying other entries in 'rootDirs'."}
-Module_resolution_using_rootDirs_has_failed :: Message{6111, .Message, "Module resolution using 'rootDirs' has failed."}
-Do_not_emit_use_strict_directives_in_module_output :: Message{6112, .Message, "Do not emit 'use strict' directives in module output."}
-Enable_strict_null_checks :: Message{6113, .Message, "Enable strict null checks."}
-Unknown_option_excludes_Did_you_mean_exclude :: Message{6114, .Error, "Unknown option 'excludes'. Did you mean 'exclude'?"}
-Raise_error_on_this_expressions_with_an_implied_any_type :: Message{6115, .Message, "Raise error on 'this' expressions with an implied 'any' type."}
-Resolving_type_reference_directive_0_containing_file_1_root_directory_2 :: Message{6116, .Message, "======== Resolving type reference directive '{0}', containing file '{1}', root directory '{2}'. ========"}
-Type_reference_directive_0_was_successfully_resolved_to_1_primary_Colon_2 :: Message{6119, .Message, "======== Type reference directive '{0}' was successfully resolved to '{1}', primary: {2}. ========"}
-Type_reference_directive_0_was_not_resolved :: Message{6120, .Message, "======== Type reference directive '{0}' was not resolved. ========"}
-Resolving_with_primary_search_path_0 :: Message{6121, .Message, "Resolving with primary search path '{0}'."}
-Root_directory_cannot_be_determined_skipping_primary_search_paths :: Message{6122, .Message, "Root directory cannot be determined, skipping primary search paths."}
-Resolving_type_reference_directive_0_containing_file_1_root_directory_not_set :: Message{6123, .Message, "======== Resolving type reference directive '{0}', containing file '{1}', root directory not set. ========"}
-Type_declaration_files_to_be_included_in_compilation :: Message{6124, .Message, "Type declaration files to be included in compilation."}
-Looking_up_in_node_modules_folder_initial_location_0 :: Message{6125, .Message, "Looking up in 'node_modules' folder, initial location '{0}'."}
-Containing_file_is_not_specified_and_root_directory_cannot_be_determined_skipping_lookup_in_node_modules_folder :: Message{6126, .Message, "Containing file is not specified and root directory cannot be determined, skipping lookup in 'node_modules' folder."}
-Resolving_type_reference_directive_0_containing_file_not_set_root_directory_1 :: Message{6127, .Message, "======== Resolving type reference directive '{0}', containing file not set, root directory '{1}'. ========"}
-Resolving_type_reference_directive_0_containing_file_not_set_root_directory_not_set :: Message{6128, .Message, "======== Resolving type reference directive '{0}', containing file not set, root directory not set. ========"}
-Resolving_real_path_for_0_result_1 :: Message{6130, .Message, "Resolving real path for '{0}', result '{1}'."}
-Cannot_compile_modules_using_option_0_unless_the_module_flag_is_amd_or_system :: Message{6131, .Error, "Cannot compile modules using option '{0}' unless the '--module' flag is 'amd' or 'system'."}
-File_name_0_has_a_1_extension_stripping_it :: Message{6132, .Message, "File name '{0}' has a '{1}' extension - stripping it."}
-_0_is_declared_but_its_value_is_never_read :: Message{6133, .Error, "'{0}' is declared but its value is never read."}
-Report_errors_on_unused_locals :: Message{6134, .Message, "Report errors on unused locals."}
-Report_errors_on_unused_parameters :: Message{6135, .Message, "Report errors on unused parameters."}
-The_maximum_dependency_depth_to_search_under_node_modules_and_load_JavaScript_files :: Message{6136, .Message, "The maximum dependency depth to search under node_modules and load JavaScript files."}
-Cannot_import_type_declaration_files_Consider_importing_0_instead_of_1 :: Message{6137, .Error, "Cannot import type declaration files. Consider importing '{0}' instead of '{1}'."}
-Property_0_is_declared_but_its_value_is_never_read :: Message{6138, .Error, "Property '{0}' is declared but its value is never read."}
-Import_emit_helpers_from_tslib :: Message{6139, .Message, "Import emit helpers from 'tslib'."}
-Auto_discovery_for_typings_is_enabled_in_project_0_Running_extra_resolution_pass_for_module_1_using_cache_location_2 :: Message{6140, .Error, "Auto discovery for typings is enabled in project '{0}'. Running extra resolution pass for module '{1}' using cache location '{2}'."}
-Parse_in_strict_mode_and_emit_use_strict_for_each_source_file :: Message{6141, .Message, "Parse in strict mode and emit \"use strict\" for each source file."}
-Module_0_was_resolved_to_1_but_jsx_is_not_set :: Message{6142, .Error, "Module '{0}' was resolved to '{1}', but '--jsx' is not set."}
-Module_0_was_resolved_as_locally_declared_ambient_module_in_file_1 :: Message{6144, .Message, "Module '{0}' was resolved as locally declared ambient module in file '{1}'."}
-Specify_the_JSX_factory_function_to_use_when_targeting_react_JSX_emit_e_g_React_createElement_or_h :: Message{6146, .Message, "Specify the JSX factory function to use when targeting 'react' JSX emit, e.g. 'React.createElement' or 'h'."}
-Resolution_for_module_0_was_found_in_cache_from_location_1 :: Message{6147, .Message, "Resolution for module '{0}' was found in cache from location '{1}'."}
-Directory_0_does_not_exist_skipping_all_lookups_in_it :: Message{6148, .Message, "Directory '{0}' does not exist, skipping all lookups in it."}
-Show_diagnostic_information :: Message{6149, .Message, "Show diagnostic information."}
-Show_verbose_diagnostic_information :: Message{6150, .Message, "Show verbose diagnostic information."}
-Emit_a_single_file_with_source_maps_instead_of_having_a_separate_file :: Message{6151, .Message, "Emit a single file with source maps instead of having a separate file."}
-Emit_the_source_alongside_the_sourcemaps_within_a_single_file_requires_inlineSourceMap_or_sourceMap_to_be_set :: Message{6152, .Message, "Emit the source alongside the sourcemaps within a single file; requires '--inlineSourceMap' or '--sourceMap' to be set."}
-Transpile_each_file_as_a_separate_module_similar_to_ts_transpileModule :: Message{6153, .Message, "Transpile each file as a separate module (similar to 'ts.transpileModule')."}
-Print_names_of_generated_files_part_of_the_compilation :: Message{6154, .Message, "Print names of generated files part of the compilation."}
-Print_names_of_files_part_of_the_compilation :: Message{6155, .Message, "Print names of files part of the compilation."}
-The_locale_used_when_displaying_messages_to_the_user_e_g_en_us :: Message{6156, .Message, "The locale used when displaying messages to the user (e.g. 'en-us')"}
-Do_not_generate_custom_helper_functions_like_extends_in_compiled_output :: Message{6157, .Message, "Do not generate custom helper functions like '__extends' in compiled output."}
-Do_not_include_the_default_library_file_lib_d_ts :: Message{6158, .Message, "Do not include the default library file (lib.d.ts)."}
-Do_not_add_triple_slash_references_or_imported_modules_to_the_list_of_compiled_files :: Message{6159, .Message, "Do not add triple-slash references or imported modules to the list of compiled files."}
-Deprecated_Use_skipLibCheck_instead_Skip_type_checking_of_default_library_declaration_files :: Message{6160, .Message, "[Deprecated] Use '--skipLibCheck' instead. Skip type checking of default library declaration files."}
-List_of_folders_to_include_type_definitions_from :: Message{6161, .Message, "List of folders to include type definitions from."}
-Disable_size_limitations_on_JavaScript_projects :: Message{6162, .Message, "Disable size limitations on JavaScript projects."}
-The_character_set_of_the_input_files :: Message{6163, .Message, "The character set of the input files."}
-Skipping_module_0_that_looks_like_an_absolute_URI_target_file_types_Colon_1 :: Message{6164, .Message, "Skipping module '{0}' that looks like an absolute URI, target file types: {1}."}
-Do_not_truncate_error_messages :: Message{6165, .Message, "Do not truncate error messages."}
-Output_directory_for_generated_declaration_files :: Message{6166, .Message, "Output directory for generated declaration files."}
-A_series_of_entries_which_re_map_imports_to_lookup_locations_relative_to_the_baseUrl :: Message{6167, .Message, "A series of entries which re-map imports to lookup locations relative to the 'baseUrl'."}
-List_of_root_folders_whose_combined_content_represents_the_structure_of_the_project_at_runtime :: Message{6168, .Message, "List of root folders whose combined content represents the structure of the project at runtime."}
-Show_all_compiler_options :: Message{6169, .Message, "Show all compiler options."}
-Deprecated_Use_outFile_instead_Concatenate_and_emit_output_to_single_file :: Message{6170, .Message, "[Deprecated] Use '--outFile' instead. Concatenate and emit output to single file"}
-Command_line_Options :: Message{6171, .Message, "Command-line Options"}
-Provide_full_support_for_iterables_in_for_of_spread_and_destructuring_when_targeting_ES5 :: Message{6179, .Message, "Provide full support for iterables in 'for-of', spread, and destructuring when targeting 'ES5'."}
-Enable_all_strict_type_checking_options :: Message{6180, .Message, "Enable all strict type-checking options."}
-Scoped_package_detected_looking_in_0 :: Message{6182, .Message, "Scoped package detected, looking in '{0}'"}
-Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2 :: Message{6183, .Message, "Reusing resolution of module '{0}' from '{1}' of old program, it was successfully resolved to '{2}'."}
-Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 :: Message{6184, .Message, "Reusing resolution of module '{0}' from '{1}' of old program, it was successfully resolved to '{2}' with Package ID '{3}'."}
-Enable_strict_checking_of_function_types :: Message{6186, .Message, "Enable strict checking of function types."}
-Enable_strict_checking_of_property_initialization_in_classes :: Message{6187, .Message, "Enable strict checking of property initialization in classes."}
-Numeric_separators_are_not_allowed_here :: Message{6188, .Error, "Numeric separators are not allowed here."}
-Multiple_consecutive_numeric_separators_are_not_permitted :: Message{6189, .Error, "Multiple consecutive numeric separators are not permitted."}
-Whether_to_keep_outdated_console_output_in_watch_mode_instead_of_clearing_the_screen :: Message{6191, .Message, "Whether to keep outdated console output in watch mode instead of clearing the screen."}
-All_imports_in_import_declaration_are_unused :: Message{6192, .Error, "All imports in import declaration are unused."}
-Found_1_error_Watching_for_file_changes :: Message{6193, .Message, "Found 1 error. Watching for file changes."}
-Found_0_errors_Watching_for_file_changes :: Message{6194, .Message, "Found {0} errors. Watching for file changes."}
-Resolve_keyof_to_string_valued_property_names_only_no_numbers_or_symbols :: Message{6195, .Message, "Resolve 'keyof' to string valued property names only (no numbers or symbols)."}
-_0_is_declared_but_never_used :: Message{6196, .Error, "'{0}' is declared but never used."}
-Include_modules_imported_with_json_extension :: Message{6197, .Message, "Include modules imported with '.json' extension"}
-All_destructured_elements_are_unused :: Message{6198, .Error, "All destructured elements are unused."}
-All_variables_are_unused :: Message{6199, .Error, "All variables are unused."}
-Definitions_of_the_following_identifiers_conflict_with_those_in_another_file_Colon_0 :: Message{6200, .Error, "Definitions of the following identifiers conflict with those in another file: {0}"}
-Conflicts_are_in_this_file :: Message{6201, .Message, "Conflicts are in this file."}
-Project_references_may_not_form_a_circular_graph_Cycle_detected_Colon_0 :: Message{6202, .Error, "Project references may not form a circular graph. Cycle detected: {0}"}
-_0_was_also_declared_here :: Message{6203, .Message, "'{0}' was also declared here."}
-and_here :: Message{6204, .Message, "and here."}
-All_type_parameters_are_unused :: Message{6205, .Error, "All type parameters are unused."}
-package_json_has_a_typesVersions_field_with_version_specific_path_mappings :: Message{6206, .Message, "'package.json' has a 'typesVersions' field with version-specific path mappings."}
-package_json_does_not_have_a_typesVersions_entry_that_matches_version_0 :: Message{6207, .Message, "'package.json' does not have a 'typesVersions' entry that matches version '{0}'."}
-package_json_has_a_typesVersions_entry_0_that_matches_compiler_version_1_looking_for_a_pattern_to_match_module_name_2 :: Message{6208, .Message, "'package.json' has a 'typesVersions' entry '{0}' that matches compiler version '{1}', looking for a pattern to match module name '{2}'."}
-package_json_has_a_typesVersions_entry_0_that_is_not_a_valid_semver_range :: Message{6209, .Message, "'package.json' has a 'typesVersions' entry '{0}' that is not a valid semver range."}
-An_argument_for_0_was_not_provided :: Message{6210, .Message, "An argument for '{0}' was not provided."}
-An_argument_matching_this_binding_pattern_was_not_provided :: Message{6211, .Message, "An argument matching this binding pattern was not provided."}
-Did_you_mean_to_call_this_expression :: Message{6212, .Message, "Did you mean to call this expression?"}
-Did_you_mean_to_use_new_with_this_expression :: Message{6213, .Message, "Did you mean to use 'new' with this expression?"}
-Enable_strict_bind_call_and_apply_methods_on_functions :: Message{6214, .Message, "Enable strict 'bind', 'call', and 'apply' methods on functions."}
-Using_compiler_options_of_project_reference_redirect_0 :: Message{6215, .Message, "Using compiler options of project reference redirect '{0}'."}
-Found_1_error :: Message{6216, .Message, "Found 1 error."}
-Found_0_errors :: Message{6217, .Message, "Found {0} errors."}
-Module_name_0_was_successfully_resolved_to_1_with_Package_ID_2 :: Message{6218, .Message, "======== Module name '{0}' was successfully resolved to '{1}' with Package ID '{2}'. ========"}
-Type_reference_directive_0_was_successfully_resolved_to_1_with_Package_ID_2_primary_Colon_3 :: Message{6219, .Message, "======== Type reference directive '{0}' was successfully resolved to '{1}' with Package ID '{2}', primary: {3}. ========"}
-package_json_had_a_falsy_0_field :: Message{6220, .Message, "'package.json' had a falsy '{0}' field."}
-Disable_use_of_source_files_instead_of_declaration_files_from_referenced_projects :: Message{6221, .Message, "Disable use of source files instead of declaration files from referenced projects."}
-Emit_class_fields_with_Define_instead_of_Set :: Message{6222, .Message, "Emit class fields with Define instead of Set."}
-Generates_a_CPU_profile :: Message{6223, .Message, "Generates a CPU profile."}
-Disable_solution_searching_for_this_project :: Message{6224, .Message, "Disable solution searching for this project."}
-Specify_strategy_for_watching_file_Colon_FixedPollingInterval_default_PriorityPollingInterval_DynamicPriorityPolling_FixedChunkSizePolling_UseFsEvents_UseFsEventsOnParentDirectory :: Message{6225, .Message, "Specify strategy for watching file: 'FixedPollingInterval' (default), 'PriorityPollingInterval', 'DynamicPriorityPolling', 'FixedChunkSizePolling', 'UseFsEvents', 'UseFsEventsOnParentDirectory'."}
-Specify_strategy_for_watching_directory_on_platforms_that_don_t_support_recursive_watching_natively_Colon_UseFsEvents_default_FixedPollingInterval_DynamicPriorityPolling_FixedChunkSizePolling :: Message{6226, .Message, "Specify strategy for watching directory on platforms that don't support recursive watching natively: 'UseFsEvents' (default), 'FixedPollingInterval', 'DynamicPriorityPolling', 'FixedChunkSizePolling'."}
-Specify_strategy_for_creating_a_polling_watch_when_it_fails_to_create_using_file_system_events_Colon_FixedInterval_default_PriorityInterval_DynamicPriority_FixedChunkSize :: Message{6227, .Message, "Specify strategy for creating a polling watch when it fails to create using file system events: 'FixedInterval' (default), 'PriorityInterval', 'DynamicPriority', 'FixedChunkSize'."}
-Tag_0_expects_at_least_1_arguments_but_the_JSX_factory_2_provides_at_most_3 :: Message{6229, .Error, "Tag '{0}' expects at least '{1}' arguments, but the JSX factory '{2}' provides at most '{3}'."}
-Option_0_can_only_be_specified_in_tsconfig_json_file_or_set_to_false_or_null_on_command_line :: Message{6230, .Error, "Option '{0}' can only be specified in 'tsconfig.json' file or set to 'false' or 'null' on command line."}
-Could_not_resolve_the_path_0_with_the_extensions_Colon_1 :: Message{6231, .Error, "Could not resolve the path '{0}' with the extensions: {1}."}
-Declaration_augments_declaration_in_another_file_This_cannot_be_serialized :: Message{6232, .Error, "Declaration augments declaration in another file. This cannot be serialized."}
-This_is_the_declaration_being_augmented_Consider_moving_the_augmenting_declaration_into_the_same_file :: Message{6233, .Error, "This is the declaration being augmented. Consider moving the augmenting declaration into the same file."}
-This_expression_is_not_callable_because_it_is_a_get_accessor_Did_you_mean_to_use_it_without :: Message{6234, .Error, "This expression is not callable because it is a 'get' accessor. Did you mean to use it without '()'?"}
-Disable_loading_referenced_projects :: Message{6235, .Message, "Disable loading referenced projects."}
-Arguments_for_the_rest_parameter_0_were_not_provided :: Message{6236, .Error, "Arguments for the rest parameter '{0}' were not provided."}
-Generates_an_event_trace_and_a_list_of_types :: Message{6237, .Message, "Generates an event trace and a list of types."}
-Specify_the_module_specifier_to_be_used_to_import_the_jsx_and_jsxs_factory_functions_from_eg_react :: Message{6238, .Error, "Specify the module specifier to be used to import the 'jsx' and 'jsxs' factory functions from. eg, react"}
-File_0_exists_according_to_earlier_cached_lookups :: Message{6239, .Message, "File '{0}' exists according to earlier cached lookups."}
-File_0_does_not_exist_according_to_earlier_cached_lookups :: Message{6240, .Message, "File '{0}' does not exist according to earlier cached lookups."}
-Resolution_for_type_reference_directive_0_was_found_in_cache_from_location_1 :: Message{6241, .Message, "Resolution for type reference directive '{0}' was found in cache from location '{1}'."}
-Resolving_type_reference_directive_0_containing_file_1 :: Message{6242, .Message, "======== Resolving type reference directive '{0}', containing file '{1}'. ========"}
-Interpret_optional_property_types_as_written_rather_than_adding_undefined :: Message{6243, .Message, "Interpret optional property types as written, rather than adding 'undefined'."}
-Modules :: Message{6244, .Message, "Modules"}
-File_Management :: Message{6245, .Message, "File Management"}
-Emit :: Message{6246, .Message, "Emit"}
-JavaScript_Support :: Message{6247, .Message, "JavaScript Support"}
-Type_Checking :: Message{6248, .Message, "Type Checking"}
-Editor_Support :: Message{6249, .Message, "Editor Support"}
-Watch_and_Build_Modes :: Message{6250, .Message, "Watch and Build Modes"}
-Compiler_Diagnostics :: Message{6251, .Message, "Compiler Diagnostics"}
-Interop_Constraints :: Message{6252, .Message, "Interop Constraints"}
-Backwards_Compatibility :: Message{6253, .Message, "Backwards Compatibility"}
-Language_and_Environment :: Message{6254, .Message, "Language and Environment"}
-Projects :: Message{6255, .Message, "Projects"}
-Output_Formatting :: Message{6256, .Message, "Output Formatting"}
-Completeness :: Message{6257, .Message, "Completeness"}
-_0_should_be_set_inside_the_compilerOptions_object_of_the_config_json_file :: Message{6258, .Error, "'{0}' should be set inside the 'compilerOptions' object of the config json file"}
-Found_1_error_in_0 :: Message{6259, .Message, "Found 1 error in {0}"}
-Found_0_errors_in_the_same_file_starting_at_Colon_1 :: Message{6260, .Message, "Found {0} errors in the same file, starting at: {1}"}
-Found_0_errors_in_1_files :: Message{6261, .Message, "Found {0} errors in {1} files."}
-File_name_0_has_a_1_extension_looking_up_2_instead :: Message{6262, .Message, "File name '{0}' has a '{1}' extension - looking up '{2}' instead."}
-Module_0_was_resolved_to_1_but_allowArbitraryExtensions_is_not_set :: Message{6263, .Error, "Module '{0}' was resolved to '{1}', but '--allowArbitraryExtensions' is not set."}
-Enable_importing_files_with_any_extension_provided_a_declaration_file_is_present :: Message{6264, .Message, "Enable importing files with any extension, provided a declaration file is present."}
-Resolving_type_reference_directive_for_program_that_specifies_custom_typeRoots_skipping_lookup_in_node_modules_folder :: Message{6265, .Message, "Resolving type reference directive for program that specifies custom typeRoots, skipping lookup in 'node_modules' folder."}
-Option_0_can_only_be_specified_on_command_line :: Message{6266, .Error, "Option '{0}' can only be specified on command line."}
-Directory_0_has_no_containing_package_json_scope_Imports_will_not_resolve :: Message{6270, .Message, "Directory '{0}' has no containing package.json scope. Imports will not resolve."}
-Import_specifier_0_does_not_exist_in_package_json_scope_at_path_1 :: Message{6271, .Message, "Import specifier '{0}' does not exist in package.json scope at path '{1}'."}
-Invalid_import_specifier_0_has_no_possible_resolutions :: Message{6272, .Message, "Invalid import specifier '{0}' has no possible resolutions."}
-package_json_scope_0_has_no_imports_defined :: Message{6273, .Message, "package.json scope '{0}' has no imports defined."}
-package_json_scope_0_explicitly_maps_specifier_1_to_null :: Message{6274, .Message, "package.json scope '{0}' explicitly maps specifier '{1}' to null."}
-package_json_scope_0_has_invalid_type_for_target_of_specifier_1 :: Message{6275, .Message, "package.json scope '{0}' has invalid type for target of specifier '{1}'"}
-Export_specifier_0_does_not_exist_in_package_json_scope_at_path_1 :: Message{6276, .Message, "Export specifier '{0}' does not exist in package.json scope at path '{1}'."}
-Resolution_of_non_relative_name_failed_trying_with_modern_Node_resolution_features_disabled_to_see_if_npm_library_needs_configuration_update :: Message{6277, .Message, "Resolution of non-relative name failed; trying with modern Node resolution features disabled to see if npm library needs configuration update."}
-There_are_types_at_0_but_this_result_could_not_be_resolved_when_respecting_package_json_exports_The_1_library_may_need_to_update_its_package_json_or_typings :: Message{6278, .Message, "There are types at '{0}', but this result could not be resolved when respecting package.json \"exports\". The '{1}' library may need to update its package.json or typings."}
-Resolution_of_non_relative_name_failed_trying_with_moduleResolution_bundler_to_see_if_project_may_need_configuration_update :: Message{6279, .Message, "Resolution of non-relative name failed; trying with '--moduleResolution bundler' to see if project may need configuration update."}
-There_are_types_at_0_but_this_result_could_not_be_resolved_under_your_current_moduleResolution_setting_Consider_updating_to_node16_nodenext_or_bundler :: Message{6280, .Message, "There are types at '{0}', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."}
-package_json_has_a_peerDependencies_field :: Message{6281, .Message, "'package.json' has a 'peerDependencies' field."}
-Found_peerDependency_0_with_1_version :: Message{6282, .Message, "Found peerDependency '{0}' with '{1}' version."}
-Failed_to_find_peerDependency_0 :: Message{6283, .Message, "Failed to find peerDependency '{0}'."}
-File_Layout :: Message{6284, .Message, "File Layout"}
-Environment_Settings :: Message{6285, .Message, "Environment Settings"}
-See_also_https_Colon_Slash_Slashaka_ms_Slashtsconfig_Slashmodule :: Message{6286, .Message, "See also https://aka.ms/tsconfig/module"}
-For_nodejs_Colon :: Message{6287, .Message, "For nodejs:"}
-and_npm_install_D_types_Slashnode :: Message{6290, .Message, "and npm install -D @types/node"}
-Other_Outputs :: Message{6291, .Message, "Other Outputs"}
-Stricter_Typechecking_Options :: Message{6292, .Message, "Stricter Typechecking Options"}
-Style_Options :: Message{6293, .Message, "Style Options"}
-Recommended_Options :: Message{6294, .Message, "Recommended Options"}
-Enable_project_compilation :: Message{6302, .Message, "Enable project compilation"}
-Composite_projects_may_not_disable_declaration_emit :: Message{6304, .Error, "Composite projects may not disable declaration emit."}
-Output_file_0_has_not_been_built_from_source_file_1 :: Message{6305, .Error, "Output file '{0}' has not been built from source file '{1}'."}
-Referenced_project_0_must_have_setting_composite_Colon_true :: Message{6306, .Error, "Referenced project '{0}' must have setting \"composite\": true."}
-File_0_is_not_listed_within_the_file_list_of_project_1_Projects_must_list_all_files_or_use_an_include_pattern :: Message{6307, .Error, "File '{0}' is not listed within the file list of project '{1}'. Projects must list all files or use an 'include' pattern."}
-Referenced_project_0_may_not_disable_emit :: Message{6310, .Error, "Referenced project '{0}' may not disable emit."}
-Project_0_is_out_of_date_because_output_1_is_older_than_input_2 :: Message{6350, .Message, "Project '{0}' is out of date because output '{1}' is older than input '{2}'"}
-Project_0_is_up_to_date_because_newest_input_1_is_older_than_output_2 :: Message{6351, .Message, "Project '{0}' is up to date because newest input '{1}' is older than output '{2}'"}
-Project_0_is_out_of_date_because_output_file_1_does_not_exist :: Message{6352, .Message, "Project '{0}' is out of date because output file '{1}' does not exist"}
-Project_0_is_out_of_date_because_its_dependency_1_is_out_of_date :: Message{6353, .Message, "Project '{0}' is out of date because its dependency '{1}' is out of date"}
-Project_0_is_up_to_date_with_d_ts_files_from_its_dependencies :: Message{6354, .Message, "Project '{0}' is up to date with .d.ts files from its dependencies"}
-Projects_in_this_build_Colon_0 :: Message{6355, .Message, "Projects in this build: {0}"}
-A_non_dry_build_would_delete_the_following_files_Colon_0 :: Message{6356, .Message, "A non-dry build would delete the following files: {0}"}
-A_non_dry_build_would_build_project_0 :: Message{6357, .Message, "A non-dry build would build project '{0}'"}
-Building_project_0 :: Message{6358, .Message, "Building project '{0}'..."}
-Updating_output_timestamps_of_project_0 :: Message{6359, .Message, "Updating output timestamps of project '{0}'..."}
-Project_0_is_up_to_date :: Message{6361, .Message, "Project '{0}' is up to date"}
-Skipping_build_of_project_0_because_its_dependency_1_has_errors :: Message{6362, .Message, "Skipping build of project '{0}' because its dependency '{1}' has errors"}
-Project_0_can_t_be_built_because_its_dependency_1_has_errors :: Message{6363, .Message, "Project '{0}' can't be built because its dependency '{1}' has errors"}
-Build_one_or_more_projects_and_their_dependencies_if_out_of_date :: Message{6364, .Message, "Build one or more projects and their dependencies, if out of date"}
-Delete_the_outputs_of_all_projects :: Message{6365, .Message, "Delete the outputs of all projects."}
-Show_what_would_be_built_or_deleted_if_specified_with_clean :: Message{6367, .Message, "Show what would be built (or deleted, if specified with '--clean')"}
-Option_build_must_be_the_first_command_line_argument :: Message{6369, .Error, "Option '--build' must be the first command line argument."}
-Options_0_and_1_cannot_be_combined :: Message{6370, .Error, "Options '{0}' and '{1}' cannot be combined."}
-Updating_unchanged_output_timestamps_of_project_0 :: Message{6371, .Message, "Updating unchanged output timestamps of project '{0}'..."}
-A_non_dry_build_would_update_timestamps_for_output_of_project_0 :: Message{6374, .Message, "A non-dry build would update timestamps for output of project '{0}'"}
-Cannot_write_file_0_because_it_will_overwrite_tsbuildinfo_file_generated_by_referenced_project_1 :: Message{6377, .Error, "Cannot write file '{0}' because it will overwrite '.tsbuildinfo' file generated by referenced project '{1}'"}
-Composite_projects_may_not_disable_incremental_compilation :: Message{6379, .Error, "Composite projects may not disable incremental compilation."}
-Specify_file_to_store_incremental_compilation_information :: Message{6380, .Message, "Specify file to store incremental compilation information"}
-Project_0_is_out_of_date_because_output_for_it_was_generated_with_version_1_that_differs_with_current_version_2 :: Message{6381, .Message, "Project '{0}' is out of date because output for it was generated with version '{1}' that differs with current version '{2}'"}
-Skipping_build_of_project_0_because_its_dependency_1_was_not_built :: Message{6382, .Message, "Skipping build of project '{0}' because its dependency '{1}' was not built"}
-Project_0_can_t_be_built_because_its_dependency_1_was_not_built :: Message{6383, .Message, "Project '{0}' can't be built because its dependency '{1}' was not built"}
-Have_recompiles_in_incremental_and_watch_assume_that_changes_within_a_file_will_only_affect_files_directly_depending_on_it :: Message{6384, .Message, "Have recompiles in '--incremental' and '--watch' assume that changes within a file will only affect files directly depending on it."}
-_0_is_deprecated :: Message{6385, .Suggestion, "'{0}' is deprecated."}
-Performance_timings_for_diagnostics_or_extendedDiagnostics_are_not_available_in_this_session_A_native_implementation_of_the_Web_Performance_API_could_not_be_found :: Message{6386, .Message, "Performance timings for '--diagnostics' or '--extendedDiagnostics' are not available in this session. A native implementation of the Web Performance API could not be found."}
-The_signature_0_of_1_is_deprecated :: Message{6387, .Suggestion, "The signature '{0}' of '{1}' is deprecated."}
-Project_0_is_being_forcibly_rebuilt :: Message{6388, .Message, "Project '{0}' is being forcibly rebuilt"}
-Reusing_resolution_of_module_0_from_1_of_old_program_it_was_not_resolved :: Message{6389, .Message, "Reusing resolution of module '{0}' from '{1}' of old program, it was not resolved."}
-Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2 :: Message{6390, .Message, "Reusing resolution of type reference directive '{0}' from '{1}' of old program, it was successfully resolved to '{2}'."}
-Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 :: Message{6391, .Message, "Reusing resolution of type reference directive '{0}' from '{1}' of old program, it was successfully resolved to '{2}' with Package ID '{3}'."}
-Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_not_resolved :: Message{6392, .Message, "Reusing resolution of type reference directive '{0}' from '{1}' of old program, it was not resolved."}
-Reusing_resolution_of_module_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3 :: Message{6393, .Message, "Reusing resolution of module '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}'."}
-Reusing_resolution_of_module_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3_with_Package_ID_4 :: Message{6394, .Message, "Reusing resolution of module '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}' with Package ID '{4}'."}
-Reusing_resolution_of_module_0_from_1_found_in_cache_from_location_2_it_was_not_resolved :: Message{6395, .Message, "Reusing resolution of module '{0}' from '{1}' found in cache from location '{2}', it was not resolved."}
-Reusing_resolution_of_type_reference_directive_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3 :: Message{6396, .Message, "Reusing resolution of type reference directive '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}'."}
-Reusing_resolution_of_type_reference_directive_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3_with_Package_ID_4 :: Message{6397, .Message, "Reusing resolution of type reference directive '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}' with Package ID '{4}'."}
-Reusing_resolution_of_type_reference_directive_0_from_1_found_in_cache_from_location_2_it_was_not_resolved :: Message{6398, .Message, "Reusing resolution of type reference directive '{0}' from '{1}' found in cache from location '{2}', it was not resolved."}
-Project_0_is_out_of_date_because_buildinfo_file_1_indicates_that_some_of_the_changes_were_not_emitted :: Message{6399, .Message, "Project '{0}' is out of date because buildinfo file '{1}' indicates that some of the changes were not emitted"}
-Project_0_is_up_to_date_but_needs_to_update_timestamps_of_output_files_that_are_older_than_input_files :: Message{6400, .Message, "Project '{0}' is up to date but needs to update timestamps of output files that are older than input files"}
-Project_0_is_out_of_date_because_there_was_error_reading_file_1 :: Message{6401, .Message, "Project '{0}' is out of date because there was error reading file '{1}'"}
-Resolving_in_0_mode_with_conditions_1 :: Message{6402, .Message, "Resolving in {0} mode with conditions {1}."}
-Matched_0_condition_1 :: Message{6403, .Message, "Matched '{0}' condition '{1}'."}
-Using_0_subpath_1_with_target_2 :: Message{6404, .Message, "Using '{0}' subpath '{1}' with target '{2}'."}
-Saw_non_matching_condition_0 :: Message{6405, .Message, "Saw non-matching condition '{0}'."}
-Project_0_is_out_of_date_because_buildinfo_file_1_indicates_there_is_change_in_compilerOptions :: Message{6406, .Message, "Project '{0}' is out of date because buildinfo file '{1}' indicates there is change in compilerOptions"}
-Allow_imports_to_include_TypeScript_file_extensions_Requires_moduleResolution_bundler_and_either_noEmit_or_emitDeclarationOnly_to_be_set :: Message{6407, .Message, "Allow imports to include TypeScript file extensions. Requires '--moduleResolution bundler' and either '--noEmit' or '--emitDeclarationOnly' to be set."}
-Use_the_package_json_exports_field_when_resolving_package_imports :: Message{6408, .Message, "Use the package.json 'exports' field when resolving package imports."}
-Use_the_package_json_imports_field_when_resolving_imports :: Message{6409, .Message, "Use the package.json 'imports' field when resolving imports."}
-Conditions_to_set_in_addition_to_the_resolver_specific_defaults_when_resolving_imports :: Message{6410, .Message, "Conditions to set in addition to the resolver-specific defaults when resolving imports."}
-true_when_moduleResolution_is_node16_nodenext_or_bundler_otherwise_false :: Message{6411, .Message, "`true` when 'moduleResolution' is 'node16', 'nodenext', or 'bundler'; otherwise `false`."}
-Project_0_is_out_of_date_because_buildinfo_file_1_indicates_that_file_2_was_root_file_of_compilation_but_not_any_more :: Message{6412, .Message, "Project '{0}' is out of date because buildinfo file '{1}' indicates that file '{2}' was root file of compilation but not any more."}
-Entering_conditional_exports :: Message{6413, .Message, "Entering conditional exports."}
-Resolved_under_condition_0 :: Message{6414, .Message, "Resolved under condition '{0}'."}
-Failed_to_resolve_under_condition_0 :: Message{6415, .Message, "Failed to resolve under condition '{0}'."}
-Exiting_conditional_exports :: Message{6416, .Message, "Exiting conditional exports."}
-Searching_all_ancestor_node_modules_directories_for_preferred_extensions_Colon_0 :: Message{6417, .Message, "Searching all ancestor node_modules directories for preferred extensions: {0}."}
-Searching_all_ancestor_node_modules_directories_for_fallback_extensions_Colon_0 :: Message{6418, .Message, "Searching all ancestor node_modules directories for fallback extensions: {0}."}
-Project_0_is_out_of_date_because_buildinfo_file_1_indicates_that_program_needs_to_report_errors :: Message{6419, .Message, "Project '{0}' is out of date because buildinfo file '{1}' indicates that program needs to report errors."}
-Project_0_is_out_of_date_because_1 :: Message{6420, .Message, "Project '{0}' is out of date because {1}."}
-Rewrite_ts_tsx_mts_and_cts_file_extensions_in_relative_import_paths_to_their_JavaScript_equivalent_in_output_files :: Message{6421, .Message, "Rewrite '.ts', '.tsx', '.mts', and '.cts' file extensions in relative import paths to their JavaScript equivalent in output files."}
-The_expected_type_comes_from_property_0_which_is_declared_here_on_type_1 :: Message{6500, .Message, "The expected type comes from property '{0}' which is declared here on type '{1}'"}
-The_expected_type_comes_from_this_index_signature :: Message{6501, .Message, "The expected type comes from this index signature."}
-The_expected_type_comes_from_the_return_type_of_this_signature :: Message{6502, .Message, "The expected type comes from the return type of this signature."}
-Print_names_of_files_that_are_part_of_the_compilation_and_then_stop_processing :: Message{6503, .Message, "Print names of files that are part of the compilation and then stop processing."}
-File_0_is_a_JavaScript_file_Did_you_mean_to_enable_the_allowJs_option :: Message{6504, .Error, "File '{0}' is a JavaScript file. Did you mean to enable the 'allowJs' option?"}
-Print_names_of_files_and_the_reason_they_are_part_of_the_compilation :: Message{6505, .Message, "Print names of files and the reason they are part of the compilation."}
-Consider_adding_a_declare_modifier_to_this_class :: Message{6506, .Message, "Consider adding a 'declare' modifier to this class."}
-Allow_JavaScript_files_to_be_a_part_of_your_program_Use_the_checkJs_option_to_get_errors_from_these_files :: Message{6600, .Message, "Allow JavaScript files to be a part of your program. Use the 'checkJs' option to get errors from these files."}
-Allow_import_x_from_y_when_a_module_doesn_t_have_a_default_export :: Message{6601, .Message, "Allow 'import x from y' when a module doesn't have a default export."}
-Allow_accessing_UMD_globals_from_modules :: Message{6602, .Message, "Allow accessing UMD globals from modules."}
-Disable_error_reporting_for_unreachable_code :: Message{6603, .Message, "Disable error reporting for unreachable code."}
-Disable_error_reporting_for_unused_labels :: Message{6604, .Message, "Disable error reporting for unused labels."}
-Ensure_use_strict_is_always_emitted :: Message{6605, .Message, "Ensure 'use strict' is always emitted."}
-Have_recompiles_in_projects_that_use_incremental_and_watch_mode_assume_that_changes_within_a_file_will_only_affect_files_directly_depending_on_it :: Message{6606, .Message, "Have recompiles in projects that use 'incremental' and 'watch' mode assume that changes within a file will only affect files directly depending on it."}
-Specify_the_base_directory_to_resolve_non_relative_module_names :: Message{6607, .Message, "Specify the base directory to resolve non-relative module names."}
-No_longer_supported_In_early_versions_manually_set_the_text_encoding_for_reading_files :: Message{6608, .Message, "No longer supported. In early versions, manually set the text encoding for reading files."}
-Enable_error_reporting_in_type_checked_JavaScript_files :: Message{6609, .Message, "Enable error reporting in type-checked JavaScript files."}
-Enable_constraints_that_allow_a_TypeScript_project_to_be_used_with_project_references :: Message{6611, .Message, "Enable constraints that allow a TypeScript project to be used with project references."}
-Generate_d_ts_files_from_TypeScript_and_JavaScript_files_in_your_project :: Message{6612, .Message, "Generate .d.ts files from TypeScript and JavaScript files in your project."}
-Specify_the_output_directory_for_generated_declaration_files :: Message{6613, .Message, "Specify the output directory for generated declaration files."}
-Create_sourcemaps_for_d_ts_files :: Message{6614, .Message, "Create sourcemaps for d.ts files."}
-Output_compiler_performance_information_after_building :: Message{6615, .Message, "Output compiler performance information after building."}
-Disables_inference_for_type_acquisition_by_looking_at_filenames_in_a_project :: Message{6616, .Message, "Disables inference for type acquisition by looking at filenames in a project."}
-Reduce_the_number_of_projects_loaded_automatically_by_TypeScript :: Message{6617, .Message, "Reduce the number of projects loaded automatically by TypeScript."}
-Remove_the_20mb_cap_on_total_source_code_size_for_JavaScript_files_in_the_TypeScript_language_server :: Message{6618, .Message, "Remove the 20mb cap on total source code size for JavaScript files in the TypeScript language server."}
-Opt_a_project_out_of_multi_project_reference_checking_when_editing :: Message{6619, .Message, "Opt a project out of multi-project reference checking when editing."}
-Disable_preferring_source_files_instead_of_declaration_files_when_referencing_composite_projects :: Message{6620, .Message, "Disable preferring source files instead of declaration files when referencing composite projects."}
-Emit_more_compliant_but_verbose_and_less_performant_JavaScript_for_iteration :: Message{6621, .Message, "Emit more compliant, but verbose and less performant JavaScript for iteration."}
-Emit_a_UTF_8_Byte_Order_Mark_BOM_in_the_beginning_of_output_files :: Message{6622, .Message, "Emit a UTF-8 Byte Order Mark (BOM) in the beginning of output files."}
-Only_output_d_ts_files_and_not_JavaScript_files :: Message{6623, .Message, "Only output d.ts files and not JavaScript files."}
-Emit_design_type_metadata_for_decorated_declarations_in_source_files :: Message{6624, .Message, "Emit design-type metadata for decorated declarations in source files."}
-Disable_the_type_acquisition_for_JavaScript_projects :: Message{6625, .Message, "Disable the type acquisition for JavaScript projects"}
-Emit_additional_JavaScript_to_ease_support_for_importing_CommonJS_modules_This_enables_allowSyntheticDefaultImports_for_type_compatibility :: Message{6626, .Message, "Emit additional JavaScript to ease support for importing CommonJS modules. This enables 'allowSyntheticDefaultImports' for type compatibility."}
-Filters_results_from_the_include_option :: Message{6627, .Message, "Filters results from the `include` option."}
-Remove_a_list_of_directories_from_the_watch_process :: Message{6628, .Message, "Remove a list of directories from the watch process."}
-Remove_a_list_of_files_from_the_watch_mode_s_processing :: Message{6629, .Message, "Remove a list of files from the watch mode's processing."}
-Enable_experimental_support_for_legacy_experimental_decorators :: Message{6630, .Message, "Enable experimental support for legacy experimental decorators."}
-Print_files_read_during_the_compilation_including_why_it_was_included :: Message{6631, .Message, "Print files read during the compilation including why it was included."}
-Output_more_detailed_compiler_performance_information_after_building :: Message{6632, .Message, "Output more detailed compiler performance information after building."}
-Specify_one_or_more_path_or_node_module_references_to_base_configuration_files_from_which_settings_are_inherited :: Message{6633, .Message, "Specify one or more path or node module references to base configuration files from which settings are inherited."}
-Specify_what_approach_the_watcher_should_use_if_the_system_runs_out_of_native_file_watchers :: Message{6634, .Message, "Specify what approach the watcher should use if the system runs out of native file watchers."}
-Include_a_list_of_files_This_does_not_support_glob_patterns_as_opposed_to_include :: Message{6635, .Message, "Include a list of files. This does not support glob patterns, as opposed to `include`."}
-Build_all_projects_including_those_that_appear_to_be_up_to_date :: Message{6636, .Message, "Build all projects, including those that appear to be up to date."}
-Ensure_that_casing_is_correct_in_imports :: Message{6637, .Message, "Ensure that casing is correct in imports."}
-Emit_a_v8_CPU_profile_of_the_compiler_run_for_debugging :: Message{6638, .Message, "Emit a v8 CPU profile of the compiler run for debugging."}
-Allow_importing_helper_functions_from_tslib_once_per_project_instead_of_including_them_per_file :: Message{6639, .Message, "Allow importing helper functions from tslib once per project, instead of including them per-file."}
-Skip_building_downstream_projects_on_error_in_upstream_project :: Message{6640, .Message, "Skip building downstream projects on error in upstream project."}
-Specify_a_list_of_glob_patterns_that_match_files_to_be_included_in_compilation :: Message{6641, .Message, "Specify a list of glob patterns that match files to be included in compilation."}
-Save_tsbuildinfo_files_to_allow_for_incremental_compilation_of_projects :: Message{6642, .Message, "Save .tsbuildinfo files to allow for incremental compilation of projects."}
-Include_sourcemap_files_inside_the_emitted_JavaScript :: Message{6643, .Message, "Include sourcemap files inside the emitted JavaScript."}
-Include_source_code_in_the_sourcemaps_inside_the_emitted_JavaScript :: Message{6644, .Message, "Include source code in the sourcemaps inside the emitted JavaScript."}
-Ensure_that_each_file_can_be_safely_transpiled_without_relying_on_other_imports :: Message{6645, .Message, "Ensure that each file can be safely transpiled without relying on other imports."}
-Specify_what_JSX_code_is_generated :: Message{6646, .Message, "Specify what JSX code is generated."}
-Specify_the_JSX_factory_function_used_when_targeting_React_JSX_emit_e_g_React_createElement_or_h :: Message{6647, .Message, "Specify the JSX factory function used when targeting React JSX emit, e.g. 'React.createElement' or 'h'."}
-Specify_the_JSX_Fragment_reference_used_for_fragments_when_targeting_React_JSX_emit_e_g_React_Fragment_or_Fragment :: Message{6648, .Message, "Specify the JSX Fragment reference used for fragments when targeting React JSX emit e.g. 'React.Fragment' or 'Fragment'."}
-Specify_module_specifier_used_to_import_the_JSX_factory_functions_when_using_jsx_Colon_react_jsx_Asterisk :: Message{6649, .Message, "Specify module specifier used to import the JSX factory functions when using 'jsx: react-jsx*'."}
-Make_keyof_only_return_strings_instead_of_string_numbers_or_symbols_Legacy_option :: Message{6650, .Message, "Make keyof only return strings instead of string, numbers or symbols. Legacy option."}
-Specify_a_set_of_bundled_library_declaration_files_that_describe_the_target_runtime_environment :: Message{6651, .Message, "Specify a set of bundled library declaration files that describe the target runtime environment."}
-Print_the_names_of_emitted_files_after_a_compilation :: Message{6652, .Message, "Print the names of emitted files after a compilation."}
-Print_all_of_the_files_read_during_the_compilation :: Message{6653, .Message, "Print all of the files read during the compilation."}
-Set_the_language_of_the_messaging_from_TypeScript_This_does_not_affect_emit :: Message{6654, .Message, "Set the language of the messaging from TypeScript. This does not affect emit."}
-Specify_the_location_where_debugger_should_locate_map_files_instead_of_generated_locations :: Message{6655, .Message, "Specify the location where debugger should locate map files instead of generated locations."}
-Specify_the_maximum_folder_depth_used_for_checking_JavaScript_files_from_node_modules_Only_applicable_with_allowJs :: Message{6656, .Message, "Specify the maximum folder depth used for checking JavaScript files from 'node_modules'. Only applicable with 'allowJs'."}
-Specify_what_module_code_is_generated :: Message{6657, .Message, "Specify what module code is generated."}
-Specify_how_TypeScript_looks_up_a_file_from_a_given_module_specifier :: Message{6658, .Message, "Specify how TypeScript looks up a file from a given module specifier."}
-Set_the_newline_character_for_emitting_files :: Message{6659, .Message, "Set the newline character for emitting files."}
-Disable_emitting_files_from_a_compilation :: Message{6660, .Message, "Disable emitting files from a compilation."}
-Disable_generating_custom_helper_functions_like_extends_in_compiled_output :: Message{6661, .Message, "Disable generating custom helper functions like '__extends' in compiled output."}
-Disable_emitting_files_if_any_type_checking_errors_are_reported :: Message{6662, .Message, "Disable emitting files if any type checking errors are reported."}
-Disable_truncating_types_in_error_messages :: Message{6663, .Message, "Disable truncating types in error messages."}
-Enable_error_reporting_for_fallthrough_cases_in_switch_statements :: Message{6664, .Message, "Enable error reporting for fallthrough cases in switch statements."}
-Enable_error_reporting_for_expressions_and_declarations_with_an_implied_any_type :: Message{6665, .Message, "Enable error reporting for expressions and declarations with an implied 'any' type."}
-Ensure_overriding_members_in_derived_classes_are_marked_with_an_override_modifier :: Message{6666, .Message, "Ensure overriding members in derived classes are marked with an override modifier."}
-Enable_error_reporting_for_codepaths_that_do_not_explicitly_return_in_a_function :: Message{6667, .Message, "Enable error reporting for codepaths that do not explicitly return in a function."}
-Enable_error_reporting_when_this_is_given_the_type_any :: Message{6668, .Message, "Enable error reporting when 'this' is given the type 'any'."}
-Disable_adding_use_strict_directives_in_emitted_JavaScript_files :: Message{6669, .Message, "Disable adding 'use strict' directives in emitted JavaScript files."}
-Disable_including_any_library_files_including_the_default_lib_d_ts :: Message{6670, .Message, "Disable including any library files, including the default lib.d.ts."}
-Enforces_using_indexed_accessors_for_keys_declared_using_an_indexed_type :: Message{6671, .Message, "Enforces using indexed accessors for keys declared using an indexed type."}
-Disallow_import_s_require_s_or_reference_s_from_expanding_the_number_of_files_TypeScript_should_add_to_a_project :: Message{6672, .Message, "Disallow 'import's, 'require's or '<reference>'s from expanding the number of files TypeScript should add to a project."}
-Disable_strict_checking_of_generic_signatures_in_function_types :: Message{6673, .Message, "Disable strict checking of generic signatures in function types."}
-Add_undefined_to_a_type_when_accessed_using_an_index :: Message{6674, .Message, "Add 'undefined' to a type when accessed using an index."}
-Enable_error_reporting_when_local_variables_aren_t_read :: Message{6675, .Message, "Enable error reporting when local variables aren't read."}
-Raise_an_error_when_a_function_parameter_isn_t_read :: Message{6676, .Message, "Raise an error when a function parameter isn't read."}
-Deprecated_setting_Use_outFile_instead :: Message{6677, .Message, "Deprecated setting. Use 'outFile' instead."}
-Specify_an_output_folder_for_all_emitted_files :: Message{6678, .Message, "Specify an output folder for all emitted files."}
-Specify_a_file_that_bundles_all_outputs_into_one_JavaScript_file_If_declaration_is_true_also_designates_a_file_that_bundles_all_d_ts_output :: Message{6679, .Message, "Specify a file that bundles all outputs into one JavaScript file. If 'declaration' is true, also designates a file that bundles all .d.ts output."}
-Specify_a_set_of_entries_that_re_map_imports_to_additional_lookup_locations :: Message{6680, .Message, "Specify a set of entries that re-map imports to additional lookup locations."}
-Specify_a_list_of_language_service_plugins_to_include :: Message{6681, .Message, "Specify a list of language service plugins to include."}
-Disable_erasing_const_enum_declarations_in_generated_code :: Message{6682, .Message, "Disable erasing 'const enum' declarations in generated code."}
-Disable_resolving_symlinks_to_their_realpath_This_correlates_to_the_same_flag_in_node :: Message{6683, .Message, "Disable resolving symlinks to their realpath. This correlates to the same flag in node."}
-Disable_wiping_the_console_in_watch_mode :: Message{6684, .Message, "Disable wiping the console in watch mode."}
-Enable_color_and_formatting_in_TypeScript_s_output_to_make_compiler_errors_easier_to_read :: Message{6685, .Message, "Enable color and formatting in TypeScript's output to make compiler errors easier to read."}
-Specify_the_object_invoked_for_createElement_This_only_applies_when_targeting_react_JSX_emit :: Message{6686, .Message, "Specify the object invoked for 'createElement'. This only applies when targeting 'react' JSX emit."}
-Specify_an_array_of_objects_that_specify_paths_for_projects_Used_in_project_references :: Message{6687, .Message, "Specify an array of objects that specify paths for projects. Used in project references."}
-Disable_emitting_comments :: Message{6688, .Message, "Disable emitting comments."}
-Enable_importing_json_files :: Message{6689, .Message, "Enable importing .json files."}
-Specify_the_root_folder_within_your_source_files :: Message{6690, .Message, "Specify the root folder within your source files."}
-Allow_multiple_folders_to_be_treated_as_one_when_resolving_modules :: Message{6691, .Message, "Allow multiple folders to be treated as one when resolving modules."}
-Skip_type_checking_d_ts_files_that_are_included_with_TypeScript :: Message{6692, .Message, "Skip type checking .d.ts files that are included with TypeScript."}
-Skip_type_checking_all_d_ts_files :: Message{6693, .Message, "Skip type checking all .d.ts files."}
-Create_source_map_files_for_emitted_JavaScript_files :: Message{6694, .Message, "Create source map files for emitted JavaScript files."}
-Specify_the_root_path_for_debuggers_to_find_the_reference_source_code :: Message{6695, .Message, "Specify the root path for debuggers to find the reference source code."}
-Check_that_the_arguments_for_bind_call_and_apply_methods_match_the_original_function :: Message{6697, .Message, "Check that the arguments for 'bind', 'call', and 'apply' methods match the original function."}
-When_assigning_functions_check_to_ensure_parameters_and_the_return_values_are_subtype_compatible :: Message{6698, .Message, "When assigning functions, check to ensure parameters and the return values are subtype-compatible."}
-When_type_checking_take_into_account_null_and_undefined :: Message{6699, .Message, "When type checking, take into account 'null' and 'undefined'."}
-Check_for_class_properties_that_are_declared_but_not_set_in_the_constructor :: Message{6700, .Message, "Check for class properties that are declared but not set in the constructor."}
-Disable_emitting_declarations_that_have_internal_in_their_JSDoc_comments :: Message{6701, .Message, "Disable emitting declarations that have '@internal' in their JSDoc comments."}
-Disable_reporting_of_excess_property_errors_during_the_creation_of_object_literals :: Message{6702, .Message, "Disable reporting of excess property errors during the creation of object literals."}
-Suppress_noImplicitAny_errors_when_indexing_objects_that_lack_index_signatures :: Message{6703, .Message, "Suppress 'noImplicitAny' errors when indexing objects that lack index signatures."}
-Synchronously_call_callbacks_and_update_the_state_of_directory_watchers_on_platforms_that_don_t_support_recursive_watching_natively :: Message{6704, .Message, "Synchronously call callbacks and update the state of directory watchers on platforms that don`t support recursive watching natively."}
-Set_the_JavaScript_language_version_for_emitted_JavaScript_and_include_compatible_library_declarations :: Message{6705, .Message, "Set the JavaScript language version for emitted JavaScript and include compatible library declarations."}
-Log_paths_used_during_the_moduleResolution_process :: Message{6706, .Message, "Log paths used during the 'moduleResolution' process."}
-Specify_the_path_to_tsbuildinfo_incremental_compilation_file :: Message{6707, .Message, "Specify the path to .tsbuildinfo incremental compilation file."}
-Specify_options_for_automatic_acquisition_of_declaration_files :: Message{6709, .Message, "Specify options for automatic acquisition of declaration files."}
-Specify_multiple_folders_that_act_like_Slashnode_modules_Slash_types :: Message{6710, .Message, "Specify multiple folders that act like './node_modules/@types'."}
-Specify_type_package_names_to_be_included_without_being_referenced_in_a_source_file :: Message{6711, .Message, "Specify type package names to be included without being referenced in a source file."}
-Emit_ECMAScript_standard_compliant_class_fields :: Message{6712, .Message, "Emit ECMAScript-standard-compliant class fields."}
-Enable_verbose_logging :: Message{6713, .Message, "Enable verbose logging."}
-Specify_how_directories_are_watched_on_systems_that_lack_recursive_file_watching_functionality :: Message{6714, .Message, "Specify how directories are watched on systems that lack recursive file-watching functionality."}
-Specify_how_the_TypeScript_watch_mode_works :: Message{6715, .Message, "Specify how the TypeScript watch mode works."}
-Require_undeclared_properties_from_index_signatures_to_use_element_accesses :: Message{6717, .Message, "Require undeclared properties from index signatures to use element accesses."}
-Specify_emit_Slashchecking_behavior_for_imports_that_are_only_used_for_types :: Message{6718, .Message, "Specify emit/checking behavior for imports that are only used for types."}
-Require_sufficient_annotation_on_exports_so_other_tools_can_trivially_generate_declaration_files :: Message{6719, .Message, "Require sufficient annotation on exports so other tools can trivially generate declaration files."}
-Built_in_iterators_are_instantiated_with_a_TReturn_type_of_undefined_instead_of_any :: Message{6720, .Message, "Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead of 'any'."}
-Do_not_allow_runtime_constructs_that_are_not_part_of_ECMAScript :: Message{6721, .Message, "Do not allow runtime constructs that are not part of ECMAScript."}
-Default_catch_clause_variables_as_unknown_instead_of_any :: Message{6803, .Message, "Default catch clause variables as 'unknown' instead of 'any'."}
-Do_not_transform_or_elide_any_imports_or_exports_not_marked_as_type_only_ensuring_they_are_written_in_the_output_file_s_format_based_on_the_module_setting :: Message{6804, .Message, "Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the 'module' setting."}
-Disable_full_type_checking_only_critical_parse_and_emit_errors_will_be_reported :: Message{6805, .Message, "Disable full type checking (only critical parse and emit errors will be reported)."}
-Check_side_effect_imports :: Message{6806, .Message, "Check side effect imports."}
-This_operation_can_be_simplified_This_shift_is_identical_to_0_1_2 :: Message{6807, .Error, "This operation can be simplified. This shift is identical to `{0} {1} {2}`."}
-Enable_lib_replacement :: Message{6808, .Message, "Enable lib replacement."}
-one_of_Colon :: Message{6900, .Message, "one of:"}
-one_or_more_Colon :: Message{6901, .Message, "one or more:"}
-type_Colon :: Message{6902, .Message, "type:"}
-default_Colon :: Message{6903, .Message, "default:"}
-module_system_or_esModuleInterop :: Message{6904, .Message, "module === \"system\" or esModuleInterop"}
-false_unless_strict_is_set :: Message{6905, .Message, "`false`, unless `strict` is set"}
-false_unless_composite_is_set :: Message{6906, .Message, "`false`, unless `composite` is set"}
-node_modules_bower_components_jspm_packages_plus_the_value_of_outDir_if_one_is_specified :: Message{6907, .Message, "`[\"node_modules\", \"bower_components\", \"jspm_packages\"]`, plus the value of `outDir` if one is specified."}
-if_files_is_specified_otherwise_Asterisk_Asterisk_Slash_Asterisk :: Message{6908, .Message, "`[]` if `files` is specified, otherwise `[\"**/*\"]`"}
-true_if_composite_false_otherwise :: Message{6909, .Message, "`true` if `composite`, `false` otherwise"}
-module_AMD_or_UMD_or_System_or_ES6_then_Classic_Otherwise_Node :: Message{69010, .Message, "module === `AMD` or `UMD` or `System` or `ES6`, then `Classic`, Otherwise `Node`"}
-Computed_from_the_list_of_input_files :: Message{6911, .Message, "Computed from the list of input files"}
-Platform_specific :: Message{6912, .Message, "Platform specific"}
-You_can_learn_about_all_of_the_compiler_options_at_0 :: Message{6913, .Message, "You can learn about all of the compiler options at {0}"}
-Including_watch_w_will_start_watching_the_current_project_for_the_file_changes_Once_set_you_can_config_watch_mode_with_Colon :: Message{6914, .Message, "Including --watch, -w will start watching the current project for the file changes. Once set, you can config watch mode with:"}
-Using_build_b_will_make_tsc_behave_more_like_a_build_orchestrator_than_a_compiler_This_is_used_to_trigger_building_composite_projects_which_you_can_learn_more_about_at_0 :: Message{6915, .Message, "Using --build, -b will make tsc behave more like a build orchestrator than a compiler. This is used to trigger building composite projects which you can learn more about at {0}"}
-COMMON_COMMANDS :: Message{6916, .Message, "COMMON COMMANDS"}
-ALL_COMPILER_OPTIONS :: Message{6917, .Message, "ALL COMPILER OPTIONS"}
-WATCH_OPTIONS :: Message{6918, .Message, "WATCH OPTIONS"}
-BUILD_OPTIONS :: Message{6919, .Message, "BUILD OPTIONS"}
-COMMON_COMPILER_OPTIONS :: Message{6920, .Message, "COMMON COMPILER OPTIONS"}
-COMMAND_LINE_FLAGS :: Message{6921, .Message, "COMMAND LINE FLAGS"}
-tsc_Colon_The_TypeScript_Compiler :: Message{6922, .Message, "tsc: The TypeScript Compiler"}
-Compiles_the_current_project_tsconfig_json_in_the_working_directory :: Message{6923, .Message, "Compiles the current project (tsconfig.json in the working directory.)"}
-Ignoring_tsconfig_json_compiles_the_specified_files_with_default_compiler_options :: Message{6924, .Message, "Ignoring tsconfig.json, compiles the specified files with default compiler options."}
-Build_a_composite_project_in_the_working_directory :: Message{6925, .Message, "Build a composite project in the working directory."}
-Creates_a_tsconfig_json_with_the_recommended_settings_in_the_working_directory :: Message{6926, .Message, "Creates a tsconfig.json with the recommended settings in the working directory."}
-Compiles_the_TypeScript_project_located_at_the_specified_path :: Message{6927, .Message, "Compiles the TypeScript project located at the specified path."}
-An_expanded_version_of_this_information_showing_all_possible_compiler_options :: Message{6928, .Message, "An expanded version of this information, showing all possible compiler options"}
-Compiles_the_current_project_with_additional_settings :: Message{6929, .Message, "Compiles the current project, with additional settings."}
-true_for_ES2022_and_above_including_ESNext :: Message{6930, .Message, "`true` for ES2022 and above, including ESNext."}
-List_of_file_name_suffixes_to_search_when_resolving_a_module :: Message{6931, .Error, "List of file name suffixes to search when resolving a module."}
-Variable_0_implicitly_has_an_1_type :: Message{7005, .Error, "Variable '{0}' implicitly has an '{1}' type."}
-Parameter_0_implicitly_has_an_1_type :: Message{7006, .Error, "Parameter '{0}' implicitly has an '{1}' type."}
-Member_0_implicitly_has_an_1_type :: Message{7008, .Error, "Member '{0}' implicitly has an '{1}' type."}
-new_expression_whose_target_lacks_a_construct_signature_implicitly_has_an_any_type :: Message{7009, .Error, "'new' expression, whose target lacks a construct signature, implicitly has an 'any' type."}
-_0_which_lacks_return_type_annotation_implicitly_has_an_1_return_type :: Message{7010, .Error, "'{0}', which lacks return-type annotation, implicitly has an '{1}' return type."}
-Function_expression_which_lacks_return_type_annotation_implicitly_has_an_0_return_type :: Message{7011, .Error, "Function expression, which lacks return-type annotation, implicitly has an '{0}' return type."}
-This_overload_implicitly_returns_the_type_0_because_it_lacks_a_return_type_annotation :: Message{7012, .Error, "This overload implicitly returns the type '{0}' because it lacks a return type annotation."}
-Construct_signature_which_lacks_return_type_annotation_implicitly_has_an_any_return_type :: Message{7013, .Error, "Construct signature, which lacks return-type annotation, implicitly has an 'any' return type."}
-Function_type_which_lacks_return_type_annotation_implicitly_has_an_0_return_type :: Message{7014, .Error, "Function type, which lacks return-type annotation, implicitly has an '{0}' return type."}
-Element_implicitly_has_an_any_type_because_index_expression_is_not_of_type_number :: Message{7015, .Error, "Element implicitly has an 'any' type because index expression is not of type 'number'."}
-Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type :: Message{7016, .Error, "Could not find a declaration file for module '{0}'. '{1}' implicitly has an 'any' type."}
-Element_implicitly_has_an_any_type_because_type_0_has_no_index_signature :: Message{7017, .Error, "Element implicitly has an 'any' type because type '{0}' has no index signature."}
-Object_literal_s_property_0_implicitly_has_an_1_type :: Message{7018, .Error, "Object literal's property '{0}' implicitly has an '{1}' type."}
-Rest_parameter_0_implicitly_has_an_any_type :: Message{7019, .Error, "Rest parameter '{0}' implicitly has an 'any[]' type."}
-Call_signature_which_lacks_return_type_annotation_implicitly_has_an_any_return_type :: Message{7020, .Error, "Call signature, which lacks return-type annotation, implicitly has an 'any' return type."}
-_0_implicitly_has_type_any_because_it_does_not_have_a_type_annotation_and_is_referenced_directly_or_indirectly_in_its_own_initializer :: Message{7022, .Error, "'{0}' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer."}
-_0_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions :: Message{7023, .Error, "'{0}' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions."}
-Function_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions :: Message{7024, .Error, "Function implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions."}
-Generator_implicitly_has_yield_type_0_Consider_supplying_a_return_type_annotation :: Message{7025, .Error, "Generator implicitly has yield type '{0}'. Consider supplying a return type annotation."}
-JSX_element_implicitly_has_type_any_because_no_interface_JSX_0_exists :: Message{7026, .Error, "JSX element implicitly has type 'any' because no interface 'JSX.{0}' exists."}
-Unreachable_code_detected :: Message{7027, .Error, "Unreachable code detected."}
-Unused_label :: Message{7028, .Error, "Unused label."}
-Fallthrough_case_in_switch :: Message{7029, .Error, "Fallthrough case in switch."}
-Not_all_code_paths_return_a_value :: Message{7030, .Error, "Not all code paths return a value."}
-Binding_element_0_implicitly_has_an_1_type :: Message{7031, .Error, "Binding element '{0}' implicitly has an '{1}' type."}
-Property_0_implicitly_has_type_any_because_its_set_accessor_lacks_a_parameter_type_annotation :: Message{7032, .Error, "Property '{0}' implicitly has type 'any', because its set accessor lacks a parameter type annotation."}
-Property_0_implicitly_has_type_any_because_its_get_accessor_lacks_a_return_type_annotation :: Message{7033, .Error, "Property '{0}' implicitly has type 'any', because its get accessor lacks a return type annotation."}
-Variable_0_implicitly_has_type_1_in_some_locations_where_its_type_cannot_be_determined :: Message{7034, .Error, "Variable '{0}' implicitly has type '{1}' in some locations where its type cannot be determined."}
-Try_npm_i_save_dev_types_Slash_1_if_it_exists_or_add_a_new_declaration_d_ts_file_containing_declare_module_0 :: Message{7035, .Error, "Try `npm i --save-dev @types/{1}` if it exists or add a new declaration (.d.ts) file containing `declare module '{0}';`"}
-Dynamic_import_s_specifier_must_be_of_type_string_but_here_has_type_0 :: Message{7036, .Error, "Dynamic import's specifier must be of type 'string', but here has type '{0}'."}
-Enables_emit_interoperability_between_CommonJS_and_ES_Modules_via_creation_of_namespace_objects_for_all_imports_Implies_allowSyntheticDefaultImports :: Message{7037, .Message, "Enables emit interoperability between CommonJS and ES Modules via creation of namespace objects for all imports. Implies 'allowSyntheticDefaultImports'."}
-Type_originates_at_this_import_A_namespace_style_import_cannot_be_called_or_constructed_and_will_cause_a_failure_at_runtime_Consider_using_a_default_import_or_import_require_here_instead :: Message{7038, .Message, "Type originates at this import. A namespace-style import cannot be called or constructed, and will cause a failure at runtime. Consider using a default import or import require here instead."}
-Mapped_object_type_implicitly_has_an_any_template_type :: Message{7039, .Error, "Mapped object type implicitly has an 'any' template type."}
-If_the_0_package_actually_exposes_this_module_consider_sending_a_pull_request_to_amend_https_Colon_Slash_Slashgithub_com_SlashDefinitelyTyped_SlashDefinitelyTyped_Slashtree_Slashmaster_Slashtypes_Slash_1 :: Message{7040, .Error, "If the '{0}' package actually exposes this module, consider sending a pull request to amend 'https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/{1}'"}
-The_containing_arrow_function_captures_the_global_value_of_this :: Message{7041, .Error, "The containing arrow function captures the global value of 'this'."}
-Module_0_was_resolved_to_1_but_resolveJsonModule_is_not_used :: Message{7042, .Error, "Module '{0}' was resolved to '{1}', but '--resolveJsonModule' is not used."}
-Variable_0_implicitly_has_an_1_type_but_a_better_type_may_be_inferred_from_usage :: Message{7043, .Suggestion, "Variable '{0}' implicitly has an '{1}' type, but a better type may be inferred from usage."}
-Parameter_0_implicitly_has_an_1_type_but_a_better_type_may_be_inferred_from_usage :: Message{7044, .Suggestion, "Parameter '{0}' implicitly has an '{1}' type, but a better type may be inferred from usage."}
-Member_0_implicitly_has_an_1_type_but_a_better_type_may_be_inferred_from_usage :: Message{7045, .Suggestion, "Member '{0}' implicitly has an '{1}' type, but a better type may be inferred from usage."}
-Variable_0_implicitly_has_type_1_in_some_locations_but_a_better_type_may_be_inferred_from_usage :: Message{7046, .Suggestion, "Variable '{0}' implicitly has type '{1}' in some locations, but a better type may be inferred from usage."}
-Rest_parameter_0_implicitly_has_an_any_type_but_a_better_type_may_be_inferred_from_usage :: Message{7047, .Suggestion, "Rest parameter '{0}' implicitly has an 'any[]' type, but a better type may be inferred from usage."}
-Property_0_implicitly_has_type_any_but_a_better_type_for_its_get_accessor_may_be_inferred_from_usage :: Message{7048, .Suggestion, "Property '{0}' implicitly has type 'any', but a better type for its get accessor may be inferred from usage."}
-Property_0_implicitly_has_type_any_but_a_better_type_for_its_set_accessor_may_be_inferred_from_usage :: Message{7049, .Suggestion, "Property '{0}' implicitly has type 'any', but a better type for its set accessor may be inferred from usage."}
-_0_implicitly_has_an_1_return_type_but_a_better_type_may_be_inferred_from_usage :: Message{7050, .Suggestion, "'{0}' implicitly has an '{1}' return type, but a better type may be inferred from usage."}
-Parameter_has_a_name_but_no_type_Did_you_mean_0_Colon_1 :: Message{7051, .Error, "Parameter has a name but no type. Did you mean '{0}: {1}'?"}
-Element_implicitly_has_an_any_type_because_type_0_has_no_index_signature_Did_you_mean_to_call_1 :: Message{7052, .Error, "Element implicitly has an 'any' type because type '{0}' has no index signature. Did you mean to call '{1}'?"}
-Element_implicitly_has_an_any_type_because_expression_of_type_0_can_t_be_used_to_index_type_1 :: Message{7053, .Error, "Element implicitly has an 'any' type because expression of type '{0}' can't be used to index type '{1}'."}
-No_index_signature_with_a_parameter_of_type_0_was_found_on_type_1 :: Message{7054, .Error, "No index signature with a parameter of type '{0}' was found on type '{1}'."}
-_0_which_lacks_return_type_annotation_implicitly_has_an_1_yield_type :: Message{7055, .Error, "'{0}', which lacks return-type annotation, implicitly has an '{1}' yield type."}
-The_inferred_type_of_this_node_exceeds_the_maximum_length_the_compiler_will_serialize_An_explicit_type_annotation_is_needed :: Message{7056, .Error, "The inferred type of this node exceeds the maximum length the compiler will serialize. An explicit type annotation is needed."}
-yield_expression_implicitly_results_in_an_any_type_because_its_containing_generator_lacks_a_return_type_annotation :: Message{7057, .Error, "'yield' expression implicitly results in an 'any' type because its containing generator lacks a return-type annotation."}
-If_the_0_package_actually_exposes_this_module_try_adding_a_new_declaration_d_ts_file_containing_declare_module_1 :: Message{7058, .Error, "If the '{0}' package actually exposes this module, try adding a new declaration (.d.ts) file containing `declare module '{1}';`"}
-This_syntax_is_reserved_in_files_with_the_mts_or_cts_extension_Use_an_as_expression_instead :: Message{7059, .Error, "This syntax is reserved in files with the .mts or .cts extension. Use an `as` expression instead."}
-This_syntax_is_reserved_in_files_with_the_mts_or_cts_extension_Add_a_trailing_comma_or_explicit_constraint :: Message{7060, .Error, "This syntax is reserved in files with the .mts or .cts extension. Add a trailing comma or explicit constraint."}
-A_mapped_type_may_not_declare_properties_or_methods :: Message{7061, .Error, "A mapped type may not declare properties or methods."}
-You_cannot_rename_this_element :: Message{8000, .Error, "You cannot rename this element."}
-You_cannot_rename_elements_that_are_defined_in_the_standard_TypeScript_library :: Message{8001, .Error, "You cannot rename elements that are defined in the standard TypeScript library."}
-import_can_only_be_used_in_TypeScript_files :: Message{8002, .Error, "'import ... =' can only be used in TypeScript files."}
-export_can_only_be_used_in_TypeScript_files :: Message{8003, .Error, "'export =' can only be used in TypeScript files."}
-Type_parameter_declarations_can_only_be_used_in_TypeScript_files :: Message{8004, .Error, "Type parameter declarations can only be used in TypeScript files."}
-implements_clauses_can_only_be_used_in_TypeScript_files :: Message{8005, .Error, "'implements' clauses can only be used in TypeScript files."}
-_0_declarations_can_only_be_used_in_TypeScript_files :: Message{8006, .Error, "'{0}' declarations can only be used in TypeScript files."}
-Type_aliases_can_only_be_used_in_TypeScript_files :: Message{8008, .Error, "Type aliases can only be used in TypeScript files."}
-The_0_modifier_can_only_be_used_in_TypeScript_files :: Message{8009, .Error, "The '{0}' modifier can only be used in TypeScript files."}
-Type_annotations_can_only_be_used_in_TypeScript_files :: Message{8010, .Error, "Type annotations can only be used in TypeScript files."}
-Type_arguments_can_only_be_used_in_TypeScript_files :: Message{8011, .Error, "Type arguments can only be used in TypeScript files."}
-Parameter_modifiers_can_only_be_used_in_TypeScript_files :: Message{8012, .Error, "Parameter modifiers can only be used in TypeScript files."}
-Non_null_assertions_can_only_be_used_in_TypeScript_files :: Message{8013, .Error, "Non-null assertions can only be used in TypeScript files."}
-Type_assertion_expressions_can_only_be_used_in_TypeScript_files :: Message{8016, .Error, "Type assertion expressions can only be used in TypeScript files."}
-Signature_declarations_can_only_be_used_in_TypeScript_files :: Message{8017, .Error, "Signature declarations can only be used in TypeScript files."}
-Report_errors_in_js_files :: Message{8019, .Message, "Report errors in .js files."}
-JSDoc_types_can_only_be_used_inside_documentation_comments :: Message{8020, .Error, "JSDoc types can only be used inside documentation comments."}
-JSDoc_typedef_tag_should_either_have_a_type_annotation_or_be_followed_by_property_or_member_tags :: Message{8021, .Error, "JSDoc '@typedef' tag should either have a type annotation or be followed by '@property' or '@member' tags."}
-JSDoc_0_is_not_attached_to_a_class :: Message{8022, .Error, "JSDoc '@{0}' is not attached to a class."}
-JSDoc_0_1_does_not_match_the_extends_2_clause :: Message{8023, .Error, "JSDoc '@{0} {1}' does not match the 'extends {2}' clause."}
-JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name :: Message{8024, .Error, "JSDoc '@param' tag has name '{0}', but there is no parameter with that name."}
-Class_declarations_cannot_have_more_than_one_augments_or_extends_tag :: Message{8025, .Error, "Class declarations cannot have more than one '@augments' or '@extends' tag."}
-Expected_0_type_arguments_provide_these_with_an_extends_tag :: Message{8026, .Error, "Expected {0} type arguments; provide these with an '@extends' tag."}
-Expected_0_1_type_arguments_provide_these_with_an_extends_tag :: Message{8027, .Error, "Expected {0}-{1} type arguments; provide these with an '@extends' tag."}
-JSDoc_may_only_appear_in_the_last_parameter_of_a_signature :: Message{8028, .Error, "JSDoc '...' may only appear in the last parameter of a signature."}
-JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name_It_would_match_arguments_if_it_had_an_array_type :: Message{8029, .Error, "JSDoc '@param' tag has name '{0}', but there is no parameter with that name. It would match 'arguments' if it had an array type."}
-The_type_of_a_function_declaration_must_match_the_function_s_signature :: Message{8030, .Error, "The type of a function declaration must match the function's signature."}
-You_cannot_rename_a_module_via_a_global_import :: Message{8031, .Error, "You cannot rename a module via a global import."}
-Qualified_name_0_is_not_allowed_without_a_leading_param_object_1 :: Message{8032, .Error, "Qualified name '{0}' is not allowed without a leading '@param {object} {1}'."}
-A_JSDoc_typedef_comment_may_not_contain_multiple_type_tags :: Message{8033, .Error, "A JSDoc '@typedef' comment may not contain multiple '@type' tags."}
-The_tag_was_first_specified_here :: Message{8034, .Error, "The tag was first specified here."}
-You_cannot_rename_elements_that_are_defined_in_a_node_modules_folder :: Message{8035, .Error, "You cannot rename elements that are defined in a 'node_modules' folder."}
-You_cannot_rename_elements_that_are_defined_in_another_node_modules_folder :: Message{8036, .Error, "You cannot rename elements that are defined in another 'node_modules' folder."}
-Type_satisfaction_expressions_can_only_be_used_in_TypeScript_files :: Message{8037, .Error, "Type satisfaction expressions can only be used in TypeScript files."}
-Decorators_may_not_appear_after_export_or_export_default_if_they_also_appear_before_export :: Message{8038, .Error, "Decorators may not appear after 'export' or 'export default' if they also appear before 'export'."}
-A_JSDoc_template_tag_may_not_follow_a_typedef_callback_or_overload_tag :: Message{8039, .Error, "A JSDoc '@template' tag may not follow a '@typedef', '@callback', or '@overload' tag"}
-Declaration_emit_for_this_file_requires_using_private_name_0_An_explicit_type_annotation_may_unblock_declaration_emit :: Message{9005, .Error, "Declaration emit for this file requires using private name '{0}'. An explicit type annotation may unblock declaration emit."}
-Declaration_emit_for_this_file_requires_using_private_name_0_from_module_1_An_explicit_type_annotation_may_unblock_declaration_emit :: Message{9006, .Error, "Declaration emit for this file requires using private name '{0}' from module '{1}'. An explicit type annotation may unblock declaration emit."}
-Function_must_have_an_explicit_return_type_annotation_with_isolatedDeclarations :: Message{9007, .Error, "Function must have an explicit return type annotation with --isolatedDeclarations."}
-Method_must_have_an_explicit_return_type_annotation_with_isolatedDeclarations :: Message{9008, .Error, "Method must have an explicit return type annotation with --isolatedDeclarations."}
-At_least_one_accessor_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{9009, .Error, "At least one accessor must have an explicit type annotation with --isolatedDeclarations."}
-Variable_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{9010, .Error, "Variable must have an explicit type annotation with --isolatedDeclarations."}
-Parameter_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{9011, .Error, "Parameter must have an explicit type annotation with --isolatedDeclarations."}
-Property_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{9012, .Error, "Property must have an explicit type annotation with --isolatedDeclarations."}
-Expression_type_can_t_be_inferred_with_isolatedDeclarations :: Message{9013, .Error, "Expression type can't be inferred with --isolatedDeclarations."}
-Computed_properties_must_be_number_or_string_literals_variables_or_dotted_expressions_with_isolatedDeclarations :: Message{9014, .Error, "Computed properties must be number or string literals, variables or dotted expressions with --isolatedDeclarations."}
-Objects_that_contain_spread_assignments_can_t_be_inferred_with_isolatedDeclarations :: Message{9015, .Error, "Objects that contain spread assignments can't be inferred with --isolatedDeclarations."}
-Objects_that_contain_shorthand_properties_can_t_be_inferred_with_isolatedDeclarations :: Message{9016, .Error, "Objects that contain shorthand properties can't be inferred with --isolatedDeclarations."}
-Only_const_arrays_can_be_inferred_with_isolatedDeclarations :: Message{9017, .Error, "Only const arrays can be inferred with --isolatedDeclarations."}
-Arrays_with_spread_elements_can_t_inferred_with_isolatedDeclarations :: Message{9018, .Error, "Arrays with spread elements can't inferred with --isolatedDeclarations."}
-Binding_elements_can_t_be_exported_directly_with_isolatedDeclarations :: Message{9019, .Error, "Binding elements can't be exported directly with --isolatedDeclarations."}
-Enum_member_initializers_must_be_computable_without_references_to_external_symbols_with_isolatedDeclarations :: Message{9020, .Error, "Enum member initializers must be computable without references to external symbols with --isolatedDeclarations."}
-Extends_clause_can_t_contain_an_expression_with_isolatedDeclarations :: Message{9021, .Error, "Extends clause can't contain an expression with --isolatedDeclarations."}
-Inference_from_class_expressions_is_not_supported_with_isolatedDeclarations :: Message{9022, .Error, "Inference from class expressions is not supported with --isolatedDeclarations."}
-Assigning_properties_to_functions_without_declaring_them_is_not_supported_with_isolatedDeclarations_Add_an_explicit_declaration_for_the_properties_assigned_to_this_function :: Message{9023, .Error, "Assigning properties to functions without declaring them is not supported with --isolatedDeclarations. Add an explicit declaration for the properties assigned to this function."}
-Declaration_emit_for_this_parameter_requires_implicitly_adding_undefined_to_its_type_This_is_not_supported_with_isolatedDeclarations :: Message{9025, .Error, "Declaration emit for this parameter requires implicitly adding undefined to its type. This is not supported with --isolatedDeclarations."}
-Declaration_emit_for_this_file_requires_preserving_this_import_for_augmentations_This_is_not_supported_with_isolatedDeclarations :: Message{9026, .Error, "Declaration emit for this file requires preserving this import for augmentations. This is not supported with --isolatedDeclarations."}
-Add_a_type_annotation_to_the_variable_0 :: Message{9027, .Error, "Add a type annotation to the variable {0}."}
-Add_a_type_annotation_to_the_parameter_0 :: Message{9028, .Error, "Add a type annotation to the parameter {0}."}
-Add_a_type_annotation_to_the_property_0 :: Message{9029, .Error, "Add a type annotation to the property {0}."}
-Add_a_return_type_to_the_function_expression :: Message{9030, .Error, "Add a return type to the function expression."}
-Add_a_return_type_to_the_function_declaration :: Message{9031, .Error, "Add a return type to the function declaration."}
-Add_a_return_type_to_the_get_accessor_declaration :: Message{9032, .Error, "Add a return type to the get accessor declaration."}
-Add_a_type_to_parameter_of_the_set_accessor_declaration :: Message{9033, .Error, "Add a type to parameter of the set accessor declaration."}
-Add_a_return_type_to_the_method :: Message{9034, .Error, "Add a return type to the method"}
-Add_satisfies_and_a_type_assertion_to_this_expression_satisfies_T_as_T_to_make_the_type_explicit :: Message{9035, .Error, "Add satisfies and a type assertion to this expression (satisfies T as T) to make the type explicit."}
-Move_the_expression_in_default_export_to_a_variable_and_add_a_type_annotation_to_it :: Message{9036, .Error, "Move the expression in default export to a variable and add a type annotation to it."}
-Default_exports_can_t_be_inferred_with_isolatedDeclarations :: Message{9037, .Error, "Default exports can't be inferred with --isolatedDeclarations."}
-Computed_property_names_on_class_or_object_literals_cannot_be_inferred_with_isolatedDeclarations :: Message{9038, .Error, "Computed property names on class or object literals cannot be inferred with --isolatedDeclarations."}
-Type_containing_private_name_0_can_t_be_used_with_isolatedDeclarations :: Message{9039, .Error, "Type containing private name '{0}' can't be used with --isolatedDeclarations."}
-JSX_attributes_must_only_be_assigned_a_non_empty_expression :: Message{17000, .Error, "JSX attributes must only be assigned a non-empty 'expression'."}
-JSX_elements_cannot_have_multiple_attributes_with_the_same_name :: Message{17001, .Error, "JSX elements cannot have multiple attributes with the same name."}
-Expected_corresponding_JSX_closing_tag_for_0 :: Message{17002, .Error, "Expected corresponding JSX closing tag for '{0}'."}
-Cannot_use_JSX_unless_the_jsx_flag_is_provided :: Message{17004, .Error, "Cannot use JSX unless the '--jsx' flag is provided."}
-A_constructor_cannot_contain_a_super_call_when_its_class_extends_null :: Message{17005, .Error, "A constructor cannot contain a 'super' call when its class extends 'null'."}
-An_unary_expression_with_the_0_operator_is_not_allowed_in_the_left_hand_side_of_an_exponentiation_expression_Consider_enclosing_the_expression_in_parentheses :: Message{17006, .Error, "An unary expression with the '{0}' operator is not allowed in the left-hand side of an exponentiation expression. Consider enclosing the expression in parentheses."}
-A_type_assertion_expression_is_not_allowed_in_the_left_hand_side_of_an_exponentiation_expression_Consider_enclosing_the_expression_in_parentheses :: Message{17007, .Error, "A type assertion expression is not allowed in the left-hand side of an exponentiation expression. Consider enclosing the expression in parentheses."}
-JSX_element_0_has_no_corresponding_closing_tag :: Message{17008, .Error, "JSX element '{0}' has no corresponding closing tag."}
-super_must_be_called_before_accessing_this_in_the_constructor_of_a_derived_class :: Message{17009, .Error, "'super' must be called before accessing 'this' in the constructor of a derived class."}
-Unknown_type_acquisition_option_0 :: Message{17010, .Error, "Unknown type acquisition option '{0}'."}
-super_must_be_called_before_accessing_a_property_of_super_in_the_constructor_of_a_derived_class :: Message{17011, .Error, "'super' must be called before accessing a property of 'super' in the constructor of a derived class."}
-_0_is_not_a_valid_meta_property_for_keyword_1_Did_you_mean_2 :: Message{17012, .Error, "'{0}' is not a valid meta-property for keyword '{1}'. Did you mean '{2}'?"}
-Meta_property_0_is_only_allowed_in_the_body_of_a_function_declaration_function_expression_or_constructor :: Message{17013, .Error, "Meta-property '{0}' is only allowed in the body of a function declaration, function expression, or constructor."}
-JSX_fragment_has_no_corresponding_closing_tag :: Message{17014, .Error, "JSX fragment has no corresponding closing tag."}
-Expected_corresponding_closing_tag_for_JSX_fragment :: Message{17015, .Error, "Expected corresponding closing tag for JSX fragment."}
-The_jsxFragmentFactory_compiler_option_must_be_provided_to_use_JSX_fragments_with_the_jsxFactory_compiler_option :: Message{17016, .Error, "The 'jsxFragmentFactory' compiler option must be provided to use JSX fragments with the 'jsxFactory' compiler option."}
-An_jsxFrag_pragma_is_required_when_using_an_jsx_pragma_with_JSX_fragments :: Message{17017, .Error, "An @jsxFrag pragma is required when using an @jsx pragma with JSX fragments."}
-Unknown_type_acquisition_option_0_Did_you_mean_1 :: Message{17018, .Error, "Unknown type acquisition option '{0}'. Did you mean '{1}'?"}
-_0_at_the_end_of_a_type_is_not_valid_TypeScript_syntax_Did_you_mean_to_write_1 :: Message{17019, .Error, "'{0}' at the end of a type is not valid TypeScript syntax. Did you mean to write '{1}'?"}
-_0_at_the_start_of_a_type_is_not_valid_TypeScript_syntax_Did_you_mean_to_write_1 :: Message{17020, .Error, "'{0}' at the start of a type is not valid TypeScript syntax. Did you mean to write '{1}'?"}
-Unicode_escape_sequence_cannot_appear_here :: Message{17021, .Error, "Unicode escape sequence cannot appear here."}
-Circularity_detected_while_resolving_configuration_Colon_0 :: Message{18000, .Error, "Circularity detected while resolving configuration: {0}"}
-The_files_list_in_config_file_0_is_empty :: Message{18002, .Error, "The 'files' list in config file '{0}' is empty."}
-No_inputs_were_found_in_config_file_0_Specified_include_paths_were_1_and_exclude_paths_were_2 :: Message{18003, .Error, "No inputs were found in config file '{0}'. Specified 'include' paths were '{1}' and 'exclude' paths were '{2}'."}
-File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module :: Message{80001, .Suggestion, "File is a CommonJS module; it may be converted to an ES module."}
-This_constructor_function_may_be_converted_to_a_class_declaration :: Message{80002, .Suggestion, "This constructor function may be converted to a class declaration."}
-Import_may_be_converted_to_a_default_import :: Message{80003, .Suggestion, "Import may be converted to a default import."}
-JSDoc_types_may_be_moved_to_TypeScript_types :: Message{80004, .Suggestion, "JSDoc types may be moved to TypeScript types."}
-require_call_may_be_converted_to_an_import :: Message{80005, .Suggestion, "'require' call may be converted to an import."}
-This_may_be_converted_to_an_async_function :: Message{80006, .Suggestion, "This may be converted to an async function."}
-await_has_no_effect_on_the_type_of_this_expression :: Message{80007, .Suggestion, "'await' has no effect on the type of this expression."}
-Numeric_literals_with_absolute_values_equal_to_2_53_or_greater_are_too_large_to_be_represented_accurately_as_integers :: Message{80008, .Suggestion, "Numeric literals with absolute values equal to 2^53 or greater are too large to be represented accurately as integers."}
-JSDoc_typedef_may_be_converted_to_TypeScript_type :: Message{80009, .Suggestion, "JSDoc typedef may be converted to TypeScript type."}
-JSDoc_typedefs_may_be_converted_to_TypeScript_types :: Message{80010, .Suggestion, "JSDoc typedefs may be converted to TypeScript types."}
-Add_missing_super_call :: Message{90001, .Message, "Add missing 'super()' call"}
-Make_super_call_the_first_statement_in_the_constructor :: Message{90002, .Message, "Make 'super()' call the first statement in the constructor"}
-Change_extends_to_implements :: Message{90003, .Message, "Change 'extends' to 'implements'"}
-Remove_unused_declaration_for_Colon_0 :: Message{90004, .Message, "Remove unused declaration for: '{0}'"}
-Remove_import_from_0 :: Message{90005, .Message, "Remove import from '{0}'"}
-Implement_interface_0 :: Message{90006, .Message, "Implement interface '{0}'"}
-Implement_inherited_abstract_class :: Message{90007, .Message, "Implement inherited abstract class"}
-Add_0_to_unresolved_variable :: Message{90008, .Message, "Add '{0}.' to unresolved variable"}
-Remove_variable_statement :: Message{90010, .Message, "Remove variable statement"}
-Remove_template_tag :: Message{90011, .Message, "Remove template tag"}
-Remove_type_parameters :: Message{90012, .Message, "Remove type parameters"}
-Import_0_from_1 :: Message{90013, .Message, "Import '{0}' from \"{1}\""}
-Change_0_to_1 :: Message{90014, .Message, "Change '{0}' to '{1}'"}
-Declare_property_0 :: Message{90016, .Message, "Declare property '{0}'"}
-Add_index_signature_for_property_0 :: Message{90017, .Message, "Add index signature for property '{0}'"}
-Disable_checking_for_this_file :: Message{90018, .Message, "Disable checking for this file"}
-Ignore_this_error_message :: Message{90019, .Message, "Ignore this error message"}
-Initialize_property_0_in_the_constructor :: Message{90020, .Message, "Initialize property '{0}' in the constructor"}
-Initialize_static_property_0 :: Message{90021, .Message, "Initialize static property '{0}'"}
-Change_spelling_to_0 :: Message{90022, .Message, "Change spelling to '{0}'"}
-Declare_method_0 :: Message{90023, .Message, "Declare method '{0}'"}
-Declare_static_method_0 :: Message{90024, .Message, "Declare static method '{0}'"}
-Prefix_0_with_an_underscore :: Message{90025, .Message, "Prefix '{0}' with an underscore"}
-Rewrite_as_the_indexed_access_type_0 :: Message{90026, .Message, "Rewrite as the indexed access type '{0}'"}
-Declare_static_property_0 :: Message{90027, .Message, "Declare static property '{0}'"}
-Call_decorator_expression :: Message{90028, .Message, "Call decorator expression"}
-Add_async_modifier_to_containing_function :: Message{90029, .Message, "Add async modifier to containing function"}
-Replace_infer_0_with_unknown :: Message{90030, .Message, "Replace 'infer {0}' with 'unknown'"}
-Replace_all_unused_infer_with_unknown :: Message{90031, .Message, "Replace all unused 'infer' with 'unknown'"}
-Add_parameter_name :: Message{90034, .Message, "Add parameter name"}
-Declare_private_property_0 :: Message{90035, .Message, "Declare private property '{0}'"}
-Replace_0_with_Promise_1 :: Message{90036, .Message, "Replace '{0}' with 'Promise<{1}>'"}
-Fix_all_incorrect_return_type_of_an_async_functions :: Message{90037, .Message, "Fix all incorrect return type of an async functions"}
-Declare_private_method_0 :: Message{90038, .Message, "Declare private method '{0}'"}
-Remove_unused_destructuring_declaration :: Message{90039, .Message, "Remove unused destructuring declaration"}
-Remove_unused_declarations_for_Colon_0 :: Message{90041, .Message, "Remove unused declarations for: '{0}'"}
-Declare_a_private_field_named_0 :: Message{90053, .Message, "Declare a private field named '{0}'."}
-Includes_imports_of_types_referenced_by_0 :: Message{90054, .Message, "Includes imports of types referenced by '{0}'"}
-Remove_type_from_import_declaration_from_0 :: Message{90055, .Message, "Remove 'type' from import declaration from \"{0}\""}
-Remove_type_from_import_of_0_from_1 :: Message{90056, .Message, "Remove 'type' from import of '{0}' from \"{1}\""}
-Add_import_from_0 :: Message{90057, .Message, "Add import from \"{0}\""}
-Update_import_from_0 :: Message{90058, .Message, "Update import from \"{0}\""}
-Export_0_from_module_1 :: Message{90059, .Message, "Export '{0}' from module '{1}'"}
-Export_all_referenced_locals :: Message{90060, .Message, "Export all referenced locals"}
-Update_modifiers_of_0 :: Message{90061, .Message, "Update modifiers of '{0}'"}
-Add_annotation_of_type_0 :: Message{90062, .Message, "Add annotation of type '{0}'"}
-Add_return_type_0 :: Message{90063, .Message, "Add return type '{0}'"}
-Extract_base_class_to_variable :: Message{90064, .Message, "Extract base class to variable"}
-Extract_default_export_to_variable :: Message{90065, .Message, "Extract default export to variable"}
-Extract_binding_expressions_to_variable :: Message{90066, .Message, "Extract binding expressions to variable"}
-Add_all_missing_type_annotations :: Message{90067, .Message, "Add all missing type annotations"}
-Add_satisfies_and_an_inline_type_assertion_with_0 :: Message{90068, .Message, "Add satisfies and an inline type assertion with '{0}'"}
-Extract_to_variable_and_replace_with_0_as_typeof_0 :: Message{90069, .Message, "Extract to variable and replace with '{0} as typeof {0}'"}
-Mark_array_literal_as_const :: Message{90070, .Message, "Mark array literal as const"}
-Annotate_types_of_properties_expando_function_in_a_namespace :: Message{90071, .Message, "Annotate types of properties expando function in a namespace"}
-Convert_function_to_an_ES2015_class :: Message{95001, .Message, "Convert function to an ES2015 class"}
-Convert_0_to_1_in_0 :: Message{95003, .Message, "Convert '{0}' to '{1} in {0}'"}
-Extract_to_0_in_1 :: Message{95004, .Message, "Extract to {0} in {1}"}
-Extract_function :: Message{95005, .Message, "Extract function"}
-Extract_constant :: Message{95006, .Message, "Extract constant"}
-Extract_to_0_in_enclosing_scope :: Message{95007, .Message, "Extract to {0} in enclosing scope"}
-Extract_to_0_in_1_scope :: Message{95008, .Message, "Extract to {0} in {1} scope"}
-Annotate_with_type_from_JSDoc :: Message{95009, .Message, "Annotate with type from JSDoc"}
-Infer_type_of_0_from_usage :: Message{95011, .Message, "Infer type of '{0}' from usage"}
-Infer_parameter_types_from_usage :: Message{95012, .Message, "Infer parameter types from usage"}
-Convert_to_default_import :: Message{95013, .Message, "Convert to default import"}
-Install_0 :: Message{95014, .Message, "Install '{0}'"}
-Replace_import_with_0 :: Message{95015, .Message, "Replace import with '{0}'."}
-Use_synthetic_default_member :: Message{95016, .Message, "Use synthetic 'default' member."}
-Convert_to_ES_module :: Message{95017, .Message, "Convert to ES module"}
-Add_undefined_type_to_property_0 :: Message{95018, .Message, "Add 'undefined' type to property '{0}'"}
-Add_initializer_to_property_0 :: Message{95019, .Message, "Add initializer to property '{0}'"}
-Add_definite_assignment_assertion_to_property_0 :: Message{95020, .Message, "Add definite assignment assertion to property '{0}'"}
-Convert_all_type_literals_to_mapped_type :: Message{95021, .Message, "Convert all type literals to mapped type"}
-Add_all_missing_members :: Message{95022, .Message, "Add all missing members"}
-Infer_all_types_from_usage :: Message{95023, .Message, "Infer all types from usage"}
-Delete_all_unused_declarations :: Message{95024, .Message, "Delete all unused declarations"}
-Prefix_all_unused_declarations_with_where_possible :: Message{95025, .Message, "Prefix all unused declarations with '_' where possible"}
-Fix_all_detected_spelling_errors :: Message{95026, .Message, "Fix all detected spelling errors"}
-Add_initializers_to_all_uninitialized_properties :: Message{95027, .Message, "Add initializers to all uninitialized properties"}
-Add_definite_assignment_assertions_to_all_uninitialized_properties :: Message{95028, .Message, "Add definite assignment assertions to all uninitialized properties"}
-Add_undefined_type_to_all_uninitialized_properties :: Message{95029, .Message, "Add undefined type to all uninitialized properties"}
-Change_all_jsdoc_style_types_to_TypeScript :: Message{95030, .Message, "Change all jsdoc-style types to TypeScript"}
-Change_all_jsdoc_style_types_to_TypeScript_and_add_undefined_to_nullable_types :: Message{95031, .Message, "Change all jsdoc-style types to TypeScript (and add '| undefined' to nullable types)"}
-Implement_all_unimplemented_interfaces :: Message{95032, .Message, "Implement all unimplemented interfaces"}
-Install_all_missing_types_packages :: Message{95033, .Message, "Install all missing types packages"}
-Rewrite_all_as_indexed_access_types :: Message{95034, .Message, "Rewrite all as indexed access types"}
-Convert_all_to_default_imports :: Message{95035, .Message, "Convert all to default imports"}
-Make_all_super_calls_the_first_statement_in_their_constructor :: Message{95036, .Message, "Make all 'super()' calls the first statement in their constructor"}
-Add_qualifier_to_all_unresolved_variables_matching_a_member_name :: Message{95037, .Message, "Add qualifier to all unresolved variables matching a member name"}
-Change_all_extended_interfaces_to_implements :: Message{95038, .Message, "Change all extended interfaces to 'implements'"}
-Add_all_missing_super_calls :: Message{95039, .Message, "Add all missing super calls"}
-Implement_all_inherited_abstract_classes :: Message{95040, .Message, "Implement all inherited abstract classes"}
-Add_all_missing_async_modifiers :: Message{95041, .Message, "Add all missing 'async' modifiers"}
-Add_ts_ignore_to_all_error_messages :: Message{95042, .Message, "Add '@ts-ignore' to all error messages"}
-Annotate_everything_with_types_from_JSDoc :: Message{95043, .Message, "Annotate everything with types from JSDoc"}
-Add_to_all_uncalled_decorators :: Message{95044, .Message, "Add '()' to all uncalled decorators"}
-Convert_all_constructor_functions_to_classes :: Message{95045, .Message, "Convert all constructor functions to classes"}
-Generate_get_and_set_accessors :: Message{95046, .Message, "Generate 'get' and 'set' accessors"}
-Convert_require_to_import :: Message{95047, .Message, "Convert 'require' to 'import'"}
-Convert_all_require_to_import :: Message{95048, .Message, "Convert all 'require' to 'import'"}
-Move_to_a_new_file :: Message{95049, .Message, "Move to a new file"}
-Remove_unreachable_code :: Message{95050, .Message, "Remove unreachable code"}
-Remove_all_unreachable_code :: Message{95051, .Message, "Remove all unreachable code"}
-Add_missing_typeof :: Message{95052, .Message, "Add missing 'typeof'"}
-Remove_unused_label :: Message{95053, .Message, "Remove unused label"}
-Remove_all_unused_labels :: Message{95054, .Message, "Remove all unused labels"}
-Convert_0_to_mapped_object_type :: Message{95055, .Message, "Convert '{0}' to mapped object type"}
-Convert_namespace_import_to_named_imports :: Message{95056, .Message, "Convert namespace import to named imports"}
-Convert_named_imports_to_namespace_import :: Message{95057, .Message, "Convert named imports to namespace import"}
-Add_or_remove_braces_in_an_arrow_function :: Message{95058, .Message, "Add or remove braces in an arrow function"}
-Add_braces_to_arrow_function :: Message{95059, .Message, "Add braces to arrow function"}
-Remove_braces_from_arrow_function :: Message{95060, .Message, "Remove braces from arrow function"}
-Convert_default_export_to_named_export :: Message{95061, .Message, "Convert default export to named export"}
-Convert_named_export_to_default_export :: Message{95062, .Message, "Convert named export to default export"}
-Add_missing_enum_member_0 :: Message{95063, .Message, "Add missing enum member '{0}'"}
-Add_all_missing_imports :: Message{95064, .Message, "Add all missing imports"}
-Convert_to_async_function :: Message{95065, .Message, "Convert to async function"}
-Convert_all_to_async_functions :: Message{95066, .Message, "Convert all to async functions"}
-Add_missing_call_parentheses :: Message{95067, .Message, "Add missing call parentheses"}
-Add_all_missing_call_parentheses :: Message{95068, .Message, "Add all missing call parentheses"}
-Add_unknown_conversion_for_non_overlapping_types :: Message{95069, .Message, "Add 'unknown' conversion for non-overlapping types"}
-Add_unknown_to_all_conversions_of_non_overlapping_types :: Message{95070, .Message, "Add 'unknown' to all conversions of non-overlapping types"}
-Add_missing_new_operator_to_call :: Message{95071, .Message, "Add missing 'new' operator to call"}
-Add_missing_new_operator_to_all_calls :: Message{95072, .Message, "Add missing 'new' operator to all calls"}
-Add_names_to_all_parameters_without_names :: Message{95073, .Message, "Add names to all parameters without names"}
-Enable_the_experimentalDecorators_option_in_your_configuration_file :: Message{95074, .Message, "Enable the 'experimentalDecorators' option in your configuration file"}
-Convert_parameters_to_destructured_object :: Message{95075, .Message, "Convert parameters to destructured object"}
-Extract_type :: Message{95077, .Message, "Extract type"}
-Extract_to_type_alias :: Message{95078, .Message, "Extract to type alias"}
-Extract_to_typedef :: Message{95079, .Message, "Extract to typedef"}
-Infer_this_type_of_0_from_usage :: Message{95080, .Message, "Infer 'this' type of '{0}' from usage"}
-Add_const_to_unresolved_variable :: Message{95081, .Message, "Add 'const' to unresolved variable"}
-Add_const_to_all_unresolved_variables :: Message{95082, .Message, "Add 'const' to all unresolved variables"}
-Add_await :: Message{95083, .Message, "Add 'await'"}
-Add_await_to_initializer_for_0 :: Message{95084, .Message, "Add 'await' to initializer for '{0}'"}
-Fix_all_expressions_possibly_missing_await :: Message{95085, .Message, "Fix all expressions possibly missing 'await'"}
-Remove_unnecessary_await :: Message{95086, .Message, "Remove unnecessary 'await'"}
-Remove_all_unnecessary_uses_of_await :: Message{95087, .Message, "Remove all unnecessary uses of 'await'"}
-Enable_the_jsx_flag_in_your_configuration_file :: Message{95088, .Message, "Enable the '--jsx' flag in your configuration file"}
-Add_await_to_initializers :: Message{95089, .Message, "Add 'await' to initializers"}
-Extract_to_interface :: Message{95090, .Message, "Extract to interface"}
-Convert_to_a_bigint_numeric_literal :: Message{95091, .Message, "Convert to a bigint numeric literal"}
-Convert_all_to_bigint_numeric_literals :: Message{95092, .Message, "Convert all to bigint numeric literals"}
-Convert_const_to_let :: Message{95093, .Message, "Convert 'const' to 'let'"}
-Prefix_with_declare :: Message{95094, .Message, "Prefix with 'declare'"}
-Prefix_all_incorrect_property_declarations_with_declare :: Message{95095, .Message, "Prefix all incorrect property declarations with 'declare'"}
-Convert_to_template_string :: Message{95096, .Message, "Convert to template string"}
-Add_export_to_make_this_file_into_a_module :: Message{95097, .Message, "Add 'export {}' to make this file into a module"}
-Set_the_target_option_in_your_configuration_file_to_0 :: Message{95098, .Message, "Set the 'target' option in your configuration file to '{0}'"}
-Set_the_module_option_in_your_configuration_file_to_0 :: Message{95099, .Message, "Set the 'module' option in your configuration file to '{0}'"}
-Convert_invalid_character_to_its_html_entity_code :: Message{95100, .Message, "Convert invalid character to its html entity code"}
-Convert_all_invalid_characters_to_HTML_entity_code :: Message{95101, .Message, "Convert all invalid characters to HTML entity code"}
-Convert_all_const_to_let :: Message{95102, .Message, "Convert all 'const' to 'let'"}
-Convert_function_expression_0_to_arrow_function :: Message{95105, .Message, "Convert function expression '{0}' to arrow function"}
-Convert_function_declaration_0_to_arrow_function :: Message{95106, .Message, "Convert function declaration '{0}' to arrow function"}
-Fix_all_implicit_this_errors :: Message{95107, .Message, "Fix all implicit-'this' errors"}
-Wrap_invalid_character_in_an_expression_container :: Message{95108, .Message, "Wrap invalid character in an expression container"}
-Wrap_all_invalid_characters_in_an_expression_container :: Message{95109, .Message, "Wrap all invalid characters in an expression container"}
-Visit_https_Colon_Slash_Slashaka_ms_Slashtsconfig_to_read_more_about_this_file :: Message{95110, .Message, "Visit https://aka.ms/tsconfig to read more about this file"}
-Add_a_return_statement :: Message{95111, .Message, "Add a return statement"}
-Remove_braces_from_arrow_function_body :: Message{95112, .Message, "Remove braces from arrow function body"}
-Wrap_the_following_body_with_parentheses_which_should_be_an_object_literal :: Message{95113, .Message, "Wrap the following body with parentheses which should be an object literal"}
-Add_all_missing_return_statement :: Message{95114, .Message, "Add all missing return statement"}
-Remove_braces_from_all_arrow_function_bodies_with_relevant_issues :: Message{95115, .Message, "Remove braces from all arrow function bodies with relevant issues"}
-Wrap_all_object_literal_with_parentheses :: Message{95116, .Message, "Wrap all object literal with parentheses"}
-Move_labeled_tuple_element_modifiers_to_labels :: Message{95117, .Message, "Move labeled tuple element modifiers to labels"}
-Convert_overload_list_to_single_signature :: Message{95118, .Message, "Convert overload list to single signature"}
-Generate_get_and_set_accessors_for_all_overriding_properties :: Message{95119, .Message, "Generate 'get' and 'set' accessors for all overriding properties"}
-Wrap_in_JSX_fragment :: Message{95120, .Message, "Wrap in JSX fragment"}
-Wrap_all_unparented_JSX_in_JSX_fragment :: Message{95121, .Message, "Wrap all unparented JSX in JSX fragment"}
-Convert_arrow_function_or_function_expression :: Message{95122, .Message, "Convert arrow function or function expression"}
-Convert_to_anonymous_function :: Message{95123, .Message, "Convert to anonymous function"}
-Convert_to_named_function :: Message{95124, .Message, "Convert to named function"}
-Convert_to_arrow_function :: Message{95125, .Message, "Convert to arrow function"}
-Remove_parentheses :: Message{95126, .Message, "Remove parentheses"}
-Could_not_find_a_containing_arrow_function :: Message{95127, .Message, "Could not find a containing arrow function"}
-Containing_function_is_not_an_arrow_function :: Message{95128, .Message, "Containing function is not an arrow function"}
-Could_not_find_export_statement :: Message{95129, .Message, "Could not find export statement"}
-This_file_already_has_a_default_export :: Message{95130, .Message, "This file already has a default export"}
-Could_not_find_import_clause :: Message{95131, .Message, "Could not find import clause"}
-Could_not_find_namespace_import_or_named_imports :: Message{95132, .Message, "Could not find namespace import or named imports"}
-Selection_is_not_a_valid_type_node :: Message{95133, .Message, "Selection is not a valid type node"}
-No_type_could_be_extracted_from_this_type_node :: Message{95134, .Message, "No type could be extracted from this type node"}
-Could_not_find_property_for_which_to_generate_accessor :: Message{95135, .Message, "Could not find property for which to generate accessor"}
-Name_is_not_valid :: Message{95136, .Message, "Name is not valid"}
-Can_only_convert_property_with_modifier :: Message{95137, .Message, "Can only convert property with modifier"}
-Switch_each_misused_0_to_1 :: Message{95138, .Message, "Switch each misused '{0}' to '{1}'"}
-Convert_to_optional_chain_expression :: Message{95139, .Message, "Convert to optional chain expression"}
-Could_not_find_convertible_access_expression :: Message{95140, .Message, "Could not find convertible access expression"}
-Could_not_find_matching_access_expressions :: Message{95141, .Message, "Could not find matching access expressions"}
-Can_only_convert_logical_AND_access_chains :: Message{95142, .Message, "Can only convert logical AND access chains"}
-Add_void_to_Promise_resolved_without_a_value :: Message{95143, .Message, "Add 'void' to Promise resolved without a value"}
-Add_void_to_all_Promises_resolved_without_a_value :: Message{95144, .Message, "Add 'void' to all Promises resolved without a value"}
-Use_element_access_for_0 :: Message{95145, .Message, "Use element access for '{0}'"}
-Use_element_access_for_all_undeclared_properties :: Message{95146, .Message, "Use element access for all undeclared properties."}
-Delete_all_unused_imports :: Message{95147, .Message, "Delete all unused imports"}
-Infer_function_return_type :: Message{95148, .Message, "Infer function return type"}
-Return_type_must_be_inferred_from_a_function :: Message{95149, .Message, "Return type must be inferred from a function"}
-Could_not_determine_function_return_type :: Message{95150, .Message, "Could not determine function return type"}
-Could_not_convert_to_arrow_function :: Message{95151, .Message, "Could not convert to arrow function"}
-Could_not_convert_to_named_function :: Message{95152, .Message, "Could not convert to named function"}
-Could_not_convert_to_anonymous_function :: Message{95153, .Message, "Could not convert to anonymous function"}
-Can_only_convert_string_concatenations_and_string_literals :: Message{95154, .Message, "Can only convert string concatenations and string literals"}
-Selection_is_not_a_valid_statement_or_statements :: Message{95155, .Message, "Selection is not a valid statement or statements"}
-Add_missing_function_declaration_0 :: Message{95156, .Message, "Add missing function declaration '{0}'"}
-Add_all_missing_function_declarations :: Message{95157, .Message, "Add all missing function declarations"}
-Method_not_implemented :: Message{95158, .Message, "Method not implemented."}
-Function_not_implemented :: Message{95159, .Message, "Function not implemented."}
-Add_override_modifier :: Message{95160, .Message, "Add 'override' modifier"}
-Remove_override_modifier :: Message{95161, .Message, "Remove 'override' modifier"}
-Add_all_missing_override_modifiers :: Message{95162, .Message, "Add all missing 'override' modifiers"}
-Remove_all_unnecessary_override_modifiers :: Message{95163, .Message, "Remove all unnecessary 'override' modifiers"}
-Can_only_convert_named_export :: Message{95164, .Message, "Can only convert named export"}
-Add_missing_properties :: Message{95165, .Message, "Add missing properties"}
-Add_all_missing_properties :: Message{95166, .Message, "Add all missing properties"}
-Add_missing_attributes :: Message{95167, .Message, "Add missing attributes"}
-Add_all_missing_attributes :: Message{95168, .Message, "Add all missing attributes"}
-Add_undefined_to_optional_property_type :: Message{95169, .Message, "Add 'undefined' to optional property type"}
-Convert_named_imports_to_default_import :: Message{95170, .Message, "Convert named imports to default import"}
-Delete_unused_param_tag_0 :: Message{95171, .Message, "Delete unused '@param' tag '{0}'"}
-Delete_all_unused_param_tags :: Message{95172, .Message, "Delete all unused '@param' tags"}
-Rename_param_tag_name_0_to_1 :: Message{95173, .Message, "Rename '@param' tag name '{0}' to '{1}'"}
-Use_0 :: Message{95174, .Message, "Use `{0}`."}
-Use_Number_isNaN_in_all_conditions :: Message{95175, .Message, "Use `Number.isNaN` in all conditions."}
-Convert_typedef_to_TypeScript_type :: Message{95176, .Message, "Convert typedef to TypeScript type."}
-Convert_all_typedef_to_TypeScript_types :: Message{95177, .Message, "Convert all typedef to TypeScript types."}
-Move_to_file :: Message{95178, .Message, "Move to file"}
-Cannot_move_to_file_selected_file_is_invalid :: Message{95179, .Message, "Cannot move to file, selected file is invalid"}
-Use_import_type :: Message{95180, .Message, "Use 'import type'"}
-Use_type_0 :: Message{95181, .Message, "Use 'type {0}'"}
-Fix_all_with_type_only_imports :: Message{95182, .Message, "Fix all with type-only imports"}
-Cannot_move_statements_to_the_selected_file :: Message{95183, .Message, "Cannot move statements to the selected file"}
-Inline_variable :: Message{95184, .Message, "Inline variable"}
-Could_not_find_variable_to_inline :: Message{95185, .Message, "Could not find variable to inline."}
-Variables_with_multiple_declarations_cannot_be_inlined :: Message{95186, .Message, "Variables with multiple declarations cannot be inlined."}
-Add_missing_comma_for_object_member_completion_0 :: Message{95187, .Message, "Add missing comma for object member completion '{0}'."}
-Add_missing_parameter_to_0 :: Message{95188, .Message, "Add missing parameter to '{0}'"}
-Add_missing_parameters_to_0 :: Message{95189, .Message, "Add missing parameters to '{0}'"}
-Add_all_missing_parameters :: Message{95190, .Message, "Add all missing parameters"}
-Add_optional_parameter_to_0 :: Message{95191, .Message, "Add optional parameter to '{0}'"}
-Add_optional_parameters_to_0 :: Message{95192, .Message, "Add optional parameters to '{0}'"}
-Add_all_optional_parameters :: Message{95193, .Message, "Add all optional parameters"}
-Wrap_in_parentheses :: Message{95194, .Message, "Wrap in parentheses"}
-Wrap_all_invalid_decorator_expressions_in_parentheses :: Message{95195, .Message, "Wrap all invalid decorator expressions in parentheses"}
-Add_resolution_mode_import_attribute :: Message{95196, .Message, "Add 'resolution-mode' import attribute"}
-Add_resolution_mode_import_attribute_to_all_type_only_imports_that_need_it :: Message{95197, .Message, "Add 'resolution-mode' import attribute to all type-only imports that need it"}
-No_value_exists_in_scope_for_the_shorthand_property_0_Either_declare_one_or_provide_an_initializer :: Message{18004, .Error, "No value exists in scope for the shorthand property '{0}'. Either declare one or provide an initializer."}
-Classes_may_not_have_a_field_named_constructor :: Message{18006, .Error, "Classes may not have a field named 'constructor'."}
-JSX_expressions_may_not_use_the_comma_operator_Did_you_mean_to_write_an_array :: Message{18007, .Error, "JSX expressions may not use the comma operator. Did you mean to write an array?"}
-Private_identifiers_cannot_be_used_as_parameters :: Message{18009, .Error, "Private identifiers cannot be used as parameters."}
-An_accessibility_modifier_cannot_be_used_with_a_private_identifier :: Message{18010, .Error, "An accessibility modifier cannot be used with a private identifier."}
-The_operand_of_a_delete_operator_cannot_be_a_private_identifier :: Message{18011, .Error, "The operand of a 'delete' operator cannot be a private identifier."}
-constructor_is_a_reserved_word :: Message{18012, .Error, "'#constructor' is a reserved word."}
-Property_0_is_not_accessible_outside_class_1_because_it_has_a_private_identifier :: Message{18013, .Error, "Property '{0}' is not accessible outside class '{1}' because it has a private identifier."}
-The_property_0_cannot_be_accessed_on_type_1_within_this_class_because_it_is_shadowed_by_another_private_identifier_with_the_same_spelling :: Message{18014, .Error, "The property '{0}' cannot be accessed on type '{1}' within this class because it is shadowed by another private identifier with the same spelling."}
-Property_0_in_type_1_refers_to_a_different_member_that_cannot_be_accessed_from_within_type_2 :: Message{18015, .Error, "Property '{0}' in type '{1}' refers to a different member that cannot be accessed from within type '{2}'."}
-Private_identifiers_are_not_allowed_outside_class_bodies :: Message{18016, .Error, "Private identifiers are not allowed outside class bodies."}
-The_shadowing_declaration_of_0_is_defined_here :: Message{18017, .Error, "The shadowing declaration of '{0}' is defined here"}
-The_declaration_of_0_that_you_probably_intended_to_use_is_defined_here :: Message{18018, .Error, "The declaration of '{0}' that you probably intended to use is defined here"}
-_0_modifier_cannot_be_used_with_a_private_identifier :: Message{18019, .Error, "'{0}' modifier cannot be used with a private identifier."}
-An_enum_member_cannot_be_named_with_a_private_identifier :: Message{18024, .Error, "An enum member cannot be named with a private identifier."}
-can_only_be_used_at_the_start_of_a_file :: Message{18026, .Error, "'#!' can only be used at the start of a file."}
-Compiler_reserves_name_0_when_emitting_private_identifier_downlevel :: Message{18027, .Error, "Compiler reserves name '{0}' when emitting private identifier downlevel."}
-Private_identifiers_are_only_available_when_targeting_ECMAScript_2015_and_higher :: Message{18028, .Error, "Private identifiers are only available when targeting ECMAScript 2015 and higher."}
-Private_identifiers_are_not_allowed_in_variable_declarations :: Message{18029, .Error, "Private identifiers are not allowed in variable declarations."}
-An_optional_chain_cannot_contain_private_identifiers :: Message{18030, .Error, "An optional chain cannot contain private identifiers."}
-The_intersection_0_was_reduced_to_never_because_property_1_has_conflicting_types_in_some_constituents :: Message{18031, .Error, "The intersection '{0}' was reduced to 'never' because property '{1}' has conflicting types in some constituents."}
-The_intersection_0_was_reduced_to_never_because_property_1_exists_in_multiple_constituents_and_is_private_in_some :: Message{18032, .Error, "The intersection '{0}' was reduced to 'never' because property '{1}' exists in multiple constituents and is private in some."}
-Type_0_is_not_assignable_to_type_1_as_required_for_computed_enum_member_values :: Message{18033, .Error, "Type '{0}' is not assignable to type '{1}' as required for computed enum member values."}
-Specify_the_JSX_fragment_factory_function_to_use_when_targeting_react_JSX_emit_with_jsxFactory_compiler_option_is_specified_e_g_Fragment :: Message{18034, .Message, "Specify the JSX fragment factory function to use when targeting 'react' JSX emit with 'jsxFactory' compiler option is specified, e.g. 'Fragment'."}
-Invalid_value_for_jsxFragmentFactory_0_is_not_a_valid_identifier_or_qualified_name :: Message{18035, .Error, "Invalid value for 'jsxFragmentFactory'. '{0}' is not a valid identifier or qualified-name."}
-Class_decorators_can_t_be_used_with_static_private_identifier_Consider_removing_the_experimental_decorator :: Message{18036, .Error, "Class decorators can't be used with static private identifier. Consider removing the experimental decorator."}
-await_expression_cannot_be_used_inside_a_class_static_block :: Message{18037, .Error, "'await' expression cannot be used inside a class static block."}
-for_await_loops_cannot_be_used_inside_a_class_static_block :: Message{18038, .Error, "'for await' loops cannot be used inside a class static block."}
-Invalid_use_of_0_It_cannot_be_used_inside_a_class_static_block :: Message{18039, .Error, "Invalid use of '{0}'. It cannot be used inside a class static block."}
-A_return_statement_cannot_be_used_inside_a_class_static_block :: Message{18041, .Error, "A 'return' statement cannot be used inside a class static block."}
-_0_is_a_type_and_cannot_be_imported_in_JavaScript_files_Use_1_in_a_JSDoc_type_annotation :: Message{18042, .Error, "'{0}' is a type and cannot be imported in JavaScript files. Use '{1}' in a JSDoc type annotation."}
-Types_cannot_appear_in_export_declarations_in_JavaScript_files :: Message{18043, .Error, "Types cannot appear in export declarations in JavaScript files."}
-_0_is_automatically_exported_here :: Message{18044, .Message, "'{0}' is automatically exported here."}
-Properties_with_the_accessor_modifier_are_only_available_when_targeting_ECMAScript_2015_and_higher :: Message{18045, .Error, "Properties with the 'accessor' modifier are only available when targeting ECMAScript 2015 and higher."}
-_0_is_of_type_unknown :: Message{18046, .Error, "'{0}' is of type 'unknown'."}
-_0_is_possibly_null :: Message{18047, .Error, "'{0}' is possibly 'null'."}
-_0_is_possibly_undefined :: Message{18048, .Error, "'{0}' is possibly 'undefined'."}
-_0_is_possibly_null_or_undefined :: Message{18049, .Error, "'{0}' is possibly 'null' or 'undefined'."}
-The_value_0_cannot_be_used_here :: Message{18050, .Error, "The value '{0}' cannot be used here."}
-Compiler_option_0_cannot_be_given_an_empty_string :: Message{18051, .Error, "Compiler option '{0}' cannot be given an empty string."}
-Its_type_0_is_not_a_valid_JSX_element_type :: Message{18053, .Error, "Its type '{0}' is not a valid JSX element type."}
-await_using_statements_cannot_be_used_inside_a_class_static_block :: Message{18054, .Error, "'await using' statements cannot be used inside a class static block."}
-_0_has_a_string_type_but_must_have_syntactically_recognizable_string_syntax_when_isolatedModules_is_enabled :: Message{18055, .Error, "'{0}' has a string type, but must have syntactically recognizable string syntax when 'isolatedModules' is enabled."}
-Enum_member_following_a_non_literal_numeric_member_must_have_an_initializer_when_isolatedModules_is_enabled :: Message{18056, .Error, "Enum member following a non-literal numeric member must have an initializer when 'isolatedModules' is enabled."}
-String_literal_import_and_export_names_are_not_supported_when_the_module_flag_is_set_to_es2015_or_es2020 :: Message{18057, .Error, "String literal import and export names are not supported when the '--module' flag is set to 'es2015' or 'es2020'."}
-Default_imports_are_not_allowed_in_a_deferred_import :: Message{18058, .Error, "Default imports are not allowed in a deferred import."}
-Named_imports_are_not_allowed_in_a_deferred_import :: Message{18059, .Error, "Named imports are not allowed in a deferred import."}
-Deferred_imports_are_only_supported_when_the_module_flag_is_set_to_esnext_or_preserve :: Message{18060, .Error, "Deferred imports are only supported when the '--module' flag is set to 'esnext' or 'preserve'."}
-_0_is_not_a_valid_meta_property_for_keyword_import_Did_you_mean_meta_or_defer :: Message{18061, .Error, "'{0}' is not a valid meta-property for keyword 'import'. Did you mean 'meta' or 'defer'?"}
+Unterminated_string_literal :: Message{code = 1002, category = .Error, text = "Unterminated string literal."}
+Identifier_expected :: Message{code = 1003, category = .Error, text = "Identifier expected."}
+_0_expected :: Message{code = 1005, category = .Error, text = "'{0}' expected."}
+A_file_cannot_have_a_reference_to_itself :: Message{code = 1006, category = .Error, text = "A file cannot have a reference to itself."}
+The_parser_expected_to_find_a_1_to_match_the_0_token_here :: Message{code = 1007, category = .Error, text = "The parser expected to find a '{1}' to match the '{0}' token here."}
+Trailing_comma_not_allowed :: Message{code = 1009, category = .Error, text = "Trailing comma not allowed."}
+Asterisk_Slash_expected :: Message{code = 1010, category = .Error, text = "'*/' expected."}
+An_element_access_expression_should_take_an_argument :: Message{code = 1011, category = .Error, text = "An element access expression should take an argument."}
+Unexpected_token :: Message{code = 1012, category = .Error, text = "Unexpected token."}
+A_rest_parameter_or_binding_pattern_may_not_have_a_trailing_comma :: Message{code = 1013, category = .Error, text = "A rest parameter or binding pattern may not have a trailing comma."}
+A_rest_parameter_must_be_last_in_a_parameter_list :: Message{code = 1014, category = .Error, text = "A rest parameter must be last in a parameter list."}
+Parameter_cannot_have_question_mark_and_initializer :: Message{code = 1015, category = .Error, text = "Parameter cannot have question mark and initializer."}
+A_required_parameter_cannot_follow_an_optional_parameter :: Message{code = 1016, category = .Error, text = "A required parameter cannot follow an optional parameter."}
+An_index_signature_cannot_have_a_rest_parameter :: Message{code = 1017, category = .Error, text = "An index signature cannot have a rest parameter."}
+An_index_signature_parameter_cannot_have_an_accessibility_modifier :: Message{code = 1018, category = .Error, text = "An index signature parameter cannot have an accessibility modifier."}
+An_index_signature_parameter_cannot_have_a_question_mark :: Message{code = 1019, category = .Error, text = "An index signature parameter cannot have a question mark."}
+An_index_signature_parameter_cannot_have_an_initializer :: Message{code = 1020, category = .Error, text = "An index signature parameter cannot have an initializer."}
+An_index_signature_must_have_a_type_annotation :: Message{code = 1021, category = .Error, text = "An index signature must have a type annotation."}
+An_index_signature_parameter_must_have_a_type_annotation :: Message{code = 1022, category = .Error, text = "An index signature parameter must have a type annotation."}
+readonly_modifier_can_only_appear_on_a_property_declaration_or_index_signature :: Message{code = 1024, category = .Error, text = "'readonly' modifier can only appear on a property declaration or index signature."}
+An_index_signature_cannot_have_a_trailing_comma :: Message{code = 1025, category = .Error, text = "An index signature cannot have a trailing comma."}
+Accessibility_modifier_already_seen :: Message{code = 1028, category = .Error, text = "Accessibility modifier already seen."}
+_0_modifier_must_precede_1_modifier :: Message{code = 1029, category = .Error, text = "'{0}' modifier must precede '{1}' modifier."}
+_0_modifier_already_seen :: Message{code = 1030, category = .Error, text = "'{0}' modifier already seen."}
+_0_modifier_cannot_appear_on_class_elements_of_this_kind :: Message{code = 1031, category = .Error, text = "'{0}' modifier cannot appear on class elements of this kind."}
+super_must_be_followed_by_an_argument_list_or_member_access :: Message{code = 1034, category = .Error, text = "'super' must be followed by an argument list or member access."}
+Only_ambient_modules_can_use_quoted_names :: Message{code = 1035, category = .Error, text = "Only ambient modules can use quoted names."}
+Statements_are_not_allowed_in_ambient_contexts :: Message{code = 1036, category = .Error, text = "Statements are not allowed in ambient contexts."}
+A_declare_modifier_cannot_be_used_in_an_already_ambient_context :: Message{code = 1038, category = .Error, text = "A 'declare' modifier cannot be used in an already ambient context."}
+Initializers_are_not_allowed_in_ambient_contexts :: Message{code = 1039, category = .Error, text = "Initializers are not allowed in ambient contexts."}
+_0_modifier_cannot_be_used_in_an_ambient_context :: Message{code = 1040, category = .Error, text = "'{0}' modifier cannot be used in an ambient context."}
+_0_modifier_cannot_be_used_here :: Message{code = 1042, category = .Error, text = "'{0}' modifier cannot be used here."}
+_0_modifier_cannot_appear_on_a_module_or_namespace_element :: Message{code = 1044, category = .Error, text = "'{0}' modifier cannot appear on a module or namespace element."}
+Top_level_declarations_in_d_ts_files_must_start_with_either_a_declare_or_export_modifier :: Message{code = 1046, category = .Error, text = "Top-level declarations in .d.ts files must start with either a 'declare' or 'export' modifier."}
+A_rest_parameter_cannot_be_optional :: Message{code = 1047, category = .Error, text = "A rest parameter cannot be optional."}
+A_rest_parameter_cannot_have_an_initializer :: Message{code = 1048, category = .Error, text = "A rest parameter cannot have an initializer."}
+A_set_accessor_must_have_exactly_one_parameter :: Message{code = 1049, category = .Error, text = "A 'set' accessor must have exactly one parameter."}
+A_set_accessor_cannot_have_an_optional_parameter :: Message{code = 1051, category = .Error, text = "A 'set' accessor cannot have an optional parameter."}
+A_set_accessor_parameter_cannot_have_an_initializer :: Message{code = 1052, category = .Error, text = "A 'set' accessor parameter cannot have an initializer."}
+A_set_accessor_cannot_have_rest_parameter :: Message{code = 1053, category = .Error, text = "A 'set' accessor cannot have rest parameter."}
+A_get_accessor_cannot_have_parameters :: Message{code = 1054, category = .Error, text = "A 'get' accessor cannot have parameters."}
+Type_0_is_not_a_valid_async_function_return_type_in_ES5_because_it_does_not_refer_to_a_Promise_compatible_constructor_value :: Message{code = 1055, category = .Error, text = "Type '{0}' is not a valid async function return type in ES5 because it does not refer to a Promise-compatible constructor value."}
+Accessors_are_only_available_when_targeting_ECMAScript_5_and_higher :: Message{code = 1056, category = .Error, text = "Accessors are only available when targeting ECMAScript 5 and higher."}
+The_return_type_of_an_async_function_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{code = 1058, category = .Error, text = "The return type of an async function must either be a valid promise or must not contain a callable 'then' member."}
+A_promise_must_have_a_then_method :: Message{code = 1059, category = .Error, text = "A promise must have a 'then' method."}
+The_first_parameter_of_the_then_method_of_a_promise_must_be_a_callback :: Message{code = 1060, category = .Error, text = "The first parameter of the 'then' method of a promise must be a callback."}
+Enum_member_must_have_initializer :: Message{code = 1061, category = .Error, text = "Enum member must have initializer."}
+Type_is_referenced_directly_or_indirectly_in_the_fulfillment_callback_of_its_own_then_method :: Message{code = 1062, category = .Error, text = "Type is referenced directly or indirectly in the fulfillment callback of its own 'then' method."}
+An_export_assignment_cannot_be_used_in_a_namespace :: Message{code = 1063, category = .Error, text = "An export assignment cannot be used in a namespace."}
+The_return_type_of_an_async_function_or_method_must_be_the_global_Promise_T_type_Did_you_mean_to_write_Promise_0 :: Message{code = 1064, category = .Error, text = "The return type of an async function or method must be the global Promise<T> type. Did you mean to write 'Promise<{0}>'?"}
+The_return_type_of_an_async_function_or_method_must_be_the_global_Promise_T_type :: Message{code = 1065, category = .Error, text = "The return type of an async function or method must be the global Promise<T> type."}
+In_ambient_enum_declarations_member_initializer_must_be_constant_expression :: Message{code = 1066, category = .Error, text = "In ambient enum declarations member initializer must be constant expression."}
+Unexpected_token_A_constructor_method_accessor_or_property_was_expected :: Message{code = 1068, category = .Error, text = "Unexpected token. A constructor, method, accessor, or property was expected."}
+Unexpected_token_A_type_parameter_name_was_expected_without_curly_braces :: Message{code = 1069, category = .Error, text = "Unexpected token. A type parameter name was expected without curly braces."}
+_0_modifier_cannot_appear_on_a_type_member :: Message{code = 1070, category = .Error, text = "'{0}' modifier cannot appear on a type member."}
+_0_modifier_cannot_appear_on_an_index_signature :: Message{code = 1071, category = .Error, text = "'{0}' modifier cannot appear on an index signature."}
+A_0_modifier_cannot_be_used_with_an_import_declaration :: Message{code = 1079, category = .Error, text = "A '{0}' modifier cannot be used with an import declaration."}
+Invalid_reference_directive_syntax :: Message{code = 1084, category = .Error, text = "Invalid 'reference' directive syntax."}
+_0_modifier_cannot_appear_on_a_constructor_declaration :: Message{code = 1089, category = .Error, text = "'{0}' modifier cannot appear on a constructor declaration."}
+_0_modifier_cannot_appear_on_a_parameter :: Message{code = 1090, category = .Error, text = "'{0}' modifier cannot appear on a parameter."}
+Only_a_single_variable_declaration_is_allowed_in_a_for_in_statement :: Message{code = 1091, category = .Error, text = "Only a single variable declaration is allowed in a 'for...in' statement."}
+Type_parameters_cannot_appear_on_a_constructor_declaration :: Message{code = 1092, category = .Error, text = "Type parameters cannot appear on a constructor declaration."}
+Type_annotation_cannot_appear_on_a_constructor_declaration :: Message{code = 1093, category = .Error, text = "Type annotation cannot appear on a constructor declaration."}
+An_accessor_cannot_have_type_parameters :: Message{code = 1094, category = .Error, text = "An accessor cannot have type parameters."}
+A_set_accessor_cannot_have_a_return_type_annotation :: Message{code = 1095, category = .Error, text = "A 'set' accessor cannot have a return type annotation."}
+An_index_signature_must_have_exactly_one_parameter :: Message{code = 1096, category = .Error, text = "An index signature must have exactly one parameter."}
+_0_list_cannot_be_empty :: Message{code = 1097, category = .Error, text = "'{0}' list cannot be empty."}
+Type_parameter_list_cannot_be_empty :: Message{code = 1098, category = .Error, text = "Type parameter list cannot be empty."}
+Type_argument_list_cannot_be_empty :: Message{code = 1099, category = .Error, text = "Type argument list cannot be empty."}
+Invalid_use_of_0_in_strict_mode :: Message{code = 1100, category = .Error, text = "Invalid use of '{0}' in strict mode."}
+with_statements_are_not_allowed_in_strict_mode :: Message{code = 1101, category = .Error, text = "'with' statements are not allowed in strict mode."}
+delete_cannot_be_called_on_an_identifier_in_strict_mode :: Message{code = 1102, category = .Error, text = "'delete' cannot be called on an identifier in strict mode."}
+for_await_loops_are_only_allowed_within_async_functions_and_at_the_top_levels_of_modules :: Message{code = 1103, category = .Error, text = "'for await' loops are only allowed within async functions and at the top levels of modules."}
+A_continue_statement_can_only_be_used_within_an_enclosing_iteration_statement :: Message{code = 1104, category = .Error, text = "A 'continue' statement can only be used within an enclosing iteration statement."}
+A_break_statement_can_only_be_used_within_an_enclosing_iteration_or_switch_statement :: Message{code = 1105, category = .Error, text = "A 'break' statement can only be used within an enclosing iteration or switch statement."}
+The_left_hand_side_of_a_for_of_statement_may_not_be_async :: Message{code = 1106, category = .Error, text = "The left-hand side of a 'for...of' statement may not be 'async'."}
+Jump_target_cannot_cross_function_boundary :: Message{code = 1107, category = .Error, text = "Jump target cannot cross function boundary."}
+A_return_statement_can_only_be_used_within_a_function_body :: Message{code = 1108, category = .Error, text = "A 'return' statement can only be used within a function body."}
+Expression_expected :: Message{code = 1109, category = .Error, text = "Expression expected."}
+Type_expected :: Message{code = 1110, category = .Error, text = "Type expected."}
+Private_field_0_must_be_declared_in_an_enclosing_class :: Message{code = 1111, category = .Error, text = "Private field '{0}' must be declared in an enclosing class."}
+A_default_clause_cannot_appear_more_than_once_in_a_switch_statement :: Message{code = 1113, category = .Error, text = "A 'default' clause cannot appear more than once in a 'switch' statement."}
+Duplicate_label_0 :: Message{code = 1114, category = .Error, text = "Duplicate label '{0}'."}
+A_continue_statement_can_only_jump_to_a_label_of_an_enclosing_iteration_statement :: Message{code = 1115, category = .Error, text = "A 'continue' statement can only jump to a label of an enclosing iteration statement."}
+A_break_statement_can_only_jump_to_a_label_of_an_enclosing_statement :: Message{code = 1116, category = .Error, text = "A 'break' statement can only jump to a label of an enclosing statement."}
+An_object_literal_cannot_have_multiple_properties_with_the_same_name :: Message{code = 1117, category = .Error, text = "An object literal cannot have multiple properties with the same name."}
+An_object_literal_cannot_have_multiple_get_Slashset_accessors_with_the_same_name :: Message{code = 1118, category = .Error, text = "An object literal cannot have multiple get/set accessors with the same name."}
+An_object_literal_cannot_have_property_and_accessor_with_the_same_name :: Message{code = 1119, category = .Error, text = "An object literal cannot have property and accessor with the same name."}
+An_export_assignment_cannot_have_modifiers :: Message{code = 1120, category = .Error, text = "An export assignment cannot have modifiers."}
+Octal_literals_are_not_allowed_Use_the_syntax_0 :: Message{code = 1121, category = .Error, text = "Octal literals are not allowed. Use the syntax '{0}'."}
+Variable_declaration_list_cannot_be_empty :: Message{code = 1123, category = .Error, text = "Variable declaration list cannot be empty."}
+Digit_expected :: Message{code = 1124, category = .Error, text = "Digit expected."}
+Hexadecimal_digit_expected :: Message{code = 1125, category = .Error, text = "Hexadecimal digit expected."}
+Unexpected_end_of_text :: Message{code = 1126, category = .Error, text = "Unexpected end of text."}
+Invalid_character :: Message{code = 1127, category = .Error, text = "Invalid character."}
+Declaration_or_statement_expected :: Message{code = 1128, category = .Error, text = "Declaration or statement expected."}
+Statement_expected :: Message{code = 1129, category = .Error, text = "Statement expected."}
+case_or_default_expected :: Message{code = 1130, category = .Error, text = "'case' or 'default' expected."}
+Property_or_signature_expected :: Message{code = 1131, category = .Error, text = "Property or signature expected."}
+Enum_member_expected :: Message{code = 1132, category = .Error, text = "Enum member expected."}
+Variable_declaration_expected :: Message{code = 1134, category = .Error, text = "Variable declaration expected."}
+Argument_expression_expected :: Message{code = 1135, category = .Error, text = "Argument expression expected."}
+Property_assignment_expected :: Message{code = 1136, category = .Error, text = "Property assignment expected."}
+Expression_or_comma_expected :: Message{code = 1137, category = .Error, text = "Expression or comma expected."}
+Parameter_declaration_expected :: Message{code = 1138, category = .Error, text = "Parameter declaration expected."}
+Type_parameter_declaration_expected :: Message{code = 1139, category = .Error, text = "Type parameter declaration expected."}
+Type_argument_expected :: Message{code = 1140, category = .Error, text = "Type argument expected."}
+String_literal_expected :: Message{code = 1141, category = .Error, text = "String literal expected."}
+Line_break_not_permitted_here :: Message{code = 1142, category = .Error, text = "Line break not permitted here."}
+or_expected :: Message{code = 1144, category = .Error, text = "'{' or ';' expected."}
+or_JSX_element_expected :: Message{code = 1145, category = .Error, text = "'{' or JSX element expected."}
+Declaration_expected :: Message{code = 1146, category = .Error, text = "Declaration expected."}
+Import_declarations_in_a_namespace_cannot_reference_a_module :: Message{code = 1147, category = .Error, text = "Import declarations in a namespace cannot reference a module."}
+Cannot_use_imports_exports_or_module_augmentations_when_module_is_none :: Message{code = 1148, category = .Error, text = "Cannot use imports, exports, or module augmentations when '--module' is 'none'."}
+File_name_0_differs_from_already_included_file_name_1_only_in_casing :: Message{code = 1149, category = .Error, text = "File name '{0}' differs from already included file name '{1}' only in casing."}
+_0_declarations_must_be_initialized :: Message{code = 1155, category = .Error, text = "'{0}' declarations must be initialized."}
+_0_declarations_can_only_be_declared_inside_a_block :: Message{code = 1156, category = .Error, text = "'{0}' declarations can only be declared inside a block."}
+Unterminated_template_literal :: Message{code = 1160, category = .Error, text = "Unterminated template literal."}
+Unterminated_regular_expression_literal :: Message{code = 1161, category = .Error, text = "Unterminated regular expression literal."}
+An_object_member_cannot_be_declared_optional :: Message{code = 1162, category = .Error, text = "An object member cannot be declared optional."}
+A_yield_expression_is_only_allowed_in_a_generator_body :: Message{code = 1163, category = .Error, text = "A 'yield' expression is only allowed in a generator body."}
+Computed_property_names_are_not_allowed_in_enums :: Message{code = 1164, category = .Error, text = "Computed property names are not allowed in enums."}
+A_computed_property_name_in_an_ambient_context_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{code = 1165, category = .Error, text = "A computed property name in an ambient context must refer to an expression whose type is a literal type or a 'unique symbol' type."}
+A_computed_property_name_in_a_class_property_declaration_must_have_a_simple_literal_type_or_a_unique_symbol_type :: Message{code = 1166, category = .Error, text = "A computed property name in a class property declaration must have a simple literal type or a 'unique symbol' type."}
+A_computed_property_name_in_a_method_overload_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{code = 1168, category = .Error, text = "A computed property name in a method overload must refer to an expression whose type is a literal type or a 'unique symbol' type."}
+A_computed_property_name_in_an_interface_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{code = 1169, category = .Error, text = "A computed property name in an interface must refer to an expression whose type is a literal type or a 'unique symbol' type."}
+A_computed_property_name_in_a_type_literal_must_refer_to_an_expression_whose_type_is_a_literal_type_or_a_unique_symbol_type :: Message{code = 1170, category = .Error, text = "A computed property name in a type literal must refer to an expression whose type is a literal type or a 'unique symbol' type."}
+A_comma_expression_is_not_allowed_in_a_computed_property_name :: Message{code = 1171, category = .Error, text = "A comma expression is not allowed in a computed property name."}
+extends_clause_already_seen :: Message{code = 1172, category = .Error, text = "'extends' clause already seen."}
+extends_clause_must_precede_implements_clause :: Message{code = 1173, category = .Error, text = "'extends' clause must precede 'implements' clause."}
+Classes_can_only_extend_a_single_class :: Message{code = 1174, category = .Error, text = "Classes can only extend a single class."}
+implements_clause_already_seen :: Message{code = 1175, category = .Error, text = "'implements' clause already seen."}
+Interface_declaration_cannot_have_implements_clause :: Message{code = 1176, category = .Error, text = "Interface declaration cannot have 'implements' clause."}
+Binary_digit_expected :: Message{code = 1177, category = .Error, text = "Binary digit expected."}
+Octal_digit_expected :: Message{code = 1178, category = .Error, text = "Octal digit expected."}
+Unexpected_token_expected :: Message{code = 1179, category = .Error, text = "Unexpected token. '{' expected."}
+Property_destructuring_pattern_expected :: Message{code = 1180, category = .Error, text = "Property destructuring pattern expected."}
+Array_element_destructuring_pattern_expected :: Message{code = 1181, category = .Error, text = "Array element destructuring pattern expected."}
+A_destructuring_declaration_must_have_an_initializer :: Message{code = 1182, category = .Error, text = "A destructuring declaration must have an initializer."}
+An_implementation_cannot_be_declared_in_ambient_contexts :: Message{code = 1183, category = .Error, text = "An implementation cannot be declared in ambient contexts."}
+Modifiers_cannot_appear_here :: Message{code = 1184, category = .Error, text = "Modifiers cannot appear here."}
+Merge_conflict_marker_encountered :: Message{code = 1185, category = .Error, text = "Merge conflict marker encountered."}
+A_rest_element_cannot_have_an_initializer :: Message{code = 1186, category = .Error, text = "A rest element cannot have an initializer."}
+A_parameter_property_may_not_be_declared_using_a_binding_pattern :: Message{code = 1187, category = .Error, text = "A parameter property may not be declared using a binding pattern."}
+Only_a_single_variable_declaration_is_allowed_in_a_for_of_statement :: Message{code = 1188, category = .Error, text = "Only a single variable declaration is allowed in a 'for...of' statement."}
+The_variable_declaration_of_a_for_in_statement_cannot_have_an_initializer :: Message{code = 1189, category = .Error, text = "The variable declaration of a 'for...in' statement cannot have an initializer."}
+The_variable_declaration_of_a_for_of_statement_cannot_have_an_initializer :: Message{code = 1190, category = .Error, text = "The variable declaration of a 'for...of' statement cannot have an initializer."}
+An_import_declaration_cannot_have_modifiers :: Message{code = 1191, category = .Error, text = "An import declaration cannot have modifiers."}
+Module_0_has_no_default_export :: Message{code = 1192, category = .Error, text = "Module '{0}' has no default export."}
+An_export_declaration_cannot_have_modifiers :: Message{code = 1193, category = .Error, text = "An export declaration cannot have modifiers."}
+Export_declarations_are_not_permitted_in_a_namespace :: Message{code = 1194, category = .Error, text = "Export declarations are not permitted in a namespace."}
+export_Asterisk_does_not_re_export_a_default :: Message{code = 1195, category = .Error, text = "'export *' does not re-export a default."}
+Catch_clause_variable_type_annotation_must_be_any_or_unknown_if_specified :: Message{code = 1196, category = .Error, text = "Catch clause variable type annotation must be 'any' or 'unknown' if specified."}
+Catch_clause_variable_cannot_have_an_initializer :: Message{code = 1197, category = .Error, text = "Catch clause variable cannot have an initializer."}
+An_extended_Unicode_escape_value_must_be_between_0x0_and_0x10FFFF_inclusive :: Message{code = 1198, category = .Error, text = "An extended Unicode escape value must be between 0x0 and 0x10FFFF inclusive."}
+Unterminated_Unicode_escape_sequence :: Message{code = 1199, category = .Error, text = "Unterminated Unicode escape sequence."}
+Line_terminator_not_permitted_before_arrow :: Message{code = 1200, category = .Error, text = "Line terminator not permitted before arrow."}
+Import_assignment_cannot_be_used_when_targeting_ECMAScript_modules_Consider_using_import_Asterisk_as_ns_from_mod_import_a_from_mod_import_d_from_mod_or_another_module_format_instead :: Message{code = 1202, category = .Error, text = "Import assignment cannot be used when targeting ECMAScript modules. Consider using 'import * as ns from \"mod\"', 'import {a} from \"mod\"', 'import d from \"mod\"', or another module format instead."}
+Export_assignment_cannot_be_used_when_targeting_ECMAScript_modules_Consider_using_export_default_or_another_module_format_instead :: Message{code = 1203, category = .Error, text = "Export assignment cannot be used when targeting ECMAScript modules. Consider using 'export default' or another module format instead."}
+Re_exporting_a_type_when_0_is_enabled_requires_using_export_type :: Message{code = 1205, category = .Error, text = "Re-exporting a type when '{0}' is enabled requires using 'export type'."}
+Decorators_are_not_valid_here :: Message{code = 1206, category = .Error, text = "Decorators are not valid here."}
+Decorators_cannot_be_applied_to_multiple_get_Slashset_accessors_of_the_same_name :: Message{code = 1207, category = .Error, text = "Decorators cannot be applied to multiple get/set accessors of the same name."}
+Invalid_optional_chain_from_new_expression_Did_you_mean_to_call_0 :: Message{code = 1209, category = .Error, text = "Invalid optional chain from new expression. Did you mean to call '{0}()'?"}
+Code_contained_in_a_class_is_evaluated_in_JavaScript_s_strict_mode_which_does_not_allow_this_use_of_0_For_more_information_see_https_Colon_Slash_Slashdeveloper_mozilla_org_Slashen_US_Slashdocs_SlashWeb_SlashJavaScript_SlashReference_SlashStrict_mode :: Message{code = 1210, category = .Error, text = "Code contained in a class is evaluated in JavaScript's strict mode which does not allow this use of '{0}'. For more information, see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode."}
+A_class_declaration_without_the_default_modifier_must_have_a_name :: Message{code = 1211, category = .Error, text = "A class declaration without the 'default' modifier must have a name."}
+Identifier_expected_0_is_a_reserved_word_in_strict_mode :: Message{code = 1212, category = .Error, text = "Identifier expected. '{0}' is a reserved word in strict mode."}
+Identifier_expected_0_is_a_reserved_word_in_strict_mode_Class_definitions_are_automatically_in_strict_mode :: Message{code = 1213, category = .Error, text = "Identifier expected. '{0}' is a reserved word in strict mode. Class definitions are automatically in strict mode."}
+Identifier_expected_0_is_a_reserved_word_in_strict_mode_Modules_are_automatically_in_strict_mode :: Message{code = 1214, category = .Error, text = "Identifier expected. '{0}' is a reserved word in strict mode. Modules are automatically in strict mode."}
+Invalid_use_of_0_Modules_are_automatically_in_strict_mode :: Message{code = 1215, category = .Error, text = "Invalid use of '{0}'. Modules are automatically in strict mode."}
+Identifier_expected_esModule_is_reserved_as_an_exported_marker_when_transforming_ECMAScript_modules :: Message{code = 1216, category = .Error, text = "Identifier expected. '__esModule' is reserved as an exported marker when transforming ECMAScript modules."}
+Export_assignment_is_not_supported_when_module_flag_is_system :: Message{code = 1218, category = .Error, text = "Export assignment is not supported when '--module' flag is 'system'."}
+Generators_are_not_allowed_in_an_ambient_context :: Message{code = 1221, category = .Error, text = "Generators are not allowed in an ambient context."}
+An_overload_signature_cannot_be_declared_as_a_generator :: Message{code = 1222, category = .Error, text = "An overload signature cannot be declared as a generator."}
+_0_tag_already_specified :: Message{code = 1223, category = .Error, text = "'{0}' tag already specified."}
+Signature_0_must_be_a_type_predicate :: Message{code = 1224, category = .Error, text = "Signature '{0}' must be a type predicate."}
+Cannot_find_parameter_0 :: Message{code = 1225, category = .Error, text = "Cannot find parameter '{0}'."}
+Type_predicate_0_is_not_assignable_to_1 :: Message{code = 1226, category = .Error, text = "Type predicate '{0}' is not assignable to '{1}'."}
+Parameter_0_is_not_in_the_same_position_as_parameter_1 :: Message{code = 1227, category = .Error, text = "Parameter '{0}' is not in the same position as parameter '{1}'."}
+A_type_predicate_is_only_allowed_in_return_type_position_for_functions_and_methods :: Message{code = 1228, category = .Error, text = "A type predicate is only allowed in return type position for functions and methods."}
+A_type_predicate_cannot_reference_a_rest_parameter :: Message{code = 1229, category = .Error, text = "A type predicate cannot reference a rest parameter."}
+A_type_predicate_cannot_reference_element_0_in_a_binding_pattern :: Message{code = 1230, category = .Error, text = "A type predicate cannot reference element '{0}' in a binding pattern."}
+An_export_assignment_must_be_at_the_top_level_of_a_file_or_module_declaration :: Message{code = 1231, category = .Error, text = "An export assignment must be at the top level of a file or module declaration."}
+An_import_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module :: Message{code = 1232, category = .Error, text = "An import declaration can only be used at the top level of a namespace or module."}
+An_export_declaration_can_only_be_used_at_the_top_level_of_a_namespace_or_module :: Message{code = 1233, category = .Error, text = "An export declaration can only be used at the top level of a namespace or module."}
+An_ambient_module_declaration_is_only_allowed_at_the_top_level_in_a_file :: Message{code = 1234, category = .Error, text = "An ambient module declaration is only allowed at the top level in a file."}
+A_namespace_declaration_is_only_allowed_at_the_top_level_of_a_namespace_or_module :: Message{code = 1235, category = .Error, text = "A namespace declaration is only allowed at the top level of a namespace or module."}
+The_return_type_of_a_property_decorator_function_must_be_either_void_or_any :: Message{code = 1236, category = .Error, text = "The return type of a property decorator function must be either 'void' or 'any'."}
+The_return_type_of_a_parameter_decorator_function_must_be_either_void_or_any :: Message{code = 1237, category = .Error, text = "The return type of a parameter decorator function must be either 'void' or 'any'."}
+Unable_to_resolve_signature_of_class_decorator_when_called_as_an_expression :: Message{code = 1238, category = .Error, text = "Unable to resolve signature of class decorator when called as an expression."}
+Unable_to_resolve_signature_of_parameter_decorator_when_called_as_an_expression :: Message{code = 1239, category = .Error, text = "Unable to resolve signature of parameter decorator when called as an expression."}
+Unable_to_resolve_signature_of_property_decorator_when_called_as_an_expression :: Message{code = 1240, category = .Error, text = "Unable to resolve signature of property decorator when called as an expression."}
+Unable_to_resolve_signature_of_method_decorator_when_called_as_an_expression :: Message{code = 1241, category = .Error, text = "Unable to resolve signature of method decorator when called as an expression."}
+abstract_modifier_can_only_appear_on_a_class_method_or_property_declaration :: Message{code = 1242, category = .Error, text = "'abstract' modifier can only appear on a class, method, or property declaration."}
+_0_modifier_cannot_be_used_with_1_modifier :: Message{code = 1243, category = .Error, text = "'{0}' modifier cannot be used with '{1}' modifier."}
+Abstract_methods_can_only_appear_within_an_abstract_class :: Message{code = 1244, category = .Error, text = "Abstract methods can only appear within an abstract class."}
+Method_0_cannot_have_an_implementation_because_it_is_marked_abstract :: Message{code = 1245, category = .Error, text = "Method '{0}' cannot have an implementation because it is marked abstract."}
+An_interface_property_cannot_have_an_initializer :: Message{code = 1246, category = .Error, text = "An interface property cannot have an initializer."}
+A_type_literal_property_cannot_have_an_initializer :: Message{code = 1247, category = .Error, text = "A type literal property cannot have an initializer."}
+A_class_member_cannot_have_the_0_keyword :: Message{code = 1248, category = .Error, text = "A class member cannot have the '{0}' keyword."}
+A_decorator_can_only_decorate_a_method_implementation_not_an_overload :: Message{code = 1249, category = .Error, text = "A decorator can only decorate a method implementation, not an overload."}
+Function_declarations_are_not_allowed_inside_blocks_in_strict_mode_when_targeting_ES5 :: Message{code = 1250, category = .Error, text = "Function declarations are not allowed inside blocks in strict mode when targeting 'ES5'."}
+Function_declarations_are_not_allowed_inside_blocks_in_strict_mode_when_targeting_ES5_Class_definitions_are_automatically_in_strict_mode :: Message{code = 1251, category = .Error, text = "Function declarations are not allowed inside blocks in strict mode when targeting 'ES5'. Class definitions are automatically in strict mode."}
+Function_declarations_are_not_allowed_inside_blocks_in_strict_mode_when_targeting_ES5_Modules_are_automatically_in_strict_mode :: Message{code = 1252, category = .Error, text = "Function declarations are not allowed inside blocks in strict mode when targeting 'ES5'. Modules are automatically in strict mode."}
+Abstract_properties_can_only_appear_within_an_abstract_class :: Message{code = 1253, category = .Error, text = "Abstract properties can only appear within an abstract class."}
+A_const_initializer_in_an_ambient_context_must_be_a_string_or_numeric_literal_or_literal_enum_reference :: Message{code = 1254, category = .Error, text = "A 'const' initializer in an ambient context must be a string or numeric literal or literal enum reference."}
+A_definite_assignment_assertion_is_not_permitted_in_this_context :: Message{code = 1255, category = .Error, text = "A definite assignment assertion '!' is not permitted in this context."}
+A_required_element_cannot_follow_an_optional_element :: Message{code = 1257, category = .Error, text = "A required element cannot follow an optional element."}
+A_default_export_must_be_at_the_top_level_of_a_file_or_module_declaration :: Message{code = 1258, category = .Error, text = "A default export must be at the top level of a file or module declaration."}
+Module_0_can_only_be_default_imported_using_the_1_flag :: Message{code = 1259, category = .Error, text = "Module '{0}' can only be default-imported using the '{1}' flag"}
+Keywords_cannot_contain_escape_characters :: Message{code = 1260, category = .Error, text = "Keywords cannot contain escape characters."}
+Already_included_file_name_0_differs_from_file_name_1_only_in_casing :: Message{code = 1261, category = .Error, text = "Already included file name '{0}' differs from file name '{1}' only in casing."}
+Identifier_expected_0_is_a_reserved_word_at_the_top_level_of_a_module :: Message{code = 1262, category = .Error, text = "Identifier expected. '{0}' is a reserved word at the top-level of a module."}
+Declarations_with_initializers_cannot_also_have_definite_assignment_assertions :: Message{code = 1263, category = .Error, text = "Declarations with initializers cannot also have definite assignment assertions."}
+Declarations_with_definite_assignment_assertions_must_also_have_type_annotations :: Message{code = 1264, category = .Error, text = "Declarations with definite assignment assertions must also have type annotations."}
+A_rest_element_cannot_follow_another_rest_element :: Message{code = 1265, category = .Error, text = "A rest element cannot follow another rest element."}
+An_optional_element_cannot_follow_a_rest_element :: Message{code = 1266, category = .Error, text = "An optional element cannot follow a rest element."}
+Property_0_cannot_have_an_initializer_because_it_is_marked_abstract :: Message{code = 1267, category = .Error, text = "Property '{0}' cannot have an initializer because it is marked abstract."}
+An_index_signature_parameter_type_must_be_string_number_symbol_or_a_template_literal_type :: Message{code = 1268, category = .Error, text = "An index signature parameter type must be 'string', 'number', 'symbol', or a template literal type."}
+Cannot_use_export_import_on_a_type_or_type_only_namespace_when_0_is_enabled :: Message{code = 1269, category = .Error, text = "Cannot use 'export import' on a type or type-only namespace when '{0}' is enabled."}
+Decorator_function_return_type_0_is_not_assignable_to_type_1 :: Message{code = 1270, category = .Error, text = "Decorator function return type '{0}' is not assignable to type '{1}'."}
+Decorator_function_return_type_is_0_but_is_expected_to_be_void_or_any :: Message{code = 1271, category = .Error, text = "Decorator function return type is '{0}' but is expected to be 'void' or 'any'."}
+A_type_referenced_in_a_decorated_signature_must_be_imported_with_import_type_or_a_namespace_import_when_isolatedModules_and_emitDecoratorMetadata_are_enabled :: Message{code = 1272, category = .Error, text = "A type referenced in a decorated signature must be imported with 'import type' or a namespace import when 'isolatedModules' and 'emitDecoratorMetadata' are enabled."}
+_0_modifier_cannot_appear_on_a_type_parameter :: Message{code = 1273, category = .Error, text = "'{0}' modifier cannot appear on a type parameter"}
+_0_modifier_can_only_appear_on_a_type_parameter_of_a_class_interface_or_type_alias :: Message{code = 1274, category = .Error, text = "'{0}' modifier can only appear on a type parameter of a class, interface or type alias"}
+accessor_modifier_can_only_appear_on_a_property_declaration :: Message{code = 1275, category = .Error, text = "'accessor' modifier can only appear on a property declaration."}
+An_accessor_property_cannot_be_declared_optional :: Message{code = 1276, category = .Error, text = "An 'accessor' property cannot be declared optional."}
+_0_modifier_can_only_appear_on_a_type_parameter_of_a_function_method_or_class :: Message{code = 1277, category = .Error, text = "'{0}' modifier can only appear on a type parameter of a function, method or class"}
+The_runtime_will_invoke_the_decorator_with_1_arguments_but_the_decorator_expects_0 :: Message{code = 1278, category = .Error, text = "The runtime will invoke the decorator with {1} arguments, but the decorator expects {0}."}
+The_runtime_will_invoke_the_decorator_with_1_arguments_but_the_decorator_expects_at_least_0 :: Message{code = 1279, category = .Error, text = "The runtime will invoke the decorator with {1} arguments, but the decorator expects at least {0}."}
+Namespaces_are_not_allowed_in_global_script_files_when_0_is_enabled_If_this_file_is_not_intended_to_be_a_global_script_set_moduleDetection_to_force_or_add_an_empty_export_statement :: Message{code = 1280, category = .Error, text = "Namespaces are not allowed in global script files when '{0}' is enabled. If this file is not intended to be a global script, set 'moduleDetection' to 'force' or add an empty 'export {}' statement."}
+Cannot_access_0_from_another_file_without_qualification_when_1_is_enabled_Use_2_instead :: Message{code = 1281, category = .Error, text = "Cannot access '{0}' from another file without qualification when '{1}' is enabled. Use '{2}' instead."}
+An_export_declaration_must_reference_a_value_when_verbatimModuleSyntax_is_enabled_but_0_only_refers_to_a_type :: Message{code = 1282, category = .Error, text = "An 'export =' declaration must reference a value when 'verbatimModuleSyntax' is enabled, but '{0}' only refers to a type."}
+An_export_declaration_must_reference_a_real_value_when_verbatimModuleSyntax_is_enabled_but_0_resolves_to_a_type_only_declaration :: Message{code = 1283, category = .Error, text = "An 'export =' declaration must reference a real value when 'verbatimModuleSyntax' is enabled, but '{0}' resolves to a type-only declaration."}
+An_export_default_must_reference_a_value_when_verbatimModuleSyntax_is_enabled_but_0_only_refers_to_a_type :: Message{code = 1284, category = .Error, text = "An 'export default' must reference a value when 'verbatimModuleSyntax' is enabled, but '{0}' only refers to a type."}
+An_export_default_must_reference_a_real_value_when_verbatimModuleSyntax_is_enabled_but_0_resolves_to_a_type_only_declaration :: Message{code = 1285, category = .Error, text = "An 'export default' must reference a real value when 'verbatimModuleSyntax' is enabled, but '{0}' resolves to a type-only declaration."}
+ECMAScript_imports_and_exports_cannot_be_written_in_a_CommonJS_file_under_verbatimModuleSyntax :: Message{code = 1286, category = .Error, text = "ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'."}
+A_top_level_export_modifier_cannot_be_used_on_value_declarations_in_a_CommonJS_module_when_verbatimModuleSyntax_is_enabled :: Message{code = 1287, category = .Error, text = "A top-level 'export' modifier cannot be used on value declarations in a CommonJS module when 'verbatimModuleSyntax' is enabled."}
+An_import_alias_cannot_resolve_to_a_type_or_type_only_declaration_when_verbatimModuleSyntax_is_enabled :: Message{code = 1288, category = .Error, text = "An import alias cannot resolve to a type or type-only declaration when 'verbatimModuleSyntax' is enabled."}
+_0_resolves_to_a_type_only_declaration_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_import_type_where_0_is_imported :: Message{code = 1289, category = .Error, text = "'{0}' resolves to a type-only declaration and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'import type' where '{0}' is imported."}
+_0_resolves_to_a_type_only_declaration_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_export_type_0_as_default :: Message{code = 1290, category = .Error, text = "'{0}' resolves to a type-only declaration and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'export type { {0} as default }'."}
+_0_resolves_to_a_type_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_import_type_where_0_is_imported :: Message{code = 1291, category = .Error, text = "'{0}' resolves to a type and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'import type' where '{0}' is imported."}
+_0_resolves_to_a_type_and_must_be_marked_type_only_in_this_file_before_re_exporting_when_1_is_enabled_Consider_using_export_type_0_as_default :: Message{code = 1292, category = .Error, text = "'{0}' resolves to a type and must be marked type-only in this file before re-exporting when '{1}' is enabled. Consider using 'export type { {0} as default }'."}
+ECMAScript_module_syntax_is_not_allowed_in_a_CommonJS_module_when_module_is_set_to_preserve :: Message{code = 1293, category = .Error, text = "ECMAScript module syntax is not allowed in a CommonJS module when 'module' is set to 'preserve'."}
+This_syntax_is_not_allowed_when_erasableSyntaxOnly_is_enabled :: Message{code = 1294, category = .Error, text = "This syntax is not allowed when 'erasableSyntaxOnly' is enabled."}
+ECMAScript_imports_and_exports_cannot_be_written_in_a_CommonJS_file_under_verbatimModuleSyntax_Adjust_the_type_field_in_the_nearest_package_json_to_make_this_file_an_ECMAScript_module_or_adjust_your_verbatimModuleSyntax_module_and_moduleResolution_settings_in_TypeScript :: Message{code = 1295, category = .Error, text = "ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'. Adjust the 'type' field in the nearest 'package.json' to make this file an ECMAScript module, or adjust your 'verbatimModuleSyntax', 'module', and 'moduleResolution' settings in TypeScript."}
+with_statements_are_not_allowed_in_an_async_function_block :: Message{code = 1300, category = .Error, text = "'with' statements are not allowed in an async function block."}
+await_expressions_are_only_allowed_within_async_functions_and_at_the_top_levels_of_modules :: Message{code = 1308, category = .Error, text = "'await' expressions are only allowed within async functions and at the top levels of modules."}
+The_current_file_is_a_CommonJS_module_and_cannot_use_await_at_the_top_level :: Message{code = 1309, category = .Error, text = "The current file is a CommonJS module and cannot use 'await' at the top level."}
+Did_you_mean_to_use_a_Colon_An_can_only_follow_a_property_name_when_the_containing_object_literal_is_part_of_a_destructuring_pattern :: Message{code = 1312, category = .Error, text = "Did you mean to use a ':'? An '=' can only follow a property name when the containing object literal is part of a destructuring pattern."}
+The_body_of_an_if_statement_cannot_be_the_empty_statement :: Message{code = 1313, category = .Error, text = "The body of an 'if' statement cannot be the empty statement."}
+Global_module_exports_may_only_appear_in_module_files :: Message{code = 1314, category = .Error, text = "Global module exports may only appear in module files."}
+Global_module_exports_may_only_appear_in_declaration_files :: Message{code = 1315, category = .Error, text = "Global module exports may only appear in declaration files."}
+Global_module_exports_may_only_appear_at_top_level :: Message{code = 1316, category = .Error, text = "Global module exports may only appear at top level."}
+A_parameter_property_cannot_be_declared_using_a_rest_parameter :: Message{code = 1317, category = .Error, text = "A parameter property cannot be declared using a rest parameter."}
+An_abstract_accessor_cannot_have_an_implementation :: Message{code = 1318, category = .Error, text = "An abstract accessor cannot have an implementation."}
+A_default_export_can_only_be_used_in_an_ECMAScript_style_module :: Message{code = 1319, category = .Error, text = "A default export can only be used in an ECMAScript-style module."}
+Type_of_await_operand_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{code = 1320, category = .Error, text = "Type of 'await' operand must either be a valid promise or must not contain a callable 'then' member."}
+Type_of_yield_operand_in_an_async_generator_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{code = 1321, category = .Error, text = "Type of 'yield' operand in an async generator must either be a valid promise or must not contain a callable 'then' member."}
+Type_of_iterated_elements_of_a_yield_Asterisk_operand_must_either_be_a_valid_promise_or_must_not_contain_a_callable_then_member :: Message{code = 1322, category = .Error, text = "Type of iterated elements of a 'yield*' operand must either be a valid promise or must not contain a callable 'then' member."}
+Dynamic_imports_are_only_supported_when_the_module_flag_is_set_to_es2020_es2022_esnext_commonjs_amd_system_umd_node16_node18_node20_or_nodenext :: Message{code = 1323, category = .Error, text = "Dynamic imports are only supported when the '--module' flag is set to 'es2020', 'es2022', 'esnext', 'commonjs', 'amd', 'system', 'umd', 'node16', 'node18', 'node20', or 'nodenext'."}
+Dynamic_imports_only_support_a_second_argument_when_the_module_option_is_set_to_esnext_node16_node18_node20_nodenext_or_preserve :: Message{code = 1324, category = .Error, text = "Dynamic imports only support a second argument when the '--module' option is set to 'esnext', 'node16', 'node18', 'node20', 'nodenext', or 'preserve'."}
+Argument_of_dynamic_import_cannot_be_spread_element :: Message{code = 1325, category = .Error, text = "Argument of dynamic import cannot be spread element."}
+This_use_of_import_is_invalid_import_calls_can_be_written_but_they_must_have_parentheses_and_cannot_have_type_arguments :: Message{code = 1326, category = .Error, text = "This use of 'import' is invalid. 'import()' calls can be written, but they must have parentheses and cannot have type arguments."}
+String_literal_with_double_quotes_expected :: Message{code = 1327, category = .Error, text = "String literal with double quotes expected."}
+Property_value_can_only_be_string_literal_numeric_literal_true_false_null_object_literal_or_array_literal :: Message{code = 1328, category = .Error, text = "Property value can only be string literal, numeric literal, 'true', 'false', 'null', object literal or array literal."}
+_0_accepts_too_few_arguments_to_be_used_as_a_decorator_here_Did_you_mean_to_call_it_first_and_write_0 :: Message{code = 1329, category = .Error, text = "'{0}' accepts too few arguments to be used as a decorator here. Did you mean to call it first and write '@{0}()'?"}
+A_property_of_an_interface_or_type_literal_whose_type_is_a_unique_symbol_type_must_be_readonly :: Message{code = 1330, category = .Error, text = "A property of an interface or type literal whose type is a 'unique symbol' type must be 'readonly'."}
+A_property_of_a_class_whose_type_is_a_unique_symbol_type_must_be_both_static_and_readonly :: Message{code = 1331, category = .Error, text = "A property of a class whose type is a 'unique symbol' type must be both 'static' and 'readonly'."}
+A_variable_whose_type_is_a_unique_symbol_type_must_be_const :: Message{code = 1332, category = .Error, text = "A variable whose type is a 'unique symbol' type must be 'const'."}
+unique_symbol_types_may_not_be_used_on_a_variable_declaration_with_a_binding_name :: Message{code = 1333, category = .Error, text = "'unique symbol' types may not be used on a variable declaration with a binding name."}
+unique_symbol_types_are_only_allowed_on_variables_in_a_variable_statement :: Message{code = 1334, category = .Error, text = "'unique symbol' types are only allowed on variables in a variable statement."}
+unique_symbol_types_are_not_allowed_here :: Message{code = 1335, category = .Error, text = "'unique symbol' types are not allowed here."}
+An_index_signature_parameter_type_cannot_be_a_literal_type_or_generic_type_Consider_using_a_mapped_object_type_instead :: Message{code = 1337, category = .Error, text = "An index signature parameter type cannot be a literal type or generic type. Consider using a mapped object type instead."}
+infer_declarations_are_only_permitted_in_the_extends_clause_of_a_conditional_type :: Message{code = 1338, category = .Error, text = "'infer' declarations are only permitted in the 'extends' clause of a conditional type."}
+Module_0_does_not_refer_to_a_value_but_is_used_as_a_value_here :: Message{code = 1339, category = .Error, text = "Module '{0}' does not refer to a value, but is used as a value here."}
+Module_0_does_not_refer_to_a_type_but_is_used_as_a_type_here_Did_you_mean_typeof_import_0 :: Message{code = 1340, category = .Error, text = "Module '{0}' does not refer to a type, but is used as a type here. Did you mean 'typeof import('{0}')'?"}
+Class_constructor_may_not_be_an_accessor :: Message{code = 1341, category = .Error, text = "Class constructor may not be an accessor."}
+The_import_meta_meta_property_is_only_allowed_when_the_module_option_is_es2020_es2022_esnext_system_node16_node18_node20_or_nodenext :: Message{code = 1343, category = .Error, text = "The 'import.meta' meta-property is only allowed when the '--module' option is 'es2020', 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', or 'nodenext'."}
+A_label_is_not_allowed_here :: Message{code = 1344, category = .Error, text = "'A label is not allowed here."}
+An_expression_of_type_void_cannot_be_tested_for_truthiness :: Message{code = 1345, category = .Error, text = "An expression of type 'void' cannot be tested for truthiness."}
+This_parameter_is_not_allowed_with_use_strict_directive :: Message{code = 1346, category = .Error, text = "This parameter is not allowed with 'use strict' directive."}
+use_strict_directive_cannot_be_used_with_non_simple_parameter_list :: Message{code = 1347, category = .Error, text = "'use strict' directive cannot be used with non-simple parameter list."}
+Non_simple_parameter_declared_here :: Message{code = 1348, category = .Error, text = "Non-simple parameter declared here."}
+use_strict_directive_used_here :: Message{code = 1349, category = .Error, text = "'use strict' directive used here."}
+Print_the_final_configuration_instead_of_building :: Message{code = 1350, category = .Message, text = "Print the final configuration instead of building."}
+An_identifier_or_keyword_cannot_immediately_follow_a_numeric_literal :: Message{code = 1351, category = .Error, text = "An identifier or keyword cannot immediately follow a numeric literal."}
+A_bigint_literal_cannot_use_exponential_notation :: Message{code = 1352, category = .Error, text = "A bigint literal cannot use exponential notation."}
+A_bigint_literal_must_be_an_integer :: Message{code = 1353, category = .Error, text = "A bigint literal must be an integer."}
+readonly_type_modifier_is_only_permitted_on_array_and_tuple_literal_types :: Message{code = 1354, category = .Error, text = "'readonly' type modifier is only permitted on array and tuple literal types."}
+A_const_assertions_can_only_be_applied_to_references_to_enum_members_or_string_number_boolean_array_or_object_literals :: Message{code = 1355, category = .Error, text = "A 'const' assertions can only be applied to references to enum members, or string, number, boolean, array, or object literals."}
+Did_you_mean_to_mark_this_function_as_async :: Message{code = 1356, category = .Error, text = "Did you mean to mark this function as 'async'?"}
+An_enum_member_name_must_be_followed_by_a_or :: Message{code = 1357, category = .Error, text = "An enum member name must be followed by a ',', '=', or '}'."}
+Tagged_template_expressions_are_not_permitted_in_an_optional_chain :: Message{code = 1358, category = .Error, text = "Tagged template expressions are not permitted in an optional chain."}
+Identifier_expected_0_is_a_reserved_word_that_cannot_be_used_here :: Message{code = 1359, category = .Error, text = "Identifier expected. '{0}' is a reserved word that cannot be used here."}
+Type_0_does_not_satisfy_the_expected_type_1 :: Message{code = 1360, category = .Error, text = "Type '{0}' does not satisfy the expected type '{1}'."}
+_0_cannot_be_used_as_a_value_because_it_was_imported_using_import_type :: Message{code = 1361, category = .Error, text = "'{0}' cannot be used as a value because it was imported using 'import type'."}
+_0_cannot_be_used_as_a_value_because_it_was_exported_using_export_type :: Message{code = 1362, category = .Error, text = "'{0}' cannot be used as a value because it was exported using 'export type'."}
+A_type_only_import_can_specify_a_default_import_or_named_bindings_but_not_both :: Message{code = 1363, category = .Error, text = "A type-only import can specify a default import or named bindings, but not both."}
+Convert_to_type_only_export :: Message{code = 1364, category = .Message, text = "Convert to type-only export"}
+Convert_all_re_exported_types_to_type_only_exports :: Message{code = 1365, category = .Message, text = "Convert all re-exported types to type-only exports"}
+Split_into_two_separate_import_declarations :: Message{code = 1366, category = .Message, text = "Split into two separate import declarations"}
+Split_all_invalid_type_only_imports :: Message{code = 1367, category = .Message, text = "Split all invalid type-only imports"}
+Class_constructor_may_not_be_a_generator :: Message{code = 1368, category = .Error, text = "Class constructor may not be a generator."}
+Did_you_mean_0 :: Message{code = 1369, category = .Message, text = "Did you mean '{0}'?"}
+await_expressions_are_only_allowed_at_the_top_level_of_a_file_when_that_file_is_a_module_but_this_file_has_no_imports_or_exports_Consider_adding_an_empty_export_to_make_this_file_a_module :: Message{code = 1375, category = .Error, text = "'await' expressions are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module."}
+_0_was_imported_here :: Message{code = 1376, category = .Message, text = "'{0}' was imported here."}
+_0_was_exported_here :: Message{code = 1377, category = .Message, text = "'{0}' was exported here."}
+Top_level_await_expressions_are_only_allowed_when_the_module_option_is_set_to_es2022_esnext_system_node16_node18_node20_nodenext_or_preserve_and_the_target_option_is_set_to_es2017_or_higher :: Message{code = 1378, category = .Error, text = "Top-level 'await' expressions are only allowed when the 'module' option is set to 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', 'nodenext', or 'preserve', and the 'target' option is set to 'es2017' or higher."}
+An_import_alias_cannot_reference_a_declaration_that_was_exported_using_export_type :: Message{code = 1379, category = .Error, text = "An import alias cannot reference a declaration that was exported using 'export type'."}
+An_import_alias_cannot_reference_a_declaration_that_was_imported_using_import_type :: Message{code = 1380, category = .Error, text = "An import alias cannot reference a declaration that was imported using 'import type'."}
+Unexpected_token_Did_you_mean_or_rbrace :: Message{code = 1381, category = .Error, text = "Unexpected token. Did you mean `{'}'}` or `&rbrace;`?"}
+Unexpected_token_Did_you_mean_or_gt :: Message{code = 1382, category = .Error, text = "Unexpected token. Did you mean `{'>'}` or `&gt;`?"}
+Function_type_notation_must_be_parenthesized_when_used_in_a_union_type :: Message{code = 1385, category = .Error, text = "Function type notation must be parenthesized when used in a union type."}
+Constructor_type_notation_must_be_parenthesized_when_used_in_a_union_type :: Message{code = 1386, category = .Error, text = "Constructor type notation must be parenthesized when used in a union type."}
+Function_type_notation_must_be_parenthesized_when_used_in_an_intersection_type :: Message{code = 1387, category = .Error, text = "Function type notation must be parenthesized when used in an intersection type."}
+Constructor_type_notation_must_be_parenthesized_when_used_in_an_intersection_type :: Message{code = 1388, category = .Error, text = "Constructor type notation must be parenthesized when used in an intersection type."}
+_0_is_not_allowed_as_a_variable_declaration_name :: Message{code = 1389, category = .Error, text = "'{0}' is not allowed as a variable declaration name."}
+_0_is_not_allowed_as_a_parameter_name :: Message{code = 1390, category = .Error, text = "'{0}' is not allowed as a parameter name."}
+An_import_alias_cannot_use_import_type :: Message{code = 1392, category = .Error, text = "An import alias cannot use 'import type'"}
+Imported_via_0_from_file_1 :: Message{code = 1393, category = .Message, text = "Imported via {0} from file '{1}'"}
+Imported_via_0_from_file_1_with_packageId_2 :: Message{code = 1394, category = .Message, text = "Imported via {0} from file '{1}' with packageId '{2}'"}
+Imported_via_0_from_file_1_to_import_importHelpers_as_specified_in_compilerOptions :: Message{code = 1395, category = .Message, text = "Imported via {0} from file '{1}' to import 'importHelpers' as specified in compilerOptions"}
+Imported_via_0_from_file_1_with_packageId_2_to_import_importHelpers_as_specified_in_compilerOptions :: Message{code = 1396, category = .Message, text = "Imported via {0} from file '{1}' with packageId '{2}' to import 'importHelpers' as specified in compilerOptions"}
+Imported_via_0_from_file_1_to_import_jsx_and_jsxs_factory_functions :: Message{code = 1397, category = .Message, text = "Imported via {0} from file '{1}' to import 'jsx' and 'jsxs' factory functions"}
+Imported_via_0_from_file_1_with_packageId_2_to_import_jsx_and_jsxs_factory_functions :: Message{code = 1398, category = .Message, text = "Imported via {0} from file '{1}' with packageId '{2}' to import 'jsx' and 'jsxs' factory functions"}
+File_is_included_via_import_here :: Message{code = 1399, category = .Message, text = "File is included via import here."}
+Referenced_via_0_from_file_1 :: Message{code = 1400, category = .Message, text = "Referenced via '{0}' from file '{1}'"}
+File_is_included_via_reference_here :: Message{code = 1401, category = .Message, text = "File is included via reference here."}
+Type_library_referenced_via_0_from_file_1 :: Message{code = 1402, category = .Message, text = "Type library referenced via '{0}' from file '{1}'"}
+Type_library_referenced_via_0_from_file_1_with_packageId_2 :: Message{code = 1403, category = .Message, text = "Type library referenced via '{0}' from file '{1}' with packageId '{2}'"}
+File_is_included_via_type_library_reference_here :: Message{code = 1404, category = .Message, text = "File is included via type library reference here."}
+Library_referenced_via_0_from_file_1 :: Message{code = 1405, category = .Message, text = "Library referenced via '{0}' from file '{1}'"}
+File_is_included_via_library_reference_here :: Message{code = 1406, category = .Message, text = "File is included via library reference here."}
+Matched_by_include_pattern_0_in_1 :: Message{code = 1407, category = .Message, text = "Matched by include pattern '{0}' in '{1}'"}
+File_is_matched_by_include_pattern_specified_here :: Message{code = 1408, category = .Message, text = "File is matched by include pattern specified here."}
+Part_of_files_list_in_tsconfig_json :: Message{code = 1409, category = .Message, text = "Part of 'files' list in tsconfig.json"}
+File_is_matched_by_files_list_specified_here :: Message{code = 1410, category = .Message, text = "File is matched by 'files' list specified here."}
+Output_from_referenced_project_0_included_because_1_specified :: Message{code = 1411, category = .Message, text = "Output from referenced project '{0}' included because '{1}' specified"}
+Output_from_referenced_project_0_included_because_module_is_specified_as_none :: Message{code = 1412, category = .Message, text = "Output from referenced project '{0}' included because '--module' is specified as 'none'"}
+File_is_output_from_referenced_project_specified_here :: Message{code = 1413, category = .Message, text = "File is output from referenced project specified here."}
+Source_from_referenced_project_0_included_because_1_specified :: Message{code = 1414, category = .Message, text = "Source from referenced project '{0}' included because '{1}' specified"}
+Source_from_referenced_project_0_included_because_module_is_specified_as_none :: Message{code = 1415, category = .Message, text = "Source from referenced project '{0}' included because '--module' is specified as 'none'"}
+File_is_source_from_referenced_project_specified_here :: Message{code = 1416, category = .Message, text = "File is source from referenced project specified here."}
+Entry_point_of_type_library_0_specified_in_compilerOptions :: Message{code = 1417, category = .Message, text = "Entry point of type library '{0}' specified in compilerOptions"}
+Entry_point_of_type_library_0_specified_in_compilerOptions_with_packageId_1 :: Message{code = 1418, category = .Message, text = "Entry point of type library '{0}' specified in compilerOptions with packageId '{1}'"}
+File_is_entry_point_of_type_library_specified_here :: Message{code = 1419, category = .Message, text = "File is entry point of type library specified here."}
+Entry_point_for_implicit_type_library_0 :: Message{code = 1420, category = .Message, text = "Entry point for implicit type library '{0}'"}
+Entry_point_for_implicit_type_library_0_with_packageId_1 :: Message{code = 1421, category = .Message, text = "Entry point for implicit type library '{0}' with packageId '{1}'"}
+Library_0_specified_in_compilerOptions :: Message{code = 1422, category = .Message, text = "Library '{0}' specified in compilerOptions"}
+File_is_library_specified_here :: Message{code = 1423, category = .Message, text = "File is library specified here."}
+Default_library :: Message{code = 1424, category = .Message, text = "Default library"}
+Default_library_for_target_0 :: Message{code = 1425, category = .Message, text = "Default library for target '{0}'"}
+File_is_default_library_for_target_specified_here :: Message{code = 1426, category = .Message, text = "File is default library for target specified here."}
+Root_file_specified_for_compilation :: Message{code = 1427, category = .Message, text = "Root file specified for compilation"}
+File_is_output_of_project_reference_source_0 :: Message{code = 1428, category = .Message, text = "File is output of project reference source '{0}'"}
+File_redirects_to_file_0 :: Message{code = 1429, category = .Message, text = "File redirects to file '{0}'"}
+The_file_is_in_the_program_because_Colon :: Message{code = 1430, category = .Message, text = "The file is in the program because:"}
+for_await_loops_are_only_allowed_at_the_top_level_of_a_file_when_that_file_is_a_module_but_this_file_has_no_imports_or_exports_Consider_adding_an_empty_export_to_make_this_file_a_module :: Message{code = 1431, category = .Error, text = "'for await' loops are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module."}
+Top_level_for_await_loops_are_only_allowed_when_the_module_option_is_set_to_es2022_esnext_system_node16_node18_node20_nodenext_or_preserve_and_the_target_option_is_set_to_es2017_or_higher :: Message{code = 1432, category = .Error, text = "Top-level 'for await' loops are only allowed when the 'module' option is set to 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', 'nodenext', or 'preserve', and the 'target' option is set to 'es2017' or higher."}
+Neither_decorators_nor_modifiers_may_be_applied_to_this_parameters :: Message{code = 1433, category = .Error, text = "Neither decorators nor modifiers may be applied to 'this' parameters."}
+Unexpected_keyword_or_identifier :: Message{code = 1434, category = .Error, text = "Unexpected keyword or identifier."}
+Unknown_keyword_or_identifier_Did_you_mean_0 :: Message{code = 1435, category = .Error, text = "Unknown keyword or identifier. Did you mean '{0}'?"}
+Decorators_must_precede_the_name_and_all_keywords_of_property_declarations :: Message{code = 1436, category = .Error, text = "Decorators must precede the name and all keywords of property declarations."}
+Namespace_must_be_given_a_name :: Message{code = 1437, category = .Error, text = "Namespace must be given a name."}
+Interface_must_be_given_a_name :: Message{code = 1438, category = .Error, text = "Interface must be given a name."}
+Type_alias_must_be_given_a_name :: Message{code = 1439, category = .Error, text = "Type alias must be given a name."}
+Variable_declaration_not_allowed_at_this_location :: Message{code = 1440, category = .Error, text = "Variable declaration not allowed at this location."}
+Cannot_start_a_function_call_in_a_type_annotation :: Message{code = 1441, category = .Error, text = "Cannot start a function call in a type annotation."}
+Expected_for_property_initializer :: Message{code = 1442, category = .Error, text = "Expected '=' for property initializer."}
+Module_declaration_names_may_only_use_or_quoted_strings :: Message{code = 1443, category = .Error, text = "Module declaration names may only use ' or \" quoted strings."}
+_0_resolves_to_a_type_only_declaration_and_must_be_re_exported_using_a_type_only_re_export_when_1_is_enabled :: Message{code = 1448, category = .Error, text = "'{0}' resolves to a type-only declaration and must be re-exported using a type-only re-export when '{1}' is enabled."}
+Preserve_unused_imported_values_in_the_JavaScript_output_that_would_otherwise_be_removed :: Message{code = 1449, category = .Message, text = "Preserve unused imported values in the JavaScript output that would otherwise be removed."}
+Dynamic_imports_can_only_accept_a_module_specifier_and_an_optional_set_of_attributes_as_arguments :: Message{code = 1450, category = .Message, text = "Dynamic imports can only accept a module specifier and an optional set of attributes as arguments"}
+Private_identifiers_are_only_allowed_in_class_bodies_and_may_only_be_used_as_part_of_a_class_member_declaration_property_access_or_on_the_left_hand_side_of_an_in_expression :: Message{code = 1451, category = .Error, text = "Private identifiers are only allowed in class bodies and may only be used as part of a class member declaration, property access, or on the left-hand-side of an 'in' expression"}
+resolution_mode_should_be_either_require_or_import :: Message{code = 1453, category = .Error, text = "`resolution-mode` should be either `require` or `import`."}
+resolution_mode_can_only_be_set_for_type_only_imports :: Message{code = 1454, category = .Error, text = "`resolution-mode` can only be set for type-only imports."}
+resolution_mode_is_the_only_valid_key_for_type_import_assertions :: Message{code = 1455, category = .Error, text = "`resolution-mode` is the only valid key for type import assertions."}
+Type_import_assertions_should_have_exactly_one_key_resolution_mode_with_value_import_or_require :: Message{code = 1456, category = .Error, text = "Type import assertions should have exactly one key - `resolution-mode` - with value `import` or `require`."}
+Matched_by_default_include_pattern_Asterisk_Asterisk_Slash_Asterisk :: Message{code = 1457, category = .Message, text = "Matched by default include pattern '**/*'"}
+File_is_ECMAScript_module_because_0_has_field_type_with_value_module :: Message{code = 1458, category = .Message, text = "File is ECMAScript module because '{0}' has field \"type\" with value \"module\""}
+File_is_CommonJS_module_because_0_has_field_type_whose_value_is_not_module :: Message{code = 1459, category = .Message, text = "File is CommonJS module because '{0}' has field \"type\" whose value is not \"module\""}
+File_is_CommonJS_module_because_0_does_not_have_field_type :: Message{code = 1460, category = .Message, text = "File is CommonJS module because '{0}' does not have field \"type\""}
+File_is_CommonJS_module_because_package_json_was_not_found :: Message{code = 1461, category = .Message, text = "File is CommonJS module because 'package.json' was not found"}
+resolution_mode_is_the_only_valid_key_for_type_import_attributes :: Message{code = 1463, category = .Error, text = "'resolution-mode' is the only valid key for type import attributes."}
+Type_import_attributes_should_have_exactly_one_key_resolution_mode_with_value_import_or_require :: Message{code = 1464, category = .Error, text = "Type import attributes should have exactly one key - 'resolution-mode' - with value 'import' or 'require'."}
+The_import_meta_meta_property_is_not_allowed_in_files_which_will_build_into_CommonJS_output :: Message{code = 1470, category = .Error, text = "The 'import.meta' meta-property is not allowed in files which will build into CommonJS output."}
+Module_0_cannot_be_imported_using_this_construct_The_specifier_only_resolves_to_an_ES_module_which_cannot_be_imported_with_require_Use_an_ECMAScript_import_instead :: Message{code = 1471, category = .Error, text = "Module '{0}' cannot be imported using this construct. The specifier only resolves to an ES module, which cannot be imported with 'require'. Use an ECMAScript import instead."}
+catch_or_finally_expected :: Message{code = 1472, category = .Error, text = "'catch' or 'finally' expected."}
+An_import_declaration_can_only_be_used_at_the_top_level_of_a_module :: Message{code = 1473, category = .Error, text = "An import declaration can only be used at the top level of a module."}
+An_export_declaration_can_only_be_used_at_the_top_level_of_a_module :: Message{code = 1474, category = .Error, text = "An export declaration can only be used at the top level of a module."}
+Control_what_method_is_used_to_detect_module_format_JS_files :: Message{code = 1475, category = .Message, text = "Control what method is used to detect module-format JS files."}
+auto_Colon_Treat_files_with_imports_exports_import_meta_jsx_with_jsx_Colon_react_jsx_or_esm_format_with_module_Colon_node16_as_modules :: Message{code = 1476, category = .Message, text = "\"auto\": Treat files with imports, exports, import.meta, jsx (with jsx: react-jsx), or esm format (with module: node16+) as modules."}
+An_instantiation_expression_cannot_be_followed_by_a_property_access :: Message{code = 1477, category = .Error, text = "An instantiation expression cannot be followed by a property access."}
+Identifier_or_string_literal_expected :: Message{code = 1478, category = .Error, text = "Identifier or string literal expected."}
+The_current_file_is_a_CommonJS_module_whose_imports_will_produce_require_calls_however_the_referenced_file_is_an_ECMAScript_module_and_cannot_be_imported_with_require_Consider_writing_a_dynamic_import_0_call_instead :: Message{code = 1479, category = .Error, text = "The current file is a CommonJS module whose imports will produce 'require' calls; however, the referenced file is an ECMAScript module and cannot be imported with 'require'. Consider writing a dynamic 'import(\"{0}\")' call instead."}
+To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_create_a_local_package_json_file_with_type_Colon_module :: Message{code = 1480, category = .Message, text = "To convert this file to an ECMAScript module, change its file extension to '{0}' or create a local package.json file with `{ \"type\": \"module\" }`."}
+To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_add_the_field_type_Colon_module_to_1 :: Message{code = 1481, category = .Message, text = "To convert this file to an ECMAScript module, change its file extension to '{0}', or add the field `\"type\": \"module\"` to '{1}'."}
+To_convert_this_file_to_an_ECMAScript_module_add_the_field_type_Colon_module_to_0 :: Message{code = 1482, category = .Message, text = "To convert this file to an ECMAScript module, add the field `\"type\": \"module\"` to '{0}'."}
+To_convert_this_file_to_an_ECMAScript_module_create_a_local_package_json_file_with_type_Colon_module :: Message{code = 1483, category = .Message, text = "To convert this file to an ECMAScript module, create a local package.json file with `{ \"type\": \"module\" }`."}
+_0_is_a_type_and_must_be_imported_using_a_type_only_import_when_verbatimModuleSyntax_is_enabled :: Message{code = 1484, category = .Error, text = "'{0}' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled."}
+_0_resolves_to_a_type_only_declaration_and_must_be_imported_using_a_type_only_import_when_verbatimModuleSyntax_is_enabled :: Message{code = 1485, category = .Error, text = "'{0}' resolves to a type-only declaration and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled."}
+Decorator_used_before_export_here :: Message{code = 1486, category = .Error, text = "Decorator used before 'export' here."}
+Octal_escape_sequences_are_not_allowed_Use_the_syntax_0 :: Message{code = 1487, category = .Error, text = "Octal escape sequences are not allowed. Use the syntax '{0}'."}
+Escape_sequence_0_is_not_allowed :: Message{code = 1488, category = .Error, text = "Escape sequence '{0}' is not allowed."}
+Decimals_with_leading_zeros_are_not_allowed :: Message{code = 1489, category = .Error, text = "Decimals with leading zeros are not allowed."}
+File_appears_to_be_binary :: Message{code = 1490, category = .Error, text = "File appears to be binary."}
+_0_modifier_cannot_appear_on_a_using_declaration :: Message{code = 1491, category = .Error, text = "'{0}' modifier cannot appear on a 'using' declaration."}
+_0_declarations_may_not_have_binding_patterns :: Message{code = 1492, category = .Error, text = "'{0}' declarations may not have binding patterns."}
+The_left_hand_side_of_a_for_in_statement_cannot_be_a_using_declaration :: Message{code = 1493, category = .Error, text = "The left-hand side of a 'for...in' statement cannot be a 'using' declaration."}
+The_left_hand_side_of_a_for_in_statement_cannot_be_an_await_using_declaration :: Message{code = 1494, category = .Error, text = "The left-hand side of a 'for...in' statement cannot be an 'await using' declaration."}
+_0_modifier_cannot_appear_on_an_await_using_declaration :: Message{code = 1495, category = .Error, text = "'{0}' modifier cannot appear on an 'await using' declaration."}
+Identifier_string_literal_or_number_literal_expected :: Message{code = 1496, category = .Error, text = "Identifier, string literal, or number literal expected."}
+Expression_must_be_enclosed_in_parentheses_to_be_used_as_a_decorator :: Message{code = 1497, category = .Error, text = "Expression must be enclosed in parentheses to be used as a decorator."}
+Invalid_syntax_in_decorator :: Message{code = 1498, category = .Error, text = "Invalid syntax in decorator."}
+Unknown_regular_expression_flag :: Message{code = 1499, category = .Error, text = "Unknown regular expression flag."}
+Duplicate_regular_expression_flag :: Message{code = 1500, category = .Error, text = "Duplicate regular expression flag."}
+This_regular_expression_flag_is_only_available_when_targeting_0_or_later :: Message{code = 1501, category = .Error, text = "This regular expression flag is only available when targeting '{0}' or later."}
+The_Unicode_u_flag_and_the_Unicode_Sets_v_flag_cannot_be_set_simultaneously :: Message{code = 1502, category = .Error, text = "The Unicode (u) flag and the Unicode Sets (v) flag cannot be set simultaneously."}
+Named_capturing_groups_are_only_available_when_targeting_ES2018_or_later :: Message{code = 1503, category = .Error, text = "Named capturing groups are only available when targeting 'ES2018' or later."}
+Subpattern_flags_must_be_present_when_there_is_a_minus_sign :: Message{code = 1504, category = .Error, text = "Subpattern flags must be present when there is a minus sign."}
+Incomplete_quantifier_Digit_expected :: Message{code = 1505, category = .Error, text = "Incomplete quantifier. Digit expected."}
+Numbers_out_of_order_in_quantifier :: Message{code = 1506, category = .Error, text = "Numbers out of order in quantifier."}
+There_is_nothing_available_for_repetition :: Message{code = 1507, category = .Error, text = "There is nothing available for repetition."}
+Unexpected_0_Did_you_mean_to_escape_it_with_backslash :: Message{code = 1508, category = .Error, text = "Unexpected '{0}'. Did you mean to escape it with backslash?"}
+This_regular_expression_flag_cannot_be_toggled_within_a_subpattern :: Message{code = 1509, category = .Error, text = "This regular expression flag cannot be toggled within a subpattern."}
+k_must_be_followed_by_a_capturing_group_name_enclosed_in_angle_brackets :: Message{code = 1510, category = .Error, text = "'\\k' must be followed by a capturing group name enclosed in angle brackets."}
+q_is_only_available_inside_character_class :: Message{code = 1511, category = .Error, text = "'\\q' is only available inside character class."}
+c_must_be_followed_by_an_ASCII_letter :: Message{code = 1512, category = .Error, text = "'\\c' must be followed by an ASCII letter."}
+Undetermined_character_escape :: Message{code = 1513, category = .Error, text = "Undetermined character escape."}
+Expected_a_capturing_group_name :: Message{code = 1514, category = .Error, text = "Expected a capturing group name."}
+Named_capturing_groups_with_the_same_name_must_be_mutually_exclusive_to_each_other :: Message{code = 1515, category = .Error, text = "Named capturing groups with the same name must be mutually exclusive to each other."}
+A_character_class_range_must_not_be_bounded_by_another_character_class :: Message{code = 1516, category = .Error, text = "A character class range must not be bounded by another character class."}
+Range_out_of_order_in_character_class :: Message{code = 1517, category = .Error, text = "Range out of order in character class."}
+Anything_that_would_possibly_match_more_than_a_single_character_is_invalid_inside_a_negated_character_class :: Message{code = 1518, category = .Error, text = "Anything that would possibly match more than a single character is invalid inside a negated character class."}
+Operators_must_not_be_mixed_within_a_character_class_Wrap_it_in_a_nested_class_instead :: Message{code = 1519, category = .Error, text = "Operators must not be mixed within a character class. Wrap it in a nested class instead."}
+Expected_a_class_set_operand :: Message{code = 1520, category = .Error, text = "Expected a class set operand."}
+q_must_be_followed_by_string_alternatives_enclosed_in_braces :: Message{code = 1521, category = .Error, text = "'\\q' must be followed by string alternatives enclosed in braces."}
+A_character_class_must_not_contain_a_reserved_double_punctuator_Did_you_mean_to_escape_it_with_backslash :: Message{code = 1522, category = .Error, text = "A character class must not contain a reserved double punctuator. Did you mean to escape it with backslash?"}
+Expected_a_Unicode_property_name :: Message{code = 1523, category = .Error, text = "Expected a Unicode property name."}
+Unknown_Unicode_property_name :: Message{code = 1524, category = .Error, text = "Unknown Unicode property name."}
+Expected_a_Unicode_property_value :: Message{code = 1525, category = .Error, text = "Expected a Unicode property value."}
+Unknown_Unicode_property_value :: Message{code = 1526, category = .Error, text = "Unknown Unicode property value."}
+Expected_a_Unicode_property_name_or_value :: Message{code = 1527, category = .Error, text = "Expected a Unicode property name or value."}
+Any_Unicode_property_that_would_possibly_match_more_than_a_single_character_is_only_available_when_the_Unicode_Sets_v_flag_is_set :: Message{code = 1528, category = .Error, text = "Any Unicode property that would possibly match more than a single character is only available when the Unicode Sets (v) flag is set."}
+Unknown_Unicode_property_name_or_value :: Message{code = 1529, category = .Error, text = "Unknown Unicode property name or value."}
+Unicode_property_value_expressions_are_only_available_when_the_Unicode_u_flag_or_the_Unicode_Sets_v_flag_is_set :: Message{code = 1530, category = .Error, text = "Unicode property value expressions are only available when the Unicode (u) flag or the Unicode Sets (v) flag is set."}
+_0_must_be_followed_by_a_Unicode_property_value_expression_enclosed_in_braces :: Message{code = 1531, category = .Error, text = "'\\{0}' must be followed by a Unicode property value expression enclosed in braces."}
+There_is_no_capturing_group_named_0_in_this_regular_expression :: Message{code = 1532, category = .Error, text = "There is no capturing group named '{0}' in this regular expression."}
+This_backreference_refers_to_a_group_that_does_not_exist_There_are_only_0_capturing_groups_in_this_regular_expression :: Message{code = 1533, category = .Error, text = "This backreference refers to a group that does not exist. There are only {0} capturing groups in this regular expression."}
+This_backreference_refers_to_a_group_that_does_not_exist_There_are_no_capturing_groups_in_this_regular_expression :: Message{code = 1534, category = .Error, text = "This backreference refers to a group that does not exist. There are no capturing groups in this regular expression."}
+This_character_cannot_be_escaped_in_a_regular_expression :: Message{code = 1535, category = .Error, text = "This character cannot be escaped in a regular expression."}
+Octal_escape_sequences_and_backreferences_are_not_allowed_in_a_character_class_If_this_was_intended_as_an_escape_sequence_use_the_syntax_0_instead :: Message{code = 1536, category = .Error, text = "Octal escape sequences and backreferences are not allowed in a character class. If this was intended as an escape sequence, use the syntax '{0}' instead."}
+Decimal_escape_sequences_and_backreferences_are_not_allowed_in_a_character_class :: Message{code = 1537, category = .Error, text = "Decimal escape sequences and backreferences are not allowed in a character class."}
+Unicode_escape_sequences_are_only_available_when_the_Unicode_u_flag_or_the_Unicode_Sets_v_flag_is_set :: Message{code = 1538, category = .Error, text = "Unicode escape sequences are only available when the Unicode (u) flag or the Unicode Sets (v) flag is set."}
+A_bigint_literal_cannot_be_used_as_a_property_name :: Message{code = 1539, category = .Error, text = "A 'bigint' literal cannot be used as a property name."}
+A_namespace_declaration_should_not_be_declared_using_the_module_keyword_Please_use_the_namespace_keyword_instead :: Message{code = 1540, category = .Suggestion, text = "A 'namespace' declaration should not be declared using the 'module' keyword. Please use the 'namespace' keyword instead.", reports_deprecated = true}
+Type_only_import_of_an_ECMAScript_module_from_a_CommonJS_module_must_have_a_resolution_mode_attribute :: Message{code = 1541, category = .Error, text = "Type-only import of an ECMAScript module from a CommonJS module must have a 'resolution-mode' attribute."}
+Type_import_of_an_ECMAScript_module_from_a_CommonJS_module_must_have_a_resolution_mode_attribute :: Message{code = 1542, category = .Error, text = "Type import of an ECMAScript module from a CommonJS module must have a 'resolution-mode' attribute."}
+Importing_a_JSON_file_into_an_ECMAScript_module_requires_a_type_Colon_json_import_attribute_when_module_is_set_to_0 :: Message{code = 1543, category = .Error, text = "Importing a JSON file into an ECMAScript module requires a 'type: \"json\"' import attribute when 'module' is set to '{0}'."}
+Named_imports_from_a_JSON_file_into_an_ECMAScript_module_are_not_allowed_when_module_is_set_to_0 :: Message{code = 1544, category = .Error, text = "Named imports from a JSON file into an ECMAScript module are not allowed when 'module' is set to '{0}'."}
+using_declarations_are_not_allowed_in_ambient_contexts :: Message{code = 1545, category = .Error, text = "'using' declarations are not allowed in ambient contexts."}
+await_using_declarations_are_not_allowed_in_ambient_contexts :: Message{code = 1546, category = .Error, text = "'await using' declarations are not allowed in ambient contexts."}
+The_types_of_0_are_incompatible_between_these_types :: Message{code = 2200, category = .Error, text = "The types of '{0}' are incompatible between these types."}
+The_types_returned_by_0_are_incompatible_between_these_types :: Message{code = 2201, category = .Error, text = "The types returned by '{0}' are incompatible between these types."}
+Call_signature_return_types_0_and_1_are_incompatible :: Message{code = 2202, category = .Error, text = "Call signature return types '{0}' and '{1}' are incompatible.", elided_in_compatability_pyramid = true}
+Construct_signature_return_types_0_and_1_are_incompatible :: Message{code = 2203, category = .Error, text = "Construct signature return types '{0}' and '{1}' are incompatible.", elided_in_compatability_pyramid = true}
+Call_signatures_with_no_arguments_have_incompatible_return_types_0_and_1 :: Message{code = 2204, category = .Error, text = "Call signatures with no arguments have incompatible return types '{0}' and '{1}'.", elided_in_compatability_pyramid = true}
+Construct_signatures_with_no_arguments_have_incompatible_return_types_0_and_1 :: Message{code = 2205, category = .Error, text = "Construct signatures with no arguments have incompatible return types '{0}' and '{1}'.", elided_in_compatability_pyramid = true}
+The_type_modifier_cannot_be_used_on_a_named_import_when_import_type_is_used_on_its_import_statement :: Message{code = 2206, category = .Error, text = "The 'type' modifier cannot be used on a named import when 'import type' is used on its import statement."}
+The_type_modifier_cannot_be_used_on_a_named_export_when_export_type_is_used_on_its_export_statement :: Message{code = 2207, category = .Error, text = "The 'type' modifier cannot be used on a named export when 'export type' is used on its export statement."}
+This_type_parameter_might_need_an_extends_0_constraint :: Message{code = 2208, category = .Error, text = "This type parameter might need an `extends {0}` constraint."}
+The_project_root_is_ambiguous_but_is_required_to_resolve_export_map_entry_0_in_file_1_Supply_the_rootDir_compiler_option_to_disambiguate :: Message{code = 2209, category = .Error, text = "The project root is ambiguous, but is required to resolve export map entry '{0}' in file '{1}'. Supply the `rootDir` compiler option to disambiguate."}
+The_project_root_is_ambiguous_but_is_required_to_resolve_import_map_entry_0_in_file_1_Supply_the_rootDir_compiler_option_to_disambiguate :: Message{code = 2210, category = .Error, text = "The project root is ambiguous, but is required to resolve import map entry '{0}' in file '{1}'. Supply the `rootDir` compiler option to disambiguate."}
+Add_extends_constraint :: Message{code = 2211, category = .Message, text = "Add `extends` constraint."}
+Add_extends_constraint_to_all_type_parameters :: Message{code = 2212, category = .Message, text = "Add `extends` constraint to all type parameters"}
+Duplicate_identifier_0 :: Message{code = 2300, category = .Error, text = "Duplicate identifier '{0}'."}
+Initializer_of_instance_member_variable_0_cannot_reference_identifier_1_declared_in_the_constructor :: Message{code = 2301, category = .Error, text = "Initializer of instance member variable '{0}' cannot reference identifier '{1}' declared in the constructor."}
+Static_members_cannot_reference_class_type_parameters :: Message{code = 2302, category = .Error, text = "Static members cannot reference class type parameters."}
+Circular_definition_of_import_alias_0 :: Message{code = 2303, category = .Error, text = "Circular definition of import alias '{0}'."}
+Cannot_find_name_0 :: Message{code = 2304, category = .Error, text = "Cannot find name '{0}'."}
+Module_0_has_no_exported_member_1 :: Message{code = 2305, category = .Error, text = "Module '{0}' has no exported member '{1}'."}
+File_0_is_not_a_module :: Message{code = 2306, category = .Error, text = "File '{0}' is not a module."}
+Cannot_find_module_0_or_its_corresponding_type_declarations :: Message{code = 2307, category = .Error, text = "Cannot find module '{0}' or its corresponding type declarations."}
+Module_0_has_already_exported_a_member_named_1_Consider_explicitly_re_exporting_to_resolve_the_ambiguity :: Message{code = 2308, category = .Error, text = "Module {0} has already exported a member named '{1}'. Consider explicitly re-exporting to resolve the ambiguity."}
+An_export_assignment_cannot_be_used_in_a_module_with_other_exported_elements :: Message{code = 2309, category = .Error, text = "An export assignment cannot be used in a module with other exported elements."}
+Type_0_recursively_references_itself_as_a_base_type :: Message{code = 2310, category = .Error, text = "Type '{0}' recursively references itself as a base type."}
+Cannot_find_name_0_Did_you_mean_to_write_this_in_an_async_function :: Message{code = 2311, category = .Error, text = "Cannot find name '{0}'. Did you mean to write this in an async function?"}
+An_interface_can_only_extend_an_object_type_or_intersection_of_object_types_with_statically_known_members :: Message{code = 2312, category = .Error, text = "An interface can only extend an object type or intersection of object types with statically known members."}
+Type_parameter_0_has_a_circular_constraint :: Message{code = 2313, category = .Error, text = "Type parameter '{0}' has a circular constraint."}
+Generic_type_0_requires_1_type_argument_s :: Message{code = 2314, category = .Error, text = "Generic type '{0}' requires {1} type argument(s)."}
+Type_0_is_not_generic :: Message{code = 2315, category = .Error, text = "Type '{0}' is not generic."}
+Global_type_0_must_be_a_class_or_interface_type :: Message{code = 2316, category = .Error, text = "Global type '{0}' must be a class or interface type."}
+Global_type_0_must_have_1_type_parameter_s :: Message{code = 2317, category = .Error, text = "Global type '{0}' must have {1} type parameter(s)."}
+Cannot_find_global_type_0 :: Message{code = 2318, category = .Error, text = "Cannot find global type '{0}'."}
+Named_property_0_of_types_1_and_2_are_not_identical :: Message{code = 2319, category = .Error, text = "Named property '{0}' of types '{1}' and '{2}' are not identical."}
+Interface_0_cannot_simultaneously_extend_types_1_and_2 :: Message{code = 2320, category = .Error, text = "Interface '{0}' cannot simultaneously extend types '{1}' and '{2}'."}
+Excessive_stack_depth_comparing_types_0_and_1 :: Message{code = 2321, category = .Error, text = "Excessive stack depth comparing types '{0}' and '{1}'."}
+Type_0_is_not_assignable_to_type_1 :: Message{code = 2322, category = .Error, text = "Type '{0}' is not assignable to type '{1}'."}
+Cannot_redeclare_exported_variable_0 :: Message{code = 2323, category = .Error, text = "Cannot redeclare exported variable '{0}'."}
+Property_0_is_missing_in_type_1 :: Message{code = 2324, category = .Error, text = "Property '{0}' is missing in type '{1}'."}
+Property_0_is_private_in_type_1_but_not_in_type_2 :: Message{code = 2325, category = .Error, text = "Property '{0}' is private in type '{1}' but not in type '{2}'."}
+Types_of_property_0_are_incompatible :: Message{code = 2326, category = .Error, text = "Types of property '{0}' are incompatible."}
+Property_0_is_optional_in_type_1_but_required_in_type_2 :: Message{code = 2327, category = .Error, text = "Property '{0}' is optional in type '{1}' but required in type '{2}'."}
+Types_of_parameters_0_and_1_are_incompatible :: Message{code = 2328, category = .Error, text = "Types of parameters '{0}' and '{1}' are incompatible."}
+Index_signature_for_type_0_is_missing_in_type_1 :: Message{code = 2329, category = .Error, text = "Index signature for type '{0}' is missing in type '{1}'."}
+_0_and_1_index_signatures_are_incompatible :: Message{code = 2330, category = .Error, text = "'{0}' and '{1}' index signatures are incompatible."}
+this_cannot_be_referenced_in_a_module_or_namespace_body :: Message{code = 2331, category = .Error, text = "'this' cannot be referenced in a module or namespace body."}
+this_cannot_be_referenced_in_current_location :: Message{code = 2332, category = .Error, text = "'this' cannot be referenced in current location."}
+this_cannot_be_referenced_in_a_static_property_initializer :: Message{code = 2334, category = .Error, text = "'this' cannot be referenced in a static property initializer."}
+super_can_only_be_referenced_in_a_derived_class :: Message{code = 2335, category = .Error, text = "'super' can only be referenced in a derived class."}
+super_cannot_be_referenced_in_constructor_arguments :: Message{code = 2336, category = .Error, text = "'super' cannot be referenced in constructor arguments."}
+Super_calls_are_not_permitted_outside_constructors_or_in_nested_functions_inside_constructors :: Message{code = 2337, category = .Error, text = "Super calls are not permitted outside constructors or in nested functions inside constructors."}
+super_property_access_is_permitted_only_in_a_constructor_member_function_or_member_accessor_of_a_derived_class :: Message{code = 2338, category = .Error, text = "'super' property access is permitted only in a constructor, member function, or member accessor of a derived class."}
+Property_0_does_not_exist_on_type_1 :: Message{code = 2339, category = .Error, text = "Property '{0}' does not exist on type '{1}'."}
+Only_public_and_protected_methods_of_the_base_class_are_accessible_via_the_super_keyword :: Message{code = 2340, category = .Error, text = "Only public and protected methods of the base class are accessible via the 'super' keyword."}
+Property_0_is_private_and_only_accessible_within_class_1 :: Message{code = 2341, category = .Error, text = "Property '{0}' is private and only accessible within class '{1}'."}
+This_syntax_requires_an_imported_helper_named_1_which_does_not_exist_in_0_Consider_upgrading_your_version_of_0 :: Message{code = 2343, category = .Error, text = "This syntax requires an imported helper named '{1}' which does not exist in '{0}'. Consider upgrading your version of '{0}'."}
+Type_0_does_not_satisfy_the_constraint_1 :: Message{code = 2344, category = .Error, text = "Type '{0}' does not satisfy the constraint '{1}'."}
+Argument_of_type_0_is_not_assignable_to_parameter_of_type_1 :: Message{code = 2345, category = .Error, text = "Argument of type '{0}' is not assignable to parameter of type '{1}'."}
+Call_target_does_not_contain_any_signatures :: Message{code = 2346, category = .Error, text = "Call target does not contain any signatures."}
+Untyped_function_calls_may_not_accept_type_arguments :: Message{code = 2347, category = .Error, text = "Untyped function calls may not accept type arguments."}
+Value_of_type_0_is_not_callable_Did_you_mean_to_include_new :: Message{code = 2348, category = .Error, text = "Value of type '{0}' is not callable. Did you mean to include 'new'?"}
+This_expression_is_not_callable :: Message{code = 2349, category = .Error, text = "This expression is not callable."}
+Only_a_void_function_can_be_called_with_the_new_keyword :: Message{code = 2350, category = .Error, text = "Only a void function can be called with the 'new' keyword."}
+This_expression_is_not_constructable :: Message{code = 2351, category = .Error, text = "This expression is not constructable."}
+Conversion_of_type_0_to_type_1_may_be_a_mistake_because_neither_type_sufficiently_overlaps_with_the_other_If_this_was_intentional_convert_the_expression_to_unknown_first :: Message{code = 2352, category = .Error, text = "Conversion of type '{0}' to type '{1}' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first."}
+Object_literal_may_only_specify_known_properties_and_0_does_not_exist_in_type_1 :: Message{code = 2353, category = .Error, text = "Object literal may only specify known properties, and '{0}' does not exist in type '{1}'."}
+This_syntax_requires_an_imported_helper_but_module_0_cannot_be_found :: Message{code = 2354, category = .Error, text = "This syntax requires an imported helper but module '{0}' cannot be found."}
+A_function_whose_declared_type_is_neither_undefined_void_nor_any_must_return_a_value :: Message{code = 2355, category = .Error, text = "A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value."}
+An_arithmetic_operand_must_be_of_type_any_number_bigint_or_an_enum_type :: Message{code = 2356, category = .Error, text = "An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type."}
+The_operand_of_an_increment_or_decrement_operator_must_be_a_variable_or_a_property_access :: Message{code = 2357, category = .Error, text = "The operand of an increment or decrement operator must be a variable or a property access."}
+The_left_hand_side_of_an_instanceof_expression_must_be_of_type_any_an_object_type_or_a_type_parameter :: Message{code = 2358, category = .Error, text = "The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter."}
+The_right_hand_side_of_an_instanceof_expression_must_be_either_of_type_any_a_class_function_or_other_type_assignable_to_the_Function_interface_type_or_an_object_type_with_a_Symbol_hasInstance_method :: Message{code = 2359, category = .Error, text = "The right-hand side of an 'instanceof' expression must be either of type 'any', a class, function, or other type assignable to the 'Function' interface type, or an object type with a 'Symbol.hasInstance' method."}
+The_left_hand_side_of_an_arithmetic_operation_must_be_of_type_any_number_bigint_or_an_enum_type :: Message{code = 2362, category = .Error, text = "The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type."}
+The_right_hand_side_of_an_arithmetic_operation_must_be_of_type_any_number_bigint_or_an_enum_type :: Message{code = 2363, category = .Error, text = "The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type."}
+The_left_hand_side_of_an_assignment_expression_must_be_a_variable_or_a_property_access :: Message{code = 2364, category = .Error, text = "The left-hand side of an assignment expression must be a variable or a property access."}
+Operator_0_cannot_be_applied_to_types_1_and_2 :: Message{code = 2365, category = .Error, text = "Operator '{0}' cannot be applied to types '{1}' and '{2}'."}
+Function_lacks_ending_return_statement_and_return_type_does_not_include_undefined :: Message{code = 2366, category = .Error, text = "Function lacks ending return statement and return type does not include 'undefined'."}
+This_comparison_appears_to_be_unintentional_because_the_types_0_and_1_have_no_overlap :: Message{code = 2367, category = .Error, text = "This comparison appears to be unintentional because the types '{0}' and '{1}' have no overlap."}
+Type_parameter_name_cannot_be_0 :: Message{code = 2368, category = .Error, text = "Type parameter name cannot be '{0}'."}
+A_parameter_property_is_only_allowed_in_a_constructor_implementation :: Message{code = 2369, category = .Error, text = "A parameter property is only allowed in a constructor implementation."}
+A_rest_parameter_must_be_of_an_array_type :: Message{code = 2370, category = .Error, text = "A rest parameter must be of an array type."}
+A_parameter_initializer_is_only_allowed_in_a_function_or_constructor_implementation :: Message{code = 2371, category = .Error, text = "A parameter initializer is only allowed in a function or constructor implementation."}
+Parameter_0_cannot_reference_itself :: Message{code = 2372, category = .Error, text = "Parameter '{0}' cannot reference itself."}
+Parameter_0_cannot_reference_identifier_1_declared_after_it :: Message{code = 2373, category = .Error, text = "Parameter '{0}' cannot reference identifier '{1}' declared after it."}
+Duplicate_index_signature_for_type_0 :: Message{code = 2374, category = .Error, text = "Duplicate index signature for type '{0}'."}
+Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_types_of_the_target_s_properties :: Message{code = 2375, category = .Error, text = "Type '{0}' is not assignable to type '{1}' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties."}
+A_super_call_must_be_the_first_statement_in_the_constructor_to_refer_to_super_or_this_when_a_derived_class_contains_initialized_properties_parameter_properties_or_private_identifiers :: Message{code = 2376, category = .Error, text = "A 'super' call must be the first statement in the constructor to refer to 'super' or 'this' when a derived class contains initialized properties, parameter properties, or private identifiers."}
+Constructors_for_derived_classes_must_contain_a_super_call :: Message{code = 2377, category = .Error, text = "Constructors for derived classes must contain a 'super' call."}
+A_get_accessor_must_return_a_value :: Message{code = 2378, category = .Error, text = "A 'get' accessor must return a value."}
+Argument_of_type_0_is_not_assignable_to_parameter_of_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_types_of_the_target_s_properties :: Message{code = 2379, category = .Error, text = "Argument of type '{0}' is not assignable to parameter of type '{1}' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties."}
+Overload_signatures_must_all_be_exported_or_non_exported :: Message{code = 2383, category = .Error, text = "Overload signatures must all be exported or non-exported."}
+Overload_signatures_must_all_be_ambient_or_non_ambient :: Message{code = 2384, category = .Error, text = "Overload signatures must all be ambient or non-ambient."}
+Overload_signatures_must_all_be_public_private_or_protected :: Message{code = 2385, category = .Error, text = "Overload signatures must all be public, private or protected."}
+Overload_signatures_must_all_be_optional_or_required :: Message{code = 2386, category = .Error, text = "Overload signatures must all be optional or required."}
+Function_overload_must_be_static :: Message{code = 2387, category = .Error, text = "Function overload must be static."}
+Function_overload_must_not_be_static :: Message{code = 2388, category = .Error, text = "Function overload must not be static."}
+Function_implementation_name_must_be_0 :: Message{code = 2389, category = .Error, text = "Function implementation name must be '{0}'."}
+Constructor_implementation_is_missing :: Message{code = 2390, category = .Error, text = "Constructor implementation is missing."}
+Function_implementation_is_missing_or_not_immediately_following_the_declaration :: Message{code = 2391, category = .Error, text = "Function implementation is missing or not immediately following the declaration."}
+Multiple_constructor_implementations_are_not_allowed :: Message{code = 2392, category = .Error, text = "Multiple constructor implementations are not allowed."}
+Duplicate_function_implementation :: Message{code = 2393, category = .Error, text = "Duplicate function implementation."}
+This_overload_signature_is_not_compatible_with_its_implementation_signature :: Message{code = 2394, category = .Error, text = "This overload signature is not compatible with its implementation signature."}
+Individual_declarations_in_merged_declaration_0_must_be_all_exported_or_all_local :: Message{code = 2395, category = .Error, text = "Individual declarations in merged declaration '{0}' must be all exported or all local."}
+Duplicate_identifier_arguments_Compiler_uses_arguments_to_initialize_rest_parameters :: Message{code = 2396, category = .Error, text = "Duplicate identifier 'arguments'. Compiler uses 'arguments' to initialize rest parameters."}
+Declaration_name_conflicts_with_built_in_global_identifier_0 :: Message{code = 2397, category = .Error, text = "Declaration name conflicts with built-in global identifier '{0}'."}
+constructor_cannot_be_used_as_a_parameter_property_name :: Message{code = 2398, category = .Error, text = "'constructor' cannot be used as a parameter property name."}
+Duplicate_identifier_this_Compiler_uses_variable_declaration_this_to_capture_this_reference :: Message{code = 2399, category = .Error, text = "Duplicate identifier '_this'. Compiler uses variable declaration '_this' to capture 'this' reference."}
+Expression_resolves_to_variable_declaration_this_that_compiler_uses_to_capture_this_reference :: Message{code = 2400, category = .Error, text = "Expression resolves to variable declaration '_this' that compiler uses to capture 'this' reference."}
+A_super_call_must_be_a_root_level_statement_within_a_constructor_of_a_derived_class_that_contains_initialized_properties_parameter_properties_or_private_identifiers :: Message{code = 2401, category = .Error, text = "A 'super' call must be a root-level statement within a constructor of a derived class that contains initialized properties, parameter properties, or private identifiers."}
+Expression_resolves_to_super_that_compiler_uses_to_capture_base_class_reference :: Message{code = 2402, category = .Error, text = "Expression resolves to '_super' that compiler uses to capture base class reference."}
+Subsequent_variable_declarations_must_have_the_same_type_Variable_0_must_be_of_type_1_but_here_has_type_2 :: Message{code = 2403, category = .Error, text = "Subsequent variable declarations must have the same type.  Variable '{0}' must be of type '{1}', but here has type '{2}'."}
+The_left_hand_side_of_a_for_in_statement_cannot_use_a_type_annotation :: Message{code = 2404, category = .Error, text = "The left-hand side of a 'for...in' statement cannot use a type annotation."}
+The_left_hand_side_of_a_for_in_statement_must_be_of_type_string_or_any :: Message{code = 2405, category = .Error, text = "The left-hand side of a 'for...in' statement must be of type 'string' or 'any'."}
+The_left_hand_side_of_a_for_in_statement_must_be_a_variable_or_a_property_access :: Message{code = 2406, category = .Error, text = "The left-hand side of a 'for...in' statement must be a variable or a property access."}
+The_right_hand_side_of_a_for_in_statement_must_be_of_type_any_an_object_type_or_a_type_parameter_but_here_has_type_0 :: Message{code = 2407, category = .Error, text = "The right-hand side of a 'for...in' statement must be of type 'any', an object type or a type parameter, but here has type '{0}'."}
+Setters_cannot_return_a_value :: Message{code = 2408, category = .Error, text = "Setters cannot return a value."}
+Return_type_of_constructor_signature_must_be_assignable_to_the_instance_type_of_the_class :: Message{code = 2409, category = .Error, text = "Return type of constructor signature must be assignable to the instance type of the class."}
+The_with_statement_is_not_supported_All_symbols_in_a_with_block_will_have_type_any :: Message{code = 2410, category = .Error, text = "The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'."}
+Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_type_of_the_target :: Message{code = 2412, category = .Error, text = "Type '{0}' is not assignable to type '{1}' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the type of the target."}
+Property_0_of_type_1_is_not_assignable_to_2_index_type_3 :: Message{code = 2411, category = .Error, text = "Property '{0}' of type '{1}' is not assignable to '{2}' index type '{3}'."}
+_0_index_type_1_is_not_assignable_to_2_index_type_3 :: Message{code = 2413, category = .Error, text = "'{0}' index type '{1}' is not assignable to '{2}' index type '{3}'."}
+Class_name_cannot_be_0 :: Message{code = 2414, category = .Error, text = "Class name cannot be '{0}'."}
+Class_0_incorrectly_extends_base_class_1 :: Message{code = 2415, category = .Error, text = "Class '{0}' incorrectly extends base class '{1}'."}
+Property_0_in_type_1_is_not_assignable_to_the_same_property_in_base_type_2 :: Message{code = 2416, category = .Error, text = "Property '{0}' in type '{1}' is not assignable to the same property in base type '{2}'."}
+Class_static_side_0_incorrectly_extends_base_class_static_side_1 :: Message{code = 2417, category = .Error, text = "Class static side '{0}' incorrectly extends base class static side '{1}'."}
+Type_of_computed_property_s_value_is_0_which_is_not_assignable_to_type_1 :: Message{code = 2418, category = .Error, text = "Type of computed property's value is '{0}', which is not assignable to type '{1}'."}
+Types_of_construct_signatures_are_incompatible :: Message{code = 2419, category = .Error, text = "Types of construct signatures are incompatible."}
+Class_0_incorrectly_implements_interface_1 :: Message{code = 2420, category = .Error, text = "Class '{0}' incorrectly implements interface '{1}'."}
+A_class_can_only_implement_an_object_type_or_intersection_of_object_types_with_statically_known_members :: Message{code = 2422, category = .Error, text = "A class can only implement an object type or intersection of object types with statically known members."}
+Class_0_defines_instance_member_function_1_but_extended_class_2_defines_it_as_instance_member_accessor :: Message{code = 2423, category = .Error, text = "Class '{0}' defines instance member function '{1}', but extended class '{2}' defines it as instance member accessor."}
+Class_0_defines_instance_member_property_1_but_extended_class_2_defines_it_as_instance_member_function :: Message{code = 2425, category = .Error, text = "Class '{0}' defines instance member property '{1}', but extended class '{2}' defines it as instance member function."}
+Class_0_defines_instance_member_accessor_1_but_extended_class_2_defines_it_as_instance_member_function :: Message{code = 2426, category = .Error, text = "Class '{0}' defines instance member accessor '{1}', but extended class '{2}' defines it as instance member function."}
+Interface_name_cannot_be_0 :: Message{code = 2427, category = .Error, text = "Interface name cannot be '{0}'."}
+All_declarations_of_0_must_have_identical_type_parameters :: Message{code = 2428, category = .Error, text = "All declarations of '{0}' must have identical type parameters."}
+Interface_0_incorrectly_extends_interface_1 :: Message{code = 2430, category = .Error, text = "Interface '{0}' incorrectly extends interface '{1}'."}
+Enum_name_cannot_be_0 :: Message{code = 2431, category = .Error, text = "Enum name cannot be '{0}'."}
+In_an_enum_with_multiple_declarations_only_one_declaration_can_omit_an_initializer_for_its_first_enum_element :: Message{code = 2432, category = .Error, text = "In an enum with multiple declarations, only one declaration can omit an initializer for its first enum element."}
+A_namespace_declaration_cannot_be_in_a_different_file_from_a_class_or_function_with_which_it_is_merged :: Message{code = 2433, category = .Error, text = "A namespace declaration cannot be in a different file from a class or function with which it is merged."}
+A_namespace_declaration_cannot_be_located_prior_to_a_class_or_function_with_which_it_is_merged :: Message{code = 2434, category = .Error, text = "A namespace declaration cannot be located prior to a class or function with which it is merged."}
+Ambient_modules_cannot_be_nested_in_other_modules_or_namespaces :: Message{code = 2435, category = .Error, text = "Ambient modules cannot be nested in other modules or namespaces."}
+Ambient_module_declaration_cannot_specify_relative_module_name :: Message{code = 2436, category = .Error, text = "Ambient module declaration cannot specify relative module name."}
+Module_0_is_hidden_by_a_local_declaration_with_the_same_name :: Message{code = 2437, category = .Error, text = "Module '{0}' is hidden by a local declaration with the same name."}
+Import_name_cannot_be_0 :: Message{code = 2438, category = .Error, text = "Import name cannot be '{0}'."}
+Import_or_export_declaration_in_an_ambient_module_declaration_cannot_reference_module_through_relative_module_name :: Message{code = 2439, category = .Error, text = "Import or export declaration in an ambient module declaration cannot reference module through relative module name."}
+Import_declaration_conflicts_with_local_declaration_of_0 :: Message{code = 2440, category = .Error, text = "Import declaration conflicts with local declaration of '{0}'."}
+Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module :: Message{code = 2441, category = .Error, text = "Duplicate identifier '{0}'. Compiler reserves name '{1}' in top level scope of a module."}
+Types_have_separate_declarations_of_a_private_property_0 :: Message{code = 2442, category = .Error, text = "Types have separate declarations of a private property '{0}'."}
+Property_0_is_protected_but_type_1_is_not_a_class_derived_from_2 :: Message{code = 2443, category = .Error, text = "Property '{0}' is protected but type '{1}' is not a class derived from '{2}'."}
+Property_0_is_protected_in_type_1_but_public_in_type_2 :: Message{code = 2444, category = .Error, text = "Property '{0}' is protected in type '{1}' but public in type '{2}'."}
+Property_0_is_protected_and_only_accessible_within_class_1_and_its_subclasses :: Message{code = 2445, category = .Error, text = "Property '{0}' is protected and only accessible within class '{1}' and its subclasses."}
+Property_0_is_protected_and_only_accessible_through_an_instance_of_class_1_This_is_an_instance_of_class_2 :: Message{code = 2446, category = .Error, text = "Property '{0}' is protected and only accessible through an instance of class '{1}'. This is an instance of class '{2}'."}
+The_0_operator_is_not_allowed_for_boolean_types_Consider_using_1_instead :: Message{code = 2447, category = .Error, text = "The '{0}' operator is not allowed for boolean types. Consider using '{1}' instead."}
+Block_scoped_variable_0_used_before_its_declaration :: Message{code = 2448, category = .Error, text = "Block-scoped variable '{0}' used before its declaration."}
+Class_0_used_before_its_declaration :: Message{code = 2449, category = .Error, text = "Class '{0}' used before its declaration."}
+Enum_0_used_before_its_declaration :: Message{code = 2450, category = .Error, text = "Enum '{0}' used before its declaration."}
+Cannot_redeclare_block_scoped_variable_0 :: Message{code = 2451, category = .Error, text = "Cannot redeclare block-scoped variable '{0}'."}
+An_enum_member_cannot_have_a_numeric_name :: Message{code = 2452, category = .Error, text = "An enum member cannot have a numeric name."}
+Variable_0_is_used_before_being_assigned :: Message{code = 2454, category = .Error, text = "Variable '{0}' is used before being assigned."}
+Type_alias_0_circularly_references_itself :: Message{code = 2456, category = .Error, text = "Type alias '{0}' circularly references itself."}
+Type_alias_name_cannot_be_0 :: Message{code = 2457, category = .Error, text = "Type alias name cannot be '{0}'."}
+An_AMD_module_cannot_have_multiple_name_assignments :: Message{code = 2458, category = .Error, text = "An AMD module cannot have multiple name assignments."}
+Module_0_declares_1_locally_but_it_is_not_exported :: Message{code = 2459, category = .Error, text = "Module '{0}' declares '{1}' locally, but it is not exported."}
+Module_0_declares_1_locally_but_it_is_exported_as_2 :: Message{code = 2460, category = .Error, text = "Module '{0}' declares '{1}' locally, but it is exported as '{2}'."}
+Type_0_is_not_an_array_type :: Message{code = 2461, category = .Error, text = "Type '{0}' is not an array type."}
+A_rest_element_must_be_last_in_a_destructuring_pattern :: Message{code = 2462, category = .Error, text = "A rest element must be last in a destructuring pattern."}
+A_binding_pattern_parameter_cannot_be_optional_in_an_implementation_signature :: Message{code = 2463, category = .Error, text = "A binding pattern parameter cannot be optional in an implementation signature."}
+A_computed_property_name_must_be_of_type_string_number_symbol_or_any :: Message{code = 2464, category = .Error, text = "A computed property name must be of type 'string', 'number', 'symbol', or 'any'."}
+this_cannot_be_referenced_in_a_computed_property_name :: Message{code = 2465, category = .Error, text = "'this' cannot be referenced in a computed property name."}
+super_cannot_be_referenced_in_a_computed_property_name :: Message{code = 2466, category = .Error, text = "'super' cannot be referenced in a computed property name."}
+A_computed_property_name_cannot_reference_a_type_parameter_from_its_containing_type :: Message{code = 2467, category = .Error, text = "A computed property name cannot reference a type parameter from its containing type."}
+Cannot_find_global_value_0 :: Message{code = 2468, category = .Error, text = "Cannot find global value '{0}'."}
+The_0_operator_cannot_be_applied_to_type_symbol :: Message{code = 2469, category = .Error, text = "The '{0}' operator cannot be applied to type 'symbol'."}
+Spread_operator_in_new_expressions_is_only_available_when_targeting_ECMAScript_5_and_higher :: Message{code = 2472, category = .Error, text = "Spread operator in 'new' expressions is only available when targeting ECMAScript 5 and higher."}
+Enum_declarations_must_all_be_const_or_non_const :: Message{code = 2473, category = .Error, text = "Enum declarations must all be const or non-const."}
+const_enum_member_initializers_must_be_constant_expressions :: Message{code = 2474, category = .Error, text = "const enum member initializers must be constant expressions."}
+const_enums_can_only_be_used_in_property_or_index_access_expressions_or_the_right_hand_side_of_an_import_declaration_or_export_assignment_or_type_query :: Message{code = 2475, category = .Error, text = "'const' enums can only be used in property or index access expressions or the right hand side of an import declaration or export assignment or type query."}
+A_const_enum_member_can_only_be_accessed_using_a_string_literal :: Message{code = 2476, category = .Error, text = "A const enum member can only be accessed using a string literal."}
+const_enum_member_initializer_was_evaluated_to_a_non_finite_value :: Message{code = 2477, category = .Error, text = "'const' enum member initializer was evaluated to a non-finite value."}
+const_enum_member_initializer_was_evaluated_to_disallowed_value_NaN :: Message{code = 2478, category = .Error, text = "'const' enum member initializer was evaluated to disallowed value 'NaN'."}
+let_is_not_allowed_to_be_used_as_a_name_in_let_or_const_declarations :: Message{code = 2480, category = .Error, text = "'let' is not allowed to be used as a name in 'let' or 'const' declarations."}
+Cannot_initialize_outer_scoped_variable_0_in_the_same_scope_as_block_scoped_declaration_1 :: Message{code = 2481, category = .Error, text = "Cannot initialize outer scoped variable '{0}' in the same scope as block scoped declaration '{1}'."}
+The_left_hand_side_of_a_for_of_statement_cannot_use_a_type_annotation :: Message{code = 2483, category = .Error, text = "The left-hand side of a 'for...of' statement cannot use a type annotation."}
+Export_declaration_conflicts_with_exported_declaration_of_0 :: Message{code = 2484, category = .Error, text = "Export declaration conflicts with exported declaration of '{0}'."}
+The_left_hand_side_of_a_for_of_statement_must_be_a_variable_or_a_property_access :: Message{code = 2487, category = .Error, text = "The left-hand side of a 'for...of' statement must be a variable or a property access."}
+Type_0_must_have_a_Symbol_iterator_method_that_returns_an_iterator :: Message{code = 2488, category = .Error, text = "Type '{0}' must have a '[Symbol.iterator]()' method that returns an iterator."}
+An_iterator_must_have_a_next_method :: Message{code = 2489, category = .Error, text = "An iterator must have a 'next()' method."}
+The_type_returned_by_the_0_method_of_an_iterator_must_have_a_value_property :: Message{code = 2490, category = .Error, text = "The type returned by the '{0}()' method of an iterator must have a 'value' property."}
+The_left_hand_side_of_a_for_in_statement_cannot_be_a_destructuring_pattern :: Message{code = 2491, category = .Error, text = "The left-hand side of a 'for...in' statement cannot be a destructuring pattern."}
+Cannot_redeclare_identifier_0_in_catch_clause :: Message{code = 2492, category = .Error, text = "Cannot redeclare identifier '{0}' in catch clause."}
+Tuple_type_0_of_length_1_has_no_element_at_index_2 :: Message{code = 2493, category = .Error, text = "Tuple type '{0}' of length '{1}' has no element at index '{2}'."}
+Using_a_string_in_a_for_of_statement_is_only_supported_in_ECMAScript_5_and_higher :: Message{code = 2494, category = .Error, text = "Using a string in a 'for...of' statement is only supported in ECMAScript 5 and higher."}
+Type_0_is_not_an_array_type_or_a_string_type :: Message{code = 2495, category = .Error, text = "Type '{0}' is not an array type or a string type."}
+The_arguments_object_cannot_be_referenced_in_an_arrow_function_in_ES5_Consider_using_a_standard_function_expression :: Message{code = 2496, category = .Error, text = "The 'arguments' object cannot be referenced in an arrow function in ES5. Consider using a standard function expression."}
+This_module_can_only_be_referenced_with_ECMAScript_imports_Slashexports_by_turning_on_the_0_flag_and_referencing_its_default_export :: Message{code = 2497, category = .Error, text = "This module can only be referenced with ECMAScript imports/exports by turning on the '{0}' flag and referencing its default export."}
+Module_0_uses_export_and_cannot_be_used_with_export_Asterisk :: Message{code = 2498, category = .Error, text = "Module '{0}' uses 'export =' and cannot be used with 'export *'."}
+An_interface_can_only_extend_an_identifier_Slashqualified_name_with_optional_type_arguments :: Message{code = 2499, category = .Error, text = "An interface can only extend an identifier/qualified-name with optional type arguments."}
+A_class_can_only_implement_an_identifier_Slashqualified_name_with_optional_type_arguments :: Message{code = 2500, category = .Error, text = "A class can only implement an identifier/qualified-name with optional type arguments."}
+A_rest_element_cannot_contain_a_binding_pattern :: Message{code = 2501, category = .Error, text = "A rest element cannot contain a binding pattern."}
+_0_is_referenced_directly_or_indirectly_in_its_own_type_annotation :: Message{code = 2502, category = .Error, text = "'{0}' is referenced directly or indirectly in its own type annotation."}
+Cannot_find_namespace_0 :: Message{code = 2503, category = .Error, text = "Cannot find namespace '{0}'."}
+Type_0_must_have_a_Symbol_asyncIterator_method_that_returns_an_async_iterator :: Message{code = 2504, category = .Error, text = "Type '{0}' must have a '[Symbol.asyncIterator]()' method that returns an async iterator."}
+A_generator_cannot_have_a_void_type_annotation :: Message{code = 2505, category = .Error, text = "A generator cannot have a 'void' type annotation."}
+_0_is_referenced_directly_or_indirectly_in_its_own_base_expression :: Message{code = 2506, category = .Error, text = "'{0}' is referenced directly or indirectly in its own base expression."}
+Type_0_is_not_a_constructor_function_type :: Message{code = 2507, category = .Error, text = "Type '{0}' is not a constructor function type."}
+No_base_constructor_has_the_specified_number_of_type_arguments :: Message{code = 2508, category = .Error, text = "No base constructor has the specified number of type arguments."}
+Base_constructor_return_type_0_is_not_an_object_type_or_intersection_of_object_types_with_statically_known_members :: Message{code = 2509, category = .Error, text = "Base constructor return type '{0}' is not an object type or intersection of object types with statically known members."}
+Base_constructors_must_all_have_the_same_return_type :: Message{code = 2510, category = .Error, text = "Base constructors must all have the same return type."}
+Cannot_create_an_instance_of_an_abstract_class :: Message{code = 2511, category = .Error, text = "Cannot create an instance of an abstract class."}
+Overload_signatures_must_all_be_abstract_or_non_abstract :: Message{code = 2512, category = .Error, text = "Overload signatures must all be abstract or non-abstract."}
+Abstract_method_0_in_class_1_cannot_be_accessed_via_super_expression :: Message{code = 2513, category = .Error, text = "Abstract method '{0}' in class '{1}' cannot be accessed via super expression."}
+A_tuple_type_cannot_be_indexed_with_a_negative_value :: Message{code = 2514, category = .Error, text = "A tuple type cannot be indexed with a negative value."}
+Non_abstract_class_0_does_not_implement_inherited_abstract_member_1_from_class_2 :: Message{code = 2515, category = .Error, text = "Non-abstract class '{0}' does not implement inherited abstract member {1} from class '{2}'."}
+All_declarations_of_an_abstract_method_must_be_consecutive :: Message{code = 2516, category = .Error, text = "All declarations of an abstract method must be consecutive."}
+Cannot_assign_an_abstract_constructor_type_to_a_non_abstract_constructor_type :: Message{code = 2517, category = .Error, text = "Cannot assign an abstract constructor type to a non-abstract constructor type."}
+A_this_based_type_guard_is_not_compatible_with_a_parameter_based_type_guard :: Message{code = 2518, category = .Error, text = "A 'this'-based type guard is not compatible with a parameter-based type guard."}
+An_async_iterator_must_have_a_next_method :: Message{code = 2519, category = .Error, text = "An async iterator must have a 'next()' method."}
+Duplicate_identifier_0_Compiler_uses_declaration_1_to_support_async_functions :: Message{code = 2520, category = .Error, text = "Duplicate identifier '{0}'. Compiler uses declaration '{1}' to support async functions."}
+The_arguments_object_cannot_be_referenced_in_an_async_function_or_method_in_ES5_Consider_using_a_standard_function_or_method :: Message{code = 2522, category = .Error, text = "The 'arguments' object cannot be referenced in an async function or method in ES5. Consider using a standard function or method."}
+yield_expressions_cannot_be_used_in_a_parameter_initializer :: Message{code = 2523, category = .Error, text = "'yield' expressions cannot be used in a parameter initializer."}
+await_expressions_cannot_be_used_in_a_parameter_initializer :: Message{code = 2524, category = .Error, text = "'await' expressions cannot be used in a parameter initializer."}
+A_this_type_is_available_only_in_a_non_static_member_of_a_class_or_interface :: Message{code = 2526, category = .Error, text = "A 'this' type is available only in a non-static member of a class or interface."}
+The_inferred_type_of_0_references_an_inaccessible_1_type_A_type_annotation_is_necessary :: Message{code = 2527, category = .Error, text = "The inferred type of '{0}' references an inaccessible '{1}' type. A type annotation is necessary."}
+A_module_cannot_have_multiple_default_exports :: Message{code = 2528, category = .Error, text = "A module cannot have multiple default exports."}
+Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module_containing_async_functions :: Message{code = 2529, category = .Error, text = "Duplicate identifier '{0}'. Compiler reserves name '{1}' in top level scope of a module containing async functions."}
+Property_0_is_incompatible_with_index_signature :: Message{code = 2530, category = .Error, text = "Property '{0}' is incompatible with index signature."}
+Object_is_possibly_null :: Message{code = 2531, category = .Error, text = "Object is possibly 'null'."}
+Object_is_possibly_undefined :: Message{code = 2532, category = .Error, text = "Object is possibly 'undefined'."}
+Object_is_possibly_null_or_undefined :: Message{code = 2533, category = .Error, text = "Object is possibly 'null' or 'undefined'."}
+A_function_returning_never_cannot_have_a_reachable_end_point :: Message{code = 2534, category = .Error, text = "A function returning 'never' cannot have a reachable end point."}
+Type_0_cannot_be_used_to_index_type_1 :: Message{code = 2536, category = .Error, text = "Type '{0}' cannot be used to index type '{1}'."}
+Type_0_has_no_matching_index_signature_for_type_1 :: Message{code = 2537, category = .Error, text = "Type '{0}' has no matching index signature for type '{1}'."}
+Type_0_cannot_be_used_as_an_index_type :: Message{code = 2538, category = .Error, text = "Type '{0}' cannot be used as an index type."}
+Cannot_assign_to_0_because_it_is_not_a_variable :: Message{code = 2539, category = .Error, text = "Cannot assign to '{0}' because it is not a variable."}
+Cannot_assign_to_0_because_it_is_a_read_only_property :: Message{code = 2540, category = .Error, text = "Cannot assign to '{0}' because it is a read-only property."}
+Index_signature_in_type_0_only_permits_reading :: Message{code = 2542, category = .Error, text = "Index signature in type '{0}' only permits reading."}
+Duplicate_identifier_newTarget_Compiler_uses_variable_declaration_newTarget_to_capture_new_target_meta_property_reference :: Message{code = 2543, category = .Error, text = "Duplicate identifier '_newTarget'. Compiler uses variable declaration '_newTarget' to capture 'new.target' meta-property reference."}
+Expression_resolves_to_variable_declaration_newTarget_that_compiler_uses_to_capture_new_target_meta_property_reference :: Message{code = 2544, category = .Error, text = "Expression resolves to variable declaration '_newTarget' that compiler uses to capture 'new.target' meta-property reference."}
+A_mixin_class_must_have_a_constructor_with_a_single_rest_parameter_of_type_any :: Message{code = 2545, category = .Error, text = "A mixin class must have a constructor with a single rest parameter of type 'any[]'."}
+The_type_returned_by_the_0_method_of_an_async_iterator_must_be_a_promise_for_a_type_with_a_value_property :: Message{code = 2547, category = .Error, text = "The type returned by the '{0}()' method of an async iterator must be a promise for a type with a 'value' property."}
+Type_0_is_not_an_array_type_or_does_not_have_a_Symbol_iterator_method_that_returns_an_iterator :: Message{code = 2548, category = .Error, text = "Type '{0}' is not an array type or does not have a '[Symbol.iterator]()' method that returns an iterator."}
+Type_0_is_not_an_array_type_or_a_string_type_or_does_not_have_a_Symbol_iterator_method_that_returns_an_iterator :: Message{code = 2549, category = .Error, text = "Type '{0}' is not an array type or a string type or does not have a '[Symbol.iterator]()' method that returns an iterator."}
+Property_0_does_not_exist_on_type_1_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_2_or_later :: Message{code = 2550, category = .Error, text = "Property '{0}' does not exist on type '{1}'. Do you need to change your target library? Try changing the 'lib' compiler option to '{2}' or later."}
+Property_0_does_not_exist_on_type_1_Did_you_mean_2 :: Message{code = 2551, category = .Error, text = "Property '{0}' does not exist on type '{1}'. Did you mean '{2}'?"}
+Cannot_find_name_0_Did_you_mean_1 :: Message{code = 2552, category = .Error, text = "Cannot find name '{0}'. Did you mean '{1}'?"}
+Computed_values_are_not_permitted_in_an_enum_with_string_valued_members :: Message{code = 2553, category = .Error, text = "Computed values are not permitted in an enum with string valued members."}
+Expected_0_arguments_but_got_1 :: Message{code = 2554, category = .Error, text = "Expected {0} arguments, but got {1}."}
+Expected_at_least_0_arguments_but_got_1 :: Message{code = 2555, category = .Error, text = "Expected at least {0} arguments, but got {1}."}
+A_spread_argument_must_either_have_a_tuple_type_or_be_passed_to_a_rest_parameter :: Message{code = 2556, category = .Error, text = "A spread argument must either have a tuple type or be passed to a rest parameter."}
+Expected_0_type_arguments_but_got_1 :: Message{code = 2558, category = .Error, text = "Expected {0} type arguments, but got {1}."}
+Type_0_has_no_properties_in_common_with_type_1 :: Message{code = 2559, category = .Error, text = "Type '{0}' has no properties in common with type '{1}'."}
+Value_of_type_0_has_no_properties_in_common_with_type_1_Did_you_mean_to_call_it :: Message{code = 2560, category = .Error, text = "Value of type '{0}' has no properties in common with type '{1}'. Did you mean to call it?"}
+Object_literal_may_only_specify_known_properties_but_0_does_not_exist_in_type_1_Did_you_mean_to_write_2 :: Message{code = 2561, category = .Error, text = "Object literal may only specify known properties, but '{0}' does not exist in type '{1}'. Did you mean to write '{2}'?"}
+Base_class_expressions_cannot_reference_class_type_parameters :: Message{code = 2562, category = .Error, text = "Base class expressions cannot reference class type parameters."}
+The_containing_function_or_module_body_is_too_large_for_control_flow_analysis :: Message{code = 2563, category = .Error, text = "The containing function or module body is too large for control flow analysis."}
+Property_0_has_no_initializer_and_is_not_definitely_assigned_in_the_constructor :: Message{code = 2564, category = .Error, text = "Property '{0}' has no initializer and is not definitely assigned in the constructor."}
+Property_0_is_used_before_being_assigned :: Message{code = 2565, category = .Error, text = "Property '{0}' is used before being assigned."}
+A_rest_element_cannot_have_a_property_name :: Message{code = 2566, category = .Error, text = "A rest element cannot have a property name."}
+Enum_declarations_can_only_merge_with_namespace_or_other_enum_declarations :: Message{code = 2567, category = .Error, text = "Enum declarations can only merge with namespace or other enum declarations."}
+Property_0_may_not_exist_on_type_1_Did_you_mean_2 :: Message{code = 2568, category = .Error, text = "Property '{0}' may not exist on type '{1}'. Did you mean '{2}'?"}
+Could_not_find_name_0_Did_you_mean_1 :: Message{code = 2570, category = .Error, text = "Could not find name '{0}'. Did you mean '{1}'?"}
+Object_is_of_type_unknown :: Message{code = 2571, category = .Error, text = "Object is of type 'unknown'."}
+A_rest_element_type_must_be_an_array_type :: Message{code = 2574, category = .Error, text = "A rest element type must be an array type."}
+No_overload_expects_0_arguments_but_overloads_do_exist_that_expect_either_1_or_2_arguments :: Message{code = 2575, category = .Error, text = "No overload expects {0} arguments, but overloads do exist that expect either {1} or {2} arguments."}
+Property_0_does_not_exist_on_type_1_Did_you_mean_to_access_the_static_member_2_instead :: Message{code = 2576, category = .Error, text = "Property '{0}' does not exist on type '{1}'. Did you mean to access the static member '{2}' instead?"}
+Return_type_annotation_circularly_references_itself :: Message{code = 2577, category = .Error, text = "Return type annotation circularly references itself."}
+Unused_ts_expect_error_directive :: Message{code = 2578, category = .Error, text = "Unused '@ts-expect-error' directive."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_node_Try_npm_i_save_dev_types_Slashnode :: Message{code = 2580, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_jQuery_Try_npm_i_save_dev_types_Slashjquery :: Message{code = 2581, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for jQuery? Try `npm i --save-dev @types/jquery`."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_a_test_runner_Try_npm_i_save_dev_types_Slashjest_or_npm_i_save_dev_types_Slashmocha :: Message{code = 2582, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`."}
+Cannot_find_name_0_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_1_or_later :: Message{code = 2583, category = .Error, text = "Cannot find name '{0}'. Do you need to change your target library? Try changing the 'lib' compiler option to '{1}' or later."}
+Cannot_find_name_0_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_include_dom :: Message{code = 2584, category = .Error, text = "Cannot find name '{0}'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."}
+_0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_es2015_or_later :: Message{code = 2585, category = .Error, text = "'{0}' only refers to a type, but is being used as a value here. Do you need to change your target library? Try changing the 'lib' compiler option to es2015 or later."}
+Cannot_assign_to_0_because_it_is_a_constant :: Message{code = 2588, category = .Error, text = "Cannot assign to '{0}' because it is a constant."}
+Type_instantiation_is_excessively_deep_and_possibly_infinite :: Message{code = 2589, category = .Error, text = "Type instantiation is excessively deep and possibly infinite."}
+Expression_produces_a_union_type_that_is_too_complex_to_represent :: Message{code = 2590, category = .Error, text = "Expression produces a union type that is too complex to represent."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_node_Try_npm_i_save_dev_types_Slashnode_and_then_add_node_to_the_types_field_in_your_tsconfig :: Message{code = 2591, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_jQuery_Try_npm_i_save_dev_types_Slashjquery_and_then_add_jquery_to_the_types_field_in_your_tsconfig :: Message{code = 2592, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for jQuery? Try `npm i --save-dev @types/jquery` and then add 'jquery' to the types field in your tsconfig."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_a_test_runner_Try_npm_i_save_dev_types_Slashjest_or_npm_i_save_dev_types_Slashmocha_and_then_add_jest_or_mocha_to_the_types_field_in_your_tsconfig :: Message{code = 2593, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha` and then add 'jest' or 'mocha' to the types field in your tsconfig."}
+This_module_is_declared_with_export_and_can_only_be_used_with_a_default_import_when_using_the_0_flag :: Message{code = 2594, category = .Error, text = "This module is declared with 'export =', and can only be used with a default import when using the '{0}' flag."}
+_0_can_only_be_imported_by_using_a_default_import :: Message{code = 2595, category = .Error, text = "'{0}' can only be imported by using a default import."}
+_0_can_only_be_imported_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import :: Message{code = 2596, category = .Error, text = "'{0}' can only be imported by turning on the 'esModuleInterop' flag and using a default import."}
+_0_can_only_be_imported_by_using_a_require_call_or_by_using_a_default_import :: Message{code = 2597, category = .Error, text = "'{0}' can only be imported by using a 'require' call or by using a default import."}
+_0_can_only_be_imported_by_using_a_require_call_or_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import :: Message{code = 2598, category = .Error, text = "'{0}' can only be imported by using a 'require' call or by turning on the 'esModuleInterop' flag and using a default import."}
+JSX_element_implicitly_has_type_any_because_the_global_type_JSX_Element_does_not_exist :: Message{code = 2602, category = .Error, text = "JSX element implicitly has type 'any' because the global type 'JSX.Element' does not exist."}
+Property_0_in_type_1_is_not_assignable_to_type_2 :: Message{code = 2603, category = .Error, text = "Property '{0}' in type '{1}' is not assignable to type '{2}'."}
+JSX_element_type_0_does_not_have_any_construct_or_call_signatures :: Message{code = 2604, category = .Error, text = "JSX element type '{0}' does not have any construct or call signatures."}
+Property_0_of_JSX_spread_attribute_is_not_assignable_to_target_property :: Message{code = 2606, category = .Error, text = "Property '{0}' of JSX spread attribute is not assignable to target property."}
+JSX_element_class_does_not_support_attributes_because_it_does_not_have_a_0_property :: Message{code = 2607, category = .Error, text = "JSX element class does not support attributes because it does not have a '{0}' property."}
+The_global_type_JSX_0_may_not_have_more_than_one_property :: Message{code = 2608, category = .Error, text = "The global type 'JSX.{0}' may not have more than one property."}
+JSX_spread_child_must_be_an_array_type :: Message{code = 2609, category = .Error, text = "JSX spread child must be an array type."}
+_0_is_defined_as_an_accessor_in_class_1_but_is_overridden_here_in_2_as_an_instance_property :: Message{code = 2610, category = .Error, text = "'{0}' is defined as an accessor in class '{1}', but is overridden here in '{2}' as an instance property."}
+_0_is_defined_as_a_property_in_class_1_but_is_overridden_here_in_2_as_an_accessor :: Message{code = 2611, category = .Error, text = "'{0}' is defined as a property in class '{1}', but is overridden here in '{2}' as an accessor."}
+Property_0_will_overwrite_the_base_property_in_1_If_this_is_intentional_add_an_initializer_Otherwise_add_a_declare_modifier_or_remove_the_redundant_declaration :: Message{code = 2612, category = .Error, text = "Property '{0}' will overwrite the base property in '{1}'. If this is intentional, add an initializer. Otherwise, add a 'declare' modifier or remove the redundant declaration."}
+Module_0_has_no_default_export_Did_you_mean_to_use_import_1_from_0_instead :: Message{code = 2613, category = .Error, text = "Module '{0}' has no default export. Did you mean to use 'import { {1} } from {0}' instead?"}
+Module_0_has_no_exported_member_1_Did_you_mean_to_use_import_1_from_0_instead :: Message{code = 2614, category = .Error, text = "Module '{0}' has no exported member '{1}'. Did you mean to use 'import {1} from {0}' instead?"}
+Type_of_property_0_circularly_references_itself_in_mapped_type_1 :: Message{code = 2615, category = .Error, text = "Type of property '{0}' circularly references itself in mapped type '{1}'."}
+_0_can_only_be_imported_by_using_import_1_require_2_or_a_default_import :: Message{code = 2616, category = .Error, text = "'{0}' can only be imported by using 'import {1} = require({2})' or a default import."}
+_0_can_only_be_imported_by_using_import_1_require_2_or_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import :: Message{code = 2617, category = .Error, text = "'{0}' can only be imported by using 'import {1} = require({2})' or by turning on the 'esModuleInterop' flag and using a default import."}
+Source_has_0_element_s_but_target_requires_1 :: Message{code = 2618, category = .Error, text = "Source has {0} element(s) but target requires {1}."}
+Source_has_0_element_s_but_target_allows_only_1 :: Message{code = 2619, category = .Error, text = "Source has {0} element(s) but target allows only {1}."}
+Target_requires_0_element_s_but_source_may_have_fewer :: Message{code = 2620, category = .Error, text = "Target requires {0} element(s) but source may have fewer."}
+Target_allows_only_0_element_s_but_source_may_have_more :: Message{code = 2621, category = .Error, text = "Target allows only {0} element(s) but source may have more."}
+Source_provides_no_match_for_required_element_at_position_0_in_target :: Message{code = 2623, category = .Error, text = "Source provides no match for required element at position {0} in target."}
+Source_provides_no_match_for_variadic_element_at_position_0_in_target :: Message{code = 2624, category = .Error, text = "Source provides no match for variadic element at position {0} in target."}
+Variadic_element_at_position_0_in_source_does_not_match_element_at_position_1_in_target :: Message{code = 2625, category = .Error, text = "Variadic element at position {0} in source does not match element at position {1} in target."}
+Type_at_position_0_in_source_is_not_compatible_with_type_at_position_1_in_target :: Message{code = 2626, category = .Error, text = "Type at position {0} in source is not compatible with type at position {1} in target."}
+Type_at_positions_0_through_1_in_source_is_not_compatible_with_type_at_position_2_in_target :: Message{code = 2627, category = .Error, text = "Type at positions {0} through {1} in source is not compatible with type at position {2} in target."}
+Cannot_assign_to_0_because_it_is_an_enum :: Message{code = 2628, category = .Error, text = "Cannot assign to '{0}' because it is an enum."}
+Cannot_assign_to_0_because_it_is_a_class :: Message{code = 2629, category = .Error, text = "Cannot assign to '{0}' because it is a class."}
+Cannot_assign_to_0_because_it_is_a_function :: Message{code = 2630, category = .Error, text = "Cannot assign to '{0}' because it is a function."}
+Cannot_assign_to_0_because_it_is_a_namespace :: Message{code = 2631, category = .Error, text = "Cannot assign to '{0}' because it is a namespace."}
+Cannot_assign_to_0_because_it_is_an_import :: Message{code = 2632, category = .Error, text = "Cannot assign to '{0}' because it is an import."}
+JSX_property_access_expressions_cannot_include_JSX_namespace_names :: Message{code = 2633, category = .Error, text = "JSX property access expressions cannot include JSX namespace names"}
+_0_index_signatures_are_incompatible :: Message{code = 2634, category = .Error, text = "'{0}' index signatures are incompatible."}
+Type_0_has_no_signatures_for_which_the_type_argument_list_is_applicable :: Message{code = 2635, category = .Error, text = "Type '{0}' has no signatures for which the type argument list is applicable."}
+Type_0_is_not_assignable_to_type_1_as_implied_by_variance_annotation :: Message{code = 2636, category = .Error, text = "Type '{0}' is not assignable to type '{1}' as implied by variance annotation."}
+Variance_annotations_are_only_supported_in_type_aliases_for_object_function_constructor_and_mapped_types :: Message{code = 2637, category = .Error, text = "Variance annotations are only supported in type aliases for object, function, constructor, and mapped types."}
+Type_0_may_represent_a_primitive_value_which_is_not_permitted_as_the_right_operand_of_the_in_operator :: Message{code = 2638, category = .Error, text = "Type '{0}' may represent a primitive value, which is not permitted as the right operand of the 'in' operator."}
+React_components_cannot_include_JSX_namespace_names :: Message{code = 2639, category = .Error, text = "React components cannot include JSX namespace names"}
+Cannot_augment_module_0_with_value_exports_because_it_resolves_to_a_non_module_entity :: Message{code = 2649, category = .Error, text = "Cannot augment module '{0}' with value exports because it resolves to a non-module entity."}
+Non_abstract_class_expression_is_missing_implementations_for_the_following_members_of_0_Colon_1_and_2_more :: Message{code = 2650, category = .Error, text = "Non-abstract class expression is missing implementations for the following members of '{0}': {1} and {2} more."}
+A_member_initializer_in_a_enum_declaration_cannot_reference_members_declared_after_it_including_members_defined_in_other_enums :: Message{code = 2651, category = .Error, text = "A member initializer in a enum declaration cannot reference members declared after it, including members defined in other enums."}
+Merged_declaration_0_cannot_include_a_default_export_declaration_Consider_adding_a_separate_export_default_0_declaration_instead :: Message{code = 2652, category = .Error, text = "Merged declaration '{0}' cannot include a default export declaration. Consider adding a separate 'export default {0}' declaration instead."}
+Non_abstract_class_expression_does_not_implement_inherited_abstract_member_0_from_class_1 :: Message{code = 2653, category = .Error, text = "Non-abstract class expression does not implement inherited abstract member '{0}' from class '{1}'."}
+Non_abstract_class_0_is_missing_implementations_for_the_following_members_of_1_Colon_2 :: Message{code = 2654, category = .Error, text = "Non-abstract class '{0}' is missing implementations for the following members of '{1}': {2}."}
+Non_abstract_class_0_is_missing_implementations_for_the_following_members_of_1_Colon_2_and_3_more :: Message{code = 2655, category = .Error, text = "Non-abstract class '{0}' is missing implementations for the following members of '{1}': {2} and {3} more."}
+Non_abstract_class_expression_is_missing_implementations_for_the_following_members_of_0_Colon_1 :: Message{code = 2656, category = .Error, text = "Non-abstract class expression is missing implementations for the following members of '{0}': {1}."}
+JSX_expressions_must_have_one_parent_element :: Message{code = 2657, category = .Error, text = "JSX expressions must have one parent element."}
+Type_0_provides_no_match_for_the_signature_1 :: Message{code = 2658, category = .Error, text = "Type '{0}' provides no match for the signature '{1}'."}
+super_is_only_allowed_in_members_of_object_literal_expressions_when_option_target_is_ES2015_or_higher :: Message{code = 2659, category = .Error, text = "'super' is only allowed in members of object literal expressions when option 'target' is 'ES2015' or higher."}
+super_can_only_be_referenced_in_members_of_derived_classes_or_object_literal_expressions :: Message{code = 2660, category = .Error, text = "'super' can only be referenced in members of derived classes or object literal expressions."}
+Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module :: Message{code = 2661, category = .Error, text = "Cannot export '{0}'. Only local declarations can be exported from a module."}
+Cannot_find_name_0_Did_you_mean_the_static_member_1_0 :: Message{code = 2662, category = .Error, text = "Cannot find name '{0}'. Did you mean the static member '{1}.{0}'?"}
+Cannot_find_name_0_Did_you_mean_the_instance_member_this_0 :: Message{code = 2663, category = .Error, text = "Cannot find name '{0}'. Did you mean the instance member 'this.{0}'?"}
+Invalid_module_name_in_augmentation_module_0_cannot_be_found :: Message{code = 2664, category = .Error, text = "Invalid module name in augmentation, module '{0}' cannot be found."}
+Invalid_module_name_in_augmentation_Module_0_resolves_to_an_untyped_module_at_1_which_cannot_be_augmented :: Message{code = 2665, category = .Error, text = "Invalid module name in augmentation. Module '{0}' resolves to an untyped module at '{1}', which cannot be augmented."}
+Exports_and_export_assignments_are_not_permitted_in_module_augmentations :: Message{code = 2666, category = .Error, text = "Exports and export assignments are not permitted in module augmentations."}
+Imports_are_not_permitted_in_module_augmentations_Consider_moving_them_to_the_enclosing_external_module :: Message{code = 2667, category = .Error, text = "Imports are not permitted in module augmentations. Consider moving them to the enclosing external module."}
+export_modifier_cannot_be_applied_to_ambient_modules_and_module_augmentations_since_they_are_always_visible :: Message{code = 2668, category = .Error, text = "'export' modifier cannot be applied to ambient modules and module augmentations since they are always visible."}
+Augmentations_for_the_global_scope_can_only_be_directly_nested_in_external_modules_or_ambient_module_declarations :: Message{code = 2669, category = .Error, text = "Augmentations for the global scope can only be directly nested in external modules or ambient module declarations."}
+Augmentations_for_the_global_scope_should_have_declare_modifier_unless_they_appear_in_already_ambient_context :: Message{code = 2670, category = .Error, text = "Augmentations for the global scope should have 'declare' modifier unless they appear in already ambient context."}
+Cannot_augment_module_0_because_it_resolves_to_a_non_module_entity :: Message{code = 2671, category = .Error, text = "Cannot augment module '{0}' because it resolves to a non-module entity."}
+Cannot_assign_a_0_constructor_type_to_a_1_constructor_type :: Message{code = 2672, category = .Error, text = "Cannot assign a '{0}' constructor type to a '{1}' constructor type."}
+Constructor_of_class_0_is_private_and_only_accessible_within_the_class_declaration :: Message{code = 2673, category = .Error, text = "Constructor of class '{0}' is private and only accessible within the class declaration."}
+Constructor_of_class_0_is_protected_and_only_accessible_within_the_class_declaration :: Message{code = 2674, category = .Error, text = "Constructor of class '{0}' is protected and only accessible within the class declaration."}
+Cannot_extend_a_class_0_Class_constructor_is_marked_as_private :: Message{code = 2675, category = .Error, text = "Cannot extend a class '{0}'. Class constructor is marked as private."}
+Accessors_must_both_be_abstract_or_non_abstract :: Message{code = 2676, category = .Error, text = "Accessors must both be abstract or non-abstract."}
+A_type_predicate_s_type_must_be_assignable_to_its_parameter_s_type :: Message{code = 2677, category = .Error, text = "A type predicate's type must be assignable to its parameter's type."}
+Type_0_is_not_comparable_to_type_1 :: Message{code = 2678, category = .Error, text = "Type '{0}' is not comparable to type '{1}'."}
+A_function_that_is_called_with_the_new_keyword_cannot_have_a_this_type_that_is_void :: Message{code = 2679, category = .Error, text = "A function that is called with the 'new' keyword cannot have a 'this' type that is 'void'."}
+A_0_parameter_must_be_the_first_parameter :: Message{code = 2680, category = .Error, text = "A '{0}' parameter must be the first parameter."}
+A_constructor_cannot_have_a_this_parameter :: Message{code = 2681, category = .Error, text = "A constructor cannot have a 'this' parameter."}
+this_implicitly_has_type_any_because_it_does_not_have_a_type_annotation :: Message{code = 2683, category = .Error, text = "'this' implicitly has type 'any' because it does not have a type annotation."}
+The_this_context_of_type_0_is_not_assignable_to_method_s_this_of_type_1 :: Message{code = 2684, category = .Error, text = "The 'this' context of type '{0}' is not assignable to method's 'this' of type '{1}'."}
+The_this_types_of_each_signature_are_incompatible :: Message{code = 2685, category = .Error, text = "The 'this' types of each signature are incompatible."}
+_0_refers_to_a_UMD_global_but_the_current_file_is_a_module_Consider_adding_an_import_instead :: Message{code = 2686, category = .Error, text = "'{0}' refers to a UMD global, but the current file is a module. Consider adding an import instead."}
+All_declarations_of_0_must_have_identical_modifiers :: Message{code = 2687, category = .Error, text = "All declarations of '{0}' must have identical modifiers."}
+Cannot_find_type_definition_file_for_0 :: Message{code = 2688, category = .Error, text = "Cannot find type definition file for '{0}'."}
+Cannot_extend_an_interface_0_Did_you_mean_implements :: Message{code = 2689, category = .Error, text = "Cannot extend an interface '{0}'. Did you mean 'implements'?"}
+_0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Did_you_mean_to_use_1_in_0 :: Message{code = 2690, category = .Error, text = "'{0}' only refers to a type, but is being used as a value here. Did you mean to use '{1} in {0}'?"}
+_0_is_a_primitive_but_1_is_a_wrapper_object_Prefer_using_0_when_possible :: Message{code = 2692, category = .Error, text = "'{0}' is a primitive, but '{1}' is a wrapper object. Prefer using '{0}' when possible."}
+_0_only_refers_to_a_type_but_is_being_used_as_a_value_here :: Message{code = 2693, category = .Error, text = "'{0}' only refers to a type, but is being used as a value here."}
+Namespace_0_has_no_exported_member_1 :: Message{code = 2694, category = .Error, text = "Namespace '{0}' has no exported member '{1}'."}
+Left_side_of_comma_operator_is_unused_and_has_no_side_effects :: Message{code = 2695, category = .Error, text = "Left side of comma operator is unused and has no side effects.", reports_unnecessary = true}
+The_Object_type_is_assignable_to_very_few_other_types_Did_you_mean_to_use_the_any_type_instead :: Message{code = 2696, category = .Error, text = "The 'Object' type is assignable to very few other types. Did you mean to use the 'any' type instead?"}
+An_async_function_or_method_must_return_a_Promise_Make_sure_you_have_a_declaration_for_Promise_or_include_ES2015_in_your_lib_option :: Message{code = 2697, category = .Error, text = "An async function or method must return a 'Promise'. Make sure you have a declaration for 'Promise' or include 'ES2015' in your '--lib' option."}
+Spread_types_may_only_be_created_from_object_types :: Message{code = 2698, category = .Error, text = "Spread types may only be created from object types."}
+Static_property_0_conflicts_with_built_in_property_Function_0_of_constructor_function_1 :: Message{code = 2699, category = .Error, text = "Static property '{0}' conflicts with built-in property 'Function.{0}' of constructor function '{1}'."}
+Rest_types_may_only_be_created_from_object_types :: Message{code = 2700, category = .Error, text = "Rest types may only be created from object types."}
+The_target_of_an_object_rest_assignment_must_be_a_variable_or_a_property_access :: Message{code = 2701, category = .Error, text = "The target of an object rest assignment must be a variable or a property access."}
+_0_only_refers_to_a_type_but_is_being_used_as_a_namespace_here :: Message{code = 2702, category = .Error, text = "'{0}' only refers to a type, but is being used as a namespace here."}
+The_operand_of_a_delete_operator_must_be_a_property_reference :: Message{code = 2703, category = .Error, text = "The operand of a 'delete' operator must be a property reference."}
+The_operand_of_a_delete_operator_cannot_be_a_read_only_property :: Message{code = 2704, category = .Error, text = "The operand of a 'delete' operator cannot be a read-only property."}
+An_async_function_or_method_in_ES5_requires_the_Promise_constructor_Make_sure_you_have_a_declaration_for_the_Promise_constructor_or_include_ES2015_in_your_lib_option :: Message{code = 2705, category = .Error, text = "An async function or method in ES5 requires the 'Promise' constructor.  Make sure you have a declaration for the 'Promise' constructor or include 'ES2015' in your '--lib' option."}
+Required_type_parameters_may_not_follow_optional_type_parameters :: Message{code = 2706, category = .Error, text = "Required type parameters may not follow optional type parameters."}
+Generic_type_0_requires_between_1_and_2_type_arguments :: Message{code = 2707, category = .Error, text = "Generic type '{0}' requires between {1} and {2} type arguments."}
+Cannot_use_namespace_0_as_a_value :: Message{code = 2708, category = .Error, text = "Cannot use namespace '{0}' as a value."}
+Cannot_use_namespace_0_as_a_type :: Message{code = 2709, category = .Error, text = "Cannot use namespace '{0}' as a type."}
+_0_are_specified_twice_The_attribute_named_0_will_be_overwritten :: Message{code = 2710, category = .Error, text = "'{0}' are specified twice. The attribute named '{0}' will be overwritten."}
+A_dynamic_import_call_returns_a_Promise_Make_sure_you_have_a_declaration_for_Promise_or_include_ES2015_in_your_lib_option :: Message{code = 2711, category = .Error, text = "A dynamic import call returns a 'Promise'. Make sure you have a declaration for 'Promise' or include 'ES2015' in your '--lib' option."}
+A_dynamic_import_call_in_ES5_requires_the_Promise_constructor_Make_sure_you_have_a_declaration_for_the_Promise_constructor_or_include_ES2015_in_your_lib_option :: Message{code = 2712, category = .Error, text = "A dynamic import call in ES5 requires the 'Promise' constructor.  Make sure you have a declaration for the 'Promise' constructor or include 'ES2015' in your '--lib' option."}
+Cannot_access_0_1_because_0_is_a_type_but_not_a_namespace_Did_you_mean_to_retrieve_the_type_of_the_property_1_in_0_with_0_1 :: Message{code = 2713, category = .Error, text = "Cannot access '{0}.{1}' because '{0}' is a type, but not a namespace. Did you mean to retrieve the type of the property '{1}' in '{0}' with '{0}[\"{1}\"]'?"}
+The_expression_of_an_export_assignment_must_be_an_identifier_or_qualified_name_in_an_ambient_context :: Message{code = 2714, category = .Error, text = "The expression of an export assignment must be an identifier or qualified name in an ambient context."}
+Abstract_property_0_in_class_1_cannot_be_accessed_in_the_constructor :: Message{code = 2715, category = .Error, text = "Abstract property '{0}' in class '{1}' cannot be accessed in the constructor."}
+Type_parameter_0_has_a_circular_default :: Message{code = 2716, category = .Error, text = "Type parameter '{0}' has a circular default."}
+Subsequent_property_declarations_must_have_the_same_type_Property_0_must_be_of_type_1_but_here_has_type_2 :: Message{code = 2717, category = .Error, text = "Subsequent property declarations must have the same type.  Property '{0}' must be of type '{1}', but here has type '{2}'."}
+Duplicate_property_0 :: Message{code = 2718, category = .Error, text = "Duplicate property '{0}'."}
+Type_0_is_not_assignable_to_type_1_Two_different_types_with_this_name_exist_but_they_are_unrelated :: Message{code = 2719, category = .Error, text = "Type '{0}' is not assignable to type '{1}'. Two different types with this name exist, but they are unrelated."}
+Class_0_incorrectly_implements_class_1_Did_you_mean_to_extend_1_and_inherit_its_members_as_a_subclass :: Message{code = 2720, category = .Error, text = "Class '{0}' incorrectly implements class '{1}'. Did you mean to extend '{1}' and inherit its members as a subclass?"}
+Cannot_invoke_an_object_which_is_possibly_null :: Message{code = 2721, category = .Error, text = "Cannot invoke an object which is possibly 'null'."}
+Cannot_invoke_an_object_which_is_possibly_undefined :: Message{code = 2722, category = .Error, text = "Cannot invoke an object which is possibly 'undefined'."}
+Cannot_invoke_an_object_which_is_possibly_null_or_undefined :: Message{code = 2723, category = .Error, text = "Cannot invoke an object which is possibly 'null' or 'undefined'."}
+_0_has_no_exported_member_named_1_Did_you_mean_2 :: Message{code = 2724, category = .Error, text = "'{0}' has no exported member named '{1}'. Did you mean '{2}'?"}
+Class_name_cannot_be_Object_when_targeting_ES5_and_above_with_module_0 :: Message{code = 2725, category = .Error, text = "Class name cannot be 'Object' when targeting ES5 and above with module {0}."}
+Cannot_find_lib_definition_for_0 :: Message{code = 2726, category = .Error, text = "Cannot find lib definition for '{0}'."}
+Cannot_find_lib_definition_for_0_Did_you_mean_1 :: Message{code = 2727, category = .Error, text = "Cannot find lib definition for '{0}'. Did you mean '{1}'?"}
+_0_is_declared_here :: Message{code = 2728, category = .Message, text = "'{0}' is declared here."}
+Property_0_is_used_before_its_initialization :: Message{code = 2729, category = .Error, text = "Property '{0}' is used before its initialization."}
+An_arrow_function_cannot_have_a_this_parameter :: Message{code = 2730, category = .Error, text = "An arrow function cannot have a 'this' parameter."}
+Implicit_conversion_of_a_symbol_to_a_string_will_fail_at_runtime_Consider_wrapping_this_expression_in_String :: Message{code = 2731, category = .Error, text = "Implicit conversion of a 'symbol' to a 'string' will fail at runtime. Consider wrapping this expression in 'String(...)'."}
+Cannot_find_module_0_Consider_using_resolveJsonModule_to_import_module_with_json_extension :: Message{code = 2732, category = .Error, text = "Cannot find module '{0}'. Consider using '--resolveJsonModule' to import module with '.json' extension."}
+Property_0_was_also_declared_here :: Message{code = 2733, category = .Error, text = "Property '{0}' was also declared here."}
+Are_you_missing_a_semicolon :: Message{code = 2734, category = .Error, text = "Are you missing a semicolon?"}
+Did_you_mean_for_0_to_be_constrained_to_type_new_args_Colon_any_1 :: Message{code = 2735, category = .Error, text = "Did you mean for '{0}' to be constrained to type 'new (...args: any[]) => {1}'?"}
+Operator_0_cannot_be_applied_to_type_1 :: Message{code = 2736, category = .Error, text = "Operator '{0}' cannot be applied to type '{1}'."}
+BigInt_literals_are_not_available_when_targeting_lower_than_ES2020 :: Message{code = 2737, category = .Error, text = "BigInt literals are not available when targeting lower than ES2020."}
+An_outer_value_of_this_is_shadowed_by_this_container :: Message{code = 2738, category = .Message, text = "An outer value of 'this' is shadowed by this container."}
+Type_0_is_missing_the_following_properties_from_type_1_Colon_2 :: Message{code = 2739, category = .Error, text = "Type '{0}' is missing the following properties from type '{1}': {2}"}
+Type_0_is_missing_the_following_properties_from_type_1_Colon_2_and_3_more :: Message{code = 2740, category = .Error, text = "Type '{0}' is missing the following properties from type '{1}': {2}, and {3} more."}
+Property_0_is_missing_in_type_1_but_required_in_type_2 :: Message{code = 2741, category = .Error, text = "Property '{0}' is missing in type '{1}' but required in type '{2}'."}
+The_inferred_type_of_0_cannot_be_named_without_a_reference_to_1_This_is_likely_not_portable_A_type_annotation_is_necessary :: Message{code = 2742, category = .Error, text = "The inferred type of '{0}' cannot be named without a reference to '{1}'. This is likely not portable. A type annotation is necessary."}
+No_overload_expects_0_type_arguments_but_overloads_do_exist_that_expect_either_1_or_2_type_arguments :: Message{code = 2743, category = .Error, text = "No overload expects {0} type arguments, but overloads do exist that expect either {1} or {2} type arguments."}
+Type_parameter_defaults_can_only_reference_previously_declared_type_parameters :: Message{code = 2744, category = .Error, text = "Type parameter defaults can only reference previously declared type parameters."}
+This_JSX_tag_s_0_prop_expects_type_1_which_requires_multiple_children_but_only_a_single_child_was_provided :: Message{code = 2745, category = .Error, text = "This JSX tag's '{0}' prop expects type '{1}' which requires multiple children, but only a single child was provided."}
+This_JSX_tag_s_0_prop_expects_a_single_child_of_type_1_but_multiple_children_were_provided :: Message{code = 2746, category = .Error, text = "This JSX tag's '{0}' prop expects a single child of type '{1}', but multiple children were provided."}
+_0_components_don_t_accept_text_as_child_elements_Text_in_JSX_has_the_type_string_but_the_expected_type_of_1_is_2 :: Message{code = 2747, category = .Error, text = "'{0}' components don't accept text as child elements. Text in JSX has the type 'string', but the expected type of '{1}' is '{2}'."}
+Cannot_access_ambient_const_enums_when_0_is_enabled :: Message{code = 2748, category = .Error, text = "Cannot access ambient const enums when '{0}' is enabled."}
+_0_refers_to_a_value_but_is_being_used_as_a_type_here_Did_you_mean_typeof_0 :: Message{code = 2749, category = .Error, text = "'{0}' refers to a value, but is being used as a type here. Did you mean 'typeof {0}'?"}
+The_implementation_signature_is_declared_here :: Message{code = 2750, category = .Error, text = "The implementation signature is declared here."}
+Circularity_originates_in_type_at_this_location :: Message{code = 2751, category = .Error, text = "Circularity originates in type at this location."}
+The_first_export_default_is_here :: Message{code = 2752, category = .Error, text = "The first export default is here."}
+Another_export_default_is_here :: Message{code = 2753, category = .Error, text = "Another export default is here."}
+super_may_not_use_type_arguments :: Message{code = 2754, category = .Error, text = "'super' may not use type arguments."}
+No_constituent_of_type_0_is_callable :: Message{code = 2755, category = .Error, text = "No constituent of type '{0}' is callable."}
+Not_all_constituents_of_type_0_are_callable :: Message{code = 2756, category = .Error, text = "Not all constituents of type '{0}' are callable."}
+Type_0_has_no_call_signatures :: Message{code = 2757, category = .Error, text = "Type '{0}' has no call signatures."}
+Each_member_of_the_union_type_0_has_signatures_but_none_of_those_signatures_are_compatible_with_each_other :: Message{code = 2758, category = .Error, text = "Each member of the union type '{0}' has signatures, but none of those signatures are compatible with each other."}
+No_constituent_of_type_0_is_constructable :: Message{code = 2759, category = .Error, text = "No constituent of type '{0}' is constructable."}
+Not_all_constituents_of_type_0_are_constructable :: Message{code = 2760, category = .Error, text = "Not all constituents of type '{0}' are constructable."}
+Type_0_has_no_construct_signatures :: Message{code = 2761, category = .Error, text = "Type '{0}' has no construct signatures."}
+Each_member_of_the_union_type_0_has_construct_signatures_but_none_of_those_signatures_are_compatible_with_each_other :: Message{code = 2762, category = .Error, text = "Each member of the union type '{0}' has construct signatures, but none of those signatures are compatible with each other."}
+Cannot_iterate_value_because_the_next_method_of_its_iterator_expects_type_1_but_for_of_will_always_send_0 :: Message{code = 2763, category = .Error, text = "Cannot iterate value because the 'next' method of its iterator expects type '{1}', but for-of will always send '{0}'."}
+Cannot_iterate_value_because_the_next_method_of_its_iterator_expects_type_1_but_array_spread_will_always_send_0 :: Message{code = 2764, category = .Error, text = "Cannot iterate value because the 'next' method of its iterator expects type '{1}', but array spread will always send '{0}'."}
+Cannot_iterate_value_because_the_next_method_of_its_iterator_expects_type_1_but_array_destructuring_will_always_send_0 :: Message{code = 2765, category = .Error, text = "Cannot iterate value because the 'next' method of its iterator expects type '{1}', but array destructuring will always send '{0}'."}
+Cannot_delegate_iteration_to_value_because_the_next_method_of_its_iterator_expects_type_1_but_the_containing_generator_will_always_send_0 :: Message{code = 2766, category = .Error, text = "Cannot delegate iteration to value because the 'next' method of its iterator expects type '{1}', but the containing generator will always send '{0}'."}
+The_0_property_of_an_iterator_must_be_a_method :: Message{code = 2767, category = .Error, text = "The '{0}' property of an iterator must be a method."}
+The_0_property_of_an_async_iterator_must_be_a_method :: Message{code = 2768, category = .Error, text = "The '{0}' property of an async iterator must be a method."}
+No_overload_matches_this_call :: Message{code = 2769, category = .Error, text = "No overload matches this call."}
+The_last_overload_gave_the_following_error :: Message{code = 2770, category = .Error, text = "The last overload gave the following error."}
+The_last_overload_is_declared_here :: Message{code = 2771, category = .Error, text = "The last overload is declared here."}
+Overload_0_of_1_2_gave_the_following_error :: Message{code = 2772, category = .Error, text = "Overload {0} of {1}, '{2}', gave the following error."}
+Did_you_forget_to_use_await :: Message{code = 2773, category = .Error, text = "Did you forget to use 'await'?"}
+This_condition_will_always_return_true_since_this_function_is_always_defined_Did_you_mean_to_call_it_instead :: Message{code = 2774, category = .Error, text = "This condition will always return true since this function is always defined. Did you mean to call it instead?"}
+Assertions_require_every_name_in_the_call_target_to_be_declared_with_an_explicit_type_annotation :: Message{code = 2775, category = .Error, text = "Assertions require every name in the call target to be declared with an explicit type annotation."}
+Assertions_require_the_call_target_to_be_an_identifier_or_qualified_name :: Message{code = 2776, category = .Error, text = "Assertions require the call target to be an identifier or qualified name."}
+The_operand_of_an_increment_or_decrement_operator_may_not_be_an_optional_property_access :: Message{code = 2777, category = .Error, text = "The operand of an increment or decrement operator may not be an optional property access."}
+The_target_of_an_object_rest_assignment_may_not_be_an_optional_property_access :: Message{code = 2778, category = .Error, text = "The target of an object rest assignment may not be an optional property access."}
+The_left_hand_side_of_an_assignment_expression_may_not_be_an_optional_property_access :: Message{code = 2779, category = .Error, text = "The left-hand side of an assignment expression may not be an optional property access."}
+The_left_hand_side_of_a_for_in_statement_may_not_be_an_optional_property_access :: Message{code = 2780, category = .Error, text = "The left-hand side of a 'for...in' statement may not be an optional property access."}
+The_left_hand_side_of_a_for_of_statement_may_not_be_an_optional_property_access :: Message{code = 2781, category = .Error, text = "The left-hand side of a 'for...of' statement may not be an optional property access."}
+_0_needs_an_explicit_type_annotation :: Message{code = 2782, category = .Message, text = "'{0}' needs an explicit type annotation."}
+_0_is_specified_more_than_once_so_this_usage_will_be_overwritten :: Message{code = 2783, category = .Error, text = "'{0}' is specified more than once, so this usage will be overwritten."}
+get_and_set_accessors_cannot_declare_this_parameters :: Message{code = 2784, category = .Error, text = "'get' and 'set' accessors cannot declare 'this' parameters."}
+This_spread_always_overwrites_this_property :: Message{code = 2785, category = .Error, text = "This spread always overwrites this property."}
+_0_cannot_be_used_as_a_JSX_component :: Message{code = 2786, category = .Error, text = "'{0}' cannot be used as a JSX component."}
+Its_return_type_0_is_not_a_valid_JSX_element :: Message{code = 2787, category = .Error, text = "Its return type '{0}' is not a valid JSX element."}
+Its_instance_type_0_is_not_a_valid_JSX_element :: Message{code = 2788, category = .Error, text = "Its instance type '{0}' is not a valid JSX element."}
+Its_element_type_0_is_not_a_valid_JSX_element :: Message{code = 2789, category = .Error, text = "Its element type '{0}' is not a valid JSX element."}
+The_operand_of_a_delete_operator_must_be_optional :: Message{code = 2790, category = .Error, text = "The operand of a 'delete' operator must be optional."}
+Exponentiation_cannot_be_performed_on_bigint_values_unless_the_target_option_is_set_to_es2016_or_later :: Message{code = 2791, category = .Error, text = "Exponentiation cannot be performed on 'bigint' values unless the 'target' option is set to 'es2016' or later."}
+Cannot_find_module_0_Did_you_mean_to_set_the_moduleResolution_option_to_nodenext_or_to_add_aliases_to_the_paths_option :: Message{code = 2792, category = .Error, text = "Cannot find module '{0}'. Did you mean to set the 'moduleResolution' option to 'nodenext', or to add aliases to the 'paths' option?"}
+The_call_would_have_succeeded_against_this_implementation_but_implementation_signatures_of_overloads_are_not_externally_visible :: Message{code = 2793, category = .Error, text = "The call would have succeeded against this implementation, but implementation signatures of overloads are not externally visible."}
+Expected_0_arguments_but_got_1_Did_you_forget_to_include_void_in_your_type_argument_to_Promise :: Message{code = 2794, category = .Error, text = "Expected {0} arguments, but got {1}. Did you forget to include 'void' in your type argument to 'Promise'?"}
+The_intrinsic_keyword_can_only_be_used_to_declare_compiler_provided_intrinsic_types :: Message{code = 2795, category = .Error, text = "The 'intrinsic' keyword can only be used to declare compiler provided intrinsic types."}
+It_is_likely_that_you_are_missing_a_comma_to_separate_these_two_template_expressions_They_form_a_tagged_template_expression_which_cannot_be_invoked :: Message{code = 2796, category = .Error, text = "It is likely that you are missing a comma to separate these two template expressions. They form a tagged template expression which cannot be invoked."}
+A_mixin_class_that_extends_from_a_type_variable_containing_an_abstract_construct_signature_must_also_be_declared_abstract :: Message{code = 2797, category = .Error, text = "A mixin class that extends from a type variable containing an abstract construct signature must also be declared 'abstract'."}
+The_declaration_was_marked_as_deprecated_here :: Message{code = 2798, category = .Error, text = "The declaration was marked as deprecated here."}
+Type_produces_a_tuple_type_that_is_too_large_to_represent :: Message{code = 2799, category = .Error, text = "Type produces a tuple type that is too large to represent."}
+Expression_produces_a_tuple_type_that_is_too_large_to_represent :: Message{code = 2800, category = .Error, text = "Expression produces a tuple type that is too large to represent."}
+This_condition_will_always_return_true_since_this_0_is_always_defined :: Message{code = 2801, category = .Error, text = "This condition will always return true since this '{0}' is always defined."}
+Type_0_can_only_be_iterated_through_when_using_the_downlevelIteration_flag_or_with_a_target_of_es2015_or_higher :: Message{code = 2802, category = .Error, text = "Type '{0}' can only be iterated through when using the '--downlevelIteration' flag or with a '--target' of 'es2015' or higher."}
+Cannot_assign_to_private_method_0_Private_methods_are_not_writable :: Message{code = 2803, category = .Error, text = "Cannot assign to private method '{0}'. Private methods are not writable."}
+Duplicate_identifier_0_Static_and_instance_elements_cannot_share_the_same_private_name :: Message{code = 2804, category = .Error, text = "Duplicate identifier '{0}'. Static and instance elements cannot share the same private name."}
+Private_accessor_was_defined_without_a_getter :: Message{code = 2806, category = .Error, text = "Private accessor was defined without a getter."}
+This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0 :: Message{code = 2807, category = .Error, text = "This syntax requires an imported helper named '{1}' with {2} parameters, which is not compatible with the one in '{0}'. Consider upgrading your version of '{0}'."}
+A_get_accessor_must_be_at_least_as_accessible_as_the_setter :: Message{code = 2808, category = .Error, text = "A get accessor must be at least as accessible as the setter"}
+Declaration_or_statement_expected_This_follows_a_block_of_statements_so_if_you_intended_to_write_a_destructuring_assignment_you_might_need_to_wrap_the_whole_assignment_in_parentheses :: Message{code = 2809, category = .Error, text = "Declaration or statement expected. This '=' follows a block of statements, so if you intended to write a destructuring assignment, you might need to wrap the whole assignment in parentheses."}
+Expected_1_argument_but_got_0_new_Promise_needs_a_JSDoc_hint_to_produce_a_resolve_that_can_be_called_without_arguments :: Message{code = 2810, category = .Error, text = "Expected 1 argument, but got 0. 'new Promise()' needs a JSDoc hint to produce a 'resolve' that can be called without arguments."}
+Initializer_for_property_0 :: Message{code = 2811, category = .Error, text = "Initializer for property '{0}'"}
+Property_0_does_not_exist_on_type_1_Try_changing_the_lib_compiler_option_to_include_dom :: Message{code = 2812, category = .Error, text = "Property '{0}' does not exist on type '{1}'. Try changing the 'lib' compiler option to include 'dom'."}
+Class_declaration_cannot_implement_overload_list_for_0 :: Message{code = 2813, category = .Error, text = "Class declaration cannot implement overload list for '{0}'."}
+Function_with_bodies_can_only_merge_with_classes_that_are_ambient :: Message{code = 2814, category = .Error, text = "Function with bodies can only merge with classes that are ambient."}
+arguments_cannot_be_referenced_in_property_initializers_or_class_static_initialization_blocks :: Message{code = 2815, category = .Error, text = "'arguments' cannot be referenced in property initializers or class static initialization blocks."}
+Cannot_use_this_in_a_static_property_initializer_of_a_decorated_class :: Message{code = 2816, category = .Error, text = "Cannot use 'this' in a static property initializer of a decorated class."}
+Property_0_has_no_initializer_and_is_not_definitely_assigned_in_a_class_static_block :: Message{code = 2817, category = .Error, text = "Property '{0}' has no initializer and is not definitely assigned in a class static block."}
+Duplicate_identifier_0_Compiler_reserves_name_1_when_emitting_super_references_in_static_initializers :: Message{code = 2818, category = .Error, text = "Duplicate identifier '{0}'. Compiler reserves name '{1}' when emitting 'super' references in static initializers."}
+Namespace_name_cannot_be_0 :: Message{code = 2819, category = .Error, text = "Namespace name cannot be '{0}'."}
+Type_0_is_not_assignable_to_type_1_Did_you_mean_2 :: Message{code = 2820, category = .Error, text = "Type '{0}' is not assignable to type '{1}'. Did you mean '{2}'?"}
+Import_assertions_are_only_supported_when_the_module_option_is_set_to_esnext_node18_node20_nodenext_or_preserve :: Message{code = 2821, category = .Error, text = "Import assertions are only supported when the '--module' option is set to 'esnext', 'node18', 'node20', 'nodenext', or 'preserve'."}
+Import_assertions_cannot_be_used_with_type_only_imports_or_exports :: Message{code = 2822, category = .Error, text = "Import assertions cannot be used with type-only imports or exports."}
+Import_attributes_are_only_supported_when_the_module_option_is_set_to_esnext_node18_node20_nodenext_or_preserve :: Message{code = 2823, category = .Error, text = "Import attributes are only supported when the '--module' option is set to 'esnext', 'node18', 'node20', 'nodenext', or 'preserve'."}
+Cannot_find_namespace_0_Did_you_mean_1 :: Message{code = 2833, category = .Error, text = "Cannot find namespace '{0}'. Did you mean '{1}'?"}
+Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Consider_adding_an_extension_to_the_import_path :: Message{code = 2834, category = .Error, text = "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path."}
+Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Did_you_mean_0 :: Message{code = 2835, category = .Error, text = "Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '{0}'?"}
+Import_assertions_are_not_allowed_on_statements_that_compile_to_CommonJS_require_calls :: Message{code = 2836, category = .Error, text = "Import assertions are not allowed on statements that compile to CommonJS 'require' calls."}
+Import_assertion_values_must_be_string_literal_expressions :: Message{code = 2837, category = .Error, text = "Import assertion values must be string literal expressions."}
+All_declarations_of_0_must_have_identical_constraints :: Message{code = 2838, category = .Error, text = "All declarations of '{0}' must have identical constraints."}
+This_condition_will_always_return_0_since_JavaScript_compares_objects_by_reference_not_value :: Message{code = 2839, category = .Error, text = "This condition will always return '{0}' since JavaScript compares objects by reference, not value."}
+An_interface_cannot_extend_a_primitive_type_like_0_It_can_only_extend_other_named_object_types :: Message{code = 2840, category = .Error, text = "An interface cannot extend a primitive type like '{0}'. It can only extend other named object types."}
+_0_is_an_unused_renaming_of_1_Did_you_intend_to_use_it_as_a_type_annotation :: Message{code = 2842, category = .Error, text = "'{0}' is an unused renaming of '{1}'. Did you intend to use it as a type annotation?"}
+We_can_only_write_a_type_for_0_by_adding_a_type_for_the_entire_parameter_here :: Message{code = 2843, category = .Error, text = "We can only write a type for '{0}' by adding a type for the entire parameter here."}
+Type_of_instance_member_variable_0_cannot_reference_identifier_1_declared_in_the_constructor :: Message{code = 2844, category = .Error, text = "Type of instance member variable '{0}' cannot reference identifier '{1}' declared in the constructor."}
+This_condition_will_always_return_0 :: Message{code = 2845, category = .Error, text = "This condition will always return '{0}'."}
+A_declaration_file_cannot_be_imported_without_import_type_Did_you_mean_to_import_an_implementation_file_0_instead :: Message{code = 2846, category = .Error, text = "A declaration file cannot be imported without 'import type'. Did you mean to import an implementation file '{0}' instead?"}
+The_right_hand_side_of_an_instanceof_expression_must_not_be_an_instantiation_expression :: Message{code = 2848, category = .Error, text = "The right-hand side of an 'instanceof' expression must not be an instantiation expression."}
+Target_signature_provides_too_few_arguments_Expected_0_or_more_but_got_1 :: Message{code = 2849, category = .Error, text = "Target signature provides too few arguments. Expected {0} or more, but got {1}."}
+The_initializer_of_a_using_declaration_must_be_either_an_object_with_a_Symbol_dispose_method_or_be_null_or_undefined :: Message{code = 2850, category = .Error, text = "The initializer of a 'using' declaration must be either an object with a '[Symbol.dispose]()' method, or be 'null' or 'undefined'."}
+The_initializer_of_an_await_using_declaration_must_be_either_an_object_with_a_Symbol_asyncDispose_or_Symbol_dispose_method_or_be_null_or_undefined :: Message{code = 2851, category = .Error, text = "The initializer of an 'await using' declaration must be either an object with a '[Symbol.asyncDispose]()' or '[Symbol.dispose]()' method, or be 'null' or 'undefined'."}
+await_using_statements_are_only_allowed_within_async_functions_and_at_the_top_levels_of_modules :: Message{code = 2852, category = .Error, text = "'await using' statements are only allowed within async functions and at the top levels of modules."}
+await_using_statements_are_only_allowed_at_the_top_level_of_a_file_when_that_file_is_a_module_but_this_file_has_no_imports_or_exports_Consider_adding_an_empty_export_to_make_this_file_a_module :: Message{code = 2853, category = .Error, text = "'await using' statements are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module."}
+Top_level_await_using_statements_are_only_allowed_when_the_module_option_is_set_to_es2022_esnext_system_node16_node18_node20_nodenext_or_preserve_and_the_target_option_is_set_to_es2017_or_higher :: Message{code = 2854, category = .Error, text = "Top-level 'await using' statements are only allowed when the 'module' option is set to 'es2022', 'esnext', 'system', 'node16', 'node18', 'node20', 'nodenext', or 'preserve', and the 'target' option is set to 'es2017' or higher."}
+Class_field_0_defined_by_the_parent_class_is_not_accessible_in_the_child_class_via_super :: Message{code = 2855, category = .Error, text = "Class field '{0}' defined by the parent class is not accessible in the child class via super."}
+Import_attributes_are_not_allowed_on_statements_that_compile_to_CommonJS_require_calls :: Message{code = 2856, category = .Error, text = "Import attributes are not allowed on statements that compile to CommonJS 'require' calls."}
+Import_attributes_cannot_be_used_with_type_only_imports_or_exports :: Message{code = 2857, category = .Error, text = "Import attributes cannot be used with type-only imports or exports."}
+Import_attribute_values_must_be_string_literal_expressions :: Message{code = 2858, category = .Error, text = "Import attribute values must be string literal expressions."}
+Excessive_complexity_comparing_types_0_and_1 :: Message{code = 2859, category = .Error, text = "Excessive complexity comparing types '{0}' and '{1}'."}
+The_left_hand_side_of_an_instanceof_expression_must_be_assignable_to_the_first_argument_of_the_right_hand_side_s_Symbol_hasInstance_method :: Message{code = 2860, category = .Error, text = "The left-hand side of an 'instanceof' expression must be assignable to the first argument of the right-hand side's '[Symbol.hasInstance]' method."}
+An_object_s_Symbol_hasInstance_method_must_return_a_boolean_value_for_it_to_be_used_on_the_right_hand_side_of_an_instanceof_expression :: Message{code = 2861, category = .Error, text = "An object's '[Symbol.hasInstance]' method must return a boolean value for it to be used on the right-hand side of an 'instanceof' expression."}
+Type_0_is_generic_and_can_only_be_indexed_for_reading :: Message{code = 2862, category = .Error, text = "Type '{0}' is generic and can only be indexed for reading."}
+A_class_cannot_extend_a_primitive_type_like_0_Classes_can_only_extend_constructable_values :: Message{code = 2863, category = .Error, text = "A class cannot extend a primitive type like '{0}'. Classes can only extend constructable values."}
+A_class_cannot_implement_a_primitive_type_like_0_It_can_only_implement_other_named_object_types :: Message{code = 2864, category = .Error, text = "A class cannot implement a primitive type like '{0}'. It can only implement other named object types."}
+Import_0_conflicts_with_local_value_so_must_be_declared_with_a_type_only_import_when_isolatedModules_is_enabled :: Message{code = 2865, category = .Error, text = "Import '{0}' conflicts with local value, so must be declared with a type-only import when 'isolatedModules' is enabled."}
+Import_0_conflicts_with_global_value_used_in_this_file_so_must_be_declared_with_a_type_only_import_when_isolatedModules_is_enabled :: Message{code = 2866, category = .Error, text = "Import '{0}' conflicts with global value used in this file, so must be declared with a type-only import when 'isolatedModules' is enabled."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_Bun_Try_npm_i_save_dev_types_Slashbun :: Message{code = 2867, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun`."}
+Cannot_find_name_0_Do_you_need_to_install_type_definitions_for_Bun_Try_npm_i_save_dev_types_Slashbun_and_then_add_bun_to_the_types_field_in_your_tsconfig :: Message{code = 2868, category = .Error, text = "Cannot find name '{0}'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig."}
+Right_operand_of_is_unreachable_because_the_left_operand_is_never_nullish :: Message{code = 2869, category = .Error, text = "Right operand of ?? is unreachable because the left operand is never nullish."}
+This_binary_expression_is_never_nullish_Are_you_missing_parentheses :: Message{code = 2870, category = .Error, text = "This binary expression is never nullish. Are you missing parentheses?"}
+This_expression_is_always_nullish :: Message{code = 2871, category = .Error, text = "This expression is always nullish."}
+This_kind_of_expression_is_always_truthy :: Message{code = 2872, category = .Error, text = "This kind of expression is always truthy."}
+This_kind_of_expression_is_always_falsy :: Message{code = 2873, category = .Error, text = "This kind of expression is always falsy."}
+This_JSX_tag_requires_0_to_be_in_scope_but_it_could_not_be_found :: Message{code = 2874, category = .Error, text = "This JSX tag requires '{0}' to be in scope, but it could not be found."}
+This_JSX_tag_requires_the_module_path_0_to_exist_but_none_could_be_found_Make_sure_you_have_types_for_the_appropriate_package_installed :: Message{code = 2875, category = .Error, text = "This JSX tag requires the module path '{0}' to exist, but none could be found. Make sure you have types for the appropriate package installed."}
+This_relative_import_path_is_unsafe_to_rewrite_because_it_looks_like_a_file_name_but_actually_resolves_to_0 :: Message{code = 2876, category = .Error, text = "This relative import path is unsafe to rewrite because it looks like a file name, but actually resolves to \"{0}\"."}
+This_import_uses_a_0_extension_to_resolve_to_an_input_TypeScript_file_but_will_not_be_rewritten_during_emit_because_it_is_not_a_relative_path :: Message{code = 2877, category = .Error, text = "This import uses a '{0}' extension to resolve to an input TypeScript file, but will not be rewritten during emit because it is not a relative path."}
+This_import_path_is_unsafe_to_rewrite_because_it_resolves_to_another_project_and_the_relative_path_between_the_projects_output_files_is_not_the_same_as_the_relative_path_between_its_input_files :: Message{code = 2878, category = .Error, text = "This import path is unsafe to rewrite because it resolves to another project, and the relative path between the projects' output files is not the same as the relative path between its input files."}
+Using_JSX_fragments_requires_fragment_factory_0_to_be_in_scope_but_it_could_not_be_found :: Message{code = 2879, category = .Error, text = "Using JSX fragments requires fragment factory '{0}' to be in scope, but it could not be found."}
+Import_assertions_have_been_replaced_by_import_attributes_Use_with_instead_of_assert :: Message{code = 2880, category = .Error, text = "Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'."}
+This_expression_is_never_nullish :: Message{code = 2881, category = .Error, text = "This expression is never nullish."}
+Import_declaration_0_is_using_private_name_1 :: Message{code = 4000, category = .Error, text = "Import declaration '{0}' is using private name '{1}'."}
+Type_parameter_0_of_exported_class_has_or_is_using_private_name_1 :: Message{code = 4002, category = .Error, text = "Type parameter '{0}' of exported class has or is using private name '{1}'."}
+Type_parameter_0_of_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4004, category = .Error, text = "Type parameter '{0}' of exported interface has or is using private name '{1}'."}
+Type_parameter_0_of_constructor_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4006, category = .Error, text = "Type parameter '{0}' of constructor signature from exported interface has or is using private name '{1}'."}
+Type_parameter_0_of_call_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4008, category = .Error, text = "Type parameter '{0}' of call signature from exported interface has or is using private name '{1}'."}
+Type_parameter_0_of_public_static_method_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4010, category = .Error, text = "Type parameter '{0}' of public static method from exported class has or is using private name '{1}'."}
+Type_parameter_0_of_public_method_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4012, category = .Error, text = "Type parameter '{0}' of public method from exported class has or is using private name '{1}'."}
+Type_parameter_0_of_method_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4014, category = .Error, text = "Type parameter '{0}' of method from exported interface has or is using private name '{1}'."}
+Type_parameter_0_of_exported_function_has_or_is_using_private_name_1 :: Message{code = 4016, category = .Error, text = "Type parameter '{0}' of exported function has or is using private name '{1}'."}
+Implements_clause_of_exported_class_0_has_or_is_using_private_name_1 :: Message{code = 4019, category = .Error, text = "Implements clause of exported class '{0}' has or is using private name '{1}'."}
+extends_clause_of_exported_class_0_has_or_is_using_private_name_1 :: Message{code = 4020, category = .Error, text = "'extends' clause of exported class '{0}' has or is using private name '{1}'."}
+extends_clause_of_exported_class_has_or_is_using_private_name_0 :: Message{code = 4021, category = .Error, text = "'extends' clause of exported class has or is using private name '{0}'."}
+extends_clause_of_exported_interface_0_has_or_is_using_private_name_1 :: Message{code = 4022, category = .Error, text = "'extends' clause of exported interface '{0}' has or is using private name '{1}'."}
+Exported_variable_0_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4023, category = .Error, text = "Exported variable '{0}' has or is using name '{1}' from external module {2} but cannot be named."}
+Exported_variable_0_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4024, category = .Error, text = "Exported variable '{0}' has or is using name '{1}' from private module '{2}'."}
+Exported_variable_0_has_or_is_using_private_name_1 :: Message{code = 4025, category = .Error, text = "Exported variable '{0}' has or is using private name '{1}'."}
+Public_static_property_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4026, category = .Error, text = "Public static property '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Public_static_property_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4027, category = .Error, text = "Public static property '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
+Public_static_property_0_of_exported_class_has_or_is_using_private_name_1 :: Message{code = 4028, category = .Error, text = "Public static property '{0}' of exported class has or is using private name '{1}'."}
+Public_property_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4029, category = .Error, text = "Public property '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Public_property_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4030, category = .Error, text = "Public property '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
+Public_property_0_of_exported_class_has_or_is_using_private_name_1 :: Message{code = 4031, category = .Error, text = "Public property '{0}' of exported class has or is using private name '{1}'."}
+Property_0_of_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4032, category = .Error, text = "Property '{0}' of exported interface has or is using name '{1}' from private module '{2}'."}
+Property_0_of_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4033, category = .Error, text = "Property '{0}' of exported interface has or is using private name '{1}'."}
+Parameter_type_of_public_static_setter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4034, category = .Error, text = "Parameter type of public static setter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
+Parameter_type_of_public_static_setter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4035, category = .Error, text = "Parameter type of public static setter '{0}' from exported class has or is using private name '{1}'."}
+Parameter_type_of_public_setter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4036, category = .Error, text = "Parameter type of public setter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
+Parameter_type_of_public_setter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4037, category = .Error, text = "Parameter type of public setter '{0}' from exported class has or is using private name '{1}'."}
+Return_type_of_public_static_getter_0_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4038, category = .Error, text = "Return type of public static getter '{0}' from exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Return_type_of_public_static_getter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4039, category = .Error, text = "Return type of public static getter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
+Return_type_of_public_static_getter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4040, category = .Error, text = "Return type of public static getter '{0}' from exported class has or is using private name '{1}'."}
+Return_type_of_public_getter_0_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4041, category = .Error, text = "Return type of public getter '{0}' from exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Return_type_of_public_getter_0_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4042, category = .Error, text = "Return type of public getter '{0}' from exported class has or is using name '{1}' from private module '{2}'."}
+Return_type_of_public_getter_0_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4043, category = .Error, text = "Return type of public getter '{0}' from exported class has or is using private name '{1}'."}
+Return_type_of_constructor_signature_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4044, category = .Error, text = "Return type of constructor signature from exported interface has or is using name '{0}' from private module '{1}'."}
+Return_type_of_constructor_signature_from_exported_interface_has_or_is_using_private_name_0 :: Message{code = 4045, category = .Error, text = "Return type of constructor signature from exported interface has or is using private name '{0}'."}
+Return_type_of_call_signature_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4046, category = .Error, text = "Return type of call signature from exported interface has or is using name '{0}' from private module '{1}'."}
+Return_type_of_call_signature_from_exported_interface_has_or_is_using_private_name_0 :: Message{code = 4047, category = .Error, text = "Return type of call signature from exported interface has or is using private name '{0}'."}
+Return_type_of_index_signature_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4048, category = .Error, text = "Return type of index signature from exported interface has or is using name '{0}' from private module '{1}'."}
+Return_type_of_index_signature_from_exported_interface_has_or_is_using_private_name_0 :: Message{code = 4049, category = .Error, text = "Return type of index signature from exported interface has or is using private name '{0}'."}
+Return_type_of_public_static_method_from_exported_class_has_or_is_using_name_0_from_external_module_1_but_cannot_be_named :: Message{code = 4050, category = .Error, text = "Return type of public static method from exported class has or is using name '{0}' from external module {1} but cannot be named."}
+Return_type_of_public_static_method_from_exported_class_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4051, category = .Error, text = "Return type of public static method from exported class has or is using name '{0}' from private module '{1}'."}
+Return_type_of_public_static_method_from_exported_class_has_or_is_using_private_name_0 :: Message{code = 4052, category = .Error, text = "Return type of public static method from exported class has or is using private name '{0}'."}
+Return_type_of_public_method_from_exported_class_has_or_is_using_name_0_from_external_module_1_but_cannot_be_named :: Message{code = 4053, category = .Error, text = "Return type of public method from exported class has or is using name '{0}' from external module {1} but cannot be named."}
+Return_type_of_public_method_from_exported_class_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4054, category = .Error, text = "Return type of public method from exported class has or is using name '{0}' from private module '{1}'."}
+Return_type_of_public_method_from_exported_class_has_or_is_using_private_name_0 :: Message{code = 4055, category = .Error, text = "Return type of public method from exported class has or is using private name '{0}'."}
+Return_type_of_method_from_exported_interface_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4056, category = .Error, text = "Return type of method from exported interface has or is using name '{0}' from private module '{1}'."}
+Return_type_of_method_from_exported_interface_has_or_is_using_private_name_0 :: Message{code = 4057, category = .Error, text = "Return type of method from exported interface has or is using private name '{0}'."}
+Return_type_of_exported_function_has_or_is_using_name_0_from_external_module_1_but_cannot_be_named :: Message{code = 4058, category = .Error, text = "Return type of exported function has or is using name '{0}' from external module {1} but cannot be named."}
+Return_type_of_exported_function_has_or_is_using_name_0_from_private_module_1 :: Message{code = 4059, category = .Error, text = "Return type of exported function has or is using name '{0}' from private module '{1}'."}
+Return_type_of_exported_function_has_or_is_using_private_name_0 :: Message{code = 4060, category = .Error, text = "Return type of exported function has or is using private name '{0}'."}
+Parameter_0_of_constructor_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4061, category = .Error, text = "Parameter '{0}' of constructor from exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Parameter_0_of_constructor_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4062, category = .Error, text = "Parameter '{0}' of constructor from exported class has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_constructor_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4063, category = .Error, text = "Parameter '{0}' of constructor from exported class has or is using private name '{1}'."}
+Parameter_0_of_constructor_signature_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4064, category = .Error, text = "Parameter '{0}' of constructor signature from exported interface has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_constructor_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4065, category = .Error, text = "Parameter '{0}' of constructor signature from exported interface has or is using private name '{1}'."}
+Parameter_0_of_call_signature_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4066, category = .Error, text = "Parameter '{0}' of call signature from exported interface has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_call_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4067, category = .Error, text = "Parameter '{0}' of call signature from exported interface has or is using private name '{1}'."}
+Parameter_0_of_public_static_method_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4068, category = .Error, text = "Parameter '{0}' of public static method from exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Parameter_0_of_public_static_method_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4069, category = .Error, text = "Parameter '{0}' of public static method from exported class has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_public_static_method_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4070, category = .Error, text = "Parameter '{0}' of public static method from exported class has or is using private name '{1}'."}
+Parameter_0_of_public_method_from_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4071, category = .Error, text = "Parameter '{0}' of public method from exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Parameter_0_of_public_method_from_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4072, category = .Error, text = "Parameter '{0}' of public method from exported class has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_public_method_from_exported_class_has_or_is_using_private_name_1 :: Message{code = 4073, category = .Error, text = "Parameter '{0}' of public method from exported class has or is using private name '{1}'."}
+Parameter_0_of_method_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4074, category = .Error, text = "Parameter '{0}' of method from exported interface has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_method_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4075, category = .Error, text = "Parameter '{0}' of method from exported interface has or is using private name '{1}'."}
+Parameter_0_of_exported_function_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4076, category = .Error, text = "Parameter '{0}' of exported function has or is using name '{1}' from external module {2} but cannot be named."}
+Parameter_0_of_exported_function_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4077, category = .Error, text = "Parameter '{0}' of exported function has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_exported_function_has_or_is_using_private_name_1 :: Message{code = 4078, category = .Error, text = "Parameter '{0}' of exported function has or is using private name '{1}'."}
+Exported_type_alias_0_has_or_is_using_private_name_1 :: Message{code = 4081, category = .Error, text = "Exported type alias '{0}' has or is using private name '{1}'."}
+Default_export_of_the_module_has_or_is_using_private_name_0 :: Message{code = 4082, category = .Error, text = "Default export of the module has or is using private name '{0}'."}
+Type_parameter_0_of_exported_type_alias_has_or_is_using_private_name_1 :: Message{code = 4083, category = .Error, text = "Type parameter '{0}' of exported type alias has or is using private name '{1}'."}
+Exported_type_alias_0_has_or_is_using_private_name_1_from_module_2 :: Message{code = 4084, category = .Error, text = "Exported type alias '{0}' has or is using private name '{1}' from module {2}."}
+Extends_clause_for_inferred_type_0_has_or_is_using_private_name_1 :: Message{code = 4085, category = .Error, text = "Extends clause for inferred type '{0}' has or is using private name '{1}'."}
+Parameter_0_of_index_signature_from_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4091, category = .Error, text = "Parameter '{0}' of index signature from exported interface has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_index_signature_from_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4092, category = .Error, text = "Parameter '{0}' of index signature from exported interface has or is using private name '{1}'."}
+Property_0_of_exported_anonymous_class_type_may_not_be_private_or_protected :: Message{code = 4094, category = .Error, text = "Property '{0}' of exported anonymous class type may not be private or protected."}
+Public_static_method_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4095, category = .Error, text = "Public static method '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Public_static_method_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4096, category = .Error, text = "Public static method '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
+Public_static_method_0_of_exported_class_has_or_is_using_private_name_1 :: Message{code = 4097, category = .Error, text = "Public static method '{0}' of exported class has or is using private name '{1}'."}
+Public_method_0_of_exported_class_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4098, category = .Error, text = "Public method '{0}' of exported class has or is using name '{1}' from external module {2} but cannot be named."}
+Public_method_0_of_exported_class_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4099, category = .Error, text = "Public method '{0}' of exported class has or is using name '{1}' from private module '{2}'."}
+Public_method_0_of_exported_class_has_or_is_using_private_name_1 :: Message{code = 4100, category = .Error, text = "Public method '{0}' of exported class has or is using private name '{1}'."}
+Method_0_of_exported_interface_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4101, category = .Error, text = "Method '{0}' of exported interface has or is using name '{1}' from private module '{2}'."}
+Method_0_of_exported_interface_has_or_is_using_private_name_1 :: Message{code = 4102, category = .Error, text = "Method '{0}' of exported interface has or is using private name '{1}'."}
+Type_parameter_0_of_exported_mapped_object_type_is_using_private_name_1 :: Message{code = 4103, category = .Error, text = "Type parameter '{0}' of exported mapped object type is using private name '{1}'."}
+The_type_0_is_readonly_and_cannot_be_assigned_to_the_mutable_type_1 :: Message{code = 4104, category = .Error, text = "The type '{0}' is 'readonly' and cannot be assigned to the mutable type '{1}'."}
+Private_or_protected_member_0_cannot_be_accessed_on_a_type_parameter :: Message{code = 4105, category = .Error, text = "Private or protected member '{0}' cannot be accessed on a type parameter."}
+Parameter_0_of_accessor_has_or_is_using_private_name_1 :: Message{code = 4106, category = .Error, text = "Parameter '{0}' of accessor has or is using private name '{1}'."}
+Parameter_0_of_accessor_has_or_is_using_name_1_from_private_module_2 :: Message{code = 4107, category = .Error, text = "Parameter '{0}' of accessor has or is using name '{1}' from private module '{2}'."}
+Parameter_0_of_accessor_has_or_is_using_name_1_from_external_module_2_but_cannot_be_named :: Message{code = 4108, category = .Error, text = "Parameter '{0}' of accessor has or is using name '{1}' from external module '{2}' but cannot be named."}
+Type_arguments_for_0_circularly_reference_themselves :: Message{code = 4109, category = .Error, text = "Type arguments for '{0}' circularly reference themselves."}
+Tuple_type_arguments_circularly_reference_themselves :: Message{code = 4110, category = .Error, text = "Tuple type arguments circularly reference themselves."}
+Property_0_comes_from_an_index_signature_so_it_must_be_accessed_with_0 :: Message{code = 4111, category = .Error, text = "Property '{0}' comes from an index signature, so it must be accessed with ['{0}']."}
+This_member_cannot_have_an_override_modifier_because_its_containing_class_0_does_not_extend_another_class :: Message{code = 4112, category = .Error, text = "This member cannot have an 'override' modifier because its containing class '{0}' does not extend another class."}
+This_member_cannot_have_an_override_modifier_because_it_is_not_declared_in_the_base_class_0 :: Message{code = 4113, category = .Error, text = "This member cannot have an 'override' modifier because it is not declared in the base class '{0}'."}
+This_member_must_have_an_override_modifier_because_it_overrides_a_member_in_the_base_class_0 :: Message{code = 4114, category = .Error, text = "This member must have an 'override' modifier because it overrides a member in the base class '{0}'."}
+This_parameter_property_must_have_an_override_modifier_because_it_overrides_a_member_in_base_class_0 :: Message{code = 4115, category = .Error, text = "This parameter property must have an 'override' modifier because it overrides a member in base class '{0}'."}
+This_member_must_have_an_override_modifier_because_it_overrides_an_abstract_method_that_is_declared_in_the_base_class_0 :: Message{code = 4116, category = .Error, text = "This member must have an 'override' modifier because it overrides an abstract method that is declared in the base class '{0}'."}
+This_member_cannot_have_an_override_modifier_because_it_is_not_declared_in_the_base_class_0_Did_you_mean_1 :: Message{code = 4117, category = .Error, text = "This member cannot have an 'override' modifier because it is not declared in the base class '{0}'. Did you mean '{1}'?"}
+The_type_of_this_node_cannot_be_serialized_because_its_property_0_cannot_be_serialized :: Message{code = 4118, category = .Error, text = "The type of this node cannot be serialized because its property '{0}' cannot be serialized."}
+This_member_must_have_a_JSDoc_comment_with_an_override_tag_because_it_overrides_a_member_in_the_base_class_0 :: Message{code = 4119, category = .Error, text = "This member must have a JSDoc comment with an '@override' tag because it overrides a member in the base class '{0}'."}
+This_parameter_property_must_have_a_JSDoc_comment_with_an_override_tag_because_it_overrides_a_member_in_the_base_class_0 :: Message{code = 4120, category = .Error, text = "This parameter property must have a JSDoc comment with an '@override' tag because it overrides a member in the base class '{0}'."}
+This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_its_containing_class_0_does_not_extend_another_class :: Message{code = 4121, category = .Error, text = "This member cannot have a JSDoc comment with an '@override' tag because its containing class '{0}' does not extend another class."}
+This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_it_is_not_declared_in_the_base_class_0 :: Message{code = 4122, category = .Error, text = "This member cannot have a JSDoc comment with an '@override' tag because it is not declared in the base class '{0}'."}
+This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_it_is_not_declared_in_the_base_class_0_Did_you_mean_1 :: Message{code = 4123, category = .Error, text = "This member cannot have a JSDoc comment with an 'override' tag because it is not declared in the base class '{0}'. Did you mean '{1}'?"}
+Compiler_option_0_of_value_1_is_unstable_Use_nightly_TypeScript_to_silence_this_error_Try_updating_with_npm_install_D_typescript_next :: Message{code = 4124, category = .Error, text = "Compiler option '{0}' of value '{1}' is unstable. Use nightly TypeScript to silence this error. Try updating with 'npm install -D typescript@next'."}
+Each_declaration_of_0_1_differs_in_its_value_where_2_was_expected_but_3_was_given :: Message{code = 4125, category = .Error, text = "Each declaration of '{0}.{1}' differs in its value, where '{2}' was expected but '{3}' was given."}
+One_value_of_0_1_is_the_string_2_and_the_other_is_assumed_to_be_an_unknown_numeric_value :: Message{code = 4126, category = .Error, text = "One value of '{0}.{1}' is the string '{2}', and the other is assumed to be an unknown numeric value."}
+This_member_cannot_have_an_override_modifier_because_its_name_is_dynamic :: Message{code = 4127, category = .Error, text = "This member cannot have an 'override' modifier because its name is dynamic."}
+This_member_cannot_have_a_JSDoc_comment_with_an_override_tag_because_its_name_is_dynamic :: Message{code = 4128, category = .Error, text = "This member cannot have a JSDoc comment with an '@override' tag because its name is dynamic."}
+The_current_host_does_not_support_the_0_option :: Message{code = 5001, category = .Error, text = "The current host does not support the '{0}' option."}
+Cannot_find_the_common_subdirectory_path_for_the_input_files :: Message{code = 5009, category = .Error, text = "Cannot find the common subdirectory path for the input files."}
+File_specification_cannot_end_in_a_recursive_directory_wildcard_Asterisk_Asterisk_Colon_0 :: Message{code = 5010, category = .Error, text = "File specification cannot end in a recursive directory wildcard ('**'): '{0}'."}
+Cannot_read_file_0_Colon_1 :: Message{code = 5012, category = .Error, text = "Cannot read file '{0}': {1}."}
+Unknown_compiler_option_0 :: Message{code = 5023, category = .Error, text = "Unknown compiler option '{0}'."}
+Compiler_option_0_requires_a_value_of_type_1 :: Message{code = 5024, category = .Error, text = "Compiler option '{0}' requires a value of type {1}."}
+Unknown_compiler_option_0_Did_you_mean_1 :: Message{code = 5025, category = .Error, text = "Unknown compiler option '{0}'. Did you mean '{1}'?"}
+Could_not_write_file_0_Colon_1 :: Message{code = 5033, category = .Error, text = "Could not write file '{0}': {1}."}
+Option_project_cannot_be_mixed_with_source_files_on_a_command_line :: Message{code = 5042, category = .Error, text = "Option 'project' cannot be mixed with source files on a command line."}
+Option_isolatedModules_can_only_be_used_when_either_option_module_is_provided_or_option_target_is_ES2015_or_higher :: Message{code = 5047, category = .Error, text = "Option 'isolatedModules' can only be used when either option '--module' is provided or option 'target' is 'ES2015' or higher."}
+Option_0_can_only_be_used_when_either_option_inlineSourceMap_or_option_sourceMap_is_provided :: Message{code = 5051, category = .Error, text = "Option '{0} can only be used when either option '--inlineSourceMap' or option '--sourceMap' is provided."}
+Option_0_cannot_be_specified_without_specifying_option_1 :: Message{code = 5052, category = .Error, text = "Option '{0}' cannot be specified without specifying option '{1}'."}
+Option_0_cannot_be_specified_with_option_1 :: Message{code = 5053, category = .Error, text = "Option '{0}' cannot be specified with option '{1}'."}
+A_tsconfig_json_file_is_already_defined_at_Colon_0 :: Message{code = 5054, category = .Error, text = "A 'tsconfig.json' file is already defined at: '{0}'."}
+Cannot_write_file_0_because_it_would_overwrite_input_file :: Message{code = 5055, category = .Error, text = "Cannot write file '{0}' because it would overwrite input file."}
+Cannot_write_file_0_because_it_would_be_overwritten_by_multiple_input_files :: Message{code = 5056, category = .Error, text = "Cannot write file '{0}' because it would be overwritten by multiple input files."}
+Cannot_find_a_tsconfig_json_file_at_the_specified_directory_Colon_0 :: Message{code = 5057, category = .Error, text = "Cannot find a tsconfig.json file at the specified directory: '{0}'."}
+The_specified_path_does_not_exist_Colon_0 :: Message{code = 5058, category = .Error, text = "The specified path does not exist: '{0}'."}
+Invalid_value_for_reactNamespace_0_is_not_a_valid_identifier :: Message{code = 5059, category = .Error, text = "Invalid value for '--reactNamespace'. '{0}' is not a valid identifier."}
+Pattern_0_can_have_at_most_one_Asterisk_character :: Message{code = 5061, category = .Error, text = "Pattern '{0}' can have at most one '*' character."}
+Substitution_0_in_pattern_1_can_have_at_most_one_Asterisk_character :: Message{code = 5062, category = .Error, text = "Substitution '{0}' in pattern '{1}' can have at most one '*' character."}
+Substitutions_for_pattern_0_should_be_an_array :: Message{code = 5063, category = .Error, text = "Substitutions for pattern '{0}' should be an array."}
+Substitution_0_for_pattern_1_has_incorrect_type_expected_string_got_2 :: Message{code = 5064, category = .Error, text = "Substitution '{0}' for pattern '{1}' has incorrect type, expected 'string', got '{2}'."}
+File_specification_cannot_contain_a_parent_directory_that_appears_after_a_recursive_directory_wildcard_Asterisk_Asterisk_Colon_0 :: Message{code = 5065, category = .Error, text = "File specification cannot contain a parent directory ('..') that appears after a recursive directory wildcard ('**'): '{0}'."}
+Substitutions_for_pattern_0_shouldn_t_be_an_empty_array :: Message{code = 5066, category = .Error, text = "Substitutions for pattern '{0}' shouldn't be an empty array."}
+Invalid_value_for_jsxFactory_0_is_not_a_valid_identifier_or_qualified_name :: Message{code = 5067, category = .Error, text = "Invalid value for 'jsxFactory'. '{0}' is not a valid identifier or qualified-name."}
+Adding_a_tsconfig_json_file_will_help_organize_projects_that_contain_both_TypeScript_and_JavaScript_files_Learn_more_at_https_Colon_Slash_Slashaka_ms_Slashtsconfig :: Message{code = 5068, category = .Error, text = "Adding a tsconfig.json file will help organize projects that contain both TypeScript and JavaScript files. Learn more at https://aka.ms/tsconfig."}
+Option_0_cannot_be_specified_without_specifying_option_1_or_option_2 :: Message{code = 5069, category = .Error, text = "Option '{0}' cannot be specified without specifying option '{1}' or option '{2}'."}
+Option_resolveJsonModule_cannot_be_specified_when_moduleResolution_is_set_to_classic :: Message{code = 5070, category = .Error, text = "Option '--resolveJsonModule' cannot be specified when 'moduleResolution' is set to 'classic'."}
+Option_resolveJsonModule_cannot_be_specified_when_module_is_set_to_none_system_or_umd :: Message{code = 5071, category = .Error, text = "Option '--resolveJsonModule' cannot be specified when 'module' is set to 'none', 'system', or 'umd'."}
+Unknown_build_option_0 :: Message{code = 5072, category = .Error, text = "Unknown build option '{0}'."}
+Build_option_0_requires_a_value_of_type_1 :: Message{code = 5073, category = .Error, text = "Build option '{0}' requires a value of type {1}."}
+Option_incremental_can_only_be_specified_using_tsconfig_emitting_to_single_file_or_when_option_tsBuildInfoFile_is_specified :: Message{code = 5074, category = .Error, text = "Option '--incremental' can only be specified using tsconfig, emitting to single file or when option '--tsBuildInfoFile' is specified."}
+_0_is_assignable_to_the_constraint_of_type_1_but_1_could_be_instantiated_with_a_different_subtype_of_constraint_2 :: Message{code = 5075, category = .Error, text = "'{0}' is assignable to the constraint of type '{1}', but '{1}' could be instantiated with a different subtype of constraint '{2}'."}
+_0_and_1_operations_cannot_be_mixed_without_parentheses :: Message{code = 5076, category = .Error, text = "'{0}' and '{1}' operations cannot be mixed without parentheses."}
+Unknown_build_option_0_Did_you_mean_1 :: Message{code = 5077, category = .Error, text = "Unknown build option '{0}'. Did you mean '{1}'?"}
+Unknown_watch_option_0 :: Message{code = 5078, category = .Error, text = "Unknown watch option '{0}'."}
+Unknown_watch_option_0_Did_you_mean_1 :: Message{code = 5079, category = .Error, text = "Unknown watch option '{0}'. Did you mean '{1}'?"}
+Watch_option_0_requires_a_value_of_type_1 :: Message{code = 5080, category = .Error, text = "Watch option '{0}' requires a value of type {1}."}
+Cannot_find_a_tsconfig_json_file_at_the_current_directory_Colon_0 :: Message{code = 5081, category = .Error, text = "Cannot find a tsconfig.json file at the current directory: {0}."}
+_0_could_be_instantiated_with_an_arbitrary_type_which_could_be_unrelated_to_1 :: Message{code = 5082, category = .Error, text = "'{0}' could be instantiated with an arbitrary type which could be unrelated to '{1}'."}
+Cannot_read_file_0 :: Message{code = 5083, category = .Error, text = "Cannot read file '{0}'."}
+A_tuple_member_cannot_be_both_optional_and_rest :: Message{code = 5085, category = .Error, text = "A tuple member cannot be both optional and rest."}
+A_labeled_tuple_element_is_declared_as_optional_with_a_question_mark_after_the_name_and_before_the_colon_rather_than_after_the_type :: Message{code = 5086, category = .Error, text = "A labeled tuple element is declared as optional with a question mark after the name and before the colon, rather than after the type."}
+A_labeled_tuple_element_is_declared_as_rest_with_a_before_the_name_rather_than_before_the_type :: Message{code = 5087, category = .Error, text = "A labeled tuple element is declared as rest with a '...' before the name, rather than before the type."}
+The_inferred_type_of_0_references_a_type_with_a_cyclic_structure_which_cannot_be_trivially_serialized_A_type_annotation_is_necessary :: Message{code = 5088, category = .Error, text = "The inferred type of '{0}' references a type with a cyclic structure which cannot be trivially serialized. A type annotation is necessary."}
+Option_0_cannot_be_specified_when_option_jsx_is_1 :: Message{code = 5089, category = .Error, text = "Option '{0}' cannot be specified when option 'jsx' is '{1}'."}
+Non_relative_paths_are_not_allowed_when_baseUrl_is_not_set_Did_you_forget_a_leading_Slash :: Message{code = 5090, category = .Error, text = "Non-relative paths are not allowed when 'baseUrl' is not set. Did you forget a leading './'?"}
+Option_preserveConstEnums_cannot_be_disabled_when_0_is_enabled :: Message{code = 5091, category = .Error, text = "Option 'preserveConstEnums' cannot be disabled when '{0}' is enabled."}
+The_root_value_of_a_0_file_must_be_an_object :: Message{code = 5092, category = .Error, text = "The root value of a '{0}' file must be an object."}
+Compiler_option_0_may_only_be_used_with_build :: Message{code = 5093, category = .Error, text = "Compiler option '--{0}' may only be used with '--build'."}
+Compiler_option_0_may_not_be_used_with_build :: Message{code = 5094, category = .Error, text = "Compiler option '--{0}' may not be used with '--build'."}
+Option_0_can_only_be_used_when_module_is_set_to_preserve_or_to_es2015_or_later :: Message{code = 5095, category = .Error, text = "Option '{0}' can only be used when 'module' is set to 'preserve' or to 'es2015' or later."}
+Option_allowImportingTsExtensions_can_only_be_used_when_either_noEmit_or_emitDeclarationOnly_is_set :: Message{code = 5096, category = .Error, text = "Option 'allowImportingTsExtensions' can only be used when either 'noEmit' or 'emitDeclarationOnly' is set."}
+An_import_path_can_only_end_with_a_0_extension_when_allowImportingTsExtensions_is_enabled :: Message{code = 5097, category = .Error, text = "An import path can only end with a '{0}' extension when 'allowImportingTsExtensions' is enabled."}
+Option_0_can_only_be_used_when_moduleResolution_is_set_to_node16_nodenext_or_bundler :: Message{code = 5098, category = .Error, text = "Option '{0}' can only be used when 'moduleResolution' is set to 'node16', 'nodenext', or 'bundler'."}
+Option_0_is_deprecated_and_will_stop_functioning_in_TypeScript_1_Specify_compilerOption_ignoreDeprecations_Colon_2_to_silence_this_error :: Message{code = 5101, category = .Error, text = "Option '{0}' is deprecated and will stop functioning in TypeScript {1}. Specify compilerOption '\"ignoreDeprecations\": \"{2}\"' to silence this error."}
+Option_0_has_been_removed_Please_remove_it_from_your_configuration :: Message{code = 5102, category = .Error, text = "Option '{0}' has been removed. Please remove it from your configuration."}
+Invalid_value_for_ignoreDeprecations :: Message{code = 5103, category = .Error, text = "Invalid value for '--ignoreDeprecations'."}
+Option_0_is_redundant_and_cannot_be_specified_with_option_1 :: Message{code = 5104, category = .Error, text = "Option '{0}' is redundant and cannot be specified with option '{1}'."}
+Option_verbatimModuleSyntax_cannot_be_used_when_module_is_set_to_UMD_AMD_or_System :: Message{code = 5105, category = .Error, text = "Option 'verbatimModuleSyntax' cannot be used when 'module' is set to 'UMD', 'AMD', or 'System'."}
+Use_0_instead :: Message{code = 5106, category = .Message, text = "Use '{0}' instead."}
+Option_0_1_is_deprecated_and_will_stop_functioning_in_TypeScript_2_Specify_compilerOption_ignoreDeprecations_Colon_3_to_silence_this_error :: Message{code = 5107, category = .Error, text = "Option '{0}={1}' is deprecated and will stop functioning in TypeScript {2}. Specify compilerOption '\"ignoreDeprecations\": \"{3}\"' to silence this error."}
+Option_0_1_has_been_removed_Please_remove_it_from_your_configuration :: Message{code = 5108, category = .Error, text = "Option '{0}={1}' has been removed. Please remove it from your configuration."}
+Option_moduleResolution_must_be_set_to_0_or_left_unspecified_when_option_module_is_set_to_1 :: Message{code = 5109, category = .Error, text = "Option 'moduleResolution' must be set to '{0}' (or left unspecified) when option 'module' is set to '{1}'."}
+Option_module_must_be_set_to_0_when_option_moduleResolution_is_set_to_1 :: Message{code = 5110, category = .Error, text = "Option 'module' must be set to '{0}' when option 'moduleResolution' is set to '{1}'."}
+Generates_a_sourcemap_for_each_corresponding_d_ts_file :: Message{code = 6000, category = .Message, text = "Generates a sourcemap for each corresponding '.d.ts' file."}
+Concatenate_and_emit_output_to_single_file :: Message{code = 6001, category = .Message, text = "Concatenate and emit output to single file."}
+Generates_corresponding_d_ts_file :: Message{code = 6002, category = .Message, text = "Generates corresponding '.d.ts' file."}
+Specify_the_location_where_debugger_should_locate_TypeScript_files_instead_of_source_locations :: Message{code = 6004, category = .Message, text = "Specify the location where debugger should locate TypeScript files instead of source locations."}
+Watch_input_files :: Message{code = 6005, category = .Message, text = "Watch input files."}
+Redirect_output_structure_to_the_directory :: Message{code = 6006, category = .Message, text = "Redirect output structure to the directory."}
+Do_not_erase_const_enum_declarations_in_generated_code :: Message{code = 6007, category = .Message, text = "Do not erase const enum declarations in generated code."}
+Do_not_emit_outputs_if_any_errors_were_reported :: Message{code = 6008, category = .Message, text = "Do not emit outputs if any errors were reported."}
+Do_not_emit_comments_to_output :: Message{code = 6009, category = .Message, text = "Do not emit comments to output."}
+Do_not_emit_outputs :: Message{code = 6010, category = .Message, text = "Do not emit outputs."}
+Allow_default_imports_from_modules_with_no_default_export_This_does_not_affect_code_emit_just_typechecking :: Message{code = 6011, category = .Message, text = "Allow default imports from modules with no default export. This does not affect code emit, just typechecking."}
+Skip_type_checking_of_declaration_files :: Message{code = 6012, category = .Message, text = "Skip type checking of declaration files."}
+Do_not_resolve_the_real_path_of_symlinks :: Message{code = 6013, category = .Message, text = "Do not resolve the real path of symlinks."}
+Only_emit_d_ts_declaration_files :: Message{code = 6014, category = .Message, text = "Only emit '.d.ts' declaration files."}
+Specify_ECMAScript_target_version :: Message{code = 6015, category = .Message, text = "Specify ECMAScript target version."}
+Specify_module_code_generation :: Message{code = 6016, category = .Message, text = "Specify module code generation."}
+Print_this_message :: Message{code = 6017, category = .Message, text = "Print this message."}
+Print_the_compiler_s_version :: Message{code = 6019, category = .Message, text = "Print the compiler's version."}
+Compile_the_project_given_the_path_to_its_configuration_file_or_to_a_folder_with_a_tsconfig_json :: Message{code = 6020, category = .Message, text = "Compile the project given the path to its configuration file, or to a folder with a 'tsconfig.json'."}
+Syntax_Colon_0 :: Message{code = 6023, category = .Message, text = "Syntax: {0}"}
+options :: Message{code = 6024, category = .Message, text = "options"}
+file :: Message{code = 6025, category = .Message, text = "file"}
+Examples_Colon_0 :: Message{code = 6026, category = .Message, text = "Examples: {0}"}
+Options_Colon :: Message{code = 6027, category = .Message, text = "Options:"}
+Version_0 :: Message{code = 6029, category = .Message, text = "Version {0}"}
+Insert_command_line_options_and_files_from_a_file :: Message{code = 6030, category = .Message, text = "Insert command line options and files from a file."}
+Starting_compilation_in_watch_mode :: Message{code = 6031, category = .Message, text = "Starting compilation in watch mode..."}
+File_change_detected_Starting_incremental_compilation :: Message{code = 6032, category = .Message, text = "File change detected. Starting incremental compilation..."}
+KIND :: Message{code = 6034, category = .Message, text = "KIND"}
+FILE :: Message{code = 6035, category = .Message, text = "FILE"}
+VERSION :: Message{code = 6036, category = .Message, text = "VERSION"}
+LOCATION :: Message{code = 6037, category = .Message, text = "LOCATION"}
+DIRECTORY :: Message{code = 6038, category = .Message, text = "DIRECTORY"}
+STRATEGY :: Message{code = 6039, category = .Message, text = "STRATEGY"}
+FILE_OR_DIRECTORY :: Message{code = 6040, category = .Message, text = "FILE OR DIRECTORY"}
+Errors_Files :: Message{code = 6041, category = .Message, text = "Errors  Files"}
+Generates_corresponding_map_file :: Message{code = 6043, category = .Message, text = "Generates corresponding '.map' file."}
+Compiler_option_0_expects_an_argument :: Message{code = 6044, category = .Error, text = "Compiler option '{0}' expects an argument."}
+Unterminated_quoted_string_in_response_file_0 :: Message{code = 6045, category = .Error, text = "Unterminated quoted string in response file '{0}'."}
+Argument_for_0_option_must_be_Colon_1 :: Message{code = 6046, category = .Error, text = "Argument for '{0}' option must be: {1}."}
+Locale_must_be_of_the_form_language_or_language_territory_For_example_0_or_1 :: Message{code = 6048, category = .Error, text = "Locale must be of the form <language> or <language>-<territory>. For example '{0}' or '{1}'."}
+Unable_to_open_file_0 :: Message{code = 6050, category = .Error, text = "Unable to open file '{0}'."}
+Corrupted_locale_file_0 :: Message{code = 6051, category = .Error, text = "Corrupted locale file {0}."}
+Raise_error_on_expressions_and_declarations_with_an_implied_any_type :: Message{code = 6052, category = .Message, text = "Raise error on expressions and declarations with an implied 'any' type."}
+File_0_not_found :: Message{code = 6053, category = .Error, text = "File '{0}' not found."}
+File_0_has_an_unsupported_extension_The_only_supported_extensions_are_1 :: Message{code = 6054, category = .Error, text = "File '{0}' has an unsupported extension. The only supported extensions are {1}."}
+Suppress_noImplicitAny_errors_for_indexing_objects_lacking_index_signatures :: Message{code = 6055, category = .Message, text = "Suppress noImplicitAny errors for indexing objects lacking index signatures."}
+Do_not_emit_declarations_for_code_that_has_an_internal_annotation :: Message{code = 6056, category = .Message, text = "Do not emit declarations for code that has an '@internal' annotation."}
+Specify_the_root_directory_of_input_files_Use_to_control_the_output_directory_structure_with_outDir :: Message{code = 6058, category = .Message, text = "Specify the root directory of input files. Use to control the output directory structure with --outDir."}
+File_0_is_not_under_rootDir_1_rootDir_is_expected_to_contain_all_source_files :: Message{code = 6059, category = .Error, text = "File '{0}' is not under 'rootDir' '{1}'. 'rootDir' is expected to contain all source files."}
+Specify_the_end_of_line_sequence_to_be_used_when_emitting_files_Colon_CRLF_dos_or_LF_unix :: Message{code = 6060, category = .Message, text = "Specify the end of line sequence to be used when emitting files: 'CRLF' (dos) or 'LF' (unix)."}
+NEWLINE :: Message{code = 6061, category = .Message, text = "NEWLINE"}
+Option_0_can_only_be_specified_in_tsconfig_json_file_or_set_to_null_on_command_line :: Message{code = 6064, category = .Error, text = "Option '{0}' can only be specified in 'tsconfig.json' file or set to 'null' on command line."}
+Enables_experimental_support_for_ES7_decorators :: Message{code = 6065, category = .Message, text = "Enables experimental support for ES7 decorators."}
+Enables_experimental_support_for_emitting_type_metadata_for_decorators :: Message{code = 6066, category = .Message, text = "Enables experimental support for emitting type metadata for decorators."}
+Initializes_a_TypeScript_project_and_creates_a_tsconfig_json_file :: Message{code = 6070, category = .Message, text = "Initializes a TypeScript project and creates a tsconfig.json file."}
+Successfully_created_a_tsconfig_json_file :: Message{code = 6071, category = .Message, text = "Successfully created a tsconfig.json file."}
+Suppress_excess_property_checks_for_object_literals :: Message{code = 6072, category = .Message, text = "Suppress excess property checks for object literals."}
+Stylize_errors_and_messages_using_color_and_context_experimental :: Message{code = 6073, category = .Message, text = "Stylize errors and messages using color and context (experimental)."}
+Do_not_report_errors_on_unused_labels :: Message{code = 6074, category = .Message, text = "Do not report errors on unused labels."}
+Report_error_when_not_all_code_paths_in_function_return_a_value :: Message{code = 6075, category = .Message, text = "Report error when not all code paths in function return a value."}
+Report_errors_for_fallthrough_cases_in_switch_statement :: Message{code = 6076, category = .Message, text = "Report errors for fallthrough cases in switch statement."}
+Do_not_report_errors_on_unreachable_code :: Message{code = 6077, category = .Message, text = "Do not report errors on unreachable code."}
+Disallow_inconsistently_cased_references_to_the_same_file :: Message{code = 6078, category = .Message, text = "Disallow inconsistently-cased references to the same file."}
+Specify_library_files_to_be_included_in_the_compilation :: Message{code = 6079, category = .Message, text = "Specify library files to be included in the compilation."}
+Specify_JSX_code_generation :: Message{code = 6080, category = .Message, text = "Specify JSX code generation."}
+Only_amd_and_system_modules_are_supported_alongside_0 :: Message{code = 6082, category = .Error, text = "Only 'amd' and 'system' modules are supported alongside --{0}."}
+Base_directory_to_resolve_non_absolute_module_names :: Message{code = 6083, category = .Message, text = "Base directory to resolve non-absolute module names."}
+Deprecated_Use_jsxFactory_instead_Specify_the_object_invoked_for_createElement_when_targeting_react_JSX_emit :: Message{code = 6084, category = .Message, text = "[Deprecated] Use '--jsxFactory' instead. Specify the object invoked for createElement when targeting 'react' JSX emit"}
+Enable_tracing_of_the_name_resolution_process :: Message{code = 6085, category = .Message, text = "Enable tracing of the name resolution process."}
+Resolving_module_0_from_1 :: Message{code = 6086, category = .Message, text = "======== Resolving module '{0}' from '{1}'. ========"}
+Explicitly_specified_module_resolution_kind_Colon_0 :: Message{code = 6087, category = .Message, text = "Explicitly specified module resolution kind: '{0}'."}
+Module_resolution_kind_is_not_specified_using_0 :: Message{code = 6088, category = .Message, text = "Module resolution kind is not specified, using '{0}'."}
+Module_name_0_was_successfully_resolved_to_1 :: Message{code = 6089, category = .Message, text = "======== Module name '{0}' was successfully resolved to '{1}'. ========"}
+Module_name_0_was_not_resolved :: Message{code = 6090, category = .Message, text = "======== Module name '{0}' was not resolved. ========"}
+paths_option_is_specified_looking_for_a_pattern_to_match_module_name_0 :: Message{code = 6091, category = .Message, text = "'paths' option is specified, looking for a pattern to match module name '{0}'."}
+Module_name_0_matched_pattern_1 :: Message{code = 6092, category = .Message, text = "Module name '{0}', matched pattern '{1}'."}
+Trying_substitution_0_candidate_module_location_Colon_1 :: Message{code = 6093, category = .Message, text = "Trying substitution '{0}', candidate module location: '{1}'."}
+Resolving_module_name_0_relative_to_base_url_1_2 :: Message{code = 6094, category = .Message, text = "Resolving module name '{0}' relative to base url '{1}' - '{2}'."}
+Loading_module_as_file_Slash_folder_candidate_module_location_0_target_file_types_Colon_1 :: Message{code = 6095, category = .Message, text = "Loading module as file / folder, candidate module location '{0}', target file types: {1}."}
+File_0_does_not_exist :: Message{code = 6096, category = .Message, text = "File '{0}' does not exist."}
+File_0_exists_use_it_as_a_name_resolution_result :: Message{code = 6097, category = .Message, text = "File '{0}' exists - use it as a name resolution result."}
+Loading_module_0_from_node_modules_folder_target_file_types_Colon_1 :: Message{code = 6098, category = .Message, text = "Loading module '{0}' from 'node_modules' folder, target file types: {1}."}
+Found_package_json_at_0 :: Message{code = 6099, category = .Message, text = "Found 'package.json' at '{0}'."}
+package_json_does_not_have_a_0_field :: Message{code = 6100, category = .Message, text = "'package.json' does not have a '{0}' field."}
+package_json_has_0_field_1_that_references_2 :: Message{code = 6101, category = .Message, text = "'package.json' has '{0}' field '{1}' that references '{2}'."}
+Allow_javascript_files_to_be_compiled :: Message{code = 6102, category = .Message, text = "Allow javascript files to be compiled."}
+Checking_if_0_is_the_longest_matching_prefix_for_1_2 :: Message{code = 6104, category = .Message, text = "Checking if '{0}' is the longest matching prefix for '{1}' - '{2}'."}
+Expected_type_of_0_field_in_package_json_to_be_1_got_2 :: Message{code = 6105, category = .Message, text = "Expected type of '{0}' field in 'package.json' to be '{1}', got '{2}'."}
+baseUrl_option_is_set_to_0_using_this_value_to_resolve_non_relative_module_name_1 :: Message{code = 6106, category = .Message, text = "'baseUrl' option is set to '{0}', using this value to resolve non-relative module name '{1}'."}
+rootDirs_option_is_set_using_it_to_resolve_relative_module_name_0 :: Message{code = 6107, category = .Message, text = "'rootDirs' option is set, using it to resolve relative module name '{0}'."}
+Longest_matching_prefix_for_0_is_1 :: Message{code = 6108, category = .Message, text = "Longest matching prefix for '{0}' is '{1}'."}
+Loading_0_from_the_root_dir_1_candidate_location_2 :: Message{code = 6109, category = .Message, text = "Loading '{0}' from the root dir '{1}', candidate location '{2}'."}
+Trying_other_entries_in_rootDirs :: Message{code = 6110, category = .Message, text = "Trying other entries in 'rootDirs'."}
+Module_resolution_using_rootDirs_has_failed :: Message{code = 6111, category = .Message, text = "Module resolution using 'rootDirs' has failed."}
+Do_not_emit_use_strict_directives_in_module_output :: Message{code = 6112, category = .Message, text = "Do not emit 'use strict' directives in module output."}
+Enable_strict_null_checks :: Message{code = 6113, category = .Message, text = "Enable strict null checks."}
+Unknown_option_excludes_Did_you_mean_exclude :: Message{code = 6114, category = .Error, text = "Unknown option 'excludes'. Did you mean 'exclude'?"}
+Raise_error_on_this_expressions_with_an_implied_any_type :: Message{code = 6115, category = .Message, text = "Raise error on 'this' expressions with an implied 'any' type."}
+Resolving_type_reference_directive_0_containing_file_1_root_directory_2 :: Message{code = 6116, category = .Message, text = "======== Resolving type reference directive '{0}', containing file '{1}', root directory '{2}'. ========"}
+Type_reference_directive_0_was_successfully_resolved_to_1_primary_Colon_2 :: Message{code = 6119, category = .Message, text = "======== Type reference directive '{0}' was successfully resolved to '{1}', primary: {2}. ========"}
+Type_reference_directive_0_was_not_resolved :: Message{code = 6120, category = .Message, text = "======== Type reference directive '{0}' was not resolved. ========"}
+Resolving_with_primary_search_path_0 :: Message{code = 6121, category = .Message, text = "Resolving with primary search path '{0}'."}
+Root_directory_cannot_be_determined_skipping_primary_search_paths :: Message{code = 6122, category = .Message, text = "Root directory cannot be determined, skipping primary search paths."}
+Resolving_type_reference_directive_0_containing_file_1_root_directory_not_set :: Message{code = 6123, category = .Message, text = "======== Resolving type reference directive '{0}', containing file '{1}', root directory not set. ========"}
+Type_declaration_files_to_be_included_in_compilation :: Message{code = 6124, category = .Message, text = "Type declaration files to be included in compilation."}
+Looking_up_in_node_modules_folder_initial_location_0 :: Message{code = 6125, category = .Message, text = "Looking up in 'node_modules' folder, initial location '{0}'."}
+Containing_file_is_not_specified_and_root_directory_cannot_be_determined_skipping_lookup_in_node_modules_folder :: Message{code = 6126, category = .Message, text = "Containing file is not specified and root directory cannot be determined, skipping lookup in 'node_modules' folder."}
+Resolving_type_reference_directive_0_containing_file_not_set_root_directory_1 :: Message{code = 6127, category = .Message, text = "======== Resolving type reference directive '{0}', containing file not set, root directory '{1}'. ========"}
+Resolving_type_reference_directive_0_containing_file_not_set_root_directory_not_set :: Message{code = 6128, category = .Message, text = "======== Resolving type reference directive '{0}', containing file not set, root directory not set. ========"}
+Resolving_real_path_for_0_result_1 :: Message{code = 6130, category = .Message, text = "Resolving real path for '{0}', result '{1}'."}
+Cannot_compile_modules_using_option_0_unless_the_module_flag_is_amd_or_system :: Message{code = 6131, category = .Error, text = "Cannot compile modules using option '{0}' unless the '--module' flag is 'amd' or 'system'."}
+File_name_0_has_a_1_extension_stripping_it :: Message{code = 6132, category = .Message, text = "File name '{0}' has a '{1}' extension - stripping it."}
+_0_is_declared_but_its_value_is_never_read :: Message{code = 6133, category = .Error, text = "'{0}' is declared but its value is never read.", reports_unnecessary = true}
+Report_errors_on_unused_locals :: Message{code = 6134, category = .Message, text = "Report errors on unused locals."}
+Report_errors_on_unused_parameters :: Message{code = 6135, category = .Message, text = "Report errors on unused parameters."}
+The_maximum_dependency_depth_to_search_under_node_modules_and_load_JavaScript_files :: Message{code = 6136, category = .Message, text = "The maximum dependency depth to search under node_modules and load JavaScript files."}
+Cannot_import_type_declaration_files_Consider_importing_0_instead_of_1 :: Message{code = 6137, category = .Error, text = "Cannot import type declaration files. Consider importing '{0}' instead of '{1}'."}
+Property_0_is_declared_but_its_value_is_never_read :: Message{code = 6138, category = .Error, text = "Property '{0}' is declared but its value is never read.", reports_unnecessary = true}
+Import_emit_helpers_from_tslib :: Message{code = 6139, category = .Message, text = "Import emit helpers from 'tslib'."}
+Auto_discovery_for_typings_is_enabled_in_project_0_Running_extra_resolution_pass_for_module_1_using_cache_location_2 :: Message{code = 6140, category = .Error, text = "Auto discovery for typings is enabled in project '{0}'. Running extra resolution pass for module '{1}' using cache location '{2}'."}
+Parse_in_strict_mode_and_emit_use_strict_for_each_source_file :: Message{code = 6141, category = .Message, text = "Parse in strict mode and emit \"use strict\" for each source file."}
+Module_0_was_resolved_to_1_but_jsx_is_not_set :: Message{code = 6142, category = .Error, text = "Module '{0}' was resolved to '{1}', but '--jsx' is not set."}
+Module_0_was_resolved_as_locally_declared_ambient_module_in_file_1 :: Message{code = 6144, category = .Message, text = "Module '{0}' was resolved as locally declared ambient module in file '{1}'."}
+Specify_the_JSX_factory_function_to_use_when_targeting_react_JSX_emit_e_g_React_createElement_or_h :: Message{code = 6146, category = .Message, text = "Specify the JSX factory function to use when targeting 'react' JSX emit, e.g. 'React.createElement' or 'h'."}
+Resolution_for_module_0_was_found_in_cache_from_location_1 :: Message{code = 6147, category = .Message, text = "Resolution for module '{0}' was found in cache from location '{1}'."}
+Directory_0_does_not_exist_skipping_all_lookups_in_it :: Message{code = 6148, category = .Message, text = "Directory '{0}' does not exist, skipping all lookups in it."}
+Show_diagnostic_information :: Message{code = 6149, category = .Message, text = "Show diagnostic information."}
+Show_verbose_diagnostic_information :: Message{code = 6150, category = .Message, text = "Show verbose diagnostic information."}
+Emit_a_single_file_with_source_maps_instead_of_having_a_separate_file :: Message{code = 6151, category = .Message, text = "Emit a single file with source maps instead of having a separate file."}
+Emit_the_source_alongside_the_sourcemaps_within_a_single_file_requires_inlineSourceMap_or_sourceMap_to_be_set :: Message{code = 6152, category = .Message, text = "Emit the source alongside the sourcemaps within a single file; requires '--inlineSourceMap' or '--sourceMap' to be set."}
+Transpile_each_file_as_a_separate_module_similar_to_ts_transpileModule :: Message{code = 6153, category = .Message, text = "Transpile each file as a separate module (similar to 'ts.transpileModule')."}
+Print_names_of_generated_files_part_of_the_compilation :: Message{code = 6154, category = .Message, text = "Print names of generated files part of the compilation."}
+Print_names_of_files_part_of_the_compilation :: Message{code = 6155, category = .Message, text = "Print names of files part of the compilation."}
+The_locale_used_when_displaying_messages_to_the_user_e_g_en_us :: Message{code = 6156, category = .Message, text = "The locale used when displaying messages to the user (e.g. 'en-us')"}
+Do_not_generate_custom_helper_functions_like_extends_in_compiled_output :: Message{code = 6157, category = .Message, text = "Do not generate custom helper functions like '__extends' in compiled output."}
+Do_not_include_the_default_library_file_lib_d_ts :: Message{code = 6158, category = .Message, text = "Do not include the default library file (lib.d.ts)."}
+Do_not_add_triple_slash_references_or_imported_modules_to_the_list_of_compiled_files :: Message{code = 6159, category = .Message, text = "Do not add triple-slash references or imported modules to the list of compiled files."}
+Deprecated_Use_skipLibCheck_instead_Skip_type_checking_of_default_library_declaration_files :: Message{code = 6160, category = .Message, text = "[Deprecated] Use '--skipLibCheck' instead. Skip type checking of default library declaration files."}
+List_of_folders_to_include_type_definitions_from :: Message{code = 6161, category = .Message, text = "List of folders to include type definitions from."}
+Disable_size_limitations_on_JavaScript_projects :: Message{code = 6162, category = .Message, text = "Disable size limitations on JavaScript projects."}
+The_character_set_of_the_input_files :: Message{code = 6163, category = .Message, text = "The character set of the input files."}
+Skipping_module_0_that_looks_like_an_absolute_URI_target_file_types_Colon_1 :: Message{code = 6164, category = .Message, text = "Skipping module '{0}' that looks like an absolute URI, target file types: {1}."}
+Do_not_truncate_error_messages :: Message{code = 6165, category = .Message, text = "Do not truncate error messages."}
+Output_directory_for_generated_declaration_files :: Message{code = 6166, category = .Message, text = "Output directory for generated declaration files."}
+A_series_of_entries_which_re_map_imports_to_lookup_locations_relative_to_the_baseUrl :: Message{code = 6167, category = .Message, text = "A series of entries which re-map imports to lookup locations relative to the 'baseUrl'."}
+List_of_root_folders_whose_combined_content_represents_the_structure_of_the_project_at_runtime :: Message{code = 6168, category = .Message, text = "List of root folders whose combined content represents the structure of the project at runtime."}
+Show_all_compiler_options :: Message{code = 6169, category = .Message, text = "Show all compiler options."}
+Deprecated_Use_outFile_instead_Concatenate_and_emit_output_to_single_file :: Message{code = 6170, category = .Message, text = "[Deprecated] Use '--outFile' instead. Concatenate and emit output to single file"}
+Command_line_Options :: Message{code = 6171, category = .Message, text = "Command-line Options"}
+Provide_full_support_for_iterables_in_for_of_spread_and_destructuring_when_targeting_ES5 :: Message{code = 6179, category = .Message, text = "Provide full support for iterables in 'for-of', spread, and destructuring when targeting 'ES5'."}
+Enable_all_strict_type_checking_options :: Message{code = 6180, category = .Message, text = "Enable all strict type-checking options."}
+Scoped_package_detected_looking_in_0 :: Message{code = 6182, category = .Message, text = "Scoped package detected, looking in '{0}'"}
+Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2 :: Message{code = 6183, category = .Message, text = "Reusing resolution of module '{0}' from '{1}' of old program, it was successfully resolved to '{2}'."}
+Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 :: Message{code = 6184, category = .Message, text = "Reusing resolution of module '{0}' from '{1}' of old program, it was successfully resolved to '{2}' with Package ID '{3}'."}
+Enable_strict_checking_of_function_types :: Message{code = 6186, category = .Message, text = "Enable strict checking of function types."}
+Enable_strict_checking_of_property_initialization_in_classes :: Message{code = 6187, category = .Message, text = "Enable strict checking of property initialization in classes."}
+Numeric_separators_are_not_allowed_here :: Message{code = 6188, category = .Error, text = "Numeric separators are not allowed here."}
+Multiple_consecutive_numeric_separators_are_not_permitted :: Message{code = 6189, category = .Error, text = "Multiple consecutive numeric separators are not permitted."}
+Whether_to_keep_outdated_console_output_in_watch_mode_instead_of_clearing_the_screen :: Message{code = 6191, category = .Message, text = "Whether to keep outdated console output in watch mode instead of clearing the screen."}
+All_imports_in_import_declaration_are_unused :: Message{code = 6192, category = .Error, text = "All imports in import declaration are unused.", reports_unnecessary = true}
+Found_1_error_Watching_for_file_changes :: Message{code = 6193, category = .Message, text = "Found 1 error. Watching for file changes."}
+Found_0_errors_Watching_for_file_changes :: Message{code = 6194, category = .Message, text = "Found {0} errors. Watching for file changes."}
+Resolve_keyof_to_string_valued_property_names_only_no_numbers_or_symbols :: Message{code = 6195, category = .Message, text = "Resolve 'keyof' to string valued property names only (no numbers or symbols)."}
+_0_is_declared_but_never_used :: Message{code = 6196, category = .Error, text = "'{0}' is declared but never used.", reports_unnecessary = true}
+Include_modules_imported_with_json_extension :: Message{code = 6197, category = .Message, text = "Include modules imported with '.json' extension"}
+All_destructured_elements_are_unused :: Message{code = 6198, category = .Error, text = "All destructured elements are unused.", reports_unnecessary = true}
+All_variables_are_unused :: Message{code = 6199, category = .Error, text = "All variables are unused.", reports_unnecessary = true}
+Definitions_of_the_following_identifiers_conflict_with_those_in_another_file_Colon_0 :: Message{code = 6200, category = .Error, text = "Definitions of the following identifiers conflict with those in another file: {0}"}
+Conflicts_are_in_this_file :: Message{code = 6201, category = .Message, text = "Conflicts are in this file."}
+Project_references_may_not_form_a_circular_graph_Cycle_detected_Colon_0 :: Message{code = 6202, category = .Error, text = "Project references may not form a circular graph. Cycle detected: {0}"}
+_0_was_also_declared_here :: Message{code = 6203, category = .Message, text = "'{0}' was also declared here."}
+and_here :: Message{code = 6204, category = .Message, text = "and here."}
+All_type_parameters_are_unused :: Message{code = 6205, category = .Error, text = "All type parameters are unused."}
+package_json_has_a_typesVersions_field_with_version_specific_path_mappings :: Message{code = 6206, category = .Message, text = "'package.json' has a 'typesVersions' field with version-specific path mappings."}
+package_json_does_not_have_a_typesVersions_entry_that_matches_version_0 :: Message{code = 6207, category = .Message, text = "'package.json' does not have a 'typesVersions' entry that matches version '{0}'."}
+package_json_has_a_typesVersions_entry_0_that_matches_compiler_version_1_looking_for_a_pattern_to_match_module_name_2 :: Message{code = 6208, category = .Message, text = "'package.json' has a 'typesVersions' entry '{0}' that matches compiler version '{1}', looking for a pattern to match module name '{2}'."}
+package_json_has_a_typesVersions_entry_0_that_is_not_a_valid_semver_range :: Message{code = 6209, category = .Message, text = "'package.json' has a 'typesVersions' entry '{0}' that is not a valid semver range."}
+An_argument_for_0_was_not_provided :: Message{code = 6210, category = .Message, text = "An argument for '{0}' was not provided."}
+An_argument_matching_this_binding_pattern_was_not_provided :: Message{code = 6211, category = .Message, text = "An argument matching this binding pattern was not provided."}
+Did_you_mean_to_call_this_expression :: Message{code = 6212, category = .Message, text = "Did you mean to call this expression?"}
+Did_you_mean_to_use_new_with_this_expression :: Message{code = 6213, category = .Message, text = "Did you mean to use 'new' with this expression?"}
+Enable_strict_bind_call_and_apply_methods_on_functions :: Message{code = 6214, category = .Message, text = "Enable strict 'bind', 'call', and 'apply' methods on functions."}
+Using_compiler_options_of_project_reference_redirect_0 :: Message{code = 6215, category = .Message, text = "Using compiler options of project reference redirect '{0}'."}
+Found_1_error :: Message{code = 6216, category = .Message, text = "Found 1 error."}
+Found_0_errors :: Message{code = 6217, category = .Message, text = "Found {0} errors."}
+Module_name_0_was_successfully_resolved_to_1_with_Package_ID_2 :: Message{code = 6218, category = .Message, text = "======== Module name '{0}' was successfully resolved to '{1}' with Package ID '{2}'. ========"}
+Type_reference_directive_0_was_successfully_resolved_to_1_with_Package_ID_2_primary_Colon_3 :: Message{code = 6219, category = .Message, text = "======== Type reference directive '{0}' was successfully resolved to '{1}' with Package ID '{2}', primary: {3}. ========"}
+package_json_had_a_falsy_0_field :: Message{code = 6220, category = .Message, text = "'package.json' had a falsy '{0}' field."}
+Disable_use_of_source_files_instead_of_declaration_files_from_referenced_projects :: Message{code = 6221, category = .Message, text = "Disable use of source files instead of declaration files from referenced projects."}
+Emit_class_fields_with_Define_instead_of_Set :: Message{code = 6222, category = .Message, text = "Emit class fields with Define instead of Set."}
+Generates_a_CPU_profile :: Message{code = 6223, category = .Message, text = "Generates a CPU profile."}
+Disable_solution_searching_for_this_project :: Message{code = 6224, category = .Message, text = "Disable solution searching for this project."}
+Specify_strategy_for_watching_file_Colon_FixedPollingInterval_default_PriorityPollingInterval_DynamicPriorityPolling_FixedChunkSizePolling_UseFsEvents_UseFsEventsOnParentDirectory :: Message{code = 6225, category = .Message, text = "Specify strategy for watching file: 'FixedPollingInterval' (default), 'PriorityPollingInterval', 'DynamicPriorityPolling', 'FixedChunkSizePolling', 'UseFsEvents', 'UseFsEventsOnParentDirectory'."}
+Specify_strategy_for_watching_directory_on_platforms_that_don_t_support_recursive_watching_natively_Colon_UseFsEvents_default_FixedPollingInterval_DynamicPriorityPolling_FixedChunkSizePolling :: Message{code = 6226, category = .Message, text = "Specify strategy for watching directory on platforms that don't support recursive watching natively: 'UseFsEvents' (default), 'FixedPollingInterval', 'DynamicPriorityPolling', 'FixedChunkSizePolling'."}
+Specify_strategy_for_creating_a_polling_watch_when_it_fails_to_create_using_file_system_events_Colon_FixedInterval_default_PriorityInterval_DynamicPriority_FixedChunkSize :: Message{code = 6227, category = .Message, text = "Specify strategy for creating a polling watch when it fails to create using file system events: 'FixedInterval' (default), 'PriorityInterval', 'DynamicPriority', 'FixedChunkSize'."}
+Tag_0_expects_at_least_1_arguments_but_the_JSX_factory_2_provides_at_most_3 :: Message{code = 6229, category = .Error, text = "Tag '{0}' expects at least '{1}' arguments, but the JSX factory '{2}' provides at most '{3}'."}
+Option_0_can_only_be_specified_in_tsconfig_json_file_or_set_to_false_or_null_on_command_line :: Message{code = 6230, category = .Error, text = "Option '{0}' can only be specified in 'tsconfig.json' file or set to 'false' or 'null' on command line."}
+Could_not_resolve_the_path_0_with_the_extensions_Colon_1 :: Message{code = 6231, category = .Error, text = "Could not resolve the path '{0}' with the extensions: {1}."}
+Declaration_augments_declaration_in_another_file_This_cannot_be_serialized :: Message{code = 6232, category = .Error, text = "Declaration augments declaration in another file. This cannot be serialized."}
+This_is_the_declaration_being_augmented_Consider_moving_the_augmenting_declaration_into_the_same_file :: Message{code = 6233, category = .Error, text = "This is the declaration being augmented. Consider moving the augmenting declaration into the same file."}
+This_expression_is_not_callable_because_it_is_a_get_accessor_Did_you_mean_to_use_it_without :: Message{code = 6234, category = .Error, text = "This expression is not callable because it is a 'get' accessor. Did you mean to use it without '()'?"}
+Disable_loading_referenced_projects :: Message{code = 6235, category = .Message, text = "Disable loading referenced projects."}
+Arguments_for_the_rest_parameter_0_were_not_provided :: Message{code = 6236, category = .Error, text = "Arguments for the rest parameter '{0}' were not provided."}
+Generates_an_event_trace_and_a_list_of_types :: Message{code = 6237, category = .Message, text = "Generates an event trace and a list of types."}
+Specify_the_module_specifier_to_be_used_to_import_the_jsx_and_jsxs_factory_functions_from_eg_react :: Message{code = 6238, category = .Error, text = "Specify the module specifier to be used to import the 'jsx' and 'jsxs' factory functions from. eg, react"}
+File_0_exists_according_to_earlier_cached_lookups :: Message{code = 6239, category = .Message, text = "File '{0}' exists according to earlier cached lookups."}
+File_0_does_not_exist_according_to_earlier_cached_lookups :: Message{code = 6240, category = .Message, text = "File '{0}' does not exist according to earlier cached lookups."}
+Resolution_for_type_reference_directive_0_was_found_in_cache_from_location_1 :: Message{code = 6241, category = .Message, text = "Resolution for type reference directive '{0}' was found in cache from location '{1}'."}
+Resolving_type_reference_directive_0_containing_file_1 :: Message{code = 6242, category = .Message, text = "======== Resolving type reference directive '{0}', containing file '{1}'. ========"}
+Interpret_optional_property_types_as_written_rather_than_adding_undefined :: Message{code = 6243, category = .Message, text = "Interpret optional property types as written, rather than adding 'undefined'."}
+Modules :: Message{code = 6244, category = .Message, text = "Modules"}
+File_Management :: Message{code = 6245, category = .Message, text = "File Management"}
+Emit :: Message{code = 6246, category = .Message, text = "Emit"}
+JavaScript_Support :: Message{code = 6247, category = .Message, text = "JavaScript Support"}
+Type_Checking :: Message{code = 6248, category = .Message, text = "Type Checking"}
+Editor_Support :: Message{code = 6249, category = .Message, text = "Editor Support"}
+Watch_and_Build_Modes :: Message{code = 6250, category = .Message, text = "Watch and Build Modes"}
+Compiler_Diagnostics :: Message{code = 6251, category = .Message, text = "Compiler Diagnostics"}
+Interop_Constraints :: Message{code = 6252, category = .Message, text = "Interop Constraints"}
+Backwards_Compatibility :: Message{code = 6253, category = .Message, text = "Backwards Compatibility"}
+Language_and_Environment :: Message{code = 6254, category = .Message, text = "Language and Environment"}
+Projects :: Message{code = 6255, category = .Message, text = "Projects"}
+Output_Formatting :: Message{code = 6256, category = .Message, text = "Output Formatting"}
+Completeness :: Message{code = 6257, category = .Message, text = "Completeness"}
+_0_should_be_set_inside_the_compilerOptions_object_of_the_config_json_file :: Message{code = 6258, category = .Error, text = "'{0}' should be set inside the 'compilerOptions' object of the config json file"}
+Found_1_error_in_0 :: Message{code = 6259, category = .Message, text = "Found 1 error in {0}"}
+Found_0_errors_in_the_same_file_starting_at_Colon_1 :: Message{code = 6260, category = .Message, text = "Found {0} errors in the same file, starting at: {1}"}
+Found_0_errors_in_1_files :: Message{code = 6261, category = .Message, text = "Found {0} errors in {1} files."}
+File_name_0_has_a_1_extension_looking_up_2_instead :: Message{code = 6262, category = .Message, text = "File name '{0}' has a '{1}' extension - looking up '{2}' instead."}
+Module_0_was_resolved_to_1_but_allowArbitraryExtensions_is_not_set :: Message{code = 6263, category = .Error, text = "Module '{0}' was resolved to '{1}', but '--allowArbitraryExtensions' is not set."}
+Enable_importing_files_with_any_extension_provided_a_declaration_file_is_present :: Message{code = 6264, category = .Message, text = "Enable importing files with any extension, provided a declaration file is present."}
+Resolving_type_reference_directive_for_program_that_specifies_custom_typeRoots_skipping_lookup_in_node_modules_folder :: Message{code = 6265, category = .Message, text = "Resolving type reference directive for program that specifies custom typeRoots, skipping lookup in 'node_modules' folder."}
+Option_0_can_only_be_specified_on_command_line :: Message{code = 6266, category = .Error, text = "Option '{0}' can only be specified on command line."}
+Directory_0_has_no_containing_package_json_scope_Imports_will_not_resolve :: Message{code = 6270, category = .Message, text = "Directory '{0}' has no containing package.json scope. Imports will not resolve."}
+Import_specifier_0_does_not_exist_in_package_json_scope_at_path_1 :: Message{code = 6271, category = .Message, text = "Import specifier '{0}' does not exist in package.json scope at path '{1}'."}
+Invalid_import_specifier_0_has_no_possible_resolutions :: Message{code = 6272, category = .Message, text = "Invalid import specifier '{0}' has no possible resolutions."}
+package_json_scope_0_has_no_imports_defined :: Message{code = 6273, category = .Message, text = "package.json scope '{0}' has no imports defined."}
+package_json_scope_0_explicitly_maps_specifier_1_to_null :: Message{code = 6274, category = .Message, text = "package.json scope '{0}' explicitly maps specifier '{1}' to null."}
+package_json_scope_0_has_invalid_type_for_target_of_specifier_1 :: Message{code = 6275, category = .Message, text = "package.json scope '{0}' has invalid type for target of specifier '{1}'"}
+Export_specifier_0_does_not_exist_in_package_json_scope_at_path_1 :: Message{code = 6276, category = .Message, text = "Export specifier '{0}' does not exist in package.json scope at path '{1}'."}
+Resolution_of_non_relative_name_failed_trying_with_modern_Node_resolution_features_disabled_to_see_if_npm_library_needs_configuration_update :: Message{code = 6277, category = .Message, text = "Resolution of non-relative name failed; trying with modern Node resolution features disabled to see if npm library needs configuration update."}
+There_are_types_at_0_but_this_result_could_not_be_resolved_when_respecting_package_json_exports_The_1_library_may_need_to_update_its_package_json_or_typings :: Message{code = 6278, category = .Message, text = "There are types at '{0}', but this result could not be resolved when respecting package.json \"exports\". The '{1}' library may need to update its package.json or typings."}
+Resolution_of_non_relative_name_failed_trying_with_moduleResolution_bundler_to_see_if_project_may_need_configuration_update :: Message{code = 6279, category = .Message, text = "Resolution of non-relative name failed; trying with '--moduleResolution bundler' to see if project may need configuration update."}
+There_are_types_at_0_but_this_result_could_not_be_resolved_under_your_current_moduleResolution_setting_Consider_updating_to_node16_nodenext_or_bundler :: Message{code = 6280, category = .Message, text = "There are types at '{0}', but this result could not be resolved under your current 'moduleResolution' setting. Consider updating to 'node16', 'nodenext', or 'bundler'."}
+package_json_has_a_peerDependencies_field :: Message{code = 6281, category = .Message, text = "'package.json' has a 'peerDependencies' field."}
+Found_peerDependency_0_with_1_version :: Message{code = 6282, category = .Message, text = "Found peerDependency '{0}' with '{1}' version."}
+Failed_to_find_peerDependency_0 :: Message{code = 6283, category = .Message, text = "Failed to find peerDependency '{0}'."}
+File_Layout :: Message{code = 6284, category = .Message, text = "File Layout"}
+Environment_Settings :: Message{code = 6285, category = .Message, text = "Environment Settings"}
+See_also_https_Colon_Slash_Slashaka_ms_Slashtsconfig_Slashmodule :: Message{code = 6286, category = .Message, text = "See also https://aka.ms/tsconfig/module"}
+For_nodejs_Colon :: Message{code = 6287, category = .Message, text = "For nodejs:"}
+and_npm_install_D_types_Slashnode :: Message{code = 6290, category = .Message, text = "and npm install -D @types/node"}
+Other_Outputs :: Message{code = 6291, category = .Message, text = "Other Outputs"}
+Stricter_Typechecking_Options :: Message{code = 6292, category = .Message, text = "Stricter Typechecking Options"}
+Style_Options :: Message{code = 6293, category = .Message, text = "Style Options"}
+Recommended_Options :: Message{code = 6294, category = .Message, text = "Recommended Options"}
+Enable_project_compilation :: Message{code = 6302, category = .Message, text = "Enable project compilation"}
+Composite_projects_may_not_disable_declaration_emit :: Message{code = 6304, category = .Error, text = "Composite projects may not disable declaration emit."}
+Output_file_0_has_not_been_built_from_source_file_1 :: Message{code = 6305, category = .Error, text = "Output file '{0}' has not been built from source file '{1}'."}
+Referenced_project_0_must_have_setting_composite_Colon_true :: Message{code = 6306, category = .Error, text = "Referenced project '{0}' must have setting \"composite\": true."}
+File_0_is_not_listed_within_the_file_list_of_project_1_Projects_must_list_all_files_or_use_an_include_pattern :: Message{code = 6307, category = .Error, text = "File '{0}' is not listed within the file list of project '{1}'. Projects must list all files or use an 'include' pattern."}
+Referenced_project_0_may_not_disable_emit :: Message{code = 6310, category = .Error, text = "Referenced project '{0}' may not disable emit."}
+Project_0_is_out_of_date_because_output_1_is_older_than_input_2 :: Message{code = 6350, category = .Message, text = "Project '{0}' is out of date because output '{1}' is older than input '{2}'"}
+Project_0_is_up_to_date_because_newest_input_1_is_older_than_output_2 :: Message{code = 6351, category = .Message, text = "Project '{0}' is up to date because newest input '{1}' is older than output '{2}'"}
+Project_0_is_out_of_date_because_output_file_1_does_not_exist :: Message{code = 6352, category = .Message, text = "Project '{0}' is out of date because output file '{1}' does not exist"}
+Project_0_is_out_of_date_because_its_dependency_1_is_out_of_date :: Message{code = 6353, category = .Message, text = "Project '{0}' is out of date because its dependency '{1}' is out of date"}
+Project_0_is_up_to_date_with_d_ts_files_from_its_dependencies :: Message{code = 6354, category = .Message, text = "Project '{0}' is up to date with .d.ts files from its dependencies"}
+Projects_in_this_build_Colon_0 :: Message{code = 6355, category = .Message, text = "Projects in this build: {0}"}
+A_non_dry_build_would_delete_the_following_files_Colon_0 :: Message{code = 6356, category = .Message, text = "A non-dry build would delete the following files: {0}"}
+A_non_dry_build_would_build_project_0 :: Message{code = 6357, category = .Message, text = "A non-dry build would build project '{0}'"}
+Building_project_0 :: Message{code = 6358, category = .Message, text = "Building project '{0}'..."}
+Updating_output_timestamps_of_project_0 :: Message{code = 6359, category = .Message, text = "Updating output timestamps of project '{0}'..."}
+Project_0_is_up_to_date :: Message{code = 6361, category = .Message, text = "Project '{0}' is up to date"}
+Skipping_build_of_project_0_because_its_dependency_1_has_errors :: Message{code = 6362, category = .Message, text = "Skipping build of project '{0}' because its dependency '{1}' has errors"}
+Project_0_can_t_be_built_because_its_dependency_1_has_errors :: Message{code = 6363, category = .Message, text = "Project '{0}' can't be built because its dependency '{1}' has errors"}
+Build_one_or_more_projects_and_their_dependencies_if_out_of_date :: Message{code = 6364, category = .Message, text = "Build one or more projects and their dependencies, if out of date"}
+Delete_the_outputs_of_all_projects :: Message{code = 6365, category = .Message, text = "Delete the outputs of all projects."}
+Show_what_would_be_built_or_deleted_if_specified_with_clean :: Message{code = 6367, category = .Message, text = "Show what would be built (or deleted, if specified with '--clean')"}
+Option_build_must_be_the_first_command_line_argument :: Message{code = 6369, category = .Error, text = "Option '--build' must be the first command line argument."}
+Options_0_and_1_cannot_be_combined :: Message{code = 6370, category = .Error, text = "Options '{0}' and '{1}' cannot be combined."}
+Updating_unchanged_output_timestamps_of_project_0 :: Message{code = 6371, category = .Message, text = "Updating unchanged output timestamps of project '{0}'..."}
+A_non_dry_build_would_update_timestamps_for_output_of_project_0 :: Message{code = 6374, category = .Message, text = "A non-dry build would update timestamps for output of project '{0}'"}
+Cannot_write_file_0_because_it_will_overwrite_tsbuildinfo_file_generated_by_referenced_project_1 :: Message{code = 6377, category = .Error, text = "Cannot write file '{0}' because it will overwrite '.tsbuildinfo' file generated by referenced project '{1}'"}
+Composite_projects_may_not_disable_incremental_compilation :: Message{code = 6379, category = .Error, text = "Composite projects may not disable incremental compilation."}
+Specify_file_to_store_incremental_compilation_information :: Message{code = 6380, category = .Message, text = "Specify file to store incremental compilation information"}
+Project_0_is_out_of_date_because_output_for_it_was_generated_with_version_1_that_differs_with_current_version_2 :: Message{code = 6381, category = .Message, text = "Project '{0}' is out of date because output for it was generated with version '{1}' that differs with current version '{2}'"}
+Skipping_build_of_project_0_because_its_dependency_1_was_not_built :: Message{code = 6382, category = .Message, text = "Skipping build of project '{0}' because its dependency '{1}' was not built"}
+Project_0_can_t_be_built_because_its_dependency_1_was_not_built :: Message{code = 6383, category = .Message, text = "Project '{0}' can't be built because its dependency '{1}' was not built"}
+Have_recompiles_in_incremental_and_watch_assume_that_changes_within_a_file_will_only_affect_files_directly_depending_on_it :: Message{code = 6384, category = .Message, text = "Have recompiles in '--incremental' and '--watch' assume that changes within a file will only affect files directly depending on it."}
+_0_is_deprecated :: Message{code = 6385, category = .Suggestion, text = "'{0}' is deprecated.", reports_deprecated = true}
+Performance_timings_for_diagnostics_or_extendedDiagnostics_are_not_available_in_this_session_A_native_implementation_of_the_Web_Performance_API_could_not_be_found :: Message{code = 6386, category = .Message, text = "Performance timings for '--diagnostics' or '--extendedDiagnostics' are not available in this session. A native implementation of the Web Performance API could not be found."}
+The_signature_0_of_1_is_deprecated :: Message{code = 6387, category = .Suggestion, text = "The signature '{0}' of '{1}' is deprecated.", reports_deprecated = true}
+Project_0_is_being_forcibly_rebuilt :: Message{code = 6388, category = .Message, text = "Project '{0}' is being forcibly rebuilt"}
+Reusing_resolution_of_module_0_from_1_of_old_program_it_was_not_resolved :: Message{code = 6389, category = .Message, text = "Reusing resolution of module '{0}' from '{1}' of old program, it was not resolved."}
+Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2 :: Message{code = 6390, category = .Message, text = "Reusing resolution of type reference directive '{0}' from '{1}' of old program, it was successfully resolved to '{2}'."}
+Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 :: Message{code = 6391, category = .Message, text = "Reusing resolution of type reference directive '{0}' from '{1}' of old program, it was successfully resolved to '{2}' with Package ID '{3}'."}
+Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_not_resolved :: Message{code = 6392, category = .Message, text = "Reusing resolution of type reference directive '{0}' from '{1}' of old program, it was not resolved."}
+Reusing_resolution_of_module_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3 :: Message{code = 6393, category = .Message, text = "Reusing resolution of module '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}'."}
+Reusing_resolution_of_module_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3_with_Package_ID_4 :: Message{code = 6394, category = .Message, text = "Reusing resolution of module '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}' with Package ID '{4}'."}
+Reusing_resolution_of_module_0_from_1_found_in_cache_from_location_2_it_was_not_resolved :: Message{code = 6395, category = .Message, text = "Reusing resolution of module '{0}' from '{1}' found in cache from location '{2}', it was not resolved."}
+Reusing_resolution_of_type_reference_directive_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3 :: Message{code = 6396, category = .Message, text = "Reusing resolution of type reference directive '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}'."}
+Reusing_resolution_of_type_reference_directive_0_from_1_found_in_cache_from_location_2_it_was_successfully_resolved_to_3_with_Package_ID_4 :: Message{code = 6397, category = .Message, text = "Reusing resolution of type reference directive '{0}' from '{1}' found in cache from location '{2}', it was successfully resolved to '{3}' with Package ID '{4}'."}
+Reusing_resolution_of_type_reference_directive_0_from_1_found_in_cache_from_location_2_it_was_not_resolved :: Message{code = 6398, category = .Message, text = "Reusing resolution of type reference directive '{0}' from '{1}' found in cache from location '{2}', it was not resolved."}
+Project_0_is_out_of_date_because_buildinfo_file_1_indicates_that_some_of_the_changes_were_not_emitted :: Message{code = 6399, category = .Message, text = "Project '{0}' is out of date because buildinfo file '{1}' indicates that some of the changes were not emitted"}
+Project_0_is_up_to_date_but_needs_to_update_timestamps_of_output_files_that_are_older_than_input_files :: Message{code = 6400, category = .Message, text = "Project '{0}' is up to date but needs to update timestamps of output files that are older than input files"}
+Project_0_is_out_of_date_because_there_was_error_reading_file_1 :: Message{code = 6401, category = .Message, text = "Project '{0}' is out of date because there was error reading file '{1}'"}
+Resolving_in_0_mode_with_conditions_1 :: Message{code = 6402, category = .Message, text = "Resolving in {0} mode with conditions {1}."}
+Matched_0_condition_1 :: Message{code = 6403, category = .Message, text = "Matched '{0}' condition '{1}'."}
+Using_0_subpath_1_with_target_2 :: Message{code = 6404, category = .Message, text = "Using '{0}' subpath '{1}' with target '{2}'."}
+Saw_non_matching_condition_0 :: Message{code = 6405, category = .Message, text = "Saw non-matching condition '{0}'."}
+Project_0_is_out_of_date_because_buildinfo_file_1_indicates_there_is_change_in_compilerOptions :: Message{code = 6406, category = .Message, text = "Project '{0}' is out of date because buildinfo file '{1}' indicates there is change in compilerOptions"}
+Allow_imports_to_include_TypeScript_file_extensions_Requires_moduleResolution_bundler_and_either_noEmit_or_emitDeclarationOnly_to_be_set :: Message{code = 6407, category = .Message, text = "Allow imports to include TypeScript file extensions. Requires '--moduleResolution bundler' and either '--noEmit' or '--emitDeclarationOnly' to be set."}
+Use_the_package_json_exports_field_when_resolving_package_imports :: Message{code = 6408, category = .Message, text = "Use the package.json 'exports' field when resolving package imports."}
+Use_the_package_json_imports_field_when_resolving_imports :: Message{code = 6409, category = .Message, text = "Use the package.json 'imports' field when resolving imports."}
+Conditions_to_set_in_addition_to_the_resolver_specific_defaults_when_resolving_imports :: Message{code = 6410, category = .Message, text = "Conditions to set in addition to the resolver-specific defaults when resolving imports."}
+true_when_moduleResolution_is_node16_nodenext_or_bundler_otherwise_false :: Message{code = 6411, category = .Message, text = "`true` when 'moduleResolution' is 'node16', 'nodenext', or 'bundler'; otherwise `false`."}
+Project_0_is_out_of_date_because_buildinfo_file_1_indicates_that_file_2_was_root_file_of_compilation_but_not_any_more :: Message{code = 6412, category = .Message, text = "Project '{0}' is out of date because buildinfo file '{1}' indicates that file '{2}' was root file of compilation but not any more."}
+Entering_conditional_exports :: Message{code = 6413, category = .Message, text = "Entering conditional exports."}
+Resolved_under_condition_0 :: Message{code = 6414, category = .Message, text = "Resolved under condition '{0}'."}
+Failed_to_resolve_under_condition_0 :: Message{code = 6415, category = .Message, text = "Failed to resolve under condition '{0}'."}
+Exiting_conditional_exports :: Message{code = 6416, category = .Message, text = "Exiting conditional exports."}
+Searching_all_ancestor_node_modules_directories_for_preferred_extensions_Colon_0 :: Message{code = 6417, category = .Message, text = "Searching all ancestor node_modules directories for preferred extensions: {0}."}
+Searching_all_ancestor_node_modules_directories_for_fallback_extensions_Colon_0 :: Message{code = 6418, category = .Message, text = "Searching all ancestor node_modules directories for fallback extensions: {0}."}
+Project_0_is_out_of_date_because_buildinfo_file_1_indicates_that_program_needs_to_report_errors :: Message{code = 6419, category = .Message, text = "Project '{0}' is out of date because buildinfo file '{1}' indicates that program needs to report errors."}
+Project_0_is_out_of_date_because_1 :: Message{code = 6420, category = .Message, text = "Project '{0}' is out of date because {1}."}
+Rewrite_ts_tsx_mts_and_cts_file_extensions_in_relative_import_paths_to_their_JavaScript_equivalent_in_output_files :: Message{code = 6421, category = .Message, text = "Rewrite '.ts', '.tsx', '.mts', and '.cts' file extensions in relative import paths to their JavaScript equivalent in output files."}
+The_expected_type_comes_from_property_0_which_is_declared_here_on_type_1 :: Message{code = 6500, category = .Message, text = "The expected type comes from property '{0}' which is declared here on type '{1}'"}
+The_expected_type_comes_from_this_index_signature :: Message{code = 6501, category = .Message, text = "The expected type comes from this index signature."}
+The_expected_type_comes_from_the_return_type_of_this_signature :: Message{code = 6502, category = .Message, text = "The expected type comes from the return type of this signature."}
+Print_names_of_files_that_are_part_of_the_compilation_and_then_stop_processing :: Message{code = 6503, category = .Message, text = "Print names of files that are part of the compilation and then stop processing."}
+File_0_is_a_JavaScript_file_Did_you_mean_to_enable_the_allowJs_option :: Message{code = 6504, category = .Error, text = "File '{0}' is a JavaScript file. Did you mean to enable the 'allowJs' option?"}
+Print_names_of_files_and_the_reason_they_are_part_of_the_compilation :: Message{code = 6505, category = .Message, text = "Print names of files and the reason they are part of the compilation."}
+Consider_adding_a_declare_modifier_to_this_class :: Message{code = 6506, category = .Message, text = "Consider adding a 'declare' modifier to this class."}
+Allow_JavaScript_files_to_be_a_part_of_your_program_Use_the_checkJs_option_to_get_errors_from_these_files :: Message{code = 6600, category = .Message, text = "Allow JavaScript files to be a part of your program. Use the 'checkJs' option to get errors from these files."}
+Allow_import_x_from_y_when_a_module_doesn_t_have_a_default_export :: Message{code = 6601, category = .Message, text = "Allow 'import x from y' when a module doesn't have a default export."}
+Allow_accessing_UMD_globals_from_modules :: Message{code = 6602, category = .Message, text = "Allow accessing UMD globals from modules."}
+Disable_error_reporting_for_unreachable_code :: Message{code = 6603, category = .Message, text = "Disable error reporting for unreachable code."}
+Disable_error_reporting_for_unused_labels :: Message{code = 6604, category = .Message, text = "Disable error reporting for unused labels."}
+Ensure_use_strict_is_always_emitted :: Message{code = 6605, category = .Message, text = "Ensure 'use strict' is always emitted."}
+Have_recompiles_in_projects_that_use_incremental_and_watch_mode_assume_that_changes_within_a_file_will_only_affect_files_directly_depending_on_it :: Message{code = 6606, category = .Message, text = "Have recompiles in projects that use 'incremental' and 'watch' mode assume that changes within a file will only affect files directly depending on it."}
+Specify_the_base_directory_to_resolve_non_relative_module_names :: Message{code = 6607, category = .Message, text = "Specify the base directory to resolve non-relative module names."}
+No_longer_supported_In_early_versions_manually_set_the_text_encoding_for_reading_files :: Message{code = 6608, category = .Message, text = "No longer supported. In early versions, manually set the text encoding for reading files."}
+Enable_error_reporting_in_type_checked_JavaScript_files :: Message{code = 6609, category = .Message, text = "Enable error reporting in type-checked JavaScript files."}
+Enable_constraints_that_allow_a_TypeScript_project_to_be_used_with_project_references :: Message{code = 6611, category = .Message, text = "Enable constraints that allow a TypeScript project to be used with project references."}
+Generate_d_ts_files_from_TypeScript_and_JavaScript_files_in_your_project :: Message{code = 6612, category = .Message, text = "Generate .d.ts files from TypeScript and JavaScript files in your project."}
+Specify_the_output_directory_for_generated_declaration_files :: Message{code = 6613, category = .Message, text = "Specify the output directory for generated declaration files."}
+Create_sourcemaps_for_d_ts_files :: Message{code = 6614, category = .Message, text = "Create sourcemaps for d.ts files."}
+Output_compiler_performance_information_after_building :: Message{code = 6615, category = .Message, text = "Output compiler performance information after building."}
+Disables_inference_for_type_acquisition_by_looking_at_filenames_in_a_project :: Message{code = 6616, category = .Message, text = "Disables inference for type acquisition by looking at filenames in a project."}
+Reduce_the_number_of_projects_loaded_automatically_by_TypeScript :: Message{code = 6617, category = .Message, text = "Reduce the number of projects loaded automatically by TypeScript."}
+Remove_the_20mb_cap_on_total_source_code_size_for_JavaScript_files_in_the_TypeScript_language_server :: Message{code = 6618, category = .Message, text = "Remove the 20mb cap on total source code size for JavaScript files in the TypeScript language server."}
+Opt_a_project_out_of_multi_project_reference_checking_when_editing :: Message{code = 6619, category = .Message, text = "Opt a project out of multi-project reference checking when editing."}
+Disable_preferring_source_files_instead_of_declaration_files_when_referencing_composite_projects :: Message{code = 6620, category = .Message, text = "Disable preferring source files instead of declaration files when referencing composite projects."}
+Emit_more_compliant_but_verbose_and_less_performant_JavaScript_for_iteration :: Message{code = 6621, category = .Message, text = "Emit more compliant, but verbose and less performant JavaScript for iteration."}
+Emit_a_UTF_8_Byte_Order_Mark_BOM_in_the_beginning_of_output_files :: Message{code = 6622, category = .Message, text = "Emit a UTF-8 Byte Order Mark (BOM) in the beginning of output files."}
+Only_output_d_ts_files_and_not_JavaScript_files :: Message{code = 6623, category = .Message, text = "Only output d.ts files and not JavaScript files."}
+Emit_design_type_metadata_for_decorated_declarations_in_source_files :: Message{code = 6624, category = .Message, text = "Emit design-type metadata for decorated declarations in source files."}
+Disable_the_type_acquisition_for_JavaScript_projects :: Message{code = 6625, category = .Message, text = "Disable the type acquisition for JavaScript projects"}
+Emit_additional_JavaScript_to_ease_support_for_importing_CommonJS_modules_This_enables_allowSyntheticDefaultImports_for_type_compatibility :: Message{code = 6626, category = .Message, text = "Emit additional JavaScript to ease support for importing CommonJS modules. This enables 'allowSyntheticDefaultImports' for type compatibility."}
+Filters_results_from_the_include_option :: Message{code = 6627, category = .Message, text = "Filters results from the `include` option."}
+Remove_a_list_of_directories_from_the_watch_process :: Message{code = 6628, category = .Message, text = "Remove a list of directories from the watch process."}
+Remove_a_list_of_files_from_the_watch_mode_s_processing :: Message{code = 6629, category = .Message, text = "Remove a list of files from the watch mode's processing."}
+Enable_experimental_support_for_legacy_experimental_decorators :: Message{code = 6630, category = .Message, text = "Enable experimental support for legacy experimental decorators."}
+Print_files_read_during_the_compilation_including_why_it_was_included :: Message{code = 6631, category = .Message, text = "Print files read during the compilation including why it was included."}
+Output_more_detailed_compiler_performance_information_after_building :: Message{code = 6632, category = .Message, text = "Output more detailed compiler performance information after building."}
+Specify_one_or_more_path_or_node_module_references_to_base_configuration_files_from_which_settings_are_inherited :: Message{code = 6633, category = .Message, text = "Specify one or more path or node module references to base configuration files from which settings are inherited."}
+Specify_what_approach_the_watcher_should_use_if_the_system_runs_out_of_native_file_watchers :: Message{code = 6634, category = .Message, text = "Specify what approach the watcher should use if the system runs out of native file watchers."}
+Include_a_list_of_files_This_does_not_support_glob_patterns_as_opposed_to_include :: Message{code = 6635, category = .Message, text = "Include a list of files. This does not support glob patterns, as opposed to `include`."}
+Build_all_projects_including_those_that_appear_to_be_up_to_date :: Message{code = 6636, category = .Message, text = "Build all projects, including those that appear to be up to date."}
+Ensure_that_casing_is_correct_in_imports :: Message{code = 6637, category = .Message, text = "Ensure that casing is correct in imports."}
+Emit_a_v8_CPU_profile_of_the_compiler_run_for_debugging :: Message{code = 6638, category = .Message, text = "Emit a v8 CPU profile of the compiler run for debugging."}
+Allow_importing_helper_functions_from_tslib_once_per_project_instead_of_including_them_per_file :: Message{code = 6639, category = .Message, text = "Allow importing helper functions from tslib once per project, instead of including them per-file."}
+Skip_building_downstream_projects_on_error_in_upstream_project :: Message{code = 6640, category = .Message, text = "Skip building downstream projects on error in upstream project."}
+Specify_a_list_of_glob_patterns_that_match_files_to_be_included_in_compilation :: Message{code = 6641, category = .Message, text = "Specify a list of glob patterns that match files to be included in compilation."}
+Save_tsbuildinfo_files_to_allow_for_incremental_compilation_of_projects :: Message{code = 6642, category = .Message, text = "Save .tsbuildinfo files to allow for incremental compilation of projects."}
+Include_sourcemap_files_inside_the_emitted_JavaScript :: Message{code = 6643, category = .Message, text = "Include sourcemap files inside the emitted JavaScript."}
+Include_source_code_in_the_sourcemaps_inside_the_emitted_JavaScript :: Message{code = 6644, category = .Message, text = "Include source code in the sourcemaps inside the emitted JavaScript."}
+Ensure_that_each_file_can_be_safely_transpiled_without_relying_on_other_imports :: Message{code = 6645, category = .Message, text = "Ensure that each file can be safely transpiled without relying on other imports."}
+Specify_what_JSX_code_is_generated :: Message{code = 6646, category = .Message, text = "Specify what JSX code is generated."}
+Specify_the_JSX_factory_function_used_when_targeting_React_JSX_emit_e_g_React_createElement_or_h :: Message{code = 6647, category = .Message, text = "Specify the JSX factory function used when targeting React JSX emit, e.g. 'React.createElement' or 'h'."}
+Specify_the_JSX_Fragment_reference_used_for_fragments_when_targeting_React_JSX_emit_e_g_React_Fragment_or_Fragment :: Message{code = 6648, category = .Message, text = "Specify the JSX Fragment reference used for fragments when targeting React JSX emit e.g. 'React.Fragment' or 'Fragment'."}
+Specify_module_specifier_used_to_import_the_JSX_factory_functions_when_using_jsx_Colon_react_jsx_Asterisk :: Message{code = 6649, category = .Message, text = "Specify module specifier used to import the JSX factory functions when using 'jsx: react-jsx*'."}
+Make_keyof_only_return_strings_instead_of_string_numbers_or_symbols_Legacy_option :: Message{code = 6650, category = .Message, text = "Make keyof only return strings instead of string, numbers or symbols. Legacy option."}
+Specify_a_set_of_bundled_library_declaration_files_that_describe_the_target_runtime_environment :: Message{code = 6651, category = .Message, text = "Specify a set of bundled library declaration files that describe the target runtime environment."}
+Print_the_names_of_emitted_files_after_a_compilation :: Message{code = 6652, category = .Message, text = "Print the names of emitted files after a compilation."}
+Print_all_of_the_files_read_during_the_compilation :: Message{code = 6653, category = .Message, text = "Print all of the files read during the compilation."}
+Set_the_language_of_the_messaging_from_TypeScript_This_does_not_affect_emit :: Message{code = 6654, category = .Message, text = "Set the language of the messaging from TypeScript. This does not affect emit."}
+Specify_the_location_where_debugger_should_locate_map_files_instead_of_generated_locations :: Message{code = 6655, category = .Message, text = "Specify the location where debugger should locate map files instead of generated locations."}
+Specify_the_maximum_folder_depth_used_for_checking_JavaScript_files_from_node_modules_Only_applicable_with_allowJs :: Message{code = 6656, category = .Message, text = "Specify the maximum folder depth used for checking JavaScript files from 'node_modules'. Only applicable with 'allowJs'."}
+Specify_what_module_code_is_generated :: Message{code = 6657, category = .Message, text = "Specify what module code is generated."}
+Specify_how_TypeScript_looks_up_a_file_from_a_given_module_specifier :: Message{code = 6658, category = .Message, text = "Specify how TypeScript looks up a file from a given module specifier."}
+Set_the_newline_character_for_emitting_files :: Message{code = 6659, category = .Message, text = "Set the newline character for emitting files."}
+Disable_emitting_files_from_a_compilation :: Message{code = 6660, category = .Message, text = "Disable emitting files from a compilation."}
+Disable_generating_custom_helper_functions_like_extends_in_compiled_output :: Message{code = 6661, category = .Message, text = "Disable generating custom helper functions like '__extends' in compiled output."}
+Disable_emitting_files_if_any_type_checking_errors_are_reported :: Message{code = 6662, category = .Message, text = "Disable emitting files if any type checking errors are reported."}
+Disable_truncating_types_in_error_messages :: Message{code = 6663, category = .Message, text = "Disable truncating types in error messages."}
+Enable_error_reporting_for_fallthrough_cases_in_switch_statements :: Message{code = 6664, category = .Message, text = "Enable error reporting for fallthrough cases in switch statements."}
+Enable_error_reporting_for_expressions_and_declarations_with_an_implied_any_type :: Message{code = 6665, category = .Message, text = "Enable error reporting for expressions and declarations with an implied 'any' type."}
+Ensure_overriding_members_in_derived_classes_are_marked_with_an_override_modifier :: Message{code = 6666, category = .Message, text = "Ensure overriding members in derived classes are marked with an override modifier."}
+Enable_error_reporting_for_codepaths_that_do_not_explicitly_return_in_a_function :: Message{code = 6667, category = .Message, text = "Enable error reporting for codepaths that do not explicitly return in a function."}
+Enable_error_reporting_when_this_is_given_the_type_any :: Message{code = 6668, category = .Message, text = "Enable error reporting when 'this' is given the type 'any'."}
+Disable_adding_use_strict_directives_in_emitted_JavaScript_files :: Message{code = 6669, category = .Message, text = "Disable adding 'use strict' directives in emitted JavaScript files."}
+Disable_including_any_library_files_including_the_default_lib_d_ts :: Message{code = 6670, category = .Message, text = "Disable including any library files, including the default lib.d.ts."}
+Enforces_using_indexed_accessors_for_keys_declared_using_an_indexed_type :: Message{code = 6671, category = .Message, text = "Enforces using indexed accessors for keys declared using an indexed type."}
+Disallow_import_s_require_s_or_reference_s_from_expanding_the_number_of_files_TypeScript_should_add_to_a_project :: Message{code = 6672, category = .Message, text = "Disallow 'import's, 'require's or '<reference>'s from expanding the number of files TypeScript should add to a project."}
+Disable_strict_checking_of_generic_signatures_in_function_types :: Message{code = 6673, category = .Message, text = "Disable strict checking of generic signatures in function types."}
+Add_undefined_to_a_type_when_accessed_using_an_index :: Message{code = 6674, category = .Message, text = "Add 'undefined' to a type when accessed using an index."}
+Enable_error_reporting_when_local_variables_aren_t_read :: Message{code = 6675, category = .Message, text = "Enable error reporting when local variables aren't read."}
+Raise_an_error_when_a_function_parameter_isn_t_read :: Message{code = 6676, category = .Message, text = "Raise an error when a function parameter isn't read."}
+Deprecated_setting_Use_outFile_instead :: Message{code = 6677, category = .Message, text = "Deprecated setting. Use 'outFile' instead."}
+Specify_an_output_folder_for_all_emitted_files :: Message{code = 6678, category = .Message, text = "Specify an output folder for all emitted files."}
+Specify_a_file_that_bundles_all_outputs_into_one_JavaScript_file_If_declaration_is_true_also_designates_a_file_that_bundles_all_d_ts_output :: Message{code = 6679, category = .Message, text = "Specify a file that bundles all outputs into one JavaScript file. If 'declaration' is true, also designates a file that bundles all .d.ts output."}
+Specify_a_set_of_entries_that_re_map_imports_to_additional_lookup_locations :: Message{code = 6680, category = .Message, text = "Specify a set of entries that re-map imports to additional lookup locations."}
+Specify_a_list_of_language_service_plugins_to_include :: Message{code = 6681, category = .Message, text = "Specify a list of language service plugins to include."}
+Disable_erasing_const_enum_declarations_in_generated_code :: Message{code = 6682, category = .Message, text = "Disable erasing 'const enum' declarations in generated code."}
+Disable_resolving_symlinks_to_their_realpath_This_correlates_to_the_same_flag_in_node :: Message{code = 6683, category = .Message, text = "Disable resolving symlinks to their realpath. This correlates to the same flag in node."}
+Disable_wiping_the_console_in_watch_mode :: Message{code = 6684, category = .Message, text = "Disable wiping the console in watch mode."}
+Enable_color_and_formatting_in_TypeScript_s_output_to_make_compiler_errors_easier_to_read :: Message{code = 6685, category = .Message, text = "Enable color and formatting in TypeScript's output to make compiler errors easier to read."}
+Specify_the_object_invoked_for_createElement_This_only_applies_when_targeting_react_JSX_emit :: Message{code = 6686, category = .Message, text = "Specify the object invoked for 'createElement'. This only applies when targeting 'react' JSX emit."}
+Specify_an_array_of_objects_that_specify_paths_for_projects_Used_in_project_references :: Message{code = 6687, category = .Message, text = "Specify an array of objects that specify paths for projects. Used in project references."}
+Disable_emitting_comments :: Message{code = 6688, category = .Message, text = "Disable emitting comments."}
+Enable_importing_json_files :: Message{code = 6689, category = .Message, text = "Enable importing .json files."}
+Specify_the_root_folder_within_your_source_files :: Message{code = 6690, category = .Message, text = "Specify the root folder within your source files."}
+Allow_multiple_folders_to_be_treated_as_one_when_resolving_modules :: Message{code = 6691, category = .Message, text = "Allow multiple folders to be treated as one when resolving modules."}
+Skip_type_checking_d_ts_files_that_are_included_with_TypeScript :: Message{code = 6692, category = .Message, text = "Skip type checking .d.ts files that are included with TypeScript."}
+Skip_type_checking_all_d_ts_files :: Message{code = 6693, category = .Message, text = "Skip type checking all .d.ts files."}
+Create_source_map_files_for_emitted_JavaScript_files :: Message{code = 6694, category = .Message, text = "Create source map files for emitted JavaScript files."}
+Specify_the_root_path_for_debuggers_to_find_the_reference_source_code :: Message{code = 6695, category = .Message, text = "Specify the root path for debuggers to find the reference source code."}
+Check_that_the_arguments_for_bind_call_and_apply_methods_match_the_original_function :: Message{code = 6697, category = .Message, text = "Check that the arguments for 'bind', 'call', and 'apply' methods match the original function."}
+When_assigning_functions_check_to_ensure_parameters_and_the_return_values_are_subtype_compatible :: Message{code = 6698, category = .Message, text = "When assigning functions, check to ensure parameters and the return values are subtype-compatible."}
+When_type_checking_take_into_account_null_and_undefined :: Message{code = 6699, category = .Message, text = "When type checking, take into account 'null' and 'undefined'."}
+Check_for_class_properties_that_are_declared_but_not_set_in_the_constructor :: Message{code = 6700, category = .Message, text = "Check for class properties that are declared but not set in the constructor."}
+Disable_emitting_declarations_that_have_internal_in_their_JSDoc_comments :: Message{code = 6701, category = .Message, text = "Disable emitting declarations that have '@internal' in their JSDoc comments."}
+Disable_reporting_of_excess_property_errors_during_the_creation_of_object_literals :: Message{code = 6702, category = .Message, text = "Disable reporting of excess property errors during the creation of object literals."}
+Suppress_noImplicitAny_errors_when_indexing_objects_that_lack_index_signatures :: Message{code = 6703, category = .Message, text = "Suppress 'noImplicitAny' errors when indexing objects that lack index signatures."}
+Synchronously_call_callbacks_and_update_the_state_of_directory_watchers_on_platforms_that_don_t_support_recursive_watching_natively :: Message{code = 6704, category = .Message, text = "Synchronously call callbacks and update the state of directory watchers on platforms that don`t support recursive watching natively."}
+Set_the_JavaScript_language_version_for_emitted_JavaScript_and_include_compatible_library_declarations :: Message{code = 6705, category = .Message, text = "Set the JavaScript language version for emitted JavaScript and include compatible library declarations."}
+Log_paths_used_during_the_moduleResolution_process :: Message{code = 6706, category = .Message, text = "Log paths used during the 'moduleResolution' process."}
+Specify_the_path_to_tsbuildinfo_incremental_compilation_file :: Message{code = 6707, category = .Message, text = "Specify the path to .tsbuildinfo incremental compilation file."}
+Specify_options_for_automatic_acquisition_of_declaration_files :: Message{code = 6709, category = .Message, text = "Specify options for automatic acquisition of declaration files."}
+Specify_multiple_folders_that_act_like_Slashnode_modules_Slash_types :: Message{code = 6710, category = .Message, text = "Specify multiple folders that act like './node_modules/@types'."}
+Specify_type_package_names_to_be_included_without_being_referenced_in_a_source_file :: Message{code = 6711, category = .Message, text = "Specify type package names to be included without being referenced in a source file."}
+Emit_ECMAScript_standard_compliant_class_fields :: Message{code = 6712, category = .Message, text = "Emit ECMAScript-standard-compliant class fields."}
+Enable_verbose_logging :: Message{code = 6713, category = .Message, text = "Enable verbose logging."}
+Specify_how_directories_are_watched_on_systems_that_lack_recursive_file_watching_functionality :: Message{code = 6714, category = .Message, text = "Specify how directories are watched on systems that lack recursive file-watching functionality."}
+Specify_how_the_TypeScript_watch_mode_works :: Message{code = 6715, category = .Message, text = "Specify how the TypeScript watch mode works."}
+Require_undeclared_properties_from_index_signatures_to_use_element_accesses :: Message{code = 6717, category = .Message, text = "Require undeclared properties from index signatures to use element accesses."}
+Specify_emit_Slashchecking_behavior_for_imports_that_are_only_used_for_types :: Message{code = 6718, category = .Message, text = "Specify emit/checking behavior for imports that are only used for types."}
+Require_sufficient_annotation_on_exports_so_other_tools_can_trivially_generate_declaration_files :: Message{code = 6719, category = .Message, text = "Require sufficient annotation on exports so other tools can trivially generate declaration files."}
+Built_in_iterators_are_instantiated_with_a_TReturn_type_of_undefined_instead_of_any :: Message{code = 6720, category = .Message, text = "Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead of 'any'."}
+Do_not_allow_runtime_constructs_that_are_not_part_of_ECMAScript :: Message{code = 6721, category = .Message, text = "Do not allow runtime constructs that are not part of ECMAScript."}
+Default_catch_clause_variables_as_unknown_instead_of_any :: Message{code = 6803, category = .Message, text = "Default catch clause variables as 'unknown' instead of 'any'."}
+Do_not_transform_or_elide_any_imports_or_exports_not_marked_as_type_only_ensuring_they_are_written_in_the_output_file_s_format_based_on_the_module_setting :: Message{code = 6804, category = .Message, text = "Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the 'module' setting."}
+Disable_full_type_checking_only_critical_parse_and_emit_errors_will_be_reported :: Message{code = 6805, category = .Message, text = "Disable full type checking (only critical parse and emit errors will be reported)."}
+Check_side_effect_imports :: Message{code = 6806, category = .Message, text = "Check side effect imports."}
+This_operation_can_be_simplified_This_shift_is_identical_to_0_1_2 :: Message{code = 6807, category = .Error, text = "This operation can be simplified. This shift is identical to `{0} {1} {2}`."}
+Enable_lib_replacement :: Message{code = 6808, category = .Message, text = "Enable lib replacement."}
+one_of_Colon :: Message{code = 6900, category = .Message, text = "one of:"}
+one_or_more_Colon :: Message{code = 6901, category = .Message, text = "one or more:"}
+type_Colon :: Message{code = 6902, category = .Message, text = "type:"}
+default_Colon :: Message{code = 6903, category = .Message, text = "default:"}
+module_system_or_esModuleInterop :: Message{code = 6904, category = .Message, text = "module === \"system\" or esModuleInterop"}
+false_unless_strict_is_set :: Message{code = 6905, category = .Message, text = "`false`, unless `strict` is set"}
+false_unless_composite_is_set :: Message{code = 6906, category = .Message, text = "`false`, unless `composite` is set"}
+node_modules_bower_components_jspm_packages_plus_the_value_of_outDir_if_one_is_specified :: Message{code = 6907, category = .Message, text = "`[\"node_modules\", \"bower_components\", \"jspm_packages\"]`, plus the value of `outDir` if one is specified."}
+if_files_is_specified_otherwise_Asterisk_Asterisk_Slash_Asterisk :: Message{code = 6908, category = .Message, text = "`[]` if `files` is specified, otherwise `[\"**/*\"]`"}
+true_if_composite_false_otherwise :: Message{code = 6909, category = .Message, text = "`true` if `composite`, `false` otherwise"}
+module_AMD_or_UMD_or_System_or_ES6_then_Classic_Otherwise_Node :: Message{code = 69010, category = .Message, text = "module === `AMD` or `UMD` or `System` or `ES6`, then `Classic`, Otherwise `Node`"}
+Computed_from_the_list_of_input_files :: Message{code = 6911, category = .Message, text = "Computed from the list of input files"}
+Platform_specific :: Message{code = 6912, category = .Message, text = "Platform specific"}
+You_can_learn_about_all_of_the_compiler_options_at_0 :: Message{code = 6913, category = .Message, text = "You can learn about all of the compiler options at {0}"}
+Including_watch_w_will_start_watching_the_current_project_for_the_file_changes_Once_set_you_can_config_watch_mode_with_Colon :: Message{code = 6914, category = .Message, text = "Including --watch, -w will start watching the current project for the file changes. Once set, you can config watch mode with:"}
+Using_build_b_will_make_tsc_behave_more_like_a_build_orchestrator_than_a_compiler_This_is_used_to_trigger_building_composite_projects_which_you_can_learn_more_about_at_0 :: Message{code = 6915, category = .Message, text = "Using --build, -b will make tsc behave more like a build orchestrator than a compiler. This is used to trigger building composite projects which you can learn more about at {0}"}
+COMMON_COMMANDS :: Message{code = 6916, category = .Message, text = "COMMON COMMANDS"}
+ALL_COMPILER_OPTIONS :: Message{code = 6917, category = .Message, text = "ALL COMPILER OPTIONS"}
+WATCH_OPTIONS :: Message{code = 6918, category = .Message, text = "WATCH OPTIONS"}
+BUILD_OPTIONS :: Message{code = 6919, category = .Message, text = "BUILD OPTIONS"}
+COMMON_COMPILER_OPTIONS :: Message{code = 6920, category = .Message, text = "COMMON COMPILER OPTIONS"}
+COMMAND_LINE_FLAGS :: Message{code = 6921, category = .Message, text = "COMMAND LINE FLAGS"}
+tsc_Colon_The_TypeScript_Compiler :: Message{code = 6922, category = .Message, text = "tsc: The TypeScript Compiler"}
+Compiles_the_current_project_tsconfig_json_in_the_working_directory :: Message{code = 6923, category = .Message, text = "Compiles the current project (tsconfig.json in the working directory.)"}
+Ignoring_tsconfig_json_compiles_the_specified_files_with_default_compiler_options :: Message{code = 6924, category = .Message, text = "Ignoring tsconfig.json, compiles the specified files with default compiler options."}
+Build_a_composite_project_in_the_working_directory :: Message{code = 6925, category = .Message, text = "Build a composite project in the working directory."}
+Creates_a_tsconfig_json_with_the_recommended_settings_in_the_working_directory :: Message{code = 6926, category = .Message, text = "Creates a tsconfig.json with the recommended settings in the working directory."}
+Compiles_the_TypeScript_project_located_at_the_specified_path :: Message{code = 6927, category = .Message, text = "Compiles the TypeScript project located at the specified path."}
+An_expanded_version_of_this_information_showing_all_possible_compiler_options :: Message{code = 6928, category = .Message, text = "An expanded version of this information, showing all possible compiler options"}
+Compiles_the_current_project_with_additional_settings :: Message{code = 6929, category = .Message, text = "Compiles the current project, with additional settings."}
+true_for_ES2022_and_above_including_ESNext :: Message{code = 6930, category = .Message, text = "`true` for ES2022 and above, including ESNext."}
+List_of_file_name_suffixes_to_search_when_resolving_a_module :: Message{code = 6931, category = .Error, text = "List of file name suffixes to search when resolving a module."}
+Variable_0_implicitly_has_an_1_type :: Message{code = 7005, category = .Error, text = "Variable '{0}' implicitly has an '{1}' type."}
+Parameter_0_implicitly_has_an_1_type :: Message{code = 7006, category = .Error, text = "Parameter '{0}' implicitly has an '{1}' type."}
+Member_0_implicitly_has_an_1_type :: Message{code = 7008, category = .Error, text = "Member '{0}' implicitly has an '{1}' type."}
+new_expression_whose_target_lacks_a_construct_signature_implicitly_has_an_any_type :: Message{code = 7009, category = .Error, text = "'new' expression, whose target lacks a construct signature, implicitly has an 'any' type."}
+_0_which_lacks_return_type_annotation_implicitly_has_an_1_return_type :: Message{code = 7010, category = .Error, text = "'{0}', which lacks return-type annotation, implicitly has an '{1}' return type."}
+Function_expression_which_lacks_return_type_annotation_implicitly_has_an_0_return_type :: Message{code = 7011, category = .Error, text = "Function expression, which lacks return-type annotation, implicitly has an '{0}' return type."}
+This_overload_implicitly_returns_the_type_0_because_it_lacks_a_return_type_annotation :: Message{code = 7012, category = .Error, text = "This overload implicitly returns the type '{0}' because it lacks a return type annotation."}
+Construct_signature_which_lacks_return_type_annotation_implicitly_has_an_any_return_type :: Message{code = 7013, category = .Error, text = "Construct signature, which lacks return-type annotation, implicitly has an 'any' return type."}
+Function_type_which_lacks_return_type_annotation_implicitly_has_an_0_return_type :: Message{code = 7014, category = .Error, text = "Function type, which lacks return-type annotation, implicitly has an '{0}' return type."}
+Element_implicitly_has_an_any_type_because_index_expression_is_not_of_type_number :: Message{code = 7015, category = .Error, text = "Element implicitly has an 'any' type because index expression is not of type 'number'."}
+Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type :: Message{code = 7016, category = .Error, text = "Could not find a declaration file for module '{0}'. '{1}' implicitly has an 'any' type."}
+Element_implicitly_has_an_any_type_because_type_0_has_no_index_signature :: Message{code = 7017, category = .Error, text = "Element implicitly has an 'any' type because type '{0}' has no index signature."}
+Object_literal_s_property_0_implicitly_has_an_1_type :: Message{code = 7018, category = .Error, text = "Object literal's property '{0}' implicitly has an '{1}' type."}
+Rest_parameter_0_implicitly_has_an_any_type :: Message{code = 7019, category = .Error, text = "Rest parameter '{0}' implicitly has an 'any[]' type."}
+Call_signature_which_lacks_return_type_annotation_implicitly_has_an_any_return_type :: Message{code = 7020, category = .Error, text = "Call signature, which lacks return-type annotation, implicitly has an 'any' return type."}
+_0_implicitly_has_type_any_because_it_does_not_have_a_type_annotation_and_is_referenced_directly_or_indirectly_in_its_own_initializer :: Message{code = 7022, category = .Error, text = "'{0}' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer."}
+_0_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions :: Message{code = 7023, category = .Error, text = "'{0}' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions."}
+Function_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions :: Message{code = 7024, category = .Error, text = "Function implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions."}
+Generator_implicitly_has_yield_type_0_Consider_supplying_a_return_type_annotation :: Message{code = 7025, category = .Error, text = "Generator implicitly has yield type '{0}'. Consider supplying a return type annotation."}
+JSX_element_implicitly_has_type_any_because_no_interface_JSX_0_exists :: Message{code = 7026, category = .Error, text = "JSX element implicitly has type 'any' because no interface 'JSX.{0}' exists."}
+Unreachable_code_detected :: Message{code = 7027, category = .Error, text = "Unreachable code detected.", reports_unnecessary = true}
+Unused_label :: Message{code = 7028, category = .Error, text = "Unused label.", reports_unnecessary = true}
+Fallthrough_case_in_switch :: Message{code = 7029, category = .Error, text = "Fallthrough case in switch."}
+Not_all_code_paths_return_a_value :: Message{code = 7030, category = .Error, text = "Not all code paths return a value."}
+Binding_element_0_implicitly_has_an_1_type :: Message{code = 7031, category = .Error, text = "Binding element '{0}' implicitly has an '{1}' type."}
+Property_0_implicitly_has_type_any_because_its_set_accessor_lacks_a_parameter_type_annotation :: Message{code = 7032, category = .Error, text = "Property '{0}' implicitly has type 'any', because its set accessor lacks a parameter type annotation."}
+Property_0_implicitly_has_type_any_because_its_get_accessor_lacks_a_return_type_annotation :: Message{code = 7033, category = .Error, text = "Property '{0}' implicitly has type 'any', because its get accessor lacks a return type annotation."}
+Variable_0_implicitly_has_type_1_in_some_locations_where_its_type_cannot_be_determined :: Message{code = 7034, category = .Error, text = "Variable '{0}' implicitly has type '{1}' in some locations where its type cannot be determined."}
+Try_npm_i_save_dev_types_Slash_1_if_it_exists_or_add_a_new_declaration_d_ts_file_containing_declare_module_0 :: Message{code = 7035, category = .Error, text = "Try `npm i --save-dev @types/{1}` if it exists or add a new declaration (.d.ts) file containing `declare module '{0}';`"}
+Dynamic_import_s_specifier_must_be_of_type_string_but_here_has_type_0 :: Message{code = 7036, category = .Error, text = "Dynamic import's specifier must be of type 'string', but here has type '{0}'."}
+Enables_emit_interoperability_between_CommonJS_and_ES_Modules_via_creation_of_namespace_objects_for_all_imports_Implies_allowSyntheticDefaultImports :: Message{code = 7037, category = .Message, text = "Enables emit interoperability between CommonJS and ES Modules via creation of namespace objects for all imports. Implies 'allowSyntheticDefaultImports'."}
+Type_originates_at_this_import_A_namespace_style_import_cannot_be_called_or_constructed_and_will_cause_a_failure_at_runtime_Consider_using_a_default_import_or_import_require_here_instead :: Message{code = 7038, category = .Message, text = "Type originates at this import. A namespace-style import cannot be called or constructed, and will cause a failure at runtime. Consider using a default import or import require here instead."}
+Mapped_object_type_implicitly_has_an_any_template_type :: Message{code = 7039, category = .Error, text = "Mapped object type implicitly has an 'any' template type."}
+If_the_0_package_actually_exposes_this_module_consider_sending_a_pull_request_to_amend_https_Colon_Slash_Slashgithub_com_SlashDefinitelyTyped_SlashDefinitelyTyped_Slashtree_Slashmaster_Slashtypes_Slash_1 :: Message{code = 7040, category = .Error, text = "If the '{0}' package actually exposes this module, consider sending a pull request to amend 'https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/{1}'"}
+The_containing_arrow_function_captures_the_global_value_of_this :: Message{code = 7041, category = .Error, text = "The containing arrow function captures the global value of 'this'."}
+Module_0_was_resolved_to_1_but_resolveJsonModule_is_not_used :: Message{code = 7042, category = .Error, text = "Module '{0}' was resolved to '{1}', but '--resolveJsonModule' is not used."}
+Variable_0_implicitly_has_an_1_type_but_a_better_type_may_be_inferred_from_usage :: Message{code = 7043, category = .Suggestion, text = "Variable '{0}' implicitly has an '{1}' type, but a better type may be inferred from usage."}
+Parameter_0_implicitly_has_an_1_type_but_a_better_type_may_be_inferred_from_usage :: Message{code = 7044, category = .Suggestion, text = "Parameter '{0}' implicitly has an '{1}' type, but a better type may be inferred from usage."}
+Member_0_implicitly_has_an_1_type_but_a_better_type_may_be_inferred_from_usage :: Message{code = 7045, category = .Suggestion, text = "Member '{0}' implicitly has an '{1}' type, but a better type may be inferred from usage."}
+Variable_0_implicitly_has_type_1_in_some_locations_but_a_better_type_may_be_inferred_from_usage :: Message{code = 7046, category = .Suggestion, text = "Variable '{0}' implicitly has type '{1}' in some locations, but a better type may be inferred from usage."}
+Rest_parameter_0_implicitly_has_an_any_type_but_a_better_type_may_be_inferred_from_usage :: Message{code = 7047, category = .Suggestion, text = "Rest parameter '{0}' implicitly has an 'any[]' type, but a better type may be inferred from usage."}
+Property_0_implicitly_has_type_any_but_a_better_type_for_its_get_accessor_may_be_inferred_from_usage :: Message{code = 7048, category = .Suggestion, text = "Property '{0}' implicitly has type 'any', but a better type for its get accessor may be inferred from usage."}
+Property_0_implicitly_has_type_any_but_a_better_type_for_its_set_accessor_may_be_inferred_from_usage :: Message{code = 7049, category = .Suggestion, text = "Property '{0}' implicitly has type 'any', but a better type for its set accessor may be inferred from usage."}
+_0_implicitly_has_an_1_return_type_but_a_better_type_may_be_inferred_from_usage :: Message{code = 7050, category = .Suggestion, text = "'{0}' implicitly has an '{1}' return type, but a better type may be inferred from usage."}
+Parameter_has_a_name_but_no_type_Did_you_mean_0_Colon_1 :: Message{code = 7051, category = .Error, text = "Parameter has a name but no type. Did you mean '{0}: {1}'?"}
+Element_implicitly_has_an_any_type_because_type_0_has_no_index_signature_Did_you_mean_to_call_1 :: Message{code = 7052, category = .Error, text = "Element implicitly has an 'any' type because type '{0}' has no index signature. Did you mean to call '{1}'?"}
+Element_implicitly_has_an_any_type_because_expression_of_type_0_can_t_be_used_to_index_type_1 :: Message{code = 7053, category = .Error, text = "Element implicitly has an 'any' type because expression of type '{0}' can't be used to index type '{1}'."}
+No_index_signature_with_a_parameter_of_type_0_was_found_on_type_1 :: Message{code = 7054, category = .Error, text = "No index signature with a parameter of type '{0}' was found on type '{1}'."}
+_0_which_lacks_return_type_annotation_implicitly_has_an_1_yield_type :: Message{code = 7055, category = .Error, text = "'{0}', which lacks return-type annotation, implicitly has an '{1}' yield type."}
+The_inferred_type_of_this_node_exceeds_the_maximum_length_the_compiler_will_serialize_An_explicit_type_annotation_is_needed :: Message{code = 7056, category = .Error, text = "The inferred type of this node exceeds the maximum length the compiler will serialize. An explicit type annotation is needed."}
+yield_expression_implicitly_results_in_an_any_type_because_its_containing_generator_lacks_a_return_type_annotation :: Message{code = 7057, category = .Error, text = "'yield' expression implicitly results in an 'any' type because its containing generator lacks a return-type annotation."}
+If_the_0_package_actually_exposes_this_module_try_adding_a_new_declaration_d_ts_file_containing_declare_module_1 :: Message{code = 7058, category = .Error, text = "If the '{0}' package actually exposes this module, try adding a new declaration (.d.ts) file containing `declare module '{1}';`"}
+This_syntax_is_reserved_in_files_with_the_mts_or_cts_extension_Use_an_as_expression_instead :: Message{code = 7059, category = .Error, text = "This syntax is reserved in files with the .mts or .cts extension. Use an `as` expression instead."}
+This_syntax_is_reserved_in_files_with_the_mts_or_cts_extension_Add_a_trailing_comma_or_explicit_constraint :: Message{code = 7060, category = .Error, text = "This syntax is reserved in files with the .mts or .cts extension. Add a trailing comma or explicit constraint."}
+A_mapped_type_may_not_declare_properties_or_methods :: Message{code = 7061, category = .Error, text = "A mapped type may not declare properties or methods."}
+You_cannot_rename_this_element :: Message{code = 8000, category = .Error, text = "You cannot rename this element."}
+You_cannot_rename_elements_that_are_defined_in_the_standard_TypeScript_library :: Message{code = 8001, category = .Error, text = "You cannot rename elements that are defined in the standard TypeScript library."}
+import_can_only_be_used_in_TypeScript_files :: Message{code = 8002, category = .Error, text = "'import ... =' can only be used in TypeScript files."}
+export_can_only_be_used_in_TypeScript_files :: Message{code = 8003, category = .Error, text = "'export =' can only be used in TypeScript files."}
+Type_parameter_declarations_can_only_be_used_in_TypeScript_files :: Message{code = 8004, category = .Error, text = "Type parameter declarations can only be used in TypeScript files."}
+implements_clauses_can_only_be_used_in_TypeScript_files :: Message{code = 8005, category = .Error, text = "'implements' clauses can only be used in TypeScript files."}
+_0_declarations_can_only_be_used_in_TypeScript_files :: Message{code = 8006, category = .Error, text = "'{0}' declarations can only be used in TypeScript files."}
+Type_aliases_can_only_be_used_in_TypeScript_files :: Message{code = 8008, category = .Error, text = "Type aliases can only be used in TypeScript files."}
+The_0_modifier_can_only_be_used_in_TypeScript_files :: Message{code = 8009, category = .Error, text = "The '{0}' modifier can only be used in TypeScript files."}
+Type_annotations_can_only_be_used_in_TypeScript_files :: Message{code = 8010, category = .Error, text = "Type annotations can only be used in TypeScript files."}
+Type_arguments_can_only_be_used_in_TypeScript_files :: Message{code = 8011, category = .Error, text = "Type arguments can only be used in TypeScript files."}
+Parameter_modifiers_can_only_be_used_in_TypeScript_files :: Message{code = 8012, category = .Error, text = "Parameter modifiers can only be used in TypeScript files."}
+Non_null_assertions_can_only_be_used_in_TypeScript_files :: Message{code = 8013, category = .Error, text = "Non-null assertions can only be used in TypeScript files."}
+Type_assertion_expressions_can_only_be_used_in_TypeScript_files :: Message{code = 8016, category = .Error, text = "Type assertion expressions can only be used in TypeScript files."}
+Signature_declarations_can_only_be_used_in_TypeScript_files :: Message{code = 8017, category = .Error, text = "Signature declarations can only be used in TypeScript files."}
+Report_errors_in_js_files :: Message{code = 8019, category = .Message, text = "Report errors in .js files."}
+JSDoc_types_can_only_be_used_inside_documentation_comments :: Message{code = 8020, category = .Error, text = "JSDoc types can only be used inside documentation comments."}
+JSDoc_typedef_tag_should_either_have_a_type_annotation_or_be_followed_by_property_or_member_tags :: Message{code = 8021, category = .Error, text = "JSDoc '@typedef' tag should either have a type annotation or be followed by '@property' or '@member' tags."}
+JSDoc_0_is_not_attached_to_a_class :: Message{code = 8022, category = .Error, text = "JSDoc '@{0}' is not attached to a class."}
+JSDoc_0_1_does_not_match_the_extends_2_clause :: Message{code = 8023, category = .Error, text = "JSDoc '@{0} {1}' does not match the 'extends {2}' clause."}
+JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name :: Message{code = 8024, category = .Error, text = "JSDoc '@param' tag has name '{0}', but there is no parameter with that name."}
+Class_declarations_cannot_have_more_than_one_augments_or_extends_tag :: Message{code = 8025, category = .Error, text = "Class declarations cannot have more than one '@augments' or '@extends' tag."}
+Expected_0_type_arguments_provide_these_with_an_extends_tag :: Message{code = 8026, category = .Error, text = "Expected {0} type arguments; provide these with an '@extends' tag."}
+Expected_0_1_type_arguments_provide_these_with_an_extends_tag :: Message{code = 8027, category = .Error, text = "Expected {0}-{1} type arguments; provide these with an '@extends' tag."}
+JSDoc_may_only_appear_in_the_last_parameter_of_a_signature :: Message{code = 8028, category = .Error, text = "JSDoc '...' may only appear in the last parameter of a signature."}
+JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name_It_would_match_arguments_if_it_had_an_array_type :: Message{code = 8029, category = .Error, text = "JSDoc '@param' tag has name '{0}', but there is no parameter with that name. It would match 'arguments' if it had an array type."}
+The_type_of_a_function_declaration_must_match_the_function_s_signature :: Message{code = 8030, category = .Error, text = "The type of a function declaration must match the function's signature."}
+You_cannot_rename_a_module_via_a_global_import :: Message{code = 8031, category = .Error, text = "You cannot rename a module via a global import."}
+Qualified_name_0_is_not_allowed_without_a_leading_param_object_1 :: Message{code = 8032, category = .Error, text = "Qualified name '{0}' is not allowed without a leading '@param {object} {1}'."}
+A_JSDoc_typedef_comment_may_not_contain_multiple_type_tags :: Message{code = 8033, category = .Error, text = "A JSDoc '@typedef' comment may not contain multiple '@type' tags."}
+The_tag_was_first_specified_here :: Message{code = 8034, category = .Error, text = "The tag was first specified here."}
+You_cannot_rename_elements_that_are_defined_in_a_node_modules_folder :: Message{code = 8035, category = .Error, text = "You cannot rename elements that are defined in a 'node_modules' folder."}
+You_cannot_rename_elements_that_are_defined_in_another_node_modules_folder :: Message{code = 8036, category = .Error, text = "You cannot rename elements that are defined in another 'node_modules' folder."}
+Type_satisfaction_expressions_can_only_be_used_in_TypeScript_files :: Message{code = 8037, category = .Error, text = "Type satisfaction expressions can only be used in TypeScript files."}
+Decorators_may_not_appear_after_export_or_export_default_if_they_also_appear_before_export :: Message{code = 8038, category = .Error, text = "Decorators may not appear after 'export' or 'export default' if they also appear before 'export'."}
+A_JSDoc_template_tag_may_not_follow_a_typedef_callback_or_overload_tag :: Message{code = 8039, category = .Error, text = "A JSDoc '@template' tag may not follow a '@typedef', '@callback', or '@overload' tag"}
+Declaration_emit_for_this_file_requires_using_private_name_0_An_explicit_type_annotation_may_unblock_declaration_emit :: Message{code = 9005, category = .Error, text = "Declaration emit for this file requires using private name '{0}'. An explicit type annotation may unblock declaration emit."}
+Declaration_emit_for_this_file_requires_using_private_name_0_from_module_1_An_explicit_type_annotation_may_unblock_declaration_emit :: Message{code = 9006, category = .Error, text = "Declaration emit for this file requires using private name '{0}' from module '{1}'. An explicit type annotation may unblock declaration emit."}
+Function_must_have_an_explicit_return_type_annotation_with_isolatedDeclarations :: Message{code = 9007, category = .Error, text = "Function must have an explicit return type annotation with --isolatedDeclarations."}
+Method_must_have_an_explicit_return_type_annotation_with_isolatedDeclarations :: Message{code = 9008, category = .Error, text = "Method must have an explicit return type annotation with --isolatedDeclarations."}
+At_least_one_accessor_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{code = 9009, category = .Error, text = "At least one accessor must have an explicit type annotation with --isolatedDeclarations."}
+Variable_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{code = 9010, category = .Error, text = "Variable must have an explicit type annotation with --isolatedDeclarations."}
+Parameter_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{code = 9011, category = .Error, text = "Parameter must have an explicit type annotation with --isolatedDeclarations."}
+Property_must_have_an_explicit_type_annotation_with_isolatedDeclarations :: Message{code = 9012, category = .Error, text = "Property must have an explicit type annotation with --isolatedDeclarations."}
+Expression_type_can_t_be_inferred_with_isolatedDeclarations :: Message{code = 9013, category = .Error, text = "Expression type can't be inferred with --isolatedDeclarations."}
+Computed_properties_must_be_number_or_string_literals_variables_or_dotted_expressions_with_isolatedDeclarations :: Message{code = 9014, category = .Error, text = "Computed properties must be number or string literals, variables or dotted expressions with --isolatedDeclarations."}
+Objects_that_contain_spread_assignments_can_t_be_inferred_with_isolatedDeclarations :: Message{code = 9015, category = .Error, text = "Objects that contain spread assignments can't be inferred with --isolatedDeclarations."}
+Objects_that_contain_shorthand_properties_can_t_be_inferred_with_isolatedDeclarations :: Message{code = 9016, category = .Error, text = "Objects that contain shorthand properties can't be inferred with --isolatedDeclarations."}
+Only_const_arrays_can_be_inferred_with_isolatedDeclarations :: Message{code = 9017, category = .Error, text = "Only const arrays can be inferred with --isolatedDeclarations."}
+Arrays_with_spread_elements_can_t_inferred_with_isolatedDeclarations :: Message{code = 9018, category = .Error, text = "Arrays with spread elements can't inferred with --isolatedDeclarations."}
+Binding_elements_can_t_be_exported_directly_with_isolatedDeclarations :: Message{code = 9019, category = .Error, text = "Binding elements can't be exported directly with --isolatedDeclarations."}
+Enum_member_initializers_must_be_computable_without_references_to_external_symbols_with_isolatedDeclarations :: Message{code = 9020, category = .Error, text = "Enum member initializers must be computable without references to external symbols with --isolatedDeclarations."}
+Extends_clause_can_t_contain_an_expression_with_isolatedDeclarations :: Message{code = 9021, category = .Error, text = "Extends clause can't contain an expression with --isolatedDeclarations."}
+Inference_from_class_expressions_is_not_supported_with_isolatedDeclarations :: Message{code = 9022, category = .Error, text = "Inference from class expressions is not supported with --isolatedDeclarations."}
+Assigning_properties_to_functions_without_declaring_them_is_not_supported_with_isolatedDeclarations_Add_an_explicit_declaration_for_the_properties_assigned_to_this_function :: Message{code = 9023, category = .Error, text = "Assigning properties to functions without declaring them is not supported with --isolatedDeclarations. Add an explicit declaration for the properties assigned to this function."}
+Declaration_emit_for_this_parameter_requires_implicitly_adding_undefined_to_its_type_This_is_not_supported_with_isolatedDeclarations :: Message{code = 9025, category = .Error, text = "Declaration emit for this parameter requires implicitly adding undefined to its type. This is not supported with --isolatedDeclarations."}
+Declaration_emit_for_this_file_requires_preserving_this_import_for_augmentations_This_is_not_supported_with_isolatedDeclarations :: Message{code = 9026, category = .Error, text = "Declaration emit for this file requires preserving this import for augmentations. This is not supported with --isolatedDeclarations."}
+Add_a_type_annotation_to_the_variable_0 :: Message{code = 9027, category = .Error, text = "Add a type annotation to the variable {0}."}
+Add_a_type_annotation_to_the_parameter_0 :: Message{code = 9028, category = .Error, text = "Add a type annotation to the parameter {0}."}
+Add_a_type_annotation_to_the_property_0 :: Message{code = 9029, category = .Error, text = "Add a type annotation to the property {0}."}
+Add_a_return_type_to_the_function_expression :: Message{code = 9030, category = .Error, text = "Add a return type to the function expression."}
+Add_a_return_type_to_the_function_declaration :: Message{code = 9031, category = .Error, text = "Add a return type to the function declaration."}
+Add_a_return_type_to_the_get_accessor_declaration :: Message{code = 9032, category = .Error, text = "Add a return type to the get accessor declaration."}
+Add_a_type_to_parameter_of_the_set_accessor_declaration :: Message{code = 9033, category = .Error, text = "Add a type to parameter of the set accessor declaration."}
+Add_a_return_type_to_the_method :: Message{code = 9034, category = .Error, text = "Add a return type to the method"}
+Add_satisfies_and_a_type_assertion_to_this_expression_satisfies_T_as_T_to_make_the_type_explicit :: Message{code = 9035, category = .Error, text = "Add satisfies and a type assertion to this expression (satisfies T as T) to make the type explicit."}
+Move_the_expression_in_default_export_to_a_variable_and_add_a_type_annotation_to_it :: Message{code = 9036, category = .Error, text = "Move the expression in default export to a variable and add a type annotation to it."}
+Default_exports_can_t_be_inferred_with_isolatedDeclarations :: Message{code = 9037, category = .Error, text = "Default exports can't be inferred with --isolatedDeclarations."}
+Computed_property_names_on_class_or_object_literals_cannot_be_inferred_with_isolatedDeclarations :: Message{code = 9038, category = .Error, text = "Computed property names on class or object literals cannot be inferred with --isolatedDeclarations."}
+Type_containing_private_name_0_can_t_be_used_with_isolatedDeclarations :: Message{code = 9039, category = .Error, text = "Type containing private name '{0}' can't be used with --isolatedDeclarations."}
+JSX_attributes_must_only_be_assigned_a_non_empty_expression :: Message{code = 17000, category = .Error, text = "JSX attributes must only be assigned a non-empty 'expression'."}
+JSX_elements_cannot_have_multiple_attributes_with_the_same_name :: Message{code = 17001, category = .Error, text = "JSX elements cannot have multiple attributes with the same name."}
+Expected_corresponding_JSX_closing_tag_for_0 :: Message{code = 17002, category = .Error, text = "Expected corresponding JSX closing tag for '{0}'."}
+Cannot_use_JSX_unless_the_jsx_flag_is_provided :: Message{code = 17004, category = .Error, text = "Cannot use JSX unless the '--jsx' flag is provided."}
+A_constructor_cannot_contain_a_super_call_when_its_class_extends_null :: Message{code = 17005, category = .Error, text = "A constructor cannot contain a 'super' call when its class extends 'null'."}
+An_unary_expression_with_the_0_operator_is_not_allowed_in_the_left_hand_side_of_an_exponentiation_expression_Consider_enclosing_the_expression_in_parentheses :: Message{code = 17006, category = .Error, text = "An unary expression with the '{0}' operator is not allowed in the left-hand side of an exponentiation expression. Consider enclosing the expression in parentheses."}
+A_type_assertion_expression_is_not_allowed_in_the_left_hand_side_of_an_exponentiation_expression_Consider_enclosing_the_expression_in_parentheses :: Message{code = 17007, category = .Error, text = "A type assertion expression is not allowed in the left-hand side of an exponentiation expression. Consider enclosing the expression in parentheses."}
+JSX_element_0_has_no_corresponding_closing_tag :: Message{code = 17008, category = .Error, text = "JSX element '{0}' has no corresponding closing tag."}
+super_must_be_called_before_accessing_this_in_the_constructor_of_a_derived_class :: Message{code = 17009, category = .Error, text = "'super' must be called before accessing 'this' in the constructor of a derived class."}
+Unknown_type_acquisition_option_0 :: Message{code = 17010, category = .Error, text = "Unknown type acquisition option '{0}'."}
+super_must_be_called_before_accessing_a_property_of_super_in_the_constructor_of_a_derived_class :: Message{code = 17011, category = .Error, text = "'super' must be called before accessing a property of 'super' in the constructor of a derived class."}
+_0_is_not_a_valid_meta_property_for_keyword_1_Did_you_mean_2 :: Message{code = 17012, category = .Error, text = "'{0}' is not a valid meta-property for keyword '{1}'. Did you mean '{2}'?"}
+Meta_property_0_is_only_allowed_in_the_body_of_a_function_declaration_function_expression_or_constructor :: Message{code = 17013, category = .Error, text = "Meta-property '{0}' is only allowed in the body of a function declaration, function expression, or constructor."}
+JSX_fragment_has_no_corresponding_closing_tag :: Message{code = 17014, category = .Error, text = "JSX fragment has no corresponding closing tag."}
+Expected_corresponding_closing_tag_for_JSX_fragment :: Message{code = 17015, category = .Error, text = "Expected corresponding closing tag for JSX fragment."}
+The_jsxFragmentFactory_compiler_option_must_be_provided_to_use_JSX_fragments_with_the_jsxFactory_compiler_option :: Message{code = 17016, category = .Error, text = "The 'jsxFragmentFactory' compiler option must be provided to use JSX fragments with the 'jsxFactory' compiler option."}
+An_jsxFrag_pragma_is_required_when_using_an_jsx_pragma_with_JSX_fragments :: Message{code = 17017, category = .Error, text = "An @jsxFrag pragma is required when using an @jsx pragma with JSX fragments."}
+Unknown_type_acquisition_option_0_Did_you_mean_1 :: Message{code = 17018, category = .Error, text = "Unknown type acquisition option '{0}'. Did you mean '{1}'?"}
+_0_at_the_end_of_a_type_is_not_valid_TypeScript_syntax_Did_you_mean_to_write_1 :: Message{code = 17019, category = .Error, text = "'{0}' at the end of a type is not valid TypeScript syntax. Did you mean to write '{1}'?"}
+_0_at_the_start_of_a_type_is_not_valid_TypeScript_syntax_Did_you_mean_to_write_1 :: Message{code = 17020, category = .Error, text = "'{0}' at the start of a type is not valid TypeScript syntax. Did you mean to write '{1}'?"}
+Unicode_escape_sequence_cannot_appear_here :: Message{code = 17021, category = .Error, text = "Unicode escape sequence cannot appear here."}
+Circularity_detected_while_resolving_configuration_Colon_0 :: Message{code = 18000, category = .Error, text = "Circularity detected while resolving configuration: {0}"}
+The_files_list_in_config_file_0_is_empty :: Message{code = 18002, category = .Error, text = "The 'files' list in config file '{0}' is empty."}
+No_inputs_were_found_in_config_file_0_Specified_include_paths_were_1_and_exclude_paths_were_2 :: Message{code = 18003, category = .Error, text = "No inputs were found in config file '{0}'. Specified 'include' paths were '{1}' and 'exclude' paths were '{2}'."}
+File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module :: Message{code = 80001, category = .Suggestion, text = "File is a CommonJS module; it may be converted to an ES module."}
+This_constructor_function_may_be_converted_to_a_class_declaration :: Message{code = 80002, category = .Suggestion, text = "This constructor function may be converted to a class declaration."}
+Import_may_be_converted_to_a_default_import :: Message{code = 80003, category = .Suggestion, text = "Import may be converted to a default import."}
+JSDoc_types_may_be_moved_to_TypeScript_types :: Message{code = 80004, category = .Suggestion, text = "JSDoc types may be moved to TypeScript types."}
+require_call_may_be_converted_to_an_import :: Message{code = 80005, category = .Suggestion, text = "'require' call may be converted to an import."}
+This_may_be_converted_to_an_async_function :: Message{code = 80006, category = .Suggestion, text = "This may be converted to an async function."}
+await_has_no_effect_on_the_type_of_this_expression :: Message{code = 80007, category = .Suggestion, text = "'await' has no effect on the type of this expression."}
+Numeric_literals_with_absolute_values_equal_to_2_53_or_greater_are_too_large_to_be_represented_accurately_as_integers :: Message{code = 80008, category = .Suggestion, text = "Numeric literals with absolute values equal to 2^53 or greater are too large to be represented accurately as integers."}
+JSDoc_typedef_may_be_converted_to_TypeScript_type :: Message{code = 80009, category = .Suggestion, text = "JSDoc typedef may be converted to TypeScript type."}
+JSDoc_typedefs_may_be_converted_to_TypeScript_types :: Message{code = 80010, category = .Suggestion, text = "JSDoc typedefs may be converted to TypeScript types."}
+Add_missing_super_call :: Message{code = 90001, category = .Message, text = "Add missing 'super()' call"}
+Make_super_call_the_first_statement_in_the_constructor :: Message{code = 90002, category = .Message, text = "Make 'super()' call the first statement in the constructor"}
+Change_extends_to_implements :: Message{code = 90003, category = .Message, text = "Change 'extends' to 'implements'"}
+Remove_unused_declaration_for_Colon_0 :: Message{code = 90004, category = .Message, text = "Remove unused declaration for: '{0}'"}
+Remove_import_from_0 :: Message{code = 90005, category = .Message, text = "Remove import from '{0}'"}
+Implement_interface_0 :: Message{code = 90006, category = .Message, text = "Implement interface '{0}'"}
+Implement_inherited_abstract_class :: Message{code = 90007, category = .Message, text = "Implement inherited abstract class"}
+Add_0_to_unresolved_variable :: Message{code = 90008, category = .Message, text = "Add '{0}.' to unresolved variable"}
+Remove_variable_statement :: Message{code = 90010, category = .Message, text = "Remove variable statement"}
+Remove_template_tag :: Message{code = 90011, category = .Message, text = "Remove template tag"}
+Remove_type_parameters :: Message{code = 90012, category = .Message, text = "Remove type parameters"}
+Import_0_from_1 :: Message{code = 90013, category = .Message, text = "Import '{0}' from \"{1}\""}
+Change_0_to_1 :: Message{code = 90014, category = .Message, text = "Change '{0}' to '{1}'"}
+Declare_property_0 :: Message{code = 90016, category = .Message, text = "Declare property '{0}'"}
+Add_index_signature_for_property_0 :: Message{code = 90017, category = .Message, text = "Add index signature for property '{0}'"}
+Disable_checking_for_this_file :: Message{code = 90018, category = .Message, text = "Disable checking for this file"}
+Ignore_this_error_message :: Message{code = 90019, category = .Message, text = "Ignore this error message"}
+Initialize_property_0_in_the_constructor :: Message{code = 90020, category = .Message, text = "Initialize property '{0}' in the constructor"}
+Initialize_static_property_0 :: Message{code = 90021, category = .Message, text = "Initialize static property '{0}'"}
+Change_spelling_to_0 :: Message{code = 90022, category = .Message, text = "Change spelling to '{0}'"}
+Declare_method_0 :: Message{code = 90023, category = .Message, text = "Declare method '{0}'"}
+Declare_static_method_0 :: Message{code = 90024, category = .Message, text = "Declare static method '{0}'"}
+Prefix_0_with_an_underscore :: Message{code = 90025, category = .Message, text = "Prefix '{0}' with an underscore"}
+Rewrite_as_the_indexed_access_type_0 :: Message{code = 90026, category = .Message, text = "Rewrite as the indexed access type '{0}'"}
+Declare_static_property_0 :: Message{code = 90027, category = .Message, text = "Declare static property '{0}'"}
+Call_decorator_expression :: Message{code = 90028, category = .Message, text = "Call decorator expression"}
+Add_async_modifier_to_containing_function :: Message{code = 90029, category = .Message, text = "Add async modifier to containing function"}
+Replace_infer_0_with_unknown :: Message{code = 90030, category = .Message, text = "Replace 'infer {0}' with 'unknown'"}
+Replace_all_unused_infer_with_unknown :: Message{code = 90031, category = .Message, text = "Replace all unused 'infer' with 'unknown'"}
+Add_parameter_name :: Message{code = 90034, category = .Message, text = "Add parameter name"}
+Declare_private_property_0 :: Message{code = 90035, category = .Message, text = "Declare private property '{0}'"}
+Replace_0_with_Promise_1 :: Message{code = 90036, category = .Message, text = "Replace '{0}' with 'Promise<{1}>'"}
+Fix_all_incorrect_return_type_of_an_async_functions :: Message{code = 90037, category = .Message, text = "Fix all incorrect return type of an async functions"}
+Declare_private_method_0 :: Message{code = 90038, category = .Message, text = "Declare private method '{0}'"}
+Remove_unused_destructuring_declaration :: Message{code = 90039, category = .Message, text = "Remove unused destructuring declaration"}
+Remove_unused_declarations_for_Colon_0 :: Message{code = 90041, category = .Message, text = "Remove unused declarations for: '{0}'"}
+Declare_a_private_field_named_0 :: Message{code = 90053, category = .Message, text = "Declare a private field named '{0}'."}
+Includes_imports_of_types_referenced_by_0 :: Message{code = 90054, category = .Message, text = "Includes imports of types referenced by '{0}'"}
+Remove_type_from_import_declaration_from_0 :: Message{code = 90055, category = .Message, text = "Remove 'type' from import declaration from \"{0}\""}
+Remove_type_from_import_of_0_from_1 :: Message{code = 90056, category = .Message, text = "Remove 'type' from import of '{0}' from \"{1}\""}
+Add_import_from_0 :: Message{code = 90057, category = .Message, text = "Add import from \"{0}\""}
+Update_import_from_0 :: Message{code = 90058, category = .Message, text = "Update import from \"{0}\""}
+Export_0_from_module_1 :: Message{code = 90059, category = .Message, text = "Export '{0}' from module '{1}'"}
+Export_all_referenced_locals :: Message{code = 90060, category = .Message, text = "Export all referenced locals"}
+Update_modifiers_of_0 :: Message{code = 90061, category = .Message, text = "Update modifiers of '{0}'"}
+Add_annotation_of_type_0 :: Message{code = 90062, category = .Message, text = "Add annotation of type '{0}'"}
+Add_return_type_0 :: Message{code = 90063, category = .Message, text = "Add return type '{0}'"}
+Extract_base_class_to_variable :: Message{code = 90064, category = .Message, text = "Extract base class to variable"}
+Extract_default_export_to_variable :: Message{code = 90065, category = .Message, text = "Extract default export to variable"}
+Extract_binding_expressions_to_variable :: Message{code = 90066, category = .Message, text = "Extract binding expressions to variable"}
+Add_all_missing_type_annotations :: Message{code = 90067, category = .Message, text = "Add all missing type annotations"}
+Add_satisfies_and_an_inline_type_assertion_with_0 :: Message{code = 90068, category = .Message, text = "Add satisfies and an inline type assertion with '{0}'"}
+Extract_to_variable_and_replace_with_0_as_typeof_0 :: Message{code = 90069, category = .Message, text = "Extract to variable and replace with '{0} as typeof {0}'"}
+Mark_array_literal_as_const :: Message{code = 90070, category = .Message, text = "Mark array literal as const"}
+Annotate_types_of_properties_expando_function_in_a_namespace :: Message{code = 90071, category = .Message, text = "Annotate types of properties expando function in a namespace"}
+Convert_function_to_an_ES2015_class :: Message{code = 95001, category = .Message, text = "Convert function to an ES2015 class"}
+Convert_0_to_1_in_0 :: Message{code = 95003, category = .Message, text = "Convert '{0}' to '{1} in {0}'"}
+Extract_to_0_in_1 :: Message{code = 95004, category = .Message, text = "Extract to {0} in {1}"}
+Extract_function :: Message{code = 95005, category = .Message, text = "Extract function"}
+Extract_constant :: Message{code = 95006, category = .Message, text = "Extract constant"}
+Extract_to_0_in_enclosing_scope :: Message{code = 95007, category = .Message, text = "Extract to {0} in enclosing scope"}
+Extract_to_0_in_1_scope :: Message{code = 95008, category = .Message, text = "Extract to {0} in {1} scope"}
+Annotate_with_type_from_JSDoc :: Message{code = 95009, category = .Message, text = "Annotate with type from JSDoc"}
+Infer_type_of_0_from_usage :: Message{code = 95011, category = .Message, text = "Infer type of '{0}' from usage"}
+Infer_parameter_types_from_usage :: Message{code = 95012, category = .Message, text = "Infer parameter types from usage"}
+Convert_to_default_import :: Message{code = 95013, category = .Message, text = "Convert to default import"}
+Install_0 :: Message{code = 95014, category = .Message, text = "Install '{0}'"}
+Replace_import_with_0 :: Message{code = 95015, category = .Message, text = "Replace import with '{0}'."}
+Use_synthetic_default_member :: Message{code = 95016, category = .Message, text = "Use synthetic 'default' member."}
+Convert_to_ES_module :: Message{code = 95017, category = .Message, text = "Convert to ES module"}
+Add_undefined_type_to_property_0 :: Message{code = 95018, category = .Message, text = "Add 'undefined' type to property '{0}'"}
+Add_initializer_to_property_0 :: Message{code = 95019, category = .Message, text = "Add initializer to property '{0}'"}
+Add_definite_assignment_assertion_to_property_0 :: Message{code = 95020, category = .Message, text = "Add definite assignment assertion to property '{0}'"}
+Convert_all_type_literals_to_mapped_type :: Message{code = 95021, category = .Message, text = "Convert all type literals to mapped type"}
+Add_all_missing_members :: Message{code = 95022, category = .Message, text = "Add all missing members"}
+Infer_all_types_from_usage :: Message{code = 95023, category = .Message, text = "Infer all types from usage"}
+Delete_all_unused_declarations :: Message{code = 95024, category = .Message, text = "Delete all unused declarations"}
+Prefix_all_unused_declarations_with_where_possible :: Message{code = 95025, category = .Message, text = "Prefix all unused declarations with '_' where possible"}
+Fix_all_detected_spelling_errors :: Message{code = 95026, category = .Message, text = "Fix all detected spelling errors"}
+Add_initializers_to_all_uninitialized_properties :: Message{code = 95027, category = .Message, text = "Add initializers to all uninitialized properties"}
+Add_definite_assignment_assertions_to_all_uninitialized_properties :: Message{code = 95028, category = .Message, text = "Add definite assignment assertions to all uninitialized properties"}
+Add_undefined_type_to_all_uninitialized_properties :: Message{code = 95029, category = .Message, text = "Add undefined type to all uninitialized properties"}
+Change_all_jsdoc_style_types_to_TypeScript :: Message{code = 95030, category = .Message, text = "Change all jsdoc-style types to TypeScript"}
+Change_all_jsdoc_style_types_to_TypeScript_and_add_undefined_to_nullable_types :: Message{code = 95031, category = .Message, text = "Change all jsdoc-style types to TypeScript (and add '| undefined' to nullable types)"}
+Implement_all_unimplemented_interfaces :: Message{code = 95032, category = .Message, text = "Implement all unimplemented interfaces"}
+Install_all_missing_types_packages :: Message{code = 95033, category = .Message, text = "Install all missing types packages"}
+Rewrite_all_as_indexed_access_types :: Message{code = 95034, category = .Message, text = "Rewrite all as indexed access types"}
+Convert_all_to_default_imports :: Message{code = 95035, category = .Message, text = "Convert all to default imports"}
+Make_all_super_calls_the_first_statement_in_their_constructor :: Message{code = 95036, category = .Message, text = "Make all 'super()' calls the first statement in their constructor"}
+Add_qualifier_to_all_unresolved_variables_matching_a_member_name :: Message{code = 95037, category = .Message, text = "Add qualifier to all unresolved variables matching a member name"}
+Change_all_extended_interfaces_to_implements :: Message{code = 95038, category = .Message, text = "Change all extended interfaces to 'implements'"}
+Add_all_missing_super_calls :: Message{code = 95039, category = .Message, text = "Add all missing super calls"}
+Implement_all_inherited_abstract_classes :: Message{code = 95040, category = .Message, text = "Implement all inherited abstract classes"}
+Add_all_missing_async_modifiers :: Message{code = 95041, category = .Message, text = "Add all missing 'async' modifiers"}
+Add_ts_ignore_to_all_error_messages :: Message{code = 95042, category = .Message, text = "Add '@ts-ignore' to all error messages"}
+Annotate_everything_with_types_from_JSDoc :: Message{code = 95043, category = .Message, text = "Annotate everything with types from JSDoc"}
+Add_to_all_uncalled_decorators :: Message{code = 95044, category = .Message, text = "Add '()' to all uncalled decorators"}
+Convert_all_constructor_functions_to_classes :: Message{code = 95045, category = .Message, text = "Convert all constructor functions to classes"}
+Generate_get_and_set_accessors :: Message{code = 95046, category = .Message, text = "Generate 'get' and 'set' accessors"}
+Convert_require_to_import :: Message{code = 95047, category = .Message, text = "Convert 'require' to 'import'"}
+Convert_all_require_to_import :: Message{code = 95048, category = .Message, text = "Convert all 'require' to 'import'"}
+Move_to_a_new_file :: Message{code = 95049, category = .Message, text = "Move to a new file"}
+Remove_unreachable_code :: Message{code = 95050, category = .Message, text = "Remove unreachable code"}
+Remove_all_unreachable_code :: Message{code = 95051, category = .Message, text = "Remove all unreachable code"}
+Add_missing_typeof :: Message{code = 95052, category = .Message, text = "Add missing 'typeof'"}
+Remove_unused_label :: Message{code = 95053, category = .Message, text = "Remove unused label"}
+Remove_all_unused_labels :: Message{code = 95054, category = .Message, text = "Remove all unused labels"}
+Convert_0_to_mapped_object_type :: Message{code = 95055, category = .Message, text = "Convert '{0}' to mapped object type"}
+Convert_namespace_import_to_named_imports :: Message{code = 95056, category = .Message, text = "Convert namespace import to named imports"}
+Convert_named_imports_to_namespace_import :: Message{code = 95057, category = .Message, text = "Convert named imports to namespace import"}
+Add_or_remove_braces_in_an_arrow_function :: Message{code = 95058, category = .Message, text = "Add or remove braces in an arrow function"}
+Add_braces_to_arrow_function :: Message{code = 95059, category = .Message, text = "Add braces to arrow function"}
+Remove_braces_from_arrow_function :: Message{code = 95060, category = .Message, text = "Remove braces from arrow function"}
+Convert_default_export_to_named_export :: Message{code = 95061, category = .Message, text = "Convert default export to named export"}
+Convert_named_export_to_default_export :: Message{code = 95062, category = .Message, text = "Convert named export to default export"}
+Add_missing_enum_member_0 :: Message{code = 95063, category = .Message, text = "Add missing enum member '{0}'"}
+Add_all_missing_imports :: Message{code = 95064, category = .Message, text = "Add all missing imports"}
+Convert_to_async_function :: Message{code = 95065, category = .Message, text = "Convert to async function"}
+Convert_all_to_async_functions :: Message{code = 95066, category = .Message, text = "Convert all to async functions"}
+Add_missing_call_parentheses :: Message{code = 95067, category = .Message, text = "Add missing call parentheses"}
+Add_all_missing_call_parentheses :: Message{code = 95068, category = .Message, text = "Add all missing call parentheses"}
+Add_unknown_conversion_for_non_overlapping_types :: Message{code = 95069, category = .Message, text = "Add 'unknown' conversion for non-overlapping types"}
+Add_unknown_to_all_conversions_of_non_overlapping_types :: Message{code = 95070, category = .Message, text = "Add 'unknown' to all conversions of non-overlapping types"}
+Add_missing_new_operator_to_call :: Message{code = 95071, category = .Message, text = "Add missing 'new' operator to call"}
+Add_missing_new_operator_to_all_calls :: Message{code = 95072, category = .Message, text = "Add missing 'new' operator to all calls"}
+Add_names_to_all_parameters_without_names :: Message{code = 95073, category = .Message, text = "Add names to all parameters without names"}
+Enable_the_experimentalDecorators_option_in_your_configuration_file :: Message{code = 95074, category = .Message, text = "Enable the 'experimentalDecorators' option in your configuration file"}
+Convert_parameters_to_destructured_object :: Message{code = 95075, category = .Message, text = "Convert parameters to destructured object"}
+Extract_type :: Message{code = 95077, category = .Message, text = "Extract type"}
+Extract_to_type_alias :: Message{code = 95078, category = .Message, text = "Extract to type alias"}
+Extract_to_typedef :: Message{code = 95079, category = .Message, text = "Extract to typedef"}
+Infer_this_type_of_0_from_usage :: Message{code = 95080, category = .Message, text = "Infer 'this' type of '{0}' from usage"}
+Add_const_to_unresolved_variable :: Message{code = 95081, category = .Message, text = "Add 'const' to unresolved variable"}
+Add_const_to_all_unresolved_variables :: Message{code = 95082, category = .Message, text = "Add 'const' to all unresolved variables"}
+Add_await :: Message{code = 95083, category = .Message, text = "Add 'await'"}
+Add_await_to_initializer_for_0 :: Message{code = 95084, category = .Message, text = "Add 'await' to initializer for '{0}'"}
+Fix_all_expressions_possibly_missing_await :: Message{code = 95085, category = .Message, text = "Fix all expressions possibly missing 'await'"}
+Remove_unnecessary_await :: Message{code = 95086, category = .Message, text = "Remove unnecessary 'await'"}
+Remove_all_unnecessary_uses_of_await :: Message{code = 95087, category = .Message, text = "Remove all unnecessary uses of 'await'"}
+Enable_the_jsx_flag_in_your_configuration_file :: Message{code = 95088, category = .Message, text = "Enable the '--jsx' flag in your configuration file"}
+Add_await_to_initializers :: Message{code = 95089, category = .Message, text = "Add 'await' to initializers"}
+Extract_to_interface :: Message{code = 95090, category = .Message, text = "Extract to interface"}
+Convert_to_a_bigint_numeric_literal :: Message{code = 95091, category = .Message, text = "Convert to a bigint numeric literal"}
+Convert_all_to_bigint_numeric_literals :: Message{code = 95092, category = .Message, text = "Convert all to bigint numeric literals"}
+Convert_const_to_let :: Message{code = 95093, category = .Message, text = "Convert 'const' to 'let'"}
+Prefix_with_declare :: Message{code = 95094, category = .Message, text = "Prefix with 'declare'"}
+Prefix_all_incorrect_property_declarations_with_declare :: Message{code = 95095, category = .Message, text = "Prefix all incorrect property declarations with 'declare'"}
+Convert_to_template_string :: Message{code = 95096, category = .Message, text = "Convert to template string"}
+Add_export_to_make_this_file_into_a_module :: Message{code = 95097, category = .Message, text = "Add 'export {}' to make this file into a module"}
+Set_the_target_option_in_your_configuration_file_to_0 :: Message{code = 95098, category = .Message, text = "Set the 'target' option in your configuration file to '{0}'"}
+Set_the_module_option_in_your_configuration_file_to_0 :: Message{code = 95099, category = .Message, text = "Set the 'module' option in your configuration file to '{0}'"}
+Convert_invalid_character_to_its_html_entity_code :: Message{code = 95100, category = .Message, text = "Convert invalid character to its html entity code"}
+Convert_all_invalid_characters_to_HTML_entity_code :: Message{code = 95101, category = .Message, text = "Convert all invalid characters to HTML entity code"}
+Convert_all_const_to_let :: Message{code = 95102, category = .Message, text = "Convert all 'const' to 'let'"}
+Convert_function_expression_0_to_arrow_function :: Message{code = 95105, category = .Message, text = "Convert function expression '{0}' to arrow function"}
+Convert_function_declaration_0_to_arrow_function :: Message{code = 95106, category = .Message, text = "Convert function declaration '{0}' to arrow function"}
+Fix_all_implicit_this_errors :: Message{code = 95107, category = .Message, text = "Fix all implicit-'this' errors"}
+Wrap_invalid_character_in_an_expression_container :: Message{code = 95108, category = .Message, text = "Wrap invalid character in an expression container"}
+Wrap_all_invalid_characters_in_an_expression_container :: Message{code = 95109, category = .Message, text = "Wrap all invalid characters in an expression container"}
+Visit_https_Colon_Slash_Slashaka_ms_Slashtsconfig_to_read_more_about_this_file :: Message{code = 95110, category = .Message, text = "Visit https://aka.ms/tsconfig to read more about this file"}
+Add_a_return_statement :: Message{code = 95111, category = .Message, text = "Add a return statement"}
+Remove_braces_from_arrow_function_body :: Message{code = 95112, category = .Message, text = "Remove braces from arrow function body"}
+Wrap_the_following_body_with_parentheses_which_should_be_an_object_literal :: Message{code = 95113, category = .Message, text = "Wrap the following body with parentheses which should be an object literal"}
+Add_all_missing_return_statement :: Message{code = 95114, category = .Message, text = "Add all missing return statement"}
+Remove_braces_from_all_arrow_function_bodies_with_relevant_issues :: Message{code = 95115, category = .Message, text = "Remove braces from all arrow function bodies with relevant issues"}
+Wrap_all_object_literal_with_parentheses :: Message{code = 95116, category = .Message, text = "Wrap all object literal with parentheses"}
+Move_labeled_tuple_element_modifiers_to_labels :: Message{code = 95117, category = .Message, text = "Move labeled tuple element modifiers to labels"}
+Convert_overload_list_to_single_signature :: Message{code = 95118, category = .Message, text = "Convert overload list to single signature"}
+Generate_get_and_set_accessors_for_all_overriding_properties :: Message{code = 95119, category = .Message, text = "Generate 'get' and 'set' accessors for all overriding properties"}
+Wrap_in_JSX_fragment :: Message{code = 95120, category = .Message, text = "Wrap in JSX fragment"}
+Wrap_all_unparented_JSX_in_JSX_fragment :: Message{code = 95121, category = .Message, text = "Wrap all unparented JSX in JSX fragment"}
+Convert_arrow_function_or_function_expression :: Message{code = 95122, category = .Message, text = "Convert arrow function or function expression"}
+Convert_to_anonymous_function :: Message{code = 95123, category = .Message, text = "Convert to anonymous function"}
+Convert_to_named_function :: Message{code = 95124, category = .Message, text = "Convert to named function"}
+Convert_to_arrow_function :: Message{code = 95125, category = .Message, text = "Convert to arrow function"}
+Remove_parentheses :: Message{code = 95126, category = .Message, text = "Remove parentheses"}
+Could_not_find_a_containing_arrow_function :: Message{code = 95127, category = .Message, text = "Could not find a containing arrow function"}
+Containing_function_is_not_an_arrow_function :: Message{code = 95128, category = .Message, text = "Containing function is not an arrow function"}
+Could_not_find_export_statement :: Message{code = 95129, category = .Message, text = "Could not find export statement"}
+This_file_already_has_a_default_export :: Message{code = 95130, category = .Message, text = "This file already has a default export"}
+Could_not_find_import_clause :: Message{code = 95131, category = .Message, text = "Could not find import clause"}
+Could_not_find_namespace_import_or_named_imports :: Message{code = 95132, category = .Message, text = "Could not find namespace import or named imports"}
+Selection_is_not_a_valid_type_node :: Message{code = 95133, category = .Message, text = "Selection is not a valid type node"}
+No_type_could_be_extracted_from_this_type_node :: Message{code = 95134, category = .Message, text = "No type could be extracted from this type node"}
+Could_not_find_property_for_which_to_generate_accessor :: Message{code = 95135, category = .Message, text = "Could not find property for which to generate accessor"}
+Name_is_not_valid :: Message{code = 95136, category = .Message, text = "Name is not valid"}
+Can_only_convert_property_with_modifier :: Message{code = 95137, category = .Message, text = "Can only convert property with modifier"}
+Switch_each_misused_0_to_1 :: Message{code = 95138, category = .Message, text = "Switch each misused '{0}' to '{1}'"}
+Convert_to_optional_chain_expression :: Message{code = 95139, category = .Message, text = "Convert to optional chain expression"}
+Could_not_find_convertible_access_expression :: Message{code = 95140, category = .Message, text = "Could not find convertible access expression"}
+Could_not_find_matching_access_expressions :: Message{code = 95141, category = .Message, text = "Could not find matching access expressions"}
+Can_only_convert_logical_AND_access_chains :: Message{code = 95142, category = .Message, text = "Can only convert logical AND access chains"}
+Add_void_to_Promise_resolved_without_a_value :: Message{code = 95143, category = .Message, text = "Add 'void' to Promise resolved without a value"}
+Add_void_to_all_Promises_resolved_without_a_value :: Message{code = 95144, category = .Message, text = "Add 'void' to all Promises resolved without a value"}
+Use_element_access_for_0 :: Message{code = 95145, category = .Message, text = "Use element access for '{0}'"}
+Use_element_access_for_all_undeclared_properties :: Message{code = 95146, category = .Message, text = "Use element access for all undeclared properties."}
+Delete_all_unused_imports :: Message{code = 95147, category = .Message, text = "Delete all unused imports"}
+Infer_function_return_type :: Message{code = 95148, category = .Message, text = "Infer function return type"}
+Return_type_must_be_inferred_from_a_function :: Message{code = 95149, category = .Message, text = "Return type must be inferred from a function"}
+Could_not_determine_function_return_type :: Message{code = 95150, category = .Message, text = "Could not determine function return type"}
+Could_not_convert_to_arrow_function :: Message{code = 95151, category = .Message, text = "Could not convert to arrow function"}
+Could_not_convert_to_named_function :: Message{code = 95152, category = .Message, text = "Could not convert to named function"}
+Could_not_convert_to_anonymous_function :: Message{code = 95153, category = .Message, text = "Could not convert to anonymous function"}
+Can_only_convert_string_concatenations_and_string_literals :: Message{code = 95154, category = .Message, text = "Can only convert string concatenations and string literals"}
+Selection_is_not_a_valid_statement_or_statements :: Message{code = 95155, category = .Message, text = "Selection is not a valid statement or statements"}
+Add_missing_function_declaration_0 :: Message{code = 95156, category = .Message, text = "Add missing function declaration '{0}'"}
+Add_all_missing_function_declarations :: Message{code = 95157, category = .Message, text = "Add all missing function declarations"}
+Method_not_implemented :: Message{code = 95158, category = .Message, text = "Method not implemented."}
+Function_not_implemented :: Message{code = 95159, category = .Message, text = "Function not implemented."}
+Add_override_modifier :: Message{code = 95160, category = .Message, text = "Add 'override' modifier"}
+Remove_override_modifier :: Message{code = 95161, category = .Message, text = "Remove 'override' modifier"}
+Add_all_missing_override_modifiers :: Message{code = 95162, category = .Message, text = "Add all missing 'override' modifiers"}
+Remove_all_unnecessary_override_modifiers :: Message{code = 95163, category = .Message, text = "Remove all unnecessary 'override' modifiers"}
+Can_only_convert_named_export :: Message{code = 95164, category = .Message, text = "Can only convert named export"}
+Add_missing_properties :: Message{code = 95165, category = .Message, text = "Add missing properties"}
+Add_all_missing_properties :: Message{code = 95166, category = .Message, text = "Add all missing properties"}
+Add_missing_attributes :: Message{code = 95167, category = .Message, text = "Add missing attributes"}
+Add_all_missing_attributes :: Message{code = 95168, category = .Message, text = "Add all missing attributes"}
+Add_undefined_to_optional_property_type :: Message{code = 95169, category = .Message, text = "Add 'undefined' to optional property type"}
+Convert_named_imports_to_default_import :: Message{code = 95170, category = .Message, text = "Convert named imports to default import"}
+Delete_unused_param_tag_0 :: Message{code = 95171, category = .Message, text = "Delete unused '@param' tag '{0}'"}
+Delete_all_unused_param_tags :: Message{code = 95172, category = .Message, text = "Delete all unused '@param' tags"}
+Rename_param_tag_name_0_to_1 :: Message{code = 95173, category = .Message, text = "Rename '@param' tag name '{0}' to '{1}'"}
+Use_0 :: Message{code = 95174, category = .Message, text = "Use `{0}`."}
+Use_Number_isNaN_in_all_conditions :: Message{code = 95175, category = .Message, text = "Use `Number.isNaN` in all conditions."}
+Convert_typedef_to_TypeScript_type :: Message{code = 95176, category = .Message, text = "Convert typedef to TypeScript type."}
+Convert_all_typedef_to_TypeScript_types :: Message{code = 95177, category = .Message, text = "Convert all typedef to TypeScript types."}
+Move_to_file :: Message{code = 95178, category = .Message, text = "Move to file"}
+Cannot_move_to_file_selected_file_is_invalid :: Message{code = 95179, category = .Message, text = "Cannot move to file, selected file is invalid"}
+Use_import_type :: Message{code = 95180, category = .Message, text = "Use 'import type'"}
+Use_type_0 :: Message{code = 95181, category = .Message, text = "Use 'type {0}'"}
+Fix_all_with_type_only_imports :: Message{code = 95182, category = .Message, text = "Fix all with type-only imports"}
+Cannot_move_statements_to_the_selected_file :: Message{code = 95183, category = .Message, text = "Cannot move statements to the selected file"}
+Inline_variable :: Message{code = 95184, category = .Message, text = "Inline variable"}
+Could_not_find_variable_to_inline :: Message{code = 95185, category = .Message, text = "Could not find variable to inline."}
+Variables_with_multiple_declarations_cannot_be_inlined :: Message{code = 95186, category = .Message, text = "Variables with multiple declarations cannot be inlined."}
+Add_missing_comma_for_object_member_completion_0 :: Message{code = 95187, category = .Message, text = "Add missing comma for object member completion '{0}'."}
+Add_missing_parameter_to_0 :: Message{code = 95188, category = .Message, text = "Add missing parameter to '{0}'"}
+Add_missing_parameters_to_0 :: Message{code = 95189, category = .Message, text = "Add missing parameters to '{0}'"}
+Add_all_missing_parameters :: Message{code = 95190, category = .Message, text = "Add all missing parameters"}
+Add_optional_parameter_to_0 :: Message{code = 95191, category = .Message, text = "Add optional parameter to '{0}'"}
+Add_optional_parameters_to_0 :: Message{code = 95192, category = .Message, text = "Add optional parameters to '{0}'"}
+Add_all_optional_parameters :: Message{code = 95193, category = .Message, text = "Add all optional parameters"}
+Wrap_in_parentheses :: Message{code = 95194, category = .Message, text = "Wrap in parentheses"}
+Wrap_all_invalid_decorator_expressions_in_parentheses :: Message{code = 95195, category = .Message, text = "Wrap all invalid decorator expressions in parentheses"}
+Add_resolution_mode_import_attribute :: Message{code = 95196, category = .Message, text = "Add 'resolution-mode' import attribute"}
+Add_resolution_mode_import_attribute_to_all_type_only_imports_that_need_it :: Message{code = 95197, category = .Message, text = "Add 'resolution-mode' import attribute to all type-only imports that need it"}
+No_value_exists_in_scope_for_the_shorthand_property_0_Either_declare_one_or_provide_an_initializer :: Message{code = 18004, category = .Error, text = "No value exists in scope for the shorthand property '{0}'. Either declare one or provide an initializer."}
+Classes_may_not_have_a_field_named_constructor :: Message{code = 18006, category = .Error, text = "Classes may not have a field named 'constructor'."}
+JSX_expressions_may_not_use_the_comma_operator_Did_you_mean_to_write_an_array :: Message{code = 18007, category = .Error, text = "JSX expressions may not use the comma operator. Did you mean to write an array?"}
+Private_identifiers_cannot_be_used_as_parameters :: Message{code = 18009, category = .Error, text = "Private identifiers cannot be used as parameters."}
+An_accessibility_modifier_cannot_be_used_with_a_private_identifier :: Message{code = 18010, category = .Error, text = "An accessibility modifier cannot be used with a private identifier."}
+The_operand_of_a_delete_operator_cannot_be_a_private_identifier :: Message{code = 18011, category = .Error, text = "The operand of a 'delete' operator cannot be a private identifier."}
+constructor_is_a_reserved_word :: Message{code = 18012, category = .Error, text = "'#constructor' is a reserved word."}
+Property_0_is_not_accessible_outside_class_1_because_it_has_a_private_identifier :: Message{code = 18013, category = .Error, text = "Property '{0}' is not accessible outside class '{1}' because it has a private identifier."}
+The_property_0_cannot_be_accessed_on_type_1_within_this_class_because_it_is_shadowed_by_another_private_identifier_with_the_same_spelling :: Message{code = 18014, category = .Error, text = "The property '{0}' cannot be accessed on type '{1}' within this class because it is shadowed by another private identifier with the same spelling."}
+Property_0_in_type_1_refers_to_a_different_member_that_cannot_be_accessed_from_within_type_2 :: Message{code = 18015, category = .Error, text = "Property '{0}' in type '{1}' refers to a different member that cannot be accessed from within type '{2}'."}
+Private_identifiers_are_not_allowed_outside_class_bodies :: Message{code = 18016, category = .Error, text = "Private identifiers are not allowed outside class bodies."}
+The_shadowing_declaration_of_0_is_defined_here :: Message{code = 18017, category = .Error, text = "The shadowing declaration of '{0}' is defined here"}
+The_declaration_of_0_that_you_probably_intended_to_use_is_defined_here :: Message{code = 18018, category = .Error, text = "The declaration of '{0}' that you probably intended to use is defined here"}
+_0_modifier_cannot_be_used_with_a_private_identifier :: Message{code = 18019, category = .Error, text = "'{0}' modifier cannot be used with a private identifier."}
+An_enum_member_cannot_be_named_with_a_private_identifier :: Message{code = 18024, category = .Error, text = "An enum member cannot be named with a private identifier."}
+can_only_be_used_at_the_start_of_a_file :: Message{code = 18026, category = .Error, text = "'#!' can only be used at the start of a file."}
+Compiler_reserves_name_0_when_emitting_private_identifier_downlevel :: Message{code = 18027, category = .Error, text = "Compiler reserves name '{0}' when emitting private identifier downlevel."}
+Private_identifiers_are_only_available_when_targeting_ECMAScript_2015_and_higher :: Message{code = 18028, category = .Error, text = "Private identifiers are only available when targeting ECMAScript 2015 and higher."}
+Private_identifiers_are_not_allowed_in_variable_declarations :: Message{code = 18029, category = .Error, text = "Private identifiers are not allowed in variable declarations."}
+An_optional_chain_cannot_contain_private_identifiers :: Message{code = 18030, category = .Error, text = "An optional chain cannot contain private identifiers."}
+The_intersection_0_was_reduced_to_never_because_property_1_has_conflicting_types_in_some_constituents :: Message{code = 18031, category = .Error, text = "The intersection '{0}' was reduced to 'never' because property '{1}' has conflicting types in some constituents."}
+The_intersection_0_was_reduced_to_never_because_property_1_exists_in_multiple_constituents_and_is_private_in_some :: Message{code = 18032, category = .Error, text = "The intersection '{0}' was reduced to 'never' because property '{1}' exists in multiple constituents and is private in some."}
+Type_0_is_not_assignable_to_type_1_as_required_for_computed_enum_member_values :: Message{code = 18033, category = .Error, text = "Type '{0}' is not assignable to type '{1}' as required for computed enum member values."}
+Specify_the_JSX_fragment_factory_function_to_use_when_targeting_react_JSX_emit_with_jsxFactory_compiler_option_is_specified_e_g_Fragment :: Message{code = 18034, category = .Message, text = "Specify the JSX fragment factory function to use when targeting 'react' JSX emit with 'jsxFactory' compiler option is specified, e.g. 'Fragment'."}
+Invalid_value_for_jsxFragmentFactory_0_is_not_a_valid_identifier_or_qualified_name :: Message{code = 18035, category = .Error, text = "Invalid value for 'jsxFragmentFactory'. '{0}' is not a valid identifier or qualified-name."}
+Class_decorators_can_t_be_used_with_static_private_identifier_Consider_removing_the_experimental_decorator :: Message{code = 18036, category = .Error, text = "Class decorators can't be used with static private identifier. Consider removing the experimental decorator."}
+await_expression_cannot_be_used_inside_a_class_static_block :: Message{code = 18037, category = .Error, text = "'await' expression cannot be used inside a class static block."}
+for_await_loops_cannot_be_used_inside_a_class_static_block :: Message{code = 18038, category = .Error, text = "'for await' loops cannot be used inside a class static block."}
+Invalid_use_of_0_It_cannot_be_used_inside_a_class_static_block :: Message{code = 18039, category = .Error, text = "Invalid use of '{0}'. It cannot be used inside a class static block."}
+A_return_statement_cannot_be_used_inside_a_class_static_block :: Message{code = 18041, category = .Error, text = "A 'return' statement cannot be used inside a class static block."}
+_0_is_a_type_and_cannot_be_imported_in_JavaScript_files_Use_1_in_a_JSDoc_type_annotation :: Message{code = 18042, category = .Error, text = "'{0}' is a type and cannot be imported in JavaScript files. Use '{1}' in a JSDoc type annotation."}
+Types_cannot_appear_in_export_declarations_in_JavaScript_files :: Message{code = 18043, category = .Error, text = "Types cannot appear in export declarations in JavaScript files."}
+_0_is_automatically_exported_here :: Message{code = 18044, category = .Message, text = "'{0}' is automatically exported here."}
+Properties_with_the_accessor_modifier_are_only_available_when_targeting_ECMAScript_2015_and_higher :: Message{code = 18045, category = .Error, text = "Properties with the 'accessor' modifier are only available when targeting ECMAScript 2015 and higher."}
+_0_is_of_type_unknown :: Message{code = 18046, category = .Error, text = "'{0}' is of type 'unknown'."}
+_0_is_possibly_null :: Message{code = 18047, category = .Error, text = "'{0}' is possibly 'null'."}
+_0_is_possibly_undefined :: Message{code = 18048, category = .Error, text = "'{0}' is possibly 'undefined'."}
+_0_is_possibly_null_or_undefined :: Message{code = 18049, category = .Error, text = "'{0}' is possibly 'null' or 'undefined'."}
+The_value_0_cannot_be_used_here :: Message{code = 18050, category = .Error, text = "The value '{0}' cannot be used here."}
+Compiler_option_0_cannot_be_given_an_empty_string :: Message{code = 18051, category = .Error, text = "Compiler option '{0}' cannot be given an empty string."}
+Its_type_0_is_not_a_valid_JSX_element_type :: Message{code = 18053, category = .Error, text = "Its type '{0}' is not a valid JSX element type."}
+await_using_statements_cannot_be_used_inside_a_class_static_block :: Message{code = 18054, category = .Error, text = "'await using' statements cannot be used inside a class static block."}
+_0_has_a_string_type_but_must_have_syntactically_recognizable_string_syntax_when_isolatedModules_is_enabled :: Message{code = 18055, category = .Error, text = "'{0}' has a string type, but must have syntactically recognizable string syntax when 'isolatedModules' is enabled."}
+Enum_member_following_a_non_literal_numeric_member_must_have_an_initializer_when_isolatedModules_is_enabled :: Message{code = 18056, category = .Error, text = "Enum member following a non-literal numeric member must have an initializer when 'isolatedModules' is enabled."}
+String_literal_import_and_export_names_are_not_supported_when_the_module_flag_is_set_to_es2015_or_es2020 :: Message{code = 18057, category = .Error, text = "String literal import and export names are not supported when the '--module' flag is set to 'es2015' or 'es2020'."}
+Default_imports_are_not_allowed_in_a_deferred_import :: Message{code = 18058, category = .Error, text = "Default imports are not allowed in a deferred import."}
+Named_imports_are_not_allowed_in_a_deferred_import :: Message{code = 18059, category = .Error, text = "Named imports are not allowed in a deferred import."}
+Deferred_imports_are_only_supported_when_the_module_flag_is_set_to_esnext_or_preserve :: Message{code = 18060, category = .Error, text = "Deferred imports are only supported when the '--module' flag is set to 'esnext' or 'preserve'."}
+_0_is_not_a_valid_meta_property_for_keyword_import_Did_you_mean_meta_or_defer :: Message{code = 18061, category = .Error, text = "'{0}' is not a valid meta-property for keyword 'import'. Did you mean 'meta' or 'defer'?"}

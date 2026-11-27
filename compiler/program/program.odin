@@ -1,0 +1,521 @@
+package program
+
+import "core:mem"
+import "core:mem/virtual"
+import "core:strings"
+
+import "../ast"
+import "../binder"
+import "../core"
+import "../parser"
+import diag "../diagnostics"
+
+// Host: how the program reads files. read_file returns false when the file
+// does not exist.
+Host :: struct {
+	read_file:         proc(user: rawptr, path: string) -> (string, bool),
+	file_exists:       proc(user: rawptr, path: string) -> bool,
+	directory_exists:  proc(user: rawptr, path: string) -> bool,
+	user:              rawptr,
+	current_directory: string,
+	default_lib_location: string, // directory holding lib.*.d.ts
+}
+
+Resolved_Module :: struct {
+	resolved_file_name:        string,
+	extension:                 string,
+	is_external_library_import: bool,
+	file:                      ^ast.Source_File,
+}
+
+Program :: struct {
+	options:          ^core.Compiler_Options,
+	host:             Host,
+	root_names:       []string,
+	files:            [dynamic]^ast.Source_File,
+	files_by_path:    map[string]^ast.Source_File,
+	missing_files:    map[string]struct{},
+	// per file: module name -> resolution (nil when unresolved)
+	resolved_modules: map[^ast.Source_File]map[string]^Resolved_Module,
+	resolved_type_reference_directives: map[^ast.Source_File]map[string]^Resolved_Module,
+	default_lib_files: map[^ast.Source_File]struct{},
+	// file -> module specifiers (imports) and module augmentation names
+	imports:          map[^ast.Source_File][dynamic]^ast.Node,
+	module_augmentations: map[^ast.Source_File][dynamic]^ast.Node,
+	ambient_module_names: map[^ast.Source_File][dynamic]string,
+	diagnostics:      [dynamic]diag.Diagnostic, // file processing diagnostics
+	skip_default_lib: bool,
+	processing_default_lib_files: [dynamic]^ast.Source_File,
+	processing_other_files: [dynamic]^ast.Source_File,
+	arena:            virtual.Arena,
+	allocator:        mem.Allocator,
+}
+
+// lib_file_name_for: the file of a `lib` option or `/// <reference lib>`
+// name (TS libMap), or "" when unknown.
+lib_file_name_for :: proc(name: string) -> string {
+	switch strings.to_lower(name, context.temp_allocator) {
+	case "es5": return "lib.es5.d.ts"
+	case "es6", "es2015": return "lib.es2015.d.ts"
+	case "es7", "es2016": return "lib.es2016.d.ts"
+	case "es2017": return "lib.es2017.d.ts"
+	case "es2018": return "lib.es2018.d.ts"
+	case "es2019": return "lib.es2019.d.ts"
+	case "es2020": return "lib.es2020.d.ts"
+	case "es2021": return "lib.es2021.d.ts"
+	case "es2022": return "lib.es2022.d.ts"
+	case "es2023": return "lib.es2023.d.ts"
+	case "es2024": return "lib.es2024.d.ts"
+	case "esnext": return "lib.esnext.d.ts"
+	case "dom": return "lib.dom.d.ts"
+	case "dom.iterable": return "lib.dom.iterable.d.ts"
+	case "dom.asynciterable": return "lib.dom.asynciterable.d.ts"
+	case "webworker": return "lib.webworker.d.ts"
+	case "webworker.importscripts": return "lib.webworker.importscripts.d.ts"
+	case "webworker.iterable": return "lib.webworker.iterable.d.ts"
+	case "webworker.asynciterable": return "lib.webworker.asynciterable.d.ts"
+	case "scripthost": return "lib.scripthost.d.ts"
+	case "es2015.core": return "lib.es2015.core.d.ts"
+	case "es2015.collection": return "lib.es2015.collection.d.ts"
+	case "es2015.generator": return "lib.es2015.generator.d.ts"
+	case "es2015.iterable": return "lib.es2015.iterable.d.ts"
+	case "es2015.promise": return "lib.es2015.promise.d.ts"
+	case "es2015.proxy": return "lib.es2015.proxy.d.ts"
+	case "es2015.reflect": return "lib.es2015.reflect.d.ts"
+	case "es2015.symbol": return "lib.es2015.symbol.d.ts"
+	case "es2015.symbol.wellknown": return "lib.es2015.symbol.wellknown.d.ts"
+	case "es2016.array.include": return "lib.es2016.array.include.d.ts"
+	case "es2016.intl": return "lib.es2016.intl.d.ts"
+	case "es2017.arraybuffer": return "lib.es2017.arraybuffer.d.ts"
+	case "es2017.date": return "lib.es2017.date.d.ts"
+	case "es2017.object": return "lib.es2017.object.d.ts"
+	case "es2017.sharedmemory": return "lib.es2017.sharedmemory.d.ts"
+	case "es2017.string": return "lib.es2017.string.d.ts"
+	case "es2017.intl": return "lib.es2017.intl.d.ts"
+	case "es2017.typedarrays": return "lib.es2017.typedarrays.d.ts"
+	case "es2018.asyncgenerator": return "lib.es2018.asyncgenerator.d.ts"
+	case "es2018.asynciterable", "esnext.asynciterable": return "lib.es2018.asynciterable.d.ts"
+	case "es2018.intl": return "lib.es2018.intl.d.ts"
+	case "es2018.promise": return "lib.es2018.promise.d.ts"
+	case "es2018.regexp": return "lib.es2018.regexp.d.ts"
+	case "es2019.array": return "lib.es2019.array.d.ts"
+	case "es2019.object": return "lib.es2019.object.d.ts"
+	case "es2019.string": return "lib.es2019.string.d.ts"
+	case "es2019.symbol", "esnext.symbol": return "lib.es2019.symbol.d.ts"
+	case "es2019.intl": return "lib.es2019.intl.d.ts"
+	case "es2020.bigint", "esnext.bigint": return "lib.es2020.bigint.d.ts"
+	case "es2020.date": return "lib.es2020.date.d.ts"
+	case "es2020.promise": return "lib.es2020.promise.d.ts"
+	case "es2020.sharedmemory": return "lib.es2020.sharedmemory.d.ts"
+	case "es2020.string": return "lib.es2020.string.d.ts"
+	case "es2020.symbol.wellknown": return "lib.es2020.symbol.wellknown.d.ts"
+	case "es2020.intl": return "lib.es2020.intl.d.ts"
+	case "es2020.number": return "lib.es2020.number.d.ts"
+	case "es2021.promise": return "lib.es2021.promise.d.ts"
+	case "es2021.string": return "lib.es2021.string.d.ts"
+	case "es2021.weakref", "esnext.weakref": return "lib.es2021.weakref.d.ts"
+	case "es2021.intl": return "lib.es2021.intl.d.ts"
+	case "es2022.array": return "lib.es2022.array.d.ts"
+	case "es2022.error": return "lib.es2022.error.d.ts"
+	case "es2022.intl": return "lib.es2022.intl.d.ts"
+	case "es2022.object": return "lib.es2022.object.d.ts"
+	case "es2022.string": return "lib.es2022.string.d.ts"
+	case "es2022.regexp": return "lib.es2022.regexp.d.ts"
+	case "es2023.array": return "lib.es2023.array.d.ts"
+	case "es2023.collection": return "lib.es2023.collection.d.ts"
+	case "es2023.intl": return "lib.es2023.intl.d.ts"
+	case "es2024.arraybuffer": return "lib.es2024.arraybuffer.d.ts"
+	case "es2024.collection": return "lib.es2024.collection.d.ts"
+	case "es2024.object", "esnext.object": return "lib.es2024.object.d.ts"
+	case "es2024.promise": return "lib.es2024.promise.d.ts"
+	case "es2024.regexp", "esnext.regexp": return "lib.es2024.regexp.d.ts"
+	case "es2024.sharedmemory": return "lib.es2024.sharedmemory.d.ts"
+	case "es2024.string", "esnext.string": return "lib.es2024.string.d.ts"
+	case "esnext.array": return "lib.esnext.array.d.ts"
+	case "esnext.collection": return "lib.esnext.collection.d.ts"
+	case "esnext.intl": return "lib.esnext.intl.d.ts"
+	case "esnext.disposable": return "lib.esnext.disposable.d.ts"
+	case "esnext.promise": return "lib.esnext.promise.d.ts"
+	case "esnext.decorators": return "lib.esnext.decorators.d.ts"
+	case "esnext.iterator": return "lib.esnext.iterator.d.ts"
+	case "esnext.float16": return "lib.esnext.float16.d.ts"
+	case "esnext.error": return "lib.esnext.error.d.ts"
+	case "esnext.sharedmemory": return "lib.esnext.sharedmemory.d.ts"
+	case "decorators": return "lib.decorators.d.ts"
+	case "decorators.legacy": return "lib.decorators.legacy.d.ts"
+	}
+	return ""
+}
+
+// lib_names: TS `libs`, the lib names in declaration order (used to sort
+// default library files).
+lib_names := [?]string{
+	"es5", "es6", "es2015", "es7", "es2016", "es2017", "es2018", "es2019", "es2020", "es2021", "es2022",
+	"es2023", "es2024", "esnext", "dom", "dom.iterable", "dom.asynciterable", "webworker",
+	"webworker.importscripts", "webworker.iterable", "webworker.asynciterable", "scripthost",
+	"es2015.core", "es2015.collection", "es2015.generator", "es2015.iterable", "es2015.promise",
+	"es2015.proxy", "es2015.reflect", "es2015.symbol", "es2015.symbol.wellknown", "es2016.array.include",
+	"es2016.intl", "es2017.arraybuffer", "es2017.date", "es2017.object", "es2017.sharedmemory",
+	"es2017.string", "es2017.intl", "es2017.typedarrays", "es2018.asyncgenerator", "es2018.asynciterable",
+	"es2018.intl", "es2018.promise", "es2018.regexp", "es2019.array", "es2019.object", "es2019.string",
+	"es2019.symbol", "es2019.intl", "es2020.bigint", "es2020.date", "es2020.promise", "es2020.sharedmemory",
+	"es2020.string", "es2020.symbol.wellknown", "es2020.intl", "es2020.number", "es2021.promise",
+	"es2021.string", "es2021.weakref", "es2021.intl", "es2022.array", "es2022.error", "es2022.intl",
+	"es2022.object", "es2022.string", "es2022.regexp", "es2023.array", "es2023.collection", "es2023.intl",
+	"es2024.arraybuffer", "es2024.collection", "es2024.object", "es2024.promise", "es2024.regexp",
+	"es2024.sharedmemory", "es2024.string", "esnext.array", "esnext.collection", "esnext.symbol",
+	"esnext.asynciterable", "esnext.intl", "esnext.disposable", "esnext.bigint", "esnext.string",
+	"esnext.promise", "esnext.weakref", "esnext.decorators", "esnext.object", "esnext.array",
+	"esnext.regexp", "esnext.string", "esnext.iterator", "esnext.promise", "esnext.float16",
+	"esnext.error", "esnext.sharedmemory", "decorators", "decorators.legacy",
+}
+
+// get_default_lib_file_name: TS getDefaultLibFileName.
+get_default_lib_file_name :: proc(o: ^core.Compiler_Options) -> string {
+	#partial switch core.get_emit_script_target(o) {
+	case .ESNext: return "lib.esnext.full.d.ts"
+	case .ES2024: return "lib.es2024.full.d.ts"
+	case .ES2023: return "lib.es2023.full.d.ts"
+	case .ES2022: return "lib.es2022.full.d.ts"
+	case .ES2021: return "lib.es2021.full.d.ts"
+	case .ES2020: return "lib.es2020.full.d.ts"
+	case .ES2019: return "lib.es2019.full.d.ts"
+	case .ES2018: return "lib.es2018.full.d.ts"
+	case .ES2017: return "lib.es2017.full.d.ts"
+	case .ES2016: return "lib.es2016.full.d.ts"
+	case .ES2015: return "lib.es6.d.ts"
+	}
+	return "lib.d.ts"
+}
+
+create_program :: proc(root_names: []string, options: ^core.Compiler_Options, host: Host) -> ^Program {
+	p := new(Program)
+	_ = virtual.arena_init_growing(&p.arena)
+	p.allocator = virtual.arena_allocator(&p.arena)
+	context.allocator = p.allocator
+	p.options = options
+	p.host = host
+	p.root_names = root_names
+	p.skip_default_lib = core.is_true(options.no_lib)
+
+	for name in root_names {
+		process_root_file(p, name, false, false)
+	}
+	if len(root_names) > 0 && !p.skip_default_lib {
+		if len(options.lib) == 0 {
+			process_root_file(p, combine_paths(host.default_lib_location, get_default_lib_file_name(options)), true, false)
+		} else {
+			for lib in options.lib {
+				file_name := lib_file_name_for(lib)
+				if file_name == "" { continue } // reported by option validation
+				process_root_file(p, combine_paths(host.default_lib_location, file_name), true, false)
+			}
+		}
+	}
+	// default library files first, sorted by priority (stable)
+	libs := p.processing_default_lib_files[:]
+	for i in 1 ..< len(libs) {
+		j := i
+		for j > 0 && default_lib_priority(p, libs[j - 1]) > default_lib_priority(p, libs[j]) {
+			libs[j - 1], libs[j] = libs[j], libs[j - 1]
+			j -= 1
+		}
+	}
+	for f in libs { append(&p.files, f); p.default_lib_files[f] = {} }
+	for f in p.processing_other_files { append(&p.files, f) }
+
+	for f in p.files {
+		binder.bind_source_file(f, options)
+	}
+	return p
+}
+
+@(private)
+default_lib_priority :: proc(p: ^Program, f: ^ast.Source_File) -> int {
+	if strings.has_prefix(f.file_name, p.host.default_lib_location) {
+		base := get_base_file_name(f.file_name)
+		if base == "lib.d.ts" || base == "lib.es6.d.ts" { return 0 }
+		name := strings.trim_suffix(strings.trim_prefix(base, "lib."), ".d.ts")
+		for l, i in lib_names {
+			if l == name { return i + 1 }
+		}
+	}
+	return len(lib_names) + 2
+}
+
+process_root_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_no_default_lib: bool) {
+	process_source_file(p, normalize_path(file_name), is_default_lib, ignore_no_default_lib, nil, -1)
+}
+
+supported_ts_extensions := [?]string{".ts", ".tsx", ".d.ts", ".cts", ".d.cts", ".mts", ".d.mts"}
+supported_js_extensions := [?]string{".js", ".jsx", ".mjs", ".cjs"}
+
+@(private)
+is_supported_extension :: proc(p: ^Program, name: string) -> bool {
+	for e in supported_ts_extensions { if file_extension_is(name, e) { return true } }
+	if core.get_allow_js(p.options) {
+		for e in supported_js_extensions { if file_extension_is(name, e) { return true } }
+	}
+	if core.get_resolve_json_module(p.options) && file_extension_is(name, ".json") { return true }
+	return false
+}
+
+@(private)
+has_js_file_extension :: proc(name: string) -> bool {
+	for e in supported_js_extensions { if file_extension_is(name, e) { return true } }
+	return false
+}
+
+// process_source_file: TS getSourceFileFromReferenceWorker + findSourceFile.
+// referencing is the file whose reference is processed (nil for roots).
+process_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_no_default_lib: bool, referencing: ^ast.Source_File, ref_index: int) -> ^ast.Source_File {
+	if has_extension(file_name) {
+		if !core.is_true(p.options.allow_non_ts_extensions) && !is_supported_extension(p, file_name) {
+			if referencing == nil {
+				if has_js_file_extension(file_name) {
+					add_global_diagnostic(p, diag.File_0_is_a_JavaScript_file_Did_you_mean_to_enable_the_allowJs_option, file_name)
+				} else {
+					add_global_diagnostic(p, diag.File_0_has_an_unsupported_extension_The_only_supported_extensions_are_1, file_name, supported_extensions_text(p))
+				}
+			}
+			return nil
+		}
+		file := find_source_file(p, file_name, is_default_lib, ignore_no_default_lib)
+		if file == nil && referencing == nil {
+			add_global_diagnostic(p, diag.File_0_not_found, file_name)
+		}
+		return file
+	}
+	if core.is_true(p.options.allow_non_ts_extensions) {
+		if f := find_source_file(p, file_name, is_default_lib, ignore_no_default_lib); f != nil { return f }
+	}
+	for ext in ([]string{".ts", ".tsx", ".d.ts"}) {
+		name := strings.concatenate({file_name, ext})
+		if f := find_source_file(p, name, is_default_lib, ignore_no_default_lib); f != nil { return f }
+	}
+	return nil
+}
+
+@(private)
+supported_extensions_text :: proc(p: ^Program) -> string {
+	b := strings.builder_make()
+	exts := make([dynamic]string, context.temp_allocator)
+	append(&exts, ".ts", ".tsx", ".d.ts", ".cts", ".d.cts", ".mts", ".d.mts")
+	if core.get_allow_js(p.options) { append(&exts, ".js", ".jsx", ".cjs", ".mjs") }
+	for e, i in exts {
+		if i > 0 { strings.write_string(&b, ", ") }
+		strings.write_string(&b, "'")
+		strings.write_string(&b, e)
+		strings.write_string(&b, "'")
+	}
+	return strings.to_string(b)
+}
+
+add_global_diagnostic :: proc(p: ^Program, message: diag.Message, args: ..string) {
+	d := diag.Diagnostic{message = message}
+	for a, i in args { if i < len(d.args) { d.args[i] = a } }
+	append(&p.diagnostics, d)
+}
+
+@(private)
+find_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_no_default_lib: bool) -> ^ast.Source_File {
+	path := get_normalized_absolute_path(file_name, p.host.current_directory)
+	if f, ok := p.files_by_path[path]; ok { return f }
+	if path in p.missing_files { return nil }
+	text, ok := p.host.read_file(p.host.user, path)
+	if !ok {
+		p.missing_files[path] = {}
+		return nil
+	}
+	file := parser.parse_source_file(file_name, text)
+	p.files_by_path[path] = file
+	p.skip_default_lib = p.skip_default_lib || (file.has_no_default_lib && !ignore_no_default_lib)
+	if !core.is_true(p.options.no_resolve) {
+		for ref, i in file.referenced_files {
+			process_source_file(p, resolve_tripleslash_reference(ref.file_name, file.file_name), is_default_lib, false, file, i)
+		}
+		process_type_reference_directives(p, file)
+	}
+	if !core.is_true(p.options.no_lib) {
+		for ref in file.lib_reference_directives {
+			lib := lib_file_name_for(ref.file_name)
+			if lib != "" {
+				process_root_file(p, combine_paths(p.host.default_lib_location, lib), true, true)
+			}
+		}
+	}
+	process_imported_modules(p, file)
+	if is_default_lib {
+		append(&p.processing_default_lib_files, file)
+	} else {
+		append(&p.processing_other_files, file)
+	}
+	return file
+}
+
+resolve_tripleslash_reference :: proc(module_name, containing_file: string) -> string {
+	base := get_directory_path(containing_file)
+	reference := normalize_slashes(module_name, context.temp_allocator)
+	if is_rooted(reference) { return normalize_path(reference) }
+	return normalize_path(combine_paths(base, reference, context.temp_allocator))
+}
+
+@(private)
+process_type_reference_directives :: proc(p: ^Program, file: ^ast.Source_File) {
+	for ref in file.type_reference_directives {
+		r := resolve_type_reference_directive(p, ref.file_name, file.file_name)
+		if p.resolved_type_reference_directives[file] == nil {
+			p.resolved_type_reference_directives[file] = make(map[string]^Resolved_Module)
+		}
+		m := &p.resolved_type_reference_directives[file]
+		m[ref.file_name] = r
+		if r != nil {
+			r.file = process_source_file(p, r.resolved_file_name, false, false, file, -1)
+		}
+	}
+}
+
+// collect_external_module_references: TS collectExternalModuleReferences.
+@(private)
+collect_external_module_references :: proc(p: ^Program, file: ^ast.Source_File) {
+	imports := make([dynamic]^ast.Node)
+	augmentations := make([dynamic]^ast.Node)
+	ambient := make([dynamic]string)
+	is_external := file.external_module_indicator != nil
+	collect :: proc(p: ^Program, file: ^ast.Source_File, node: ^ast.Node, in_ambient_module, is_external: bool,
+		imports, augmentations: ^[dynamic]^ast.Node, ambient: ^[dynamic]string) {
+		if is_any_import_or_re_export(node) {
+			name := get_external_module_name(node)
+			if name != nil && name.kind == .String_Literal {
+				text := ast.identifier_text(name)
+				if text != "" && (!in_ambient_module || !is_external_module_name_relative(text)) {
+					append(imports, name)
+				}
+			}
+		} else if node.kind == .Module_Declaration {
+			if ast.is_ambient_module(node) && (in_ambient_module || ast.has_syntactic_modifier(node, .Ambient) || file.is_declaration_file) {
+				name := ast.node_name(node)
+				text := ast.identifier_text(name)
+				if is_external || (in_ambient_module && !is_external_module_name_relative(text)) {
+					append(augmentations, name)
+				} else if !in_ambient_module {
+					if file.is_declaration_file { append(ambient, text) }
+					body := ast.body_of(node)
+					if body != nil && body.kind == .Module_Block {
+						for s in ast.nodes(ast.statements_of(body)) {
+							collect(p, file, s, true, is_external, imports, augmentations, ambient)
+						}
+					}
+				}
+			}
+		}
+	}
+	for s in ast.nodes(ast.statements_of(file.root)) {
+		collect(p, file, s, false, is_external, &imports, &augmentations, &ambient)
+	}
+	if .Possibly_Contains_Dynamic_Import in file.root.flags || file.is_js {
+		collect_dynamic_imports(file.root, file.is_js, &imports)
+	}
+	p.imports[file] = imports
+	p.module_augmentations[file] = augmentations
+	p.ambient_module_names[file] = ambient
+}
+
+// collect_dynamic_imports: TS forEachDynamicImportOrRequireCall with
+// includeTypeSpaceImports and requireStringLiteralLikeArgument.
+@(private)
+collect_dynamic_imports :: proc(root: ^ast.Node, is_js: bool, imports: ^[dynamic]^ast.Node) {
+	State :: struct { is_js: bool, imports: ^[dynamic]^ast.Node }
+	st := State{is_js, imports}
+	visit :: proc(n: ^ast.Node, user: rawptr) -> bool {
+		st := (^State)(user)
+		if n.kind == .Call_Expression {
+			d := n.data.(ast.Call)
+			args := ast.nodes(d.arguments)
+			is_import := d.expression.kind == .Import_Keyword
+			is_require := st.is_js && ast.is_require_call(n, true)
+			if (is_import || is_require) && len(args) > 0 {
+				a := args[0]
+				if a.kind == .String_Literal || a.kind == .No_Substitution_Template_Literal {
+					append(st.imports, a)
+				}
+			}
+		} else if n.kind == .Import_Type {
+			arg := n.data.(ast.Import_Type).argument
+			if arg != nil && arg.kind == .Literal_Type {
+				lit := arg.data.(ast.Single).child
+				if lit != nil && lit.kind == .String_Literal { append(st.imports, lit) }
+			}
+		}
+		ast.for_each_child(n, visit, user)
+		return false
+	}
+	ast.for_each_child(root, visit, &st)
+}
+
+is_any_import_or_re_export :: proc(node: ^ast.Node) -> bool {
+	#partial switch node.kind {
+	case .Import_Declaration, .Export_Declaration:
+		return true
+	case .Import_Equals_Declaration:
+		ref := node.data.(ast.Declaration).body
+		return ref != nil && ref.kind == .External_Module_Reference
+	}
+	return false
+}
+
+// get_external_module_name: the module specifier of an import/export.
+get_external_module_name :: proc(node: ^ast.Node) -> ^ast.Node {
+	#partial switch node.kind {
+	case .Import_Declaration, .Export_Declaration:
+		return ast.module_specifier_of(node)
+	case .Import_Equals_Declaration:
+		ref := node.data.(ast.Declaration).body
+		if ref != nil && ref.kind == .External_Module_Reference { return ref.data.(ast.Single).child }
+	}
+	return nil
+}
+
+@(private)
+process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
+	collect_external_module_references(p, file)
+	names := make([dynamic]^ast.Node, context.temp_allocator)
+	append(&names, ..p.imports[file][:])
+	for a in p.module_augmentations[file] {
+		if a.kind == .String_Literal { append(&names, a) }
+	}
+	if len(names) == 0 { return }
+	resolutions := make(map[string]^Resolved_Module)
+	for n in names {
+		name := ast.identifier_text(n)
+		if name in resolutions { continue }
+		r := resolve_module_name(p, name, file.file_name)
+		resolutions[name] = r
+	}
+	p.resolved_modules[file] = resolutions
+	for n in names {
+		name := ast.identifier_text(n)
+		r := resolutions[name]
+		if r == nil || r.file != nil { continue }
+		is_js := !(strings.has_suffix(r.extension, "ts") || r.extension == ".json")
+		if is_js && r.is_external_library_import { continue }
+		if is_js && !core.get_allow_js(p.options) { continue }
+		if r.extension == ".json" && !core.get_resolve_json_module(p.options) { continue }
+		if core.is_true(p.options.no_resolve) { continue }
+		r.file = process_source_file(p, r.resolved_file_name, false, false, file, -1)
+	}
+}
+
+get_resolved_module :: proc(p: ^Program, file: ^ast.Source_File, name: string) -> ^Resolved_Module {
+	m, ok := p.resolved_modules[file]
+	if !ok { return nil }
+	return m[name]
+}
+
+get_source_file :: proc(p: ^Program, file_name: string) -> ^ast.Source_File {
+	return p.files_by_path[get_normalized_absolute_path(file_name, p.host.current_directory, context.temp_allocator)]
+}
+
+is_source_file_default_library :: proc(p: ^Program, f: ^ast.Source_File) -> bool {
+	return f in p.default_lib_files
+}

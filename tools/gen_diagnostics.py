@@ -35,6 +35,10 @@ for text, info in msgs.items():
     if name in seen:
         name = name + "_" + str(info["code"])
     seen.add(name)
-    lines.append(f"{name} :: Message{{{info['code']}, .{info['category']}, {odin_string(text)}}}")
+    extra = ""
+    if info.get("reportsUnnecessary"): extra += ", reports_unnecessary = true"
+    if info.get("reportsDeprecated"): extra += ", reports_deprecated = true"
+    if info.get("elidedInCompatabilityPyramid"): extra += ", elided_in_compatability_pyramid = true"
+    lines.append(f"{name} :: Message{{code = {info['code']}, category = .{info['category']}, text = {odin_string(text)}{extra}}}")
 open("compiler/diagnostics/generated.odin", "w", encoding="utf-8").write("\n".join(lines) + "\n")
 print(len(seen), "messages")

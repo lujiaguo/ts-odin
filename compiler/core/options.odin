@@ -36,21 +36,19 @@ Module_Kind :: enum u8 {
 	Preserve = 200,
 }
 
-// Compiler_Options holds the options the compiler reads. Tri-state options
-// (unset / true / false) use Maybe(bool), as TypeScript distinguishes
-// `undefined` from `false` for several of them.
-Compiler_Options :: struct {
-	target:                       Maybe(Script_Target),
-	module:                       Maybe(Module_Kind),
-	strict:                       Maybe(bool),
-	always_strict:                Maybe(bool),
-	allow_unreachable_code:       Maybe(bool),
-	allow_unused_labels:          Maybe(bool),
-	no_fallthrough_cases_in_switch: Maybe(bool),
-	preserve_const_enums:         Maybe(bool),
-	isolated_modules:             Maybe(bool),
-	verbatim_module_syntax:       Maybe(bool),
+Jsx_Emit :: enum u8 {
+	None = 0, Preserve = 1, React = 2, React_Native = 3, React_JSX = 4, React_JSXDev = 5,
 }
+
+Imports_Not_Used_As_Values :: enum u8 { Remove = 0, Preserve = 1, Error = 2 }
+
+Module_Resolution_Kind :: enum u8 {
+	Classic = 1, Node10 = 2, Node16 = 3, NodeNext = 99, Bundler = 100,
+}
+
+New_Line_Kind :: enum u8 { CRLF = 0, LF = 1 }
+
+Module_Detection_Kind :: enum u8 { Legacy = 1, Auto = 2, Force = 3 }
 
 // get_emit_script_target mirrors TypeScript's getEmitScriptTarget.
 get_emit_script_target :: proc(o: ^Compiler_Options) -> Script_Target {
@@ -86,4 +84,73 @@ unreachable_code_is_error :: proc(o: ^Compiler_Options) -> bool {
 unused_label_is_error :: proc(o: ^Compiler_Options) -> bool {
 	v, ok := o.allow_unused_labels.?
 	return ok && !v
+}
+
+// is_true: an optional boolean option that is set to true.
+is_true :: #force_inline proc(v: Maybe(bool)) -> bool { return v.? or_else false }
+
+// get_emit_module_kind: TS getEmitModuleKind.
+get_emit_module_kind :: proc(o: ^Compiler_Options) -> Module_Kind {
+	if m, ok := o.module.?; ok { return m }
+	return get_emit_script_target(o) >= .ES2015 ? .ES2015 : .CommonJS
+}
+
+// get_emit_module_resolution_kind: TS getEmitModuleResolutionKind.
+get_emit_module_resolution_kind :: proc(o: ^Compiler_Options) -> Module_Resolution_Kind {
+	if r, ok := o.module_resolution.?; ok { return r }
+	#partial switch get_emit_module_kind(o) {
+	case .CommonJS: return .Node10
+	case .Node16, .Node18, .Node20: return .Node16
+	case .NodeNext: return .NodeNext
+	case .Preserve: return .Bundler
+	}
+	return .Classic
+}
+
+get_isolated_modules :: proc(o: ^Compiler_Options) -> bool {
+	return is_true(o.isolated_modules) || is_true(o.verbatim_module_syntax)
+}
+
+get_es_module_interop :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.es_module_interop.?; ok { return v }
+	#partial switch get_emit_module_kind(o) {
+	case .Node16, .Node18, .Node20, .NodeNext, .Preserve: return true
+	}
+	return false
+}
+
+get_allow_synthetic_default_imports :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.allow_synthetic_default_imports.?; ok { return v }
+	return get_es_module_interop(o) || get_emit_module_kind(o) == .System ||
+		get_emit_module_resolution_kind(o) == .Bundler
+}
+
+get_use_define_for_class_fields :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.use_define_for_class_fields.?; ok { return v }
+	return get_emit_script_target(o) >= .ES2022
+}
+
+get_emit_standard_class_fields :: proc(o: ^Compiler_Options) -> bool {
+	return (o.use_define_for_class_fields.? or_else true) && get_emit_script_target(o) >= .ES2022
+}
+
+get_allow_js :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.allow_js.?; ok { return v }
+	return is_true(o.check_js)
+}
+
+get_resolve_json_module :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.resolve_json_module.?; ok { return v }
+	#partial switch get_emit_module_kind(o) {
+	case .Node20, .NodeNext: return true
+	}
+	return get_emit_module_resolution_kind(o) == .Bundler
+}
+
+get_are_declaration_maps_enabled :: proc(o: ^Compiler_Options) -> bool {
+	return is_true(o.declaration_map) && get_emit_declarations(o)
+}
+
+get_emit_declarations :: proc(o: ^Compiler_Options) -> bool {
+	return is_true(o.declaration) || is_true(o.composite)
 }
