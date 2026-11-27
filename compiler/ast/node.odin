@@ -66,6 +66,12 @@ Node :: struct {
 	parent: ^Node,
 	id:     u32, // assigned lazily by the binder/checker
 	data:   Node_Data,
+	// set by the binder
+	symbol:         ^Symbol,       // the declared symbol
+	local_symbol:   ^Symbol,       // local symbol of an exported declaration
+	locals:         ^Symbol_Table, // containers with locals
+	next_container: ^Node,         // next container with locals, in declaration order
+	flow_node:      ^Flow_Node,
 }
 
 Node_Data :: union {
@@ -138,8 +144,9 @@ Single :: struct {
 // (asterisk, expression), Jsx_Attribute (name, initializer), Jsx_Expression
 // (dot_dot_dot, expression), Jsx_Namespaced_Name (namespace, name).
 Pair :: struct {
-	first, second: ^Node,
-	is_type_only:  bool,
+	first, second:       ^Node,
+	is_type_only:        bool,
+	possibly_exhaustive: bool, // Switch_Statement, set by the binder
 }
 
 // Three children: If_Statement (expression, then, else), Try_Statement (try,
@@ -198,6 +205,8 @@ Function_Like :: struct {
 	type:                      ^Node,
 	equals_greater_than_token: ^Node,
 	body:                      ^Node,
+	end_flow_node:             ^Flow_Node, // set by the binder
+	return_flow_node:          ^Flow_Node,
 }
 
 // Class_Declaration, Class_Expression, Interface_Declaration.
@@ -271,6 +280,8 @@ Conditional_Expression :: struct {
 	when_true:      ^Node,
 	colon_token:    ^Node,
 	when_false:     ^Node,
+	flow_node_when_true:  ^Flow_Node, // set by the binder
+	flow_node_when_false: ^Flow_Node,
 }
 
 // For_Statement (initializer, condition, incrementor, statement),
@@ -284,9 +295,11 @@ For_Like :: struct {
 	statement:      ^Node,
 }
 
+// Case_Clause, Default_Clause (expression = nil).
 Case_Clause :: struct {
-	expression: ^Node,
-	statements: ^Node_List,
+	expression:            ^Node,
+	statements:            ^Node_List,
+	fallthrough_flow_node: ^Flow_Node, // set by the binder
 }
 
 // Template_Expression, Template_Literal_Type.
@@ -349,6 +362,7 @@ JSX_TEXT_ALL_WHITE_SPACES :: u32(1) << 31
 Source_File_Data :: struct {
 	statements:        ^Node_List,
 	end_of_file_token: ^Node,
+	end_flow_node:     ^Flow_Node, // set by the binder
 }
 
 // Source_File owns every node parsed from one file.
@@ -359,8 +373,27 @@ Source_File :: struct {
 	diagnostics: [dynamic]diag.Diagnostic,
 	is_js:       bool,
 	is_declaration_file: bool,
+	is_json:     bool,
 	arena:       virtual.Arena,
 	node_count:  int,
+	// TypeScript's isFileProbablyExternalModule: the first import/export
+	// statement, or an `import.meta` expression.
+	external_module_indicator:   ^Node,
+	common_js_module_indicator:  ^Node,
+	// set by the binder
+	bound:                       bool,
+	bind_diagnostics:            [dynamic]diag.Diagnostic,
+	bind_suggestion_diagnostics: [dynamic]diag.Diagnostic,
+	symbol_count:                int,
+	classifiable_names:          map[string]struct{},
+	pattern_ambient_modules:     [dynamic]Pattern_Ambient_Module,
+	js_global_augmentations:     ^Symbol_Table,
+}
+
+// Pattern_Ambient_Module: `declare module "foo*"`.
+Pattern_Ambient_Module :: struct {
+	prefix, suffix: string,
+	symbol:         ^Symbol,
 }
 
 source_file_destroy :: proc(f: ^Source_File) {
@@ -383,6 +416,7 @@ node_name :: proc(n: ^Node) -> ^Node {
 	case Pair:
 		#partial switch n.kind {
 		case .Import_Specifier, .Export_Specifier, .Import_Clause: return n.kind == .Import_Clause ? d.first : d.second
+		case .Jsx_Attribute, .Jsx_Namespaced_Name: return d.first if n.kind == .Jsx_Attribute else d.second
 		}
 	case Single:
 		#partial switch n.kind {

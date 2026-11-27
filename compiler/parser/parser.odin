@@ -136,6 +136,7 @@ parse_source_file_worker :: proc(p: ^Parser) -> ^Node {
 	if !p.file.is_declaration_file && is_probably_external_module(statements) {
 		statements = reparse_top_level_await(p, statements)
 	}
+	p.file.external_module_indicator = external_module_indicator(statements)
 	n := new_node(p, .Source_File, ast.Source_File_Data{statements = statements, end_of_file_token = eof})
 	n.pos = 0
 	n.end = len(p.file.text)
@@ -479,8 +480,12 @@ create_identifier :: proc(p: ^Parser, is_ident: bool, message: Maybe(diag.Messag
 		pos := node_pos(p)
 		original := token(p)
 		text := p.s.token_value
+		// TypeScript's IdentifierHasExtendedUnicodeEscape shares the Contains_This bit
+		extended := .Extended_Unicode_Escape in p.s.token_flags
 		next_token_without_check(p)
-		return finish(p, new_node(p, .Identifier, ast.Identifier{text = text, original_keyword = original == .Identifier ? .Unknown : original}), pos)
+		n := finish(p, new_node(p, .Identifier, ast.Identifier{text = text, original_keyword = original == .Identifier ? .Unknown : original}), pos)
+		if extended { n.flags += {.Contains_This} }
+		return n
 	}
 	if token(p) == .Private_Identifier {
 		error_at_current_token(p, private_identifier_message.? or_else diag.Private_identifiers_are_not_allowed_outside_class_bodies)
@@ -936,31 +941,42 @@ is_template_start_of_tagged_template :: proc(p: ^Parser) -> bool {
 // are parsed again in an await context (TypeScript's reparseTopLevelAwait).
 
 is_probably_external_module :: proc(statements: ^Node_List) -> bool {
+	return external_module_indicator(statements) != nil
+}
+
+// external_module_indicator mirrors TypeScript's isFileProbablyExternalModule:
+// the first import/export statement, else the first `import.meta`.
+external_module_indicator :: proc(statements: ^Node_List) -> ^Node {
 	for s in statements.nodes {
 		#partial switch s.kind {
 		case .Import_Declaration, .Export_Assignment, .Export_Declaration:
-			return true
+			return s
 		case .Import_Equals_Declaration:
-			if d := s.data.(ast.Declaration); d.body != nil && d.body.kind == .External_Module_Reference { return true }
+			if d := s.data.(ast.Declaration); d.body != nil && d.body.kind == .External_Module_Reference { return s }
 		}
-		if ast.has_modifier(s, .Export_Keyword) { return true }
+		if ast.has_modifier(s, .Export_Keyword) { return s }
 	}
 	for s in statements.nodes {
-		if contains_import_meta(s) { return true }
+		if m := find_import_meta(s); m != nil { return m }
 	}
-	return false
+	return nil
 }
 
 @(private)
-contains_import_meta :: proc(n: ^Node) -> bool {
-	visit :: proc(n: ^Node, _: rawptr) -> bool {
+find_import_meta :: proc(n: ^Node) -> ^Node {
+	found: ^Node
+	visit :: proc(n: ^Node, user: rawptr) -> bool {
 		if n.kind == .Meta_Property {
 			d := n.data.(ast.Single)
-			if d.op == .Import_Keyword && ast.identifier_text(d.child) == "meta" { return true }
+			if d.op == .Import_Keyword && ast.identifier_text(d.child) == "meta" {
+				(^^Node)(user)^ = n
+				return true
+			}
 		}
-		return ast.for_each_child(n, visit, nil)
+		return ast.for_each_child(n, visit, user)
 	}
-	return visit(n, nil)
+	visit(n, &found)
+	return found
 }
 
 // Mirrors TransformFlags.ContainsPossibleTopLevelAwait: an `await`
