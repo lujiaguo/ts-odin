@@ -10,7 +10,9 @@ while getopts "o:a:x:" c; do case $c in o) opts="$OPTARG";; a) args="$OPTARG";; 
 shift $((OPTIND-1))
 work="$(mktemp -d)"
 odin build "$here/cmd/tsodin" -o:speed -out:"$work/tsodin" || exit 1
-find "$@" \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' ${BIND_JS:+-o -name '*.js' -o -name '*.jsx'} \) | sort | while read -r f; do realpath "$f"; done > "$work/files"
+pat=(-name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts')
+[ -n "${BIND_JS:-}" ] && pat=(-name '*.js' -o -name '*.jsx' -o -name '*.mjs' -o -name '*.cjs')
+find "$@" \( "${pat[@]}" \) | sort | while read -r f; do realpath "$f"; done > "$work/files"
 mkdir -p "$work/ref"
 node "$here/tools/ref_bind_batch.js" "$work/ref" "$opts" < "$work/files"
 n=0; fail=0

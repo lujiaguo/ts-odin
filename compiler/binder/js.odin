@@ -120,7 +120,7 @@ bind_this_property_assignment :: proc(b: ^Binder, node: ^Node) {
 			if ast.has_dynamic_name(node) {
 				bind_dynamically_named_this_property_assignment(b, node, constructor_symbol, constructor_symbol.members)
 			} else {
-				declare_symbol(b, constructor_symbol.members, constructor_symbol, node, {.Property, .Assignment}, ast.PROPERTY_EXCLUDES - {.Property})
+				declare_symbol(b, constructor_symbol.members, constructor_symbol, node, {.Property, .Assignment}, Symbol_Flags{}) // PropertyExcludes & ~Property; Odin folds `EMPTY - {.Property}` to {.Property}
 			}
 			add_declaration_to_symbol(b, constructor_symbol, constructor_symbol.value_declaration, {.Class})
 		}

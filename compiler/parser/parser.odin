@@ -95,8 +95,7 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 	file.text = text
 	file.is_js = strings.has_suffix(file_name, ".js") || strings.has_suffix(file_name, ".jsx") ||
 		strings.has_suffix(file_name, ".mjs") || strings.has_suffix(file_name, ".cjs")
-	file.is_declaration_file = strings.has_suffix(file_name, ".d.ts") ||
-		strings.has_suffix(file_name, ".d.mts") || strings.has_suffix(file_name, ".d.cts")
+	file.is_declaration_file = is_declaration_file_name(file_name)
 	_ = virtual.arena_init_growing(&file.arena)
 	allocator := virtual.arena_allocator(&file.arena)
 	file.diagnostics = make([dynamic]diag.Diagnostic, allocator)
@@ -1130,4 +1129,18 @@ reparse_top_level_await :: proc(p: ^Parser, original: ^Node_List) -> ^Node_List 
 		copy_diags(p, saved_diags[:], prev_statement.pos, -1)
 	}
 	return make_list(p, b.nodes[:], original.pos, original.end)
+}
+
+// TS isDeclarationFileName: a .d.ts/.d.mts/.d.cts file, or a .ts file whose
+// base name contains ".d." (arbitrary-extension declarations like foo.d.html.ts).
+is_declaration_file_name :: proc(file_name: string) -> bool {
+	if strings.has_suffix(file_name, ".d.ts") || strings.has_suffix(file_name, ".d.mts") || strings.has_suffix(file_name, ".d.cts") {
+		return true
+	}
+	if strings.has_suffix(file_name, ".ts") {
+		base := file_name
+		if i := strings.last_index_any(base, "/\\"); i >= 0 { base = base[i + 1:] }
+		return strings.contains(base, ".d.")
+	}
+	return false
 }
