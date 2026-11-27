@@ -26,6 +26,8 @@ Modifier_Flag :: enum u8 {
 Modifier_Flags :: bit_set[Modifier_Flag; u32]
 
 MODIFIER_PARAMETER_PROPERTY :: Modifier_Flags{.Public, .Private, .Protected, .Readonly, .Override}
+MODIFIER_NON_PUBLIC_ACCESSIBILITY :: Modifier_Flags{.Private, .Protected}
+MODIFIER_ACCESSIBILITY :: Modifier_Flags{.Public, .Private, .Protected}
 
 modifier_to_flag :: proc(k: Kind) -> Modifier_Flags {
 	#partial switch k {
@@ -1146,4 +1148,80 @@ is_this_initialized_declaration :: proc(n: ^Node) -> bool {
 
 is_empty_object_literal :: proc(n: ^Node) -> bool {
 	return n.kind == .Object_Literal_Expression && list_len(n.data.(List_Node).list) == 0
+}
+
+Assignment_Kind :: enum u8 { None, Definite, Compound }
+
+get_assignment_target_kind :: proc(node: ^Node) -> Assignment_Kind {
+	target := get_assignment_target(node)
+	if target == nil { return .None }
+	#partial switch target.kind {
+	case .Binary_Expression:
+		op := target.data.(Binary).operator_token.kind
+		return op == .Equals_Token || is_logical_or_coalescing_assignment_operator(op) ? .Definite : .Compound
+	case .Prefix_Unary_Expression, .Postfix_Unary_Expression:
+		return .Compound
+	case .For_In_Statement, .For_Of_Statement:
+		return .Definite
+	}
+	return .None
+}
+
+is_property_name :: proc(node: ^Node) -> bool {
+	#partial switch node.kind {
+	case .Identifier, .Private_Identifier, .String_Literal, .Numeric_Literal, .Computed_Property_Name, .No_Substitution_Template_Literal, .Big_Int_Literal:
+		return true
+	}
+	return false
+}
+
+is_call_like_expression :: proc(node: ^Node) -> bool {
+	#partial switch node.kind {
+	case .Jsx_Opening_Element, .Jsx_Self_Closing_Element, .Call_Expression, .New_Expression, .Tagged_Template_Expression, .Decorator:
+		return true
+	}
+	return false
+}
+
+is_call_or_new_expression :: proc(node: ^Node) -> bool {
+	return node.kind == .Call_Expression || node.kind == .New_Expression
+}
+
+is_type_alias :: proc(node: ^Node) -> bool {
+	#partial switch node.kind {
+	case .Type_Alias_Declaration, .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Enum_Tag:
+		return true
+	}
+	return false
+}
+
+is_private_identifier_class_element_declaration :: proc(node: ^Node) -> bool {
+	#partial switch node.kind {
+	case .Property_Declaration, .Method_Declaration, .Get_Accessor, .Set_Accessor:
+		name := get_name_of_declaration(node)
+		return name != nil && name.kind == .Private_Identifier
+	}
+	return false
+}
+
+return_flow_node :: proc(node: ^Node) -> ^Flow_Node {
+	if fl, ok := node.data.(Function_Like); ok { return fl.return_flow_node }
+	return nil
+}
+
+is_json_source_file :: proc(node: ^Node) -> bool {
+	return node.kind == .Source_File && node.data.(Source_File_Data).file.is_json
+}
+
+is_accessor :: proc(node: ^Node) -> bool {
+	return node.kind == .Get_Accessor || node.kind == .Set_Accessor
+}
+
+source_file :: proc(node: ^Node) -> ^Source_File {
+	return node.data.(Source_File_Data).file
+}
+
+// is_prototype_property_assignment: `x.prototype.y = ...` (or element access).
+is_prototype_property_assignment :: proc(node: ^Node) -> bool {
+	return node.kind == .Binary_Expression && get_assignment_declaration_kind(node) == .Prototype_Property
 }
