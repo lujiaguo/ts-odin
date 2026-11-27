@@ -1,7 +1,5 @@
 package scanner
 
-import "core:unicode"
-
 is_line_break :: proc "contextless" (ch: rune) -> bool {
 	// ES2015 11.3 Line Terminators
 	return ch == '\n' || ch == '\r' || ch == 0x2028 || ch == 0x2029
@@ -58,39 +56,32 @@ hex_value :: proc "contextless" (ch: rune) -> int {
 	return -1
 }
 
-// Approximates Unicode ID_Start using Odin's general category tables.
-is_unicode_identifier_start :: proc(ch: rune) -> bool {
-	return unicode.is_letter(ch) || is_letter_number(ch)
+// Unicode ID_Start / ID_Continue, using the same tables as TypeScript.
+is_unicode_identifier_start :: proc "contextless" (ch: rune) -> bool {
+	return lookup_in_unicode_map(ch, UNICODE_ID_START[:])
 }
 
-// Approximates Unicode ID_Continue.
-is_unicode_identifier_part :: proc(ch: rune) -> bool {
-	return is_unicode_identifier_start(ch) ||
-		unicode.is_digit(ch) ||
-		unicode.is_nonspacing_mark(ch) ||
-		unicode.is_spacing_mark(ch) ||
-		ch == 0x200C || ch == 0x200D || // ZWNJ, ZWJ
-		is_connector_punctuation(ch)
+is_unicode_identifier_part :: proc "contextless" (ch: rune) -> bool {
+	return lookup_in_unicode_map(ch, UNICODE_ID_PART[:])
 }
 
 @(private)
-is_letter_number :: proc "contextless" (ch: rune) -> bool {
-	// Nl: Roman numerals and a handful of historic scripts.
-	switch ch {
-	case 0x16EE ..= 0x16F0, 0x2160 ..= 0x2188, 0x3007, 0x3021 ..= 0x3029,
-	     0x3038 ..= 0x303A, 0xA6E6 ..= 0xA6EF, 0x10140 ..= 0x10174, 0x10341,
-	     0x1034A, 0x103D1 ..= 0x103D5, 0x12400 ..= 0x1246E:
-		return true
-	}
-	return false
-}
-
-@(private)
-is_connector_punctuation :: proc "contextless" (ch: rune) -> bool {
-	// Pc, excluding '_' which is handled on the ASCII fast path.
-	switch ch {
-	case '_', 0x203F, 0x2040, 0x2054, 0xFE33, 0xFE34, 0xFE4D ..= 0xFE4F, 0xFF3F:
-		return true
+lookup_in_unicode_map :: proc "contextless" (code: rune, m: []rune) -> bool {
+	// Bail out quickly if it couldn't possibly be in the map.
+	if code < m[0] { return false }
+	// Perform binary search in one of the Unicode range maps
+	lo := 0
+	hi := len(m)
+	for lo + 1 < hi {
+		mid := lo + (hi - lo) / 2
+		// mid has to be even to catch a range's beginning
+		mid -= mid % 2
+		if m[mid] <= code && code <= m[mid + 1] { return true }
+		if code < m[mid] {
+			hi = mid
+		} else {
+			lo = mid + 2
+		}
 	}
 	return false
 }

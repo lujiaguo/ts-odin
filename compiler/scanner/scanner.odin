@@ -74,14 +74,23 @@ Scanner :: struct {
 	// Owns cooked token values (escaped strings, normalised numbers) and
 	// the diagnostics array. Freed by `destroy`.
 	arena:     virtual.Arena,
+	owns_arena: bool,
 	allocator: mem.Allocator,
 	builder:   strings.Builder,
 }
 
-init :: proc(s: ^Scanner, text: string, skip_trivia := true, variant := Language_Variant.Standard) {
+// init prepares `s` to scan `text`. Token values are allocated from
+// `allocator` if given (the caller then owns them), otherwise from an arena
+// owned by the scanner and freed by `destroy`.
+init :: proc(s: ^Scanner, text: string, skip_trivia := true, variant := Language_Variant.Standard, allocator: mem.Allocator = {}) {
 	s^ = {}
-	_ = virtual.arena_init_growing(&s.arena)
-	s.allocator = virtual.arena_allocator(&s.arena)
+	if allocator.procedure != nil {
+		s.allocator = allocator
+	} else {
+		_ = virtual.arena_init_growing(&s.arena)
+		s.allocator = virtual.arena_allocator(&s.arena)
+		s.owns_arena = true
+	}
 	s.text = text
 	s.end = len(text)
 	s.skip_trivia = skip_trivia
@@ -91,7 +100,7 @@ init :: proc(s: ^Scanner, text: string, skip_trivia := true, variant := Language
 }
 
 destroy :: proc(s: ^Scanner) {
-	virtual.arena_destroy(&s.arena)
+	if s.owns_arena { virtual.arena_destroy(&s.arena) }
 	s^ = {}
 }
 

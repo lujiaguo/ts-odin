@@ -188,6 +188,169 @@ Kind :: enum u16 {
 	Override_Keyword,
 	Of_Keyword,
 	Defer_Keyword,
+
+	// Names
+	Qualified_Name,
+	Computed_Property_Name,
+
+	// Signature elements
+	Type_Parameter,
+	Parameter,
+	Decorator,
+
+	// Type members
+	Property_Signature,
+	Property_Declaration,
+	Method_Signature,
+	Method_Declaration,
+	Class_Static_Block_Declaration,
+	Constructor,
+	Get_Accessor,
+	Set_Accessor,
+	Call_Signature,
+	Construct_Signature,
+	Index_Signature,
+
+	// Types
+	Type_Predicate,
+	Type_Reference,
+	Function_Type,
+	Constructor_Type,
+	Type_Query,
+	Type_Literal,
+	Array_Type,
+	Tuple_Type,
+	Optional_Type,
+	Rest_Type,
+	Union_Type,
+	Intersection_Type,
+	Conditional_Type,
+	Infer_Type,
+	Parenthesized_Type,
+	This_Type,
+	Type_Operator,
+	Indexed_Access_Type,
+	Mapped_Type,
+	Literal_Type,
+	Named_Tuple_Member,
+	Template_Literal_Type,
+	Template_Literal_Type_Span,
+	Import_Type,
+
+	// Binding patterns
+	Object_Binding_Pattern,
+	Array_Binding_Pattern,
+	Binding_Element,
+
+	// Expressions
+	Array_Literal_Expression,
+	Object_Literal_Expression,
+	Property_Access_Expression,
+	Element_Access_Expression,
+	Call_Expression,
+	New_Expression,
+	Tagged_Template_Expression,
+	Type_Assertion_Expression,
+	Parenthesized_Expression,
+	Function_Expression,
+	Arrow_Function,
+	Delete_Expression,
+	Type_Of_Expression,
+	Void_Expression,
+	Await_Expression,
+	Prefix_Unary_Expression,
+	Postfix_Unary_Expression,
+	Binary_Expression,
+	Conditional_Expression,
+	Template_Expression,
+	Yield_Expression,
+	Spread_Element,
+	Class_Expression,
+	Omitted_Expression,
+	Expression_With_Type_Arguments,
+	As_Expression,
+	Non_Null_Expression,
+	Meta_Property,
+	Satisfies_Expression,
+
+	// Misc
+	Template_Span,
+	Semicolon_Class_Element,
+
+	// Statements
+	Block,
+	Empty_Statement,
+	Variable_Statement,
+	Expression_Statement,
+	If_Statement,
+	Do_Statement,
+	While_Statement,
+	For_Statement,
+	For_In_Statement,
+	For_Of_Statement,
+	Continue_Statement,
+	Break_Statement,
+	Return_Statement,
+	With_Statement,
+	Switch_Statement,
+	Labeled_Statement,
+	Throw_Statement,
+	Try_Statement,
+	Debugger_Statement,
+	Variable_Declaration,
+	Variable_Declaration_List,
+	Function_Declaration,
+	Class_Declaration,
+	Interface_Declaration,
+	Type_Alias_Declaration,
+	Enum_Declaration,
+	Module_Declaration,
+	Module_Block,
+	Case_Block,
+	Namespace_Export_Declaration,
+	Import_Equals_Declaration,
+	Import_Declaration,
+	Import_Clause,
+	Namespace_Import,
+	Named_Imports,
+	Import_Specifier,
+	Export_Assignment,
+	Export_Declaration,
+	Named_Exports,
+	Namespace_Export,
+	Export_Specifier,
+	Missing_Declaration,
+
+	// Module references
+	External_Module_Reference,
+
+	// Clauses
+	Case_Clause,
+	Default_Clause,
+	Heritage_Clause,
+	Catch_Clause,
+	Import_Attributes,
+	Import_Attribute,
+
+	// Property assignments
+	Property_Assignment,
+	Shorthand_Property_Assignment,
+	Spread_Assignment,
+
+	// Enum
+	Enum_Member,
+
+	// Top level
+	Source_File,
+
+	// JSDoc-style types (only produced in error recovery / tuple `T?`)
+	JSDoc_All_Type,
+	JSDoc_Unknown_Type,
+	JSDoc_Nullable_Type,
+	JSDoc_Non_Nullable_Type,
+	JSDoc_Optional_Type,
+	JSDoc_Function_Type,
+	JSDoc_Variadic_Type,
 }
 
 FIRST_TRIVIA_TOKEN       :: Kind.Single_Line_Comment_Trivia
@@ -210,6 +373,9 @@ FIRST_FUTURE_RESERVED_WORD :: Kind.Implements_Keyword
 LAST_FUTURE_RESERVED_WORD  :: Kind.Yield_Keyword
 FIRST_CONTEXTUAL_KEYWORD :: Kind.Abstract_Keyword
 LAST_CONTEXTUAL_KEYWORD  :: Kind.Defer_Keyword
+FIRST_NODE               :: Kind.Qualified_Name
+FIRST_TYPE_NODE          :: Kind.Type_Predicate
+LAST_TYPE_NODE           :: Kind.Import_Type
 
 is_trivia :: proc "contextless" (k: Kind) -> bool {
 	return k >= FIRST_TRIVIA_TOKEN && k <= LAST_TRIVIA_TOKEN
@@ -244,8 +410,10 @@ is_template_literal_token :: proc "contextless" (k: Kind) -> bool {
 }
 
 // Identifier or any keyword: what TypeScript calls `tokenIsIdentifierOrKeyword`.
+// Matches TypeScript's `tokenIsIdentifierOrKeyword`, which (because of the
+// enum layout) also accepts Private_Identifier.
 is_identifier_or_keyword :: proc "contextless" (k: Kind) -> bool {
-	return k >= .Identifier && k <= LAST_KEYWORD && k != .Private_Identifier
+	return k >= .Identifier && k <= LAST_KEYWORD
 }
 
 // keyword_from_text returns the keyword kind for `text`, if it is one.
