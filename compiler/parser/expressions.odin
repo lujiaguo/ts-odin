@@ -540,6 +540,7 @@ parse_arrow_function_expression_body :: proc(p: ^Parser, is_async: bool, allow_r
 	saved_top_level := p.top_level
 	p.top_level = false
 	saved := p.context_flags
+	set_context(p, .Yield, false)
 	set_context(p, .Await, is_async)
 	node := parse_assignment_expression_or_higher(p, allow_return_type_in_arrow_function)
 	p.context_flags = saved
@@ -814,6 +815,7 @@ parse_left_hand_side_expression_or_higher :: proc(p: ^Parser) -> ^Node {
 			// For example:
 			//      var foo3 = require("subfolder
 			//      import * as foo1 from "module-foo"; // Error: Expected ';' or '}'
+			p.source_flags += {.Possibly_Contains_Dynamic_Import}
 			expression = parse_token_node(p)
 		} else if look_ahead(p, next_token_is_dot) {
 			// This is an 'import.*' metaproperty (i.e. 'import.meta')
@@ -821,6 +823,13 @@ parse_left_hand_side_expression_or_higher :: proc(p: ^Parser) -> ^Node {
 			next_token(p) // advance past the dot
 			name := parse_identifier_name(p)
 			expression = finish(p, new_node(p, .Meta_Property, ast.Single{child = name, op = .Import_Keyword}), pos)
+			if ast.identifier_text(name) == "defer" {
+				if token(p) == .Open_Paren_Token || token(p) == .Less_Than_Token {
+					p.source_flags += {.Possibly_Contains_Dynamic_Import}
+				}
+			} else {
+				p.source_flags += {.Possibly_Contains_Import_Meta}
+			}
 		} else {
 			expression = parse_member_expression_or_higher(p)
 		}
@@ -900,7 +909,10 @@ parse_super_expression :: proc(p: ^Parser) -> ^Node {
 		} else {
 			error_at(p, start_pos, node_pos(p) - start_pos, diag.super_may_not_use_type_arguments)
 			if !is_template_start_of_tagged_template(p) {
-				expression = finish(p, new_node(p, .Expression_With_Type_Arguments, ast.Type_Reference{name = expression, type_arguments = type_arguments}), pos)
+				// TypeScript creates this node without finishing it (pos = end = -1)
+				expression = new_node(p, .Expression_With_Type_Arguments, ast.Type_Reference{name = expression, type_arguments = type_arguments})
+				expression.pos = -1
+				expression.end = -1
 			}
 		}
 	}
@@ -993,7 +1005,7 @@ parse_member_expression_rest :: proc(p: ^Parser, pos: int, expr: ^Node, allow_op
 		if is_property_access {
 			name := parse_right_side_of_dot(p, true, true)
 			is_optional_chain := question_dot != nil || try_reparse_optional_chain(expression)
-			n := finish(p, new_node(p, .Property_Access_Expression, ast.Access{expression = expression, question_dot_token = question_dot, name = name}), pos)
+			n := new_node(p, .Property_Access_Expression, ast.Access{expression = expression, question_dot_token = question_dot, name = name})
 			if is_optional_chain {
 				n.flags += {.Optional_Chain}
 				if name.kind == .Private_Identifier {
@@ -1007,7 +1019,7 @@ parse_member_expression_rest :: proc(p: ^Parser, pos: int, expr: ^Node, allow_op
 					error_at(p, start, end - start, diag.An_instantiation_expression_cannot_be_followed_by_a_property_access)
 				}
 			}
-			expression = n
+			expression = finish(p, n, pos)
 			continue
 		}
 
@@ -1314,9 +1326,10 @@ parse_function_expression :: proc(p: ^Parser) -> ^Node {
 	if asterisk != nil { flags += {.Yield} }
 	if modifiers_has(modifiers, .Async_Keyword) { flags += {.Await} }
 
+	// doInYieldContext / doInAwaitContext only ever turn a context on
 	saved := p.context_flags
-	set_context(p, .Yield, .Yield in flags)
-	set_context(p, .Await, .Await in flags)
+	if .Yield in flags { set_context(p, .Yield, true) }
+	if .Await in flags { set_context(p, .Await, true) }
 	name := parse_optional_binding_identifier(p)
 	p.context_flags = saved
 

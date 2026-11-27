@@ -72,6 +72,10 @@ Parser :: struct {
 	top_level:         bool,
 	not_parenthesized_arrow: map[int]struct{},
 	node_count:        int,
+	parse_error_before_next_finished_node: bool,
+	// NodeFlags for the Source_File: the initial context plus
+	// Possibly_Contains_Dynamic_Import / Possibly_Contains_Import_Meta.
+	source_flags: ast.Node_Flags,
 }
 
 // Mark captures everything speculative parsing has to undo.
@@ -80,6 +84,7 @@ Mark :: struct {
 	tok:           Kind,
 	diag_len:      int,
 	context_flags: Context_Flags,
+	parse_error_before_next_finished_node: bool,
 }
 
 // parse_source_file parses `text` into a new Source_File. The text is
@@ -125,6 +130,7 @@ scan_error :: proc(user: rawptr, message: diag.Message, start, length: int, arg:
 }
 
 parse_source_file_worker :: proc(p: ^Parser) -> ^Node {
+	p.source_flags += context_node_flags(p.context_flags)
 	statements := parse_list(p, .Source_Elements, parse_statement)
 	eof := parse_token_node(p)
 	if !p.file.is_declaration_file && is_probably_external_module(statements) {
@@ -133,7 +139,7 @@ parse_source_file_worker :: proc(p: ^Parser) -> ^Node {
 	n := new_node(p, .Source_File, ast.Source_File_Data{statements = statements, end_of_file_token = eof})
 	n.pos = 0
 	n.end = len(p.file.text)
-	if .JavaScript_File in p.context_flags { n.flags += {.JavaScript_File} }
+	n.flags = p.source_flags
 	return n
 }
 
@@ -182,7 +188,7 @@ re_scan_less_than_token :: proc(p: ^Parser) -> Kind {
 // Speculation
 
 mark :: proc(p: ^Parser) -> Mark {
-	return Mark{p.s.state, p.tok, len(p.file.diagnostics), p.context_flags}
+	return Mark{p.s.state, p.tok, len(p.file.diagnostics), p.context_flags, p.parse_error_before_next_finished_node}
 }
 
 rewind :: proc(p: ^Parser, m: Mark) {
@@ -190,6 +196,7 @@ rewind :: proc(p: ^Parser, m: Mark) {
 	p.tok = m.tok
 	resize(&p.file.diagnostics, m.diag_len)
 	p.context_flags = m.context_flags
+	p.parse_error_before_next_finished_node = m.parse_error_before_next_finished_node
 }
 
 look_ahead :: proc(p: ^Parser, f: proc(p: ^Parser) -> bool) -> bool {
@@ -277,6 +284,9 @@ error_at :: proc(p: ^Parser, start, length: int, message: diag.Message, arg := "
 	if len(diags) == 0 || diags[len(diags) - 1].start != start {
 		append(diags, diag.Diagnostic{message = message, start = start, length = length, args = {0 = arg}})
 	}
+	// Mark that we've encountered an error. We'll set an appropriate bit on
+	// the next node we finish.
+	p.parse_error_before_next_finished_node = true
 }
 
 error_at_range :: proc(p: ^Parser, n: ^Node, message: diag.Message, arg := "") {
@@ -305,8 +315,30 @@ new_node :: proc(p: ^Parser, kind: Kind, data: ast.Node_Data = nil) -> ^Node {
 finish :: proc(p: ^Parser, n: ^Node, pos: int, end := -1) -> ^Node {
 	n.pos = pos
 	n.end = end < 0 ? p.s.full_start : end
-	if .Ambient in p.context_flags { n.flags += {.Ambient} }
+	n.flags += context_node_flags(p.context_flags)
+	if p.parse_error_before_next_finished_node {
+		p.parse_error_before_next_finished_node = false
+		n.flags += {.This_Node_Has_Error}
+	}
 	return n
+}
+
+// context_node_flags maps parser context flags to the NodeFlags that
+// finishNode adds to every node.
+context_node_flags :: #force_inline proc(c: Context_Flags) -> ast.Node_Flags {
+	@(static, rodata) table := [Context_Flag]ast.Node_Flag{
+		.Disallow_In = .Disallow_In_Context,
+		.Yield = .Yield_Context,
+		.Decorator = .Decorator_Context,
+		.Await = .Await_Context,
+		.Disallow_Conditional_Types = .Disallow_Conditional_Types_Context,
+		.Ambient = .Ambient,
+		.JavaScript_File = .JavaScript_File,
+		.In_With_Statement = .In_With_Statement,
+	}
+	r: ast.Node_Flags
+	for f in c { r += {table[f]} }
+	return r
 }
 
 make_list :: proc(p: ^Parser, nodes: []^Node, pos: int, end := -1, has_trailing_comma := false) -> ^Node_List {

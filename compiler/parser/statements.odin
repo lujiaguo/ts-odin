@@ -409,7 +409,7 @@ parse_variable_declaration_list :: proc(p: ^Parser, in_for_statement_initializer
 	case .Const_Keyword: flags = {.Const}
 	case .Using_Keyword: flags = {.Using}
 	case .Await_Keyword:
-		flags = {.Await_Using}
+		flags = ast.AWAIT_USING_FLAGS
 		next_token(p)
 	}
 	next_token(p)

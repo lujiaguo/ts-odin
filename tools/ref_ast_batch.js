@@ -8,6 +8,11 @@ const names = {};
 for (const [name, v] of Object.entries(ts.SyntaxKind)) {
   if (typeof v === "number" && !/^(First|Last)/.test(name) && !(v in names)) names[v] = name;
 }
+// NodeFlags set by the parser (binder/checker-owned bits excluded)
+const F = ts.NodeFlags;
+const FLAG_MASK = F.Let | F.Const | F.Using | F.NestedNamespace | F.Namespace | F.OptionalChain |
+  F.GlobalAugmentation | F.DisallowInContext | F.YieldContext | F.DecoratorContext | F.AwaitContext |
+  F.DisallowConditionalTypesContext | F.ThisNodeHasError | F.JavaScriptFile | F.Ambient | F.InWithStatement;
 const files = fs.readFileSync(0, "utf8").split("\n").filter(Boolean);
 files.forEach((path, idx) => {
   try {
@@ -25,11 +30,11 @@ files.forEach((path, idx) => {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, false);
   const out = [];
   (function visit(n) {
-    if (n.kind === ts.SyntaxKind.NumericLiteral || n.kind === ts.SyntaxKind.BigIntLiteral) {
-      out.push(`${names[n.kind]} ${byteAt[n.pos]} ${byteAt[n.end]} ${n.text}`);
-    } else {
-      out.push(`${names[n.kind]} ${byteAt[n.pos]} ${byteAt[n.end]}`);
-    }
+    let line = `${names[n.kind]} ${byteAt[n.pos]} ${byteAt[n.end]}`;
+    if (n.kind === ts.SyntaxKind.NumericLiteral || n.kind === ts.SyntaxKind.BigIntLiteral) line += ` ${n.text}`;
+    const f = n.flags & FLAG_MASK;
+    if (f) line += ` f=${f.toString(16)}`;
+    out.push(line);
     ts.forEachChild(n, visit);
   })(sf);
   fs.writeFileSync(`${outdir}/${idx}.ref`, out.join("\n") + "\n");

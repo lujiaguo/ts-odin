@@ -4,22 +4,47 @@ import "core:mem/virtual"
 
 import diag "../diagnostics"
 
+// Node_Flag mirrors TypeScript's NodeFlags bit for bit.
 Node_Flag :: enum u8 {
 	Let,
 	Const,
 	Using,
-	Await_Using,
-	Namespace,
 	Nested_Namespace,
-	Global_Augmentation,
+	Synthesized,
+	Namespace,
 	Optional_Chain,
 	Export_Context,
-	Ambient,
-	Has_Error,
+	Contains_This,
+	Has_Implicit_Return,
+	Has_Explicit_Return,
+	Global_Augmentation,
+	Has_Async_Functions,
+	Disallow_In_Context,
+	Yield_Context,
+	Decorator_Context,
+	Await_Context,
+	Disallow_Conditional_Types_Context,
+	This_Node_Has_Error,
 	JavaScript_File,
-	Synthesized,
+	This_Node_Or_Any_Sub_Nodes_Has_Error,
+	Has_Aggregated_Child_Data,
+	Possibly_Contains_Dynamic_Import,
+	Possibly_Contains_Import_Meta,
+	JSDoc,
+	Ambient,
+	In_With_Statement,
+	Json_File,
+	Type_Cached,
+	Deprecated,
 }
 Node_Flags :: bit_set[Node_Flag; u32]
+
+AWAIT_USING_FLAGS :: Node_Flags{.Const, .Using}
+BLOCK_SCOPED_FLAGS :: Node_Flags{.Let, .Const, .Using}
+CONTEXT_FLAGS :: Node_Flags{
+	.Disallow_In_Context, .Disallow_Conditional_Types_Context, .Yield_Context, .Decorator_Context,
+	.Await_Context, .JavaScript_File, .In_With_Statement, .Ambient,
+}
 
 // Node_List is TypeScript's NodeArray: a list with its own text range.
 Node_List :: struct {

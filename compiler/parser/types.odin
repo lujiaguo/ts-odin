@@ -361,6 +361,7 @@ is_start_of_type_of_import_type :: proc(p: ^Parser) -> bool {
 }
 
 parse_import_type :: proc(p: ^Parser) -> ^Node {
+	p.source_flags += {.Possibly_Contains_Dynamic_Import}
 	pos := node_pos(p)
 	is_type_of := parse_optional(p, .Type_Of_Keyword)
 	parse_expected(p, .Import_Keyword)
