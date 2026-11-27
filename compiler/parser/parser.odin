@@ -117,6 +117,8 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 
 	next_token(&p)
 	file.root = parse_source_file_worker(&p)
+	process_pragmas(&p)
+	file.comment_directives = p.s.comment_directives
 	file.node_count = p.node_count
 	ast.set_parent_pointers(file.root)
 	return file

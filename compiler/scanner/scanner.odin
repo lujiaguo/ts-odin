@@ -79,6 +79,9 @@ Scanner :: struct {
 	owns_arena: bool,
 	allocator: mem.Allocator,
 	builder:   strings.Builder,
+
+	// `// @ts-ignore` / `// @ts-expect-error` comments seen so far
+	comment_directives: [dynamic]ast.Comment_Directive,
 }
 
 // init prepares `s` to scan `text`. Token values are allocated from
@@ -345,6 +348,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 					if is_line_break(c) { break }
 					s.pos += sz
 				}
+				append_if_comment_directive(s, s.token_start, false)
 				if s.skip_trivia { continue }
 				s.token = .Single_Line_Comment_Trivia
 				return s.token
@@ -353,6 +357,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 				is_jsdoc := byte_at(s, s.pos + 2) == '*' && byte_at(s, s.pos + 3) != '/'
 				s.pos += 2
 				comment_closed := false
+				last_line_start := s.token_start
 				for s.pos < s.end {
 					c, sz := char_at(s, s.pos)
 					if c == '*' && byte_at(s, s.pos + 1) == '/' {
@@ -360,11 +365,13 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 						comment_closed = true
 						break
 					}
+					s.pos += sz
 					if is_line_break(c) {
+						last_line_start = s.pos
 						s.token_flags += {.Preceding_Line_Break}
 					}
-					s.pos += sz
 				}
+				append_if_comment_directive(s, last_line_start, true)
 				if is_jsdoc {
 					s.token_flags += {.Preceding_JSDoc_Comment}
 				}
@@ -1611,4 +1618,46 @@ re_scan_jsx_attribute_value :: proc(s: ^Scanner) -> ast.Kind {
 	s.pos = s.full_start
 	s.token_start = s.full_start
 	return scan_jsx_attribute_value(s)
+}
+
+// append_if_comment_directive: TS appendIfCommentDirective. The comment text
+// from line_start to s.pos, with leading whitespace trimmed, must match
+// /^\/\/\/?\s*@(ts-expect-error|ts-ignore)/ (single line) or
+// /^(?:\/|\*)*\s*@(ts-expect-error|ts-ignore)/ (multi-line).
+@(private)
+append_if_comment_directive :: proc(s: ^Scanner, line_start: int, multi_line: bool) {
+	text := s.text[line_start:s.pos]
+	i := skip_js_white_space(text, 0)
+	if multi_line {
+		for i < len(text) && (text[i] == '/' || text[i] == '*') { i += 1 }
+	} else {
+		if !(i + 1 < len(text) && text[i] == '/' && text[i + 1] == '/') { return }
+		i += 2
+		if i < len(text) && text[i] == '/' { i += 1 }
+	}
+	i = skip_js_white_space(text, i)
+	if i >= len(text) || text[i] != '@' { return }
+	rest := text[i + 1:]
+	kind: ast.Comment_Directive_Kind
+	if strings.has_prefix(rest, "ts-expect-error") {
+		kind = .Expect_Error
+	} else if strings.has_prefix(rest, "ts-ignore") {
+		kind = .Ignore
+	} else {
+		return
+	}
+	if n := len(s.comment_directives); n > 0 && s.comment_directives[n - 1].pos == line_start { return }
+	if s.comment_directives == nil { s.comment_directives = make([dynamic]ast.Comment_Directive, s.allocator) }
+	append(&s.comment_directives, ast.Comment_Directive{line_start, s.pos, kind})
+}
+
+// skip_js_white_space skips characters matched by JavaScript's \s.
+skip_js_white_space :: proc(text: string, pos: int) -> int {
+	pos := pos
+	for pos < len(text) {
+		c, size := decode(text, pos)
+		if !(is_white_space_like(c) || c == 0xfeff) { break }
+		pos += size
+	}
+	return pos
 }

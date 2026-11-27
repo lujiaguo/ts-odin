@@ -388,6 +388,43 @@ Source_File :: struct {
 	classifiable_names:          map[string]struct{},
 	pattern_ambient_modules:     [dynamic]Pattern_Ambient_Module,
 	js_global_augmentations:     ^Symbol_Table,
+	// set by the parser from leading comment pragmas
+	referenced_files:            [dynamic]File_Reference,
+	type_reference_directives:   [dynamic]File_Reference,
+	lib_reference_directives:    [dynamic]File_Reference,
+	amd_dependencies:            [dynamic]Amd_Dependency,
+	has_no_default_lib:          bool,
+	check_js_directive:          Maybe(Check_Js_Directive),
+	module_name:                 string, // amd-module name
+	jsx_pragmas:                 [Jsx_Pragma_Kind]Maybe(string), // first factory argument of each pragma
+	comment_directives:          [dynamic]Comment_Directive,
+}
+
+File_Reference :: struct {
+	pos, end:        int,
+	file_name:       string,
+	resolution_mode: Resolution_Mode,
+	preserve:        bool,
+}
+
+// Resolution_Mode: the resolution-mode of a reference or import attribute.
+Resolution_Mode :: enum u8 { None, Common_JS, ES_Next }
+
+Amd_Dependency :: struct { path, name: string }
+
+Check_Js_Directive :: struct {
+	enabled:  bool,
+	pos, end: int,
+}
+
+Jsx_Pragma_Kind :: enum u8 { Jsx, Jsx_Frag, Jsx_Import_Source, Jsx_Runtime }
+
+Comment_Directive_Kind :: enum u8 { Expect_Error, Ignore }
+
+// Comment_Directive: a `// @ts-ignore` or `// @ts-expect-error` comment.
+Comment_Directive :: struct {
+	pos, end: int,
+	kind:     Comment_Directive_Kind,
 }
 
 // Pattern_Ambient_Module: `declare module "foo*"`.

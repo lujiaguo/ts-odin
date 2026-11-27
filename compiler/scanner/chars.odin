@@ -193,7 +193,6 @@ skip_trivia :: proc(text: string, pos: int, stop_after_line_break := false, stop
 	return pos
 }
 
-@(private)
 decode :: proc(text: string, pos: int) -> (rune, int) {
 	if text[pos] < 0x80 { return rune(text[pos]), 1 }
 	return utf8.decode_rune_in_string(text[pos:])
