@@ -181,3 +181,52 @@ resolver_get_referenced_export_container :: proc(c: ^Checker, node_in: ^Node, pr
 	}
 	return nil
 }
+
+@(private = "file")
+get_referenced_value_or_alias_symbol :: proc(c: ^Checker, reference: ^Node) -> ^Symbol {
+	resolved := get_node_links(c, reference).resolved_symbol
+	if resolved != nil && resolved != c.unknown_symbol { return resolved }
+	return resolve_name(c, reference, escaped_text_of(reference), ast.SYMBOL_VALUE + {.Export_Value, .Alias}, nil, true)
+}
+
+// resolver_get_referenced_import_declaration: TS getReferencedImportDeclaration.
+resolver_get_referenced_import_declaration :: proc(c: ^Checker, node_in: ^Node) -> ^Node {
+	if node_in.emit_node != nil && node_in.emit_node.generated_import_reference != nil {
+		return node_in.emit_node.generated_import_reference
+	}
+	node := ast.get_parse_tree_node(node_in)
+	if node == nil || node.kind != .Identifier { return nil }
+	symbol := get_referenced_value_or_alias_symbol(c, node)
+	if symbol != nil && is_non_local_alias(symbol, ast.SYMBOL_VALUE) && get_type_only_alias_declaration(c, symbol, ast.SYMBOL_VALUE) == nil {
+		return get_declaration_of_alias_symbol(c, symbol)
+	}
+	return nil
+}
+
+resolver_get_referenced_value_declaration :: proc(c: ^Checker, reference_in: ^Node) -> ^Node {
+	if ast.is_generated_identifier(reference_in) { return nil }
+	reference := ast.get_parse_tree_node(reference_in)
+	if reference == nil || reference.kind != .Identifier { return nil }
+	symbol := get_referenced_value_symbol(c, reference)
+	if symbol == nil { return nil }
+	return get_export_symbol_of_value_symbol_if_exported(c, symbol).value_declaration
+}
+
+resolver_get_referenced_value_declarations :: proc(c: ^Checker, reference_in: ^Node) -> [dynamic]^Node {
+	if ast.is_generated_identifier(reference_in) { return nil }
+	reference := ast.get_parse_tree_node(reference_in)
+	if reference == nil || reference.kind != .Identifier { return nil }
+	symbol := get_referenced_value_symbol(c, reference)
+	if symbol == nil { return nil }
+	r := make([dynamic]^Node)
+	for d in get_export_symbol_of_value_symbol_if_exported(c, symbol).declarations {
+		#partial switch d.kind {
+		case .Variable_Declaration, .Parameter, .Binding_Element, .Property_Declaration, .Property_Assignment,
+		     .Shorthand_Property_Assignment, .Enum_Member, .Object_Literal_Expression, .Function_Declaration,
+		     .Function_Expression, .Arrow_Function, .Class_Declaration, .Class_Expression, .Enum_Declaration,
+		     .Method_Declaration, .Get_Accessor, .Set_Accessor, .Module_Declaration:
+			append(&r, d)
+		}
+	}
+	return r
+}

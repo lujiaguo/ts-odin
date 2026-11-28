@@ -395,7 +395,7 @@ is_node_descendant_of :: proc(node, ancestor: ^Node) -> bool {
 
 // make_identifier_from_module_name: TS makeIdentifierFromModuleName.
 make_identifier_from_module_name :: proc(module_name: string) -> string {
-	base := module_name
+	base := strings.trim_right(module_name, "/")
 	if i := strings.last_index_byte(base, '/'); i >= 0 { base = base[i + 1:] }
 	b := strings.builder_make(context.temp_allocator)
 	if len(base) > 0 && base[0] >= '0' && base[0] <= '9' { strings.write_byte(&b, '_') }
