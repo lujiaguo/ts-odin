@@ -44,6 +44,7 @@ call_type_arguments :: proc(node: ^Node) -> ^ast.Node_List {
 	#partial switch d in node.data {
 	case ast.Call: return d.type_arguments
 	case ast.Tagged_Template: return d.type_arguments
+	case ast.Jsx_Opening: return d.type_arguments
 	}
 	return nil
 }

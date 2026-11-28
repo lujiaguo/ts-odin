@@ -3110,18 +3110,16 @@ check_identifier_calculate_node_check_flags :: proc(c: ^Checker, node: ^Node, sy
 
 is_in_property_initializer_or_class_static_block :: proc(node: ^Node, ignore_arrow_functions := false) -> bool {
 	for n := node; n != nil; n = n.parent {
-		if ast.is_function_like(n) && !(ignore_arrow_functions && n.kind == .Arrow_Function) {
-			return false
-		}
 		#partial switch n.kind {
-		case .Class_Static_Block_Declaration:
+		case .Property_Declaration, .Class_Static_Block_Declaration:
 			return true
-		case .Property_Declaration, .Property_Signature:
-			return true
-		case .Class_Declaration, .Class_Expression, .Source_File:
+		case .Type_Query, .Jsx_Closing_Element:
 			return false
+		case .Arrow_Function:
+			if !ignore_arrow_functions { return false }
+		case .Block:
+			if n.parent != nil && ast.is_function_like_declaration(n.parent) && n.parent.kind != .Arrow_Function { return false }
 		}
-		if n.parent != nil && n.parent.kind == .Property_Declaration && n.parent.data.(ast.Variable_Like).initializer == n { return true }
 	}
 	return false
 }

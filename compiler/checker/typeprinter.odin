@@ -237,7 +237,12 @@ pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
 
 	if type.flags & TF_Any != 0 {
 		if type.alias_symbol != nil {
-			return pr_symbol_type_node(pr, type.alias_symbol, false, pr_map_types(pr, type.alias_type_arguments, false))
+			// symbolToEntityNameNode: the parent chain, no accessibility lookup
+			name := type.alias_symbol.escaped_name
+			for p := type.alias_symbol.parent; p != nil; p = p.parent { name = cat(p.escaped_name, ".", name) }
+			args := pr_map_types(pr, type.alias_type_arguments, false)
+			if len(args) > 0 { name = cat(name, "<", join_p(args, ", "), ">") }
+			return P{s = name, ref_name = name}
 		}
 		pr.approx += 3
 		return txt(type == c.intrinsic_marker_type ? "intrinsic" : "any")
@@ -1308,9 +1313,14 @@ is_external_module_symbol_for_printing :: proc(symbol: ^Symbol) -> bool {
 @(private = "file")
 is_symbol_accessible_by_name :: proc(pr: ^Printer, symbol: ^Symbol) -> bool {
 	c := pr.c
-	if pr.enclosing == nil { return false }
 	meaning := ast.SYMBOL_TYPE + ast.SYMBOL_VALUE + ast.SYMBOL_NAMESPACE + {.Alias}
-	found := resolve_name(c, pr.enclosing, symbol.escaped_name, meaning, nil, false)
+	found: ^Symbol
+	if pr.enclosing == nil {
+		// no location: only the global scope is searched
+		found = ast.symbol_table_get(c.globals, symbol.escaped_name)
+	} else {
+		found = resolve_name(c, pr.enclosing, symbol.escaped_name, meaning, nil, false)
+	}
 	if found == nil { return false }
 	if found == symbol || get_merged_symbol(c, found) == get_merged_symbol(c, symbol) { return true }
 	if .Alias in found.flags {

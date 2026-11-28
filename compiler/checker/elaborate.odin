@@ -140,6 +140,8 @@ elaborate_error :: proc(c: ^Checker, node: ^Node, source, target: ^Type, relatio
 	case .As_Expression:
 		if !is_const_assertion(node) { break }
 		return elaborate_error(c, node.data.(ast.Pair).first, source, target, relation, head_message, containing_message_chain, error_output_container)
+	case .Jsx_Expression:
+		return elaborate_error(c, node.data.(ast.Pair).second, source, target, relation, head_message, containing_message_chain, error_output_container)
 	case .Parenthesized_Expression:
 		return elaborate_error(c, ast.expression_of(node), source, target, relation, head_message, containing_message_chain, error_output_container)
 	case .Binary_Expression:

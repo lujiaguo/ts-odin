@@ -168,7 +168,8 @@ process_pragmas :: proc(p: ^Parser) {
 				if scanner.is_white_space_like(c) || c == 0xfeff { first = trimmed[:idx]; break }
 			}
 			if first == "" { continue } // missing required argument
-			if _, ok := file.jsx_pragmas[kind].?; !ok { file.jsx_pragmas[kind] = first }
+			// jsx/jsxfrag use the first pragma, jsxImportSource/jsxRuntime the last
+			if _, ok := file.jsx_pragmas[kind].?; !ok || kind == .Jsx_Import_Source || kind == .Jsx_Runtime { file.jsx_pragmas[kind] = first }
 		}
 	}
 	file.check_js_directive = check_js
