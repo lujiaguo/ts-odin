@@ -214,6 +214,32 @@ load_test_program :: proc(libdir, file_name: string, forced: map[string]string =
 	return p, options, true
 }
 
+// getSemanticDiagnostics for one file: bind, program and checker
+// diagnostics, filtered by `@ts-ignore` / `@ts-expect-error` comments.
+collect_semantic_diagnostics :: proc(p: ^program.Program, c: ^checker.Checker, sf: ^ast.Source_File, no_emit: bool) -> [dynamic]^diag.Diagnostic {
+	all := make([dynamic]^diag.Diagnostic)
+	for &bd in sf.bind_diagnostics {
+		nd := new(diag.Diagnostic)
+		nd^ = bd
+		nd.file = sf
+		nd.has_file = true
+		append(&all, nd)
+	}
+	if pds, ok := p.file_diagnostics[sf]; ok {
+		for pd in pds {
+			nd := new(diag.Diagnostic)
+			nd^ = pd
+			append(&all, nd)
+		}
+	}
+	for d in checker.get_diagnostics(c, sf) {
+		if d.skipped_on == "noEmit" && no_emit { continue }
+		if !d.has_file { continue }
+		append(&all, d)
+	}
+	return filter_by_comment_directives(sf, all[:])
+}
+
 run_test :: proc(libdir, file_name: string) -> string {
 	p, options, ok := load_test_program(libdir, file_name)
 	if !ok { return fmt.aprintf("crash cannot read %s\n", file_name) }
@@ -230,27 +256,7 @@ run_test :: proc(libdir, file_name: string) -> string {
 	for sf in p.files {
 		if strings.has_prefix(sf.file_name, "/.lib/") { continue }
 		if checker.skip_type_checking(c, sf) { continue }
-		all := make([dynamic]^diag.Diagnostic)
-		for &bd in sf.bind_diagnostics {
-			nd := new(diag.Diagnostic)
-			nd^ = bd
-			nd.file = sf
-			nd.has_file = true
-			append(&all, nd)
-		}
-		if pds, ok := p.file_diagnostics[sf]; ok {
-			for pd in pds {
-				nd := new(diag.Diagnostic)
-				nd^ = pd
-				append(&all, nd)
-			}
-		}
-		for d in checker.get_diagnostics(c, sf) {
-			if d.skipped_on == "noEmit" && no_emit { continue }
-			if !d.has_file { continue }
-			append(&all, d)
-		}
-		filtered := filter_by_comment_directives(sf, all[:])
+		filtered := collect_semantic_diagnostics(p, c, sf, no_emit)
 		for d in checker.sort_and_deduplicate(filtered[:]) {
 			fmt.sbprintf(&b, "%s %d %d %d %s\n", sf.file_name, diag.code(d^), d.start, d.length, escape_message(diag.flatten(d^)))
 		}

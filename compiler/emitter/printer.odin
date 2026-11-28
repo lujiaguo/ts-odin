@@ -192,6 +192,27 @@ Printer :: struct {
 	current_paren_rule:             Paren_Rule,
 	bundled_helpers:                map[string]bool,
 	is_own_file_emit:               bool,
+
+	// source maps (nil generator: disabled)
+	source_map:                     ^Source_Map_Generator,
+	source_maps_disabled:           bool,
+	source_map_source:              ^ast.Source_File,
+	source_map_source_index:        int,
+	source_map_line_map:            []int,
+	source_map_sources_directory:   string,
+	source_map_inline_sources:      bool,
+	source_map_source_name:         proc(sources_directory, file_name: string) -> string,
+}
+
+// printer_set_source_map enables source maps for the next print_file.
+// source_name maps a source file name to the path recorded in the map.
+printer_set_source_map :: proc(p: ^Printer, g: ^Source_Map_Generator, sources_directory: string, inline_sources: bool, source_name: proc(sources_directory, file_name: string) -> string) {
+	p.source_map = g
+	p.source_map_sources_directory = sources_directory
+	p.source_map_inline_sources = inline_sources
+	p.source_map_source_name = source_name
+	p.source_maps_disabled = g == nil
+	p.source_map_source = nil
 }
 
 printer_make :: proc(options: Printer_Options = {}, handlers: Print_Handlers = {}) -> ^Printer {
@@ -287,6 +308,101 @@ set_source_file :: proc(p: ^Printer, sf: ^ast.Source_File) {
 	p.current_source_file = sf
 	p.current_line_map = nil
 	p.detached_comments_info = nil
+	if sf != nil && p.source_map != nil { set_source_map_source(p, sf) }
+}
+
+// ---------------------------------------------------------------------------
+// Source maps
+
+@(private)
+set_source_map_source :: proc(p: ^Printer, sf: ^ast.Source_File) {
+	if p.source_maps_disabled || p.source_map_source == sf { return }
+	p.source_map_source = sf
+	p.source_map_line_map = utils.compute_line_starts(sf.text)[:]
+	if sf.is_json { return }
+	name := sf.file_name
+	if p.source_map_source_name != nil { name = p.source_map_source_name(p.source_map_sources_directory, sf.file_name) }
+	p.source_map_source_index = sm_add_source(p.source_map, name, sf.file_name)
+	if p.source_map_inline_sources { sm_set_source_content(p.source_map, p.source_map_source_index, sf.text) }
+}
+
+// emit_pos: TS emitPos.
+@(private)
+emit_pos :: proc(p: ^Printer, pos: int) {
+	if p.source_maps_disabled || p.source_map == nil || pos < 0 || p.source_map_source == nil || p.source_map_source.is_json { return }
+	text := p.source_map_source.text
+	lm := p.source_map_line_map
+	line := utils.line_of_position(lm, pos)
+	character := utf16_length(text[lm[line]:min(pos, len(text))])
+	sm_add_mapping(p.source_map, p.writer.line_count, writer_utf16_column(p.writer), p.source_map_source_index, line, character, true)
+}
+
+@(private)
+utf16_length :: proc(s: string) -> int {
+	n := 0
+	for r in s { n += r >= 0x10000 ? 2 : 1 }
+	return n
+}
+
+@(private)
+writer_utf16_column :: proc(w: ^Text_Writer) -> int {
+	if w.line_start { return w.indent * INDENT_SIZE }
+	out := strings.to_string(w.output)
+	return utf16_length(out[w.line_pos:])
+}
+
+@(private)
+emit_source_maps_before_node :: proc(p: ^Printer, node: ^Node) {
+	flags := ast.get_emit_flags(node)
+	r := ast.get_source_map_range(node)
+	if node.kind != .Not_Emitted_Statement && .No_Leading_Source_Map not_in flags && r.pos >= 0 {
+		if r.source == nil && p.source_map_source != nil {
+			emit_pos(p, scanner.skip_trivia(p.source_map_source.text, r.pos))
+		}
+	}
+	if .No_Nested_Source_Maps in flags { p.source_maps_disabled = true }
+}
+
+@(private)
+emit_source_maps_after_node :: proc(p: ^Printer, node: ^Node) {
+	flags := ast.get_emit_flags(node)
+	r := ast.get_source_map_range(node)
+	if .No_Nested_Source_Maps in flags { p.source_maps_disabled = false }
+	if node.kind != .Not_Emitted_Statement && .No_Trailing_Source_Map not_in flags && r.end >= 0 && r.source == nil {
+		emit_pos(p, r.end)
+	}
+}
+
+@(private)
+pipeline_emit_with_source_maps :: proc(p: ^Printer, hint: Emit_Hint, node: ^Node) {
+	emit_source_maps_before_node(p, node)
+	pipeline_emit_with_hint(p, hint, node)
+	emit_source_maps_after_node(p, node)
+}
+
+@(private)
+source_maps_apply :: proc(p: ^Printer, node: ^Node) -> bool {
+	return p.source_map != nil && node.kind != .Source_File && !(.Json_File in node.flags)
+}
+
+// emit_token_with_source_map: TS emitTokenWithSourceMap.
+@(private)
+emit_token_with_source_map :: proc(p: ^Printer, node: ^Node, token: Kind, token_pos: int) -> int {
+	if node != nil && (.Json_File in node.flags) { return write_token_text(p, token, token_pos) }
+	flags: ast.Emit_Flags
+	r: Maybe(ast.Source_Map_Range)
+	if node != nil && node.emit_node != nil {
+		flags = node.emit_node.flags
+		if tr, ok := node.emit_node.token_source_map_ranges[token]; ok { r = tr }
+	}
+	pos := token_pos
+	if rr, ok := r.?; ok { pos = rr.pos }
+	if pos >= 0 && p.source_map_source != nil { pos = scanner.skip_trivia(p.source_map_source.text, pos) }
+	if .No_Token_Leading_Source_Maps not_in flags && pos >= 0 { emit_pos(p, pos) }
+	pos = write_token_text(p, token, pos)
+	if rr, ok := r.?; ok { pos = rr.end }
+	if .No_Token_Trailing_Source_Maps not_in flags && pos >= 0 { emit_pos(p, pos) }
+	return pos
 }
 
 @(private)
@@ -358,6 +474,9 @@ get_pipeline_phase :: proc(p: ^Printer, phase: Phase, hint: Emit_Hint, node: ^No
 	if phase <= .Comments {
 		if should_emit_comments(p, node) { return .Comments, node }
 	}
+	if phase <= .Source_Maps {
+		if source_maps_apply(p, node) { return .Source_Maps, node }
+	}
 	return .Emit, node
 }
 
@@ -366,7 +485,9 @@ run_phase :: proc(p: ^Printer, phase: Phase, hint: Emit_Hint, node: ^Node) {
 	switch phase {
 	case .Notification:
 		p.handlers.on_emit_node(p.handlers.user, p, hint, node)
-	case .Substitution, .Source_Maps, .Emit:
+	case .Source_Maps:
+		pipeline_emit_with_source_maps(p, hint, node)
+	case .Substitution, .Emit:
 		pipeline_emit_with_hint(p, hint, node)
 	case .Comments:
 		pipeline_emit_with_comments(p, hint, node)
@@ -383,7 +504,7 @@ printer_emit_next :: proc(p: ^Printer, hint: Emit_Hint, node: ^Node) {
 pipeline_emit_with_comments :: proc(p: ^Printer, hint: Emit_Hint, node: ^Node) {
 	saved_pos, saved_end, saved_decl_end := p.container_pos, p.container_end, p.declaration_list_container_end
 	emit_comments_before_node(p, node)
-	pipeline_emit_with_hint(p, hint, node)
+	if source_maps_apply(p, node) { pipeline_emit_with_source_maps(p, hint, node) } else { pipeline_emit_with_hint(p, hint, node) }
 	emit_comments_after_node(p, node, saved_pos, saved_end, saved_decl_end)
 }
 
@@ -421,6 +542,7 @@ decrease_indent :: proc(p: ^Printer) { writer_decrease_indent(p.writer) }
 
 @(private)
 write_token :: proc(p: ^Printer, token: Kind, pos: int, ctx: ^Node = nil) -> int {
+	if p.source_map != nil && !p.source_maps_disabled { return emit_token_with_source_map(p, ctx, token, pos) }
 	return write_token_text(p, token, pos)
 }
 
@@ -942,7 +1064,12 @@ emit_token_with_comment :: proc(p: ^Printer, token: Kind, pos: int, ctx: ^Node, 
 		emit_leading_comments_of_position(p, start_pos)
 		if needs_indent { decrease_indent(p) }
 	}
-	pos = write_token_text(p, token, pos)
+	// braces get source positions (for coverage tools); other tokens do not
+	if token == .Open_Brace_Token || token == .Close_Brace_Token {
+		pos = write_token(p, token, pos, ctx)
+	} else {
+		pos = write_token_text(p, token, pos)
+	}
 	if is_similar && ctx.end != pos {
 		is_jsx := ctx.kind == .Jsx_Expression
 		emit_trailing_comments_of_position(p, pos, !is_jsx, is_jsx)
@@ -1242,6 +1369,10 @@ emit_detached_comments_and_update_comments_info :: proc(p: ^Printer, range_pos, 
 
 // write_comment_range: TS writeCommentRange.
 write_comment_range :: proc(p: ^Printer, text: string, line_map: []int, comment_pos, comment_end: int) {
+	// comments from the source file map to themselves (emitPos around writeCommentRange)
+	from_source := p.source_map != nil && p.current_source_file != nil && raw_data(text) == raw_data(p.current_source_file.text)
+	if from_source { emit_pos(p, comment_pos) }
+	defer if from_source { emit_pos(p, comment_end) }
 	w := p.writer
 	if comment_pos + 1 < len(text) && text[comment_pos + 1] == '*' {
 		first_line := utils.line_of_position(line_map, comment_pos)

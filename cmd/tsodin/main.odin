@@ -1,4 +1,5 @@
-// tsodin: command-line driver. For now it only exposes the scanner.
+// tsodin: command-line driver. `tsodin [tsc options] [files]` works like tsc
+// (see tsc.odin); the debug commands below expose the compiler's stages.
 //
 //   tsodin tokens <file>   print one token per line: kind, start, end, text
 //   tsodin bench  <file>   time a full scan of the file
@@ -53,8 +54,18 @@ main :: proc() {
 	posix.pthread_join(tid, nil)
 }
 
+DEBUG_COMMANDS :: []string{"emit", "test", "ast", "pragmas", "diags", "bind", "print", "printbatch", "parse", "tokens", "bench"}
+
 real_main :: proc() {
-	if len(os.args) < 3 { usage() }
+	// anything but a debug command is a tsc command line
+	is_debug := len(os.args) >= 3
+	if is_debug {
+		is_debug = false
+		for c in DEBUG_COMMANDS { if os.args[1] == c { is_debug = true } }
+	}
+	if !is_debug {
+		os.exit(execute_command_line(os.args[1:]))
+	}
 	cmd, path := os.args[1], os.args[2]
 	if cmd == "emit" {
 		// tsodin emit <libdir> <file> [k=v,...]

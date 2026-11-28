@@ -58,7 +58,14 @@ run_emit :: proc(libdir, file_name: string, forced_arg: string) -> string {
 			module_kind = int(core.get_emit_module_kind(options)),
 		}
 		pr := emitter.printer_make(popts, transformers.print_handlers(ctx))
-		text := emitter.print_file(pr, sf, root)
+		text, map_text := print_with_source_map(pr, sf, root, options, out_name, "/")
+		// tsc writes the map before the JavaScript
+		if map_text != "" && !core.is_true(options.inline_source_map) {
+			strings.write_string(&b, "=== ")
+			strings.write_string(&b, out_name)
+			strings.write_string(&b, ".map\n")
+			strings.write_string(&b, map_text)
+		}
 		strings.write_string(&b, "=== ")
 		strings.write_string(&b, out_name)
 		strings.write_string(&b, "\n")

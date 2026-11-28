@@ -133,6 +133,8 @@ Compiler_Options :: struct {
 	// internal options
 	allow_non_ts_extensions: Maybe(bool),
 	config_file_path:        Maybe(string),
+	paths:                   map[string][dynamic]string, // tsconfig "paths"
+	paths_base_path:         string,                     // directory "paths" entries are relative to
 }
 
 // set_option sets an option from its command-line name (case-insensitive)
@@ -661,6 +663,412 @@ set_option :: proc(o: ^Compiler_Options, name: string, value: string) -> bool {
 		return false
 	}
 	return true
+}
+
+Option_Kind :: enum u8 { Bool, String, Number, List, Enum, Object }
+
+Option_Info :: struct {
+	name:               string, // camelCase
+	short_name:         string,
+	kind:               Option_Kind,
+	command_line_only:  bool,
+	tsconfig_only:      bool,
+	is_file_path:       bool,
+	in_simplified_help: bool,
+	description:        string,
+	enum_values:        string, // "'a', 'b'" for enum options and enum lists
+}
+
+OPTION_INFOS := [?]Option_Info{
+	{name = "help", short_name = "h", kind = .Bool, command_line_only = true, in_simplified_help = true, description = "Print this message."},
+	{name = "watch", short_name = "w", kind = .Bool, command_line_only = true, in_simplified_help = true, description = "Watch input files."},
+	{name = "preserveWatchOutput", short_name = "", kind = .Bool, description = "Disable wiping the console in watch mode."},
+	{name = "listFiles", short_name = "", kind = .Bool, description = "Print all of the files read during the compilation."},
+	{name = "explainFiles", short_name = "", kind = .Bool, description = "Print files read during the compilation including why it was included."},
+	{name = "listEmittedFiles", short_name = "", kind = .Bool, description = "Print the names of emitted files after a compilation."},
+	{name = "pretty", short_name = "", kind = .Bool, in_simplified_help = true, description = "Enable color and formatting in TypeScript's output to make compiler errors easier to read."},
+	{name = "traceResolution", short_name = "", kind = .Bool, description = "Log paths used during the 'moduleResolution' process."},
+	{name = "diagnostics", short_name = "", kind = .Bool, description = "Output compiler performance information after building."},
+	{name = "extendedDiagnostics", short_name = "", kind = .Bool, description = "Output more detailed compiler performance information after building."},
+	{name = "generateCpuProfile", short_name = "", kind = .String, is_file_path = true, description = "Emit a v8 CPU profile of the compiler run for debugging."},
+	{name = "generateTrace", short_name = "", kind = .String, is_file_path = true, description = "Generates an event trace and a list of types."},
+	{name = "incremental", short_name = "i", kind = .Bool, description = "Save .tsbuildinfo files to allow for incremental compilation of projects."},
+	{name = "declaration", short_name = "d", kind = .Bool, in_simplified_help = true, description = "Generate .d.ts files from TypeScript and JavaScript files in your project."},
+	{name = "declarationMap", short_name = "", kind = .Bool, in_simplified_help = true, description = "Create sourcemaps for d.ts files."},
+	{name = "emitDeclarationOnly", short_name = "", kind = .Bool, in_simplified_help = true, description = "Only output d.ts files and not JavaScript files."},
+	{name = "sourceMap", short_name = "", kind = .Bool, in_simplified_help = true, description = "Create source map files for emitted JavaScript files."},
+	{name = "inlineSourceMap", short_name = "", kind = .Bool, description = "Include sourcemap files inside the emitted JavaScript."},
+	{name = "noCheck", short_name = "", kind = .Bool, description = "Disable full type checking (only critical parse and emit errors will be reported)."},
+	{name = "noEmit", short_name = "", kind = .Bool, in_simplified_help = true, description = "Disable emitting files from a compilation."},
+	{name = "assumeChangesOnlyAffectDirectDependencies", short_name = "", kind = .Bool, description = "Have recompiles in projects that use 'incremental' and 'watch' mode assume that changes within a file will only affect files directly depending on it."},
+	{name = "locale", short_name = "", kind = .String, command_line_only = true, description = "Set the language of the messaging from TypeScript. This does not affect emit."},
+	{name = "all", short_name = "", kind = .Bool, in_simplified_help = true, description = "Show all compiler options."},
+	{name = "version", short_name = "v", kind = .Bool, in_simplified_help = true, description = "Print the compiler's version."},
+	{name = "init", short_name = "", kind = .Bool, in_simplified_help = true, description = "Initializes a TypeScript project and creates a tsconfig.json file."},
+	{name = "project", short_name = "p", kind = .String, is_file_path = true, in_simplified_help = true, description = "Compile the project given the path to its configuration file, or to a folder with a 'tsconfig.json'."},
+	{name = "showConfig", short_name = "", kind = .Bool, command_line_only = true, in_simplified_help = true, description = "Print the final configuration instead of building."},
+	{name = "listFilesOnly", short_name = "", kind = .Bool, command_line_only = true, description = "Print names of files that are part of the compilation and then stop processing."},
+	{name = "target", short_name = "t", kind = .Enum, in_simplified_help = true, enum_values = "'es3', 'es5', 'es6', 'es2015', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'esnext'", description = "Set the JavaScript language version for emitted JavaScript and include compatible library declarations."},
+	{name = "module", short_name = "m", kind = .Enum, in_simplified_help = true, enum_values = "'none', 'commonjs', 'amd', 'system', 'umd', 'es6', 'es2015', 'es2020', 'es2022', 'esnext', 'node16', 'node18', 'node20', 'nodenext', 'preserve'", description = "Specify what module code is generated."},
+	{name = "lib", short_name = "", kind = .List, in_simplified_help = true, enum_values = "'es5', 'es6', 'es2015', 'es7', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'esnext', 'dom', 'dom.iterable', 'dom.asynciterable', 'webworker', 'webworker.importscripts', 'webworker.iterable', 'webworker.asynciterable', 'scripthost', 'es2015.core', 'es2015.collection', 'es2015.generator', 'es2015.iterable', 'es2015.promise', 'es2015.proxy', 'es2015.reflect', 'es2015.symbol', 'es2015.symbol.wellknown', 'es2016.array.include', 'es2016.intl', 'es2017.arraybuffer', 'es2017.date', 'es2017.object', 'es2017.sharedmemory', 'es2017.string', 'es2017.intl', 'es2017.typedarrays', 'es2018.asyncgenerator', 'es2018.asynciterable', 'es2018.intl', 'es2018.promise', 'es2018.regexp', 'es2019.array', 'es2019.object', 'es2019.string', 'es2019.symbol', 'es2019.intl', 'es2020.bigint', 'es2020.date', 'es2020.promise', 'es2020.sharedmemory', 'es2020.string', 'es2020.symbol.wellknown', 'es2020.intl', 'es2020.number', 'es2021.promise', 'es2021.string', 'es2021.weakref', 'es2021.intl', 'es2022.array', 'es2022.error', 'es2022.intl', 'es2022.object', 'es2022.string', 'es2022.regexp', 'es2023.array', 'es2023.collection', 'es2023.intl', 'es2024.arraybuffer', 'es2024.collection', 'es2024.object', 'es2024.promise', 'es2024.regexp', 'es2024.sharedmemory', 'es2024.string', 'esnext.array', 'esnext.collection', 'esnext.symbol', 'esnext.asynciterable', 'esnext.intl', 'esnext.disposable', 'esnext.bigint', 'esnext.string', 'esnext.promise', 'esnext.weakref', 'esnext.decorators', 'esnext.object', 'esnext.regexp', 'esnext.iterator', 'esnext.float16', 'esnext.error', 'esnext.sharedmemory', 'decorators', 'decorators.legacy'", description = "Specify a set of bundled library declaration files that describe the target runtime environment."},
+	{name = "allowJs", short_name = "", kind = .Bool, in_simplified_help = true, description = "Allow JavaScript files to be a part of your program. Use the 'checkJs' option to get errors from these files."},
+	{name = "checkJs", short_name = "", kind = .Bool, in_simplified_help = true, description = "Enable error reporting in type-checked JavaScript files."},
+	{name = "jsx", short_name = "", kind = .Enum, in_simplified_help = true, enum_values = "'preserve', 'react-native', 'react-jsx', 'react-jsxdev', 'react'", description = "Specify what JSX code is generated."},
+	{name = "outFile", short_name = "", kind = .String, is_file_path = true, in_simplified_help = true, description = "Specify a file that bundles all outputs into one JavaScript file. If 'declaration' is true, also designates a file that bundles all .d.ts output."},
+	{name = "outDir", short_name = "", kind = .String, is_file_path = true, in_simplified_help = true, description = "Specify an output folder for all emitted files."},
+	{name = "rootDir", short_name = "", kind = .String, is_file_path = true, description = "Specify the root folder within your source files."},
+	{name = "composite", short_name = "", kind = .Bool, tsconfig_only = true, description = "Enable constraints that allow a TypeScript project to be used with project references."},
+	{name = "tsBuildInfoFile", short_name = "", kind = .String, is_file_path = true, description = "Specify the path to .tsbuildinfo incremental compilation file."},
+	{name = "removeComments", short_name = "", kind = .Bool, in_simplified_help = true, description = "Disable emitting comments."},
+	{name = "importHelpers", short_name = "", kind = .Bool, description = "Allow importing helper functions from tslib once per project, instead of including them per-file."},
+	{name = "importsNotUsedAsValues", short_name = "", kind = .Enum, enum_values = "'remove', 'preserve', 'error'", description = "Specify emit/checking behavior for imports that are only used for types."},
+	{name = "downlevelIteration", short_name = "", kind = .Bool, description = "Emit more compliant, but verbose and less performant JavaScript for iteration."},
+	{name = "isolatedModules", short_name = "", kind = .Bool, description = "Ensure that each file can be safely transpiled without relying on other imports."},
+	{name = "verbatimModuleSyntax", short_name = "", kind = .Bool, description = "Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the 'module' setting."},
+	{name = "isolatedDeclarations", short_name = "", kind = .Bool, description = "Require sufficient annotation on exports so other tools can trivially generate declaration files."},
+	{name = "erasableSyntaxOnly", short_name = "", kind = .Bool, description = "Do not allow runtime constructs that are not part of ECMAScript."},
+	{name = "libReplacement", short_name = "", kind = .Bool, description = "Enable lib replacement."},
+	{name = "strict", short_name = "", kind = .Bool, in_simplified_help = true, description = "Enable all strict type-checking options."},
+	{name = "noImplicitAny", short_name = "", kind = .Bool, description = "Enable error reporting for expressions and declarations with an implied 'any' type."},
+	{name = "strictNullChecks", short_name = "", kind = .Bool, description = "When type checking, take into account 'null' and 'undefined'."},
+	{name = "strictFunctionTypes", short_name = "", kind = .Bool, description = "When assigning functions, check to ensure parameters and the return values are subtype-compatible."},
+	{name = "strictBindCallApply", short_name = "", kind = .Bool, description = "Check that the arguments for 'bind', 'call', and 'apply' methods match the original function."},
+	{name = "strictPropertyInitialization", short_name = "", kind = .Bool, description = "Check for class properties that are declared but not set in the constructor."},
+	{name = "strictBuiltinIteratorReturn", short_name = "", kind = .Bool, description = "Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead of 'any'."},
+	{name = "noImplicitThis", short_name = "", kind = .Bool, description = "Enable error reporting when 'this' is given the type 'any'."},
+	{name = "useUnknownInCatchVariables", short_name = "", kind = .Bool, description = "Default catch clause variables as 'unknown' instead of 'any'."},
+	{name = "alwaysStrict", short_name = "", kind = .Bool, description = "Ensure 'use strict' is always emitted."},
+	{name = "noUnusedLocals", short_name = "", kind = .Bool, description = "Enable error reporting when local variables aren't read."},
+	{name = "noUnusedParameters", short_name = "", kind = .Bool, description = "Raise an error when a function parameter isn't read."},
+	{name = "exactOptionalPropertyTypes", short_name = "", kind = .Bool, description = "Interpret optional property types as written, rather than adding 'undefined'."},
+	{name = "noImplicitReturns", short_name = "", kind = .Bool, description = "Enable error reporting for codepaths that do not explicitly return in a function."},
+	{name = "noFallthroughCasesInSwitch", short_name = "", kind = .Bool, description = "Enable error reporting for fallthrough cases in switch statements."},
+	{name = "noUncheckedIndexedAccess", short_name = "", kind = .Bool, description = "Add 'undefined' to a type when accessed using an index."},
+	{name = "noImplicitOverride", short_name = "", kind = .Bool, description = "Ensure overriding members in derived classes are marked with an override modifier."},
+	{name = "noPropertyAccessFromIndexSignature", short_name = "", kind = .Bool, description = "Enforces using indexed accessors for keys declared using an indexed type."},
+	{name = "moduleResolution", short_name = "", kind = .Enum, enum_values = "'node10', 'node', 'classic', 'node16', 'nodenext', 'bundler'", description = "Specify how TypeScript looks up a file from a given module specifier."},
+	{name = "baseUrl", short_name = "", kind = .String, is_file_path = true, description = "Specify the base directory to resolve non-relative module names."},
+	{name = "paths", short_name = "", kind = .Object, tsconfig_only = true, description = "Specify a set of entries that re-map imports to additional lookup locations."},
+	{name = "rootDirs", short_name = "", kind = .List, tsconfig_only = true, is_file_path = true, description = "Allow multiple folders to be treated as one when resolving modules."},
+	{name = "typeRoots", short_name = "", kind = .List, is_file_path = true, description = "Specify multiple folders that act like './node_modules/@types'."},
+	{name = "types", short_name = "", kind = .List, in_simplified_help = true, description = "Specify type package names to be included without being referenced in a source file."},
+	{name = "allowSyntheticDefaultImports", short_name = "", kind = .Bool, description = "Allow 'import x from y' when a module doesn't have a default export."},
+	{name = "esModuleInterop", short_name = "", kind = .Bool, in_simplified_help = true, description = "Emit additional JavaScript to ease support for importing CommonJS modules. This enables 'allowSyntheticDefaultImports' for type compatibility."},
+	{name = "preserveSymlinks", short_name = "", kind = .Bool, description = "Disable resolving symlinks to their realpath. This correlates to the same flag in node."},
+	{name = "allowUmdGlobalAccess", short_name = "", kind = .Bool, description = "Allow accessing UMD globals from modules."},
+	{name = "moduleSuffixes", short_name = "", kind = .List, description = "List of file name suffixes to search when resolving a module."},
+	{name = "allowImportingTsExtensions", short_name = "", kind = .Bool, description = "Allow imports to include TypeScript file extensions. Requires '--moduleResolution bundler' and either '--noEmit' or '--emitDeclarationOnly' to be set."},
+	{name = "rewriteRelativeImportExtensions", short_name = "", kind = .Bool, description = "Rewrite '.ts', '.tsx', '.mts', and '.cts' file extensions in relative import paths to their JavaScript equivalent in output files."},
+	{name = "resolvePackageJsonExports", short_name = "", kind = .Bool, description = "Use the package.json 'exports' field when resolving package imports."},
+	{name = "resolvePackageJsonImports", short_name = "", kind = .Bool, description = "Use the package.json 'imports' field when resolving imports."},
+	{name = "customConditions", short_name = "", kind = .List, description = "Conditions to set in addition to the resolver-specific defaults when resolving imports."},
+	{name = "noUncheckedSideEffectImports", short_name = "", kind = .Bool, description = "Check side effect imports."},
+	{name = "sourceRoot", short_name = "", kind = .String, description = "Specify the root path for debuggers to find the reference source code."},
+	{name = "mapRoot", short_name = "", kind = .String, description = "Specify the location where debugger should locate map files instead of generated locations."},
+	{name = "inlineSources", short_name = "", kind = .Bool, description = "Include source code in the sourcemaps inside the emitted JavaScript."},
+	{name = "experimentalDecorators", short_name = "", kind = .Bool, description = "Enable experimental support for legacy experimental decorators."},
+	{name = "emitDecoratorMetadata", short_name = "", kind = .Bool, description = "Emit design-type metadata for decorated declarations in source files."},
+	{name = "jsxFactory", short_name = "", kind = .String, description = "Specify the JSX factory function used when targeting React JSX emit, e.g. 'React.createElement' or 'h'."},
+	{name = "jsxFragmentFactory", short_name = "", kind = .String, description = "Specify the JSX Fragment reference used for fragments when targeting React JSX emit e.g. 'React.Fragment' or 'Fragment'."},
+	{name = "jsxImportSource", short_name = "", kind = .String, description = "Specify module specifier used to import the JSX factory functions when using 'jsx: react-jsx*'."},
+	{name = "resolveJsonModule", short_name = "", kind = .Bool, description = "Enable importing .json files."},
+	{name = "allowArbitraryExtensions", short_name = "", kind = .Bool, description = "Enable importing files with any extension, provided a declaration file is present."},
+	{name = "out", short_name = "", kind = .String, description = "Deprecated setting. Use 'outFile' instead."},
+	{name = "reactNamespace", short_name = "", kind = .String, description = "Specify the object invoked for 'createElement'. This only applies when targeting 'react' JSX emit."},
+	{name = "skipDefaultLibCheck", short_name = "", kind = .Bool, description = "Skip type checking .d.ts files that are included with TypeScript."},
+	{name = "charset", short_name = "", kind = .String, description = "No longer supported. In early versions, manually set the text encoding for reading files."},
+	{name = "emitBOM", short_name = "", kind = .Bool, description = "Emit a UTF-8 Byte Order Mark (BOM) in the beginning of output files."},
+	{name = "newLine", short_name = "", kind = .Enum, enum_values = "'crlf', 'lf'", description = "Set the newline character for emitting files."},
+	{name = "noErrorTruncation", short_name = "", kind = .Bool, description = "Disable truncating types in error messages."},
+	{name = "noLib", short_name = "", kind = .Bool, description = "Disable including any library files, including the default lib.d.ts."},
+	{name = "noResolve", short_name = "", kind = .Bool, description = "Disallow 'import's, 'require's or '<reference>'s from expanding the number of files TypeScript should add to a project."},
+	{name = "stripInternal", short_name = "", kind = .Bool, description = "Disable emitting declarations that have '@internal' in their JSDoc comments."},
+	{name = "disableSizeLimit", short_name = "", kind = .Bool, description = "Remove the 20mb cap on total source code size for JavaScript files in the TypeScript language server."},
+	{name = "disableSourceOfProjectReferenceRedirect", short_name = "", kind = .Bool, tsconfig_only = true, description = "Disable preferring source files instead of declaration files when referencing composite projects."},
+	{name = "disableSolutionSearching", short_name = "", kind = .Bool, tsconfig_only = true, description = "Opt a project out of multi-project reference checking when editing."},
+	{name = "disableReferencedProjectLoad", short_name = "", kind = .Bool, tsconfig_only = true, description = "Reduce the number of projects loaded automatically by TypeScript."},
+	{name = "noImplicitUseStrict", short_name = "", kind = .Bool, description = "Disable adding 'use strict' directives in emitted JavaScript files."},
+	{name = "noEmitHelpers", short_name = "", kind = .Bool, description = "Disable generating custom helper functions like '__extends' in compiled output."},
+	{name = "noEmitOnError", short_name = "", kind = .Bool, description = "Disable emitting files if any type checking errors are reported."},
+	{name = "preserveConstEnums", short_name = "", kind = .Bool, description = "Disable erasing 'const enum' declarations in generated code."},
+	{name = "declarationDir", short_name = "", kind = .String, is_file_path = true, description = "Specify the output directory for generated declaration files."},
+	{name = "skipLibCheck", short_name = "", kind = .Bool, description = "Skip type checking all .d.ts files."},
+	{name = "allowUnusedLabels", short_name = "", kind = .Bool, description = "Disable error reporting for unused labels."},
+	{name = "allowUnreachableCode", short_name = "", kind = .Bool, description = "Disable error reporting for unreachable code."},
+	{name = "suppressExcessPropertyErrors", short_name = "", kind = .Bool, description = "Disable reporting of excess property errors during the creation of object literals."},
+	{name = "suppressImplicitAnyIndexErrors", short_name = "", kind = .Bool, description = "Suppress 'noImplicitAny' errors when indexing objects that lack index signatures."},
+	{name = "forceConsistentCasingInFileNames", short_name = "", kind = .Bool, description = "Ensure that casing is correct in imports."},
+	{name = "maxNodeModuleJsDepth", short_name = "", kind = .Number, description = "Specify the maximum folder depth used for checking JavaScript files from 'node_modules'. Only applicable with 'allowJs'."},
+	{name = "noStrictGenericChecks", short_name = "", kind = .Bool, description = "Disable strict checking of generic signatures in function types."},
+	{name = "useDefineForClassFields", short_name = "", kind = .Bool, description = "Emit ECMAScript-standard-compliant class fields."},
+	{name = "preserveValueImports", short_name = "", kind = .Bool, description = "Preserve unused imported values in the JavaScript output that would otherwise be removed."},
+	{name = "keyofStringsOnly", short_name = "", kind = .Bool, description = "Make keyof only return strings instead of string, numbers or symbols. Legacy option."},
+	{name = "plugins", short_name = "", kind = .List, tsconfig_only = true, description = "Specify a list of language service plugins to include."},
+	{name = "moduleDetection", short_name = "", kind = .Enum, enum_values = "'auto', 'legacy', 'force'", description = "Control what method is used to detect module-format JS files."},
+	{name = "ignoreDeprecations", short_name = "", kind = .String, description = ""},
+}
+
+// reset_option clears an option (tsconfig `null`), by snake_case field name.
+reset_option :: proc(o: ^Compiler_Options, field: string) {
+	switch field {
+	case "help": o.help = nil
+	case "watch": o.watch = nil
+	case "preserve_watch_output": o.preserve_watch_output = nil
+	case "list_files": o.list_files = nil
+	case "explain_files": o.explain_files = nil
+	case "list_emitted_files": o.list_emitted_files = nil
+	case "pretty": o.pretty = nil
+	case "trace_resolution": o.trace_resolution = nil
+	case "diagnostics": o.diagnostics = nil
+	case "extended_diagnostics": o.extended_diagnostics = nil
+	case "generate_cpu_profile": o.generate_cpu_profile = nil
+	case "generate_trace": o.generate_trace = nil
+	case "incremental": o.incremental = nil
+	case "declaration": o.declaration = nil
+	case "declaration_map": o.declaration_map = nil
+	case "emit_declaration_only": o.emit_declaration_only = nil
+	case "source_map": o.source_map = nil
+	case "inline_source_map": o.inline_source_map = nil
+	case "no_check": o.no_check = nil
+	case "no_emit": o.no_emit = nil
+	case "assume_changes_only_affect_direct_dependencies": o.assume_changes_only_affect_direct_dependencies = nil
+	case "locale": o.locale = nil
+	case "all": o.all = nil
+	case "version": o.version = nil
+	case "init": o.init = nil
+	case "project": o.project = nil
+	case "show_config": o.show_config = nil
+	case "list_files_only": o.list_files_only = nil
+	case "target": o.target = nil
+	case "module": o.module = nil
+	case "lib": clear(&o.lib)
+	case "allow_js": o.allow_js = nil
+	case "check_js": o.check_js = nil
+	case "jsx": o.jsx = nil
+	case "out_file": o.out_file = nil
+	case "out_dir": o.out_dir = nil
+	case "root_dir": o.root_dir = nil
+	case "composite": o.composite = nil
+	case "ts_build_info_file": o.ts_build_info_file = nil
+	case "remove_comments": o.remove_comments = nil
+	case "import_helpers": o.import_helpers = nil
+	case "imports_not_used_as_values": o.imports_not_used_as_values = nil
+	case "downlevel_iteration": o.downlevel_iteration = nil
+	case "isolated_modules": o.isolated_modules = nil
+	case "verbatim_module_syntax": o.verbatim_module_syntax = nil
+	case "isolated_declarations": o.isolated_declarations = nil
+	case "erasable_syntax_only": o.erasable_syntax_only = nil
+	case "lib_replacement": o.lib_replacement = nil
+	case "strict": o.strict = nil
+	case "no_implicit_any": o.no_implicit_any = nil
+	case "strict_null_checks": o.strict_null_checks = nil
+	case "strict_function_types": o.strict_function_types = nil
+	case "strict_bind_call_apply": o.strict_bind_call_apply = nil
+	case "strict_property_initialization": o.strict_property_initialization = nil
+	case "strict_builtin_iterator_return": o.strict_builtin_iterator_return = nil
+	case "no_implicit_this": o.no_implicit_this = nil
+	case "use_unknown_in_catch_variables": o.use_unknown_in_catch_variables = nil
+	case "always_strict": o.always_strict = nil
+	case "no_unused_locals": o.no_unused_locals = nil
+	case "no_unused_parameters": o.no_unused_parameters = nil
+	case "exact_optional_property_types": o.exact_optional_property_types = nil
+	case "no_implicit_returns": o.no_implicit_returns = nil
+	case "no_fallthrough_cases_in_switch": o.no_fallthrough_cases_in_switch = nil
+	case "no_unchecked_indexed_access": o.no_unchecked_indexed_access = nil
+	case "no_implicit_override": o.no_implicit_override = nil
+	case "no_property_access_from_index_signature": o.no_property_access_from_index_signature = nil
+	case "module_resolution": o.module_resolution = nil
+	case "base_url": o.base_url = nil
+	case "root_dirs": clear(&o.root_dirs)
+	case "type_roots": clear(&o.type_roots)
+	case "types": clear(&o.types)
+	case "allow_synthetic_default_imports": o.allow_synthetic_default_imports = nil
+	case "es_module_interop": o.es_module_interop = nil
+	case "preserve_symlinks": o.preserve_symlinks = nil
+	case "allow_umd_global_access": o.allow_umd_global_access = nil
+	case "module_suffixes": clear(&o.module_suffixes)
+	case "allow_importing_ts_extensions": o.allow_importing_ts_extensions = nil
+	case "rewrite_relative_import_extensions": o.rewrite_relative_import_extensions = nil
+	case "resolve_package_json_exports": o.resolve_package_json_exports = nil
+	case "resolve_package_json_imports": o.resolve_package_json_imports = nil
+	case "custom_conditions": clear(&o.custom_conditions)
+	case "no_unchecked_side_effect_imports": o.no_unchecked_side_effect_imports = nil
+	case "source_root": o.source_root = nil
+	case "map_root": o.map_root = nil
+	case "inline_sources": o.inline_sources = nil
+	case "experimental_decorators": o.experimental_decorators = nil
+	case "emit_decorator_metadata": o.emit_decorator_metadata = nil
+	case "jsx_factory": o.jsx_factory = nil
+	case "jsx_fragment_factory": o.jsx_fragment_factory = nil
+	case "jsx_import_source": o.jsx_import_source = nil
+	case "resolve_json_module": o.resolve_json_module = nil
+	case "allow_arbitrary_extensions": o.allow_arbitrary_extensions = nil
+	case "out": o.out = nil
+	case "react_namespace": o.react_namespace = nil
+	case "skip_default_lib_check": o.skip_default_lib_check = nil
+	case "charset": o.charset = nil
+	case "emit_bom": o.emit_bom = nil
+	case "new_line": o.new_line = nil
+	case "no_error_truncation": o.no_error_truncation = nil
+	case "no_lib": o.no_lib = nil
+	case "no_resolve": o.no_resolve = nil
+	case "strip_internal": o.strip_internal = nil
+	case "disable_size_limit": o.disable_size_limit = nil
+	case "disable_source_of_project_reference_redirect": o.disable_source_of_project_reference_redirect = nil
+	case "disable_solution_searching": o.disable_solution_searching = nil
+	case "disable_referenced_project_load": o.disable_referenced_project_load = nil
+	case "no_implicit_use_strict": o.no_implicit_use_strict = nil
+	case "no_emit_helpers": o.no_emit_helpers = nil
+	case "no_emit_on_error": o.no_emit_on_error = nil
+	case "preserve_const_enums": o.preserve_const_enums = nil
+	case "declaration_dir": o.declaration_dir = nil
+	case "skip_lib_check": o.skip_lib_check = nil
+	case "allow_unused_labels": o.allow_unused_labels = nil
+	case "allow_unreachable_code": o.allow_unreachable_code = nil
+	case "suppress_excess_property_errors": o.suppress_excess_property_errors = nil
+	case "suppress_implicit_any_index_errors": o.suppress_implicit_any_index_errors = nil
+	case "force_consistent_casing_in_file_names": o.force_consistent_casing_in_file_names = nil
+	case "max_node_module_js_depth": o.max_node_module_js_depth = nil
+	case "no_strict_generic_checks": o.no_strict_generic_checks = nil
+	case "use_define_for_class_fields": o.use_define_for_class_fields = nil
+	case "preserve_value_imports": o.preserve_value_imports = nil
+	case "keyof_strings_only": o.keyof_strings_only = nil
+	case "module_detection": o.module_detection = nil
+	case "ignore_deprecations": o.ignore_deprecations = nil
+	}
+}
+
+// copy_option copies one option, by snake_case field name.
+copy_option :: proc(dst, src: ^Compiler_Options, field: string) {
+	switch field {
+	case "help": dst.help = src.help
+	case "watch": dst.watch = src.watch
+	case "preserve_watch_output": dst.preserve_watch_output = src.preserve_watch_output
+	case "list_files": dst.list_files = src.list_files
+	case "explain_files": dst.explain_files = src.explain_files
+	case "list_emitted_files": dst.list_emitted_files = src.list_emitted_files
+	case "pretty": dst.pretty = src.pretty
+	case "trace_resolution": dst.trace_resolution = src.trace_resolution
+	case "diagnostics": dst.diagnostics = src.diagnostics
+	case "extended_diagnostics": dst.extended_diagnostics = src.extended_diagnostics
+	case "generate_cpu_profile": dst.generate_cpu_profile = src.generate_cpu_profile
+	case "generate_trace": dst.generate_trace = src.generate_trace
+	case "incremental": dst.incremental = src.incremental
+	case "declaration": dst.declaration = src.declaration
+	case "declaration_map": dst.declaration_map = src.declaration_map
+	case "emit_declaration_only": dst.emit_declaration_only = src.emit_declaration_only
+	case "source_map": dst.source_map = src.source_map
+	case "inline_source_map": dst.inline_source_map = src.inline_source_map
+	case "no_check": dst.no_check = src.no_check
+	case "no_emit": dst.no_emit = src.no_emit
+	case "assume_changes_only_affect_direct_dependencies": dst.assume_changes_only_affect_direct_dependencies = src.assume_changes_only_affect_direct_dependencies
+	case "locale": dst.locale = src.locale
+	case "all": dst.all = src.all
+	case "version": dst.version = src.version
+	case "init": dst.init = src.init
+	case "project": dst.project = src.project
+	case "show_config": dst.show_config = src.show_config
+	case "list_files_only": dst.list_files_only = src.list_files_only
+	case "target": dst.target = src.target
+	case "module": dst.module = src.module
+	case "lib": dst.lib = src.lib
+	case "allow_js": dst.allow_js = src.allow_js
+	case "check_js": dst.check_js = src.check_js
+	case "jsx": dst.jsx = src.jsx
+	case "out_file": dst.out_file = src.out_file
+	case "out_dir": dst.out_dir = src.out_dir
+	case "root_dir": dst.root_dir = src.root_dir
+	case "composite": dst.composite = src.composite
+	case "ts_build_info_file": dst.ts_build_info_file = src.ts_build_info_file
+	case "remove_comments": dst.remove_comments = src.remove_comments
+	case "import_helpers": dst.import_helpers = src.import_helpers
+	case "imports_not_used_as_values": dst.imports_not_used_as_values = src.imports_not_used_as_values
+	case "downlevel_iteration": dst.downlevel_iteration = src.downlevel_iteration
+	case "isolated_modules": dst.isolated_modules = src.isolated_modules
+	case "verbatim_module_syntax": dst.verbatim_module_syntax = src.verbatim_module_syntax
+	case "isolated_declarations": dst.isolated_declarations = src.isolated_declarations
+	case "erasable_syntax_only": dst.erasable_syntax_only = src.erasable_syntax_only
+	case "lib_replacement": dst.lib_replacement = src.lib_replacement
+	case "strict": dst.strict = src.strict
+	case "no_implicit_any": dst.no_implicit_any = src.no_implicit_any
+	case "strict_null_checks": dst.strict_null_checks = src.strict_null_checks
+	case "strict_function_types": dst.strict_function_types = src.strict_function_types
+	case "strict_bind_call_apply": dst.strict_bind_call_apply = src.strict_bind_call_apply
+	case "strict_property_initialization": dst.strict_property_initialization = src.strict_property_initialization
+	case "strict_builtin_iterator_return": dst.strict_builtin_iterator_return = src.strict_builtin_iterator_return
+	case "no_implicit_this": dst.no_implicit_this = src.no_implicit_this
+	case "use_unknown_in_catch_variables": dst.use_unknown_in_catch_variables = src.use_unknown_in_catch_variables
+	case "always_strict": dst.always_strict = src.always_strict
+	case "no_unused_locals": dst.no_unused_locals = src.no_unused_locals
+	case "no_unused_parameters": dst.no_unused_parameters = src.no_unused_parameters
+	case "exact_optional_property_types": dst.exact_optional_property_types = src.exact_optional_property_types
+	case "no_implicit_returns": dst.no_implicit_returns = src.no_implicit_returns
+	case "no_fallthrough_cases_in_switch": dst.no_fallthrough_cases_in_switch = src.no_fallthrough_cases_in_switch
+	case "no_unchecked_indexed_access": dst.no_unchecked_indexed_access = src.no_unchecked_indexed_access
+	case "no_implicit_override": dst.no_implicit_override = src.no_implicit_override
+	case "no_property_access_from_index_signature": dst.no_property_access_from_index_signature = src.no_property_access_from_index_signature
+	case "module_resolution": dst.module_resolution = src.module_resolution
+	case "base_url": dst.base_url = src.base_url
+	case "root_dirs": dst.root_dirs = src.root_dirs
+	case "type_roots": dst.type_roots = src.type_roots
+	case "types": dst.types = src.types
+	case "allow_synthetic_default_imports": dst.allow_synthetic_default_imports = src.allow_synthetic_default_imports
+	case "es_module_interop": dst.es_module_interop = src.es_module_interop
+	case "preserve_symlinks": dst.preserve_symlinks = src.preserve_symlinks
+	case "allow_umd_global_access": dst.allow_umd_global_access = src.allow_umd_global_access
+	case "module_suffixes": dst.module_suffixes = src.module_suffixes
+	case "allow_importing_ts_extensions": dst.allow_importing_ts_extensions = src.allow_importing_ts_extensions
+	case "rewrite_relative_import_extensions": dst.rewrite_relative_import_extensions = src.rewrite_relative_import_extensions
+	case "resolve_package_json_exports": dst.resolve_package_json_exports = src.resolve_package_json_exports
+	case "resolve_package_json_imports": dst.resolve_package_json_imports = src.resolve_package_json_imports
+	case "custom_conditions": dst.custom_conditions = src.custom_conditions
+	case "no_unchecked_side_effect_imports": dst.no_unchecked_side_effect_imports = src.no_unchecked_side_effect_imports
+	case "source_root": dst.source_root = src.source_root
+	case "map_root": dst.map_root = src.map_root
+	case "inline_sources": dst.inline_sources = src.inline_sources
+	case "experimental_decorators": dst.experimental_decorators = src.experimental_decorators
+	case "emit_decorator_metadata": dst.emit_decorator_metadata = src.emit_decorator_metadata
+	case "jsx_factory": dst.jsx_factory = src.jsx_factory
+	case "jsx_fragment_factory": dst.jsx_fragment_factory = src.jsx_fragment_factory
+	case "jsx_import_source": dst.jsx_import_source = src.jsx_import_source
+	case "resolve_json_module": dst.resolve_json_module = src.resolve_json_module
+	case "allow_arbitrary_extensions": dst.allow_arbitrary_extensions = src.allow_arbitrary_extensions
+	case "out": dst.out = src.out
+	case "react_namespace": dst.react_namespace = src.react_namespace
+	case "skip_default_lib_check": dst.skip_default_lib_check = src.skip_default_lib_check
+	case "charset": dst.charset = src.charset
+	case "emit_bom": dst.emit_bom = src.emit_bom
+	case "new_line": dst.new_line = src.new_line
+	case "no_error_truncation": dst.no_error_truncation = src.no_error_truncation
+	case "no_lib": dst.no_lib = src.no_lib
+	case "no_resolve": dst.no_resolve = src.no_resolve
+	case "strip_internal": dst.strip_internal = src.strip_internal
+	case "disable_size_limit": dst.disable_size_limit = src.disable_size_limit
+	case "disable_source_of_project_reference_redirect": dst.disable_source_of_project_reference_redirect = src.disable_source_of_project_reference_redirect
+	case "disable_solution_searching": dst.disable_solution_searching = src.disable_solution_searching
+	case "disable_referenced_project_load": dst.disable_referenced_project_load = src.disable_referenced_project_load
+	case "no_implicit_use_strict": dst.no_implicit_use_strict = src.no_implicit_use_strict
+	case "no_emit_helpers": dst.no_emit_helpers = src.no_emit_helpers
+	case "no_emit_on_error": dst.no_emit_on_error = src.no_emit_on_error
+	case "preserve_const_enums": dst.preserve_const_enums = src.preserve_const_enums
+	case "declaration_dir": dst.declaration_dir = src.declaration_dir
+	case "skip_lib_check": dst.skip_lib_check = src.skip_lib_check
+	case "allow_unused_labels": dst.allow_unused_labels = src.allow_unused_labels
+	case "allow_unreachable_code": dst.allow_unreachable_code = src.allow_unreachable_code
+	case "suppress_excess_property_errors": dst.suppress_excess_property_errors = src.suppress_excess_property_errors
+	case "suppress_implicit_any_index_errors": dst.suppress_implicit_any_index_errors = src.suppress_implicit_any_index_errors
+	case "force_consistent_casing_in_file_names": dst.force_consistent_casing_in_file_names = src.force_consistent_casing_in_file_names
+	case "max_node_module_js_depth": dst.max_node_module_js_depth = src.max_node_module_js_depth
+	case "no_strict_generic_checks": dst.no_strict_generic_checks = src.no_strict_generic_checks
+	case "use_define_for_class_fields": dst.use_define_for_class_fields = src.use_define_for_class_fields
+	case "preserve_value_imports": dst.preserve_value_imports = src.preserve_value_imports
+	case "keyof_strings_only": dst.keyof_strings_only = src.keyof_strings_only
+	case "module_detection": dst.module_detection = src.module_detection
+	case "ignore_deprecations": dst.ignore_deprecations = src.ignore_deprecations
+	case "paths":
+		dst.paths = src.paths
+		dst.paths_base_path = src.paths_base_path
+	}
 }
 
 @(private)

@@ -369,6 +369,63 @@ resolve_from_type_root :: proc(st: ^Resolution_State, module_name: string) -> Pa
 	return {}
 }
 
+// tryLoadModuleUsingOptionalResolutionSettings: "paths" and "baseUrl".
+@(private)
+try_load_module_using_optional_resolution_settings :: proc(st: ^Resolution_State, extensions: Extensions, module_name: string, classic: bool) -> Path_And_Extension {
+	o := st.p.options
+	base_url, has_base_url := o.base_url.?
+	if has_base_url && base_url == "" { has_base_url = false }
+	load :: proc(st: ^Resolution_State, extensions: Extensions, candidate: string, classic: bool) -> Path_And_Extension {
+		only := !directory_probably_exists(st.p, get_directory_path(candidate))
+		if classic { return load_module_from_file(st, extensions, candidate, only) }
+		return node_load_module_by_relative_name(st, extensions, candidate, only, true)
+	}
+	if len(o.paths) > 0 && !path_is_relative(module_name) {
+		base := has_base_url ? base_url : o.paths_base_path
+		// matchPatternOrExact: an exact key, else the longest matching prefix
+		matched_key := ""
+		matched_star := ""
+		found := false
+		if _, exact := o.paths[module_name]; exact && strings.index_byte(module_name, '*') < 0 {
+			matched_key = module_name
+			found = true
+		} else {
+			best_prefix := -1
+			for key in o.paths {
+				star := strings.index_byte(key, '*')
+				if star < 0 { continue }
+				prefix, suffix := key[:star], key[star + 1:]
+				if len(module_name) >= len(prefix) + len(suffix) && strings.has_prefix(module_name, prefix) && strings.has_suffix(module_name, suffix) && len(prefix) > best_prefix {
+					best_prefix = len(prefix)
+					matched_key = key
+					matched_star = module_name[len(prefix):len(module_name) - len(suffix)]
+					found = true
+				}
+			}
+		}
+		if found {
+			for subst in o.paths[matched_key] {
+				path := subst
+				if strings.index_byte(matched_key, '*') >= 0 {
+					if star := strings.index_byte(subst, '*'); star >= 0 { path = strings.concatenate({subst[:star], matched_star, subst[star + 1:]}) }
+				}
+				candidate := normalize_path(combine_paths(base, path))
+				ext := extension_of(subst)
+				if ext != "" {
+					if f, ok := try_file(st, candidate, false); ok { return {path = f, ext = ext, ok = true} }
+				}
+				if r := load(st, extensions, candidate, classic); r.ok { return r }
+			}
+			return {}
+		}
+	}
+	if has_base_url && !is_external_module_name_relative(module_name) {
+		candidate := normalize_path(combine_paths(base_url, module_name))
+		return load(st, extensions, candidate, classic)
+	}
+	return {}
+}
+
 resolve_module_name :: proc(p: ^Program, module_name, containing_file: string) -> ^Resolved_Module {
 	st := Resolution_State{p = p}
 	containing_directory := get_directory_path(get_normalized_absolute_path(containing_file, p.host.current_directory))
@@ -377,6 +434,7 @@ resolve_module_name :: proc(p: ^Program, module_name, containing_file: string) -
 	external := false
 	if kind == .Classic {
 		try_resolve :: proc(st: ^Resolution_State, extensions: Extensions, module_name, containing_directory: string) -> (Path_And_Extension, bool) {
+			if r := try_load_module_using_optional_resolution_settings(st, extensions, module_name, true); r.ok { return r, false }
 			if !is_external_module_name_relative(module_name) {
 				dir := containing_directory
 				for {
@@ -406,6 +464,9 @@ resolve_module_name :: proc(p: ^Program, module_name, containing_file: string) -
 		extensions := EXT_TypeScript | EXT_JavaScript | EXT_Declaration
 		if core.get_resolve_json_module(p.options) { extensions |= EXT_Json }
 		try_resolve :: proc(st: ^Resolution_State, extensions: Extensions, module_name, containing_directory: string) -> (Path_And_Extension, bool) {
+			if r := try_load_module_using_optional_resolution_settings(st, extensions, module_name, false); r.ok {
+				return r, strings.contains(r.path, "/node_modules/")
+			}
 			if !is_external_module_name_relative(module_name) {
 				r := load_module_from_nearest_node_modules_directory(st, extensions, module_name, containing_directory, false)
 				if !r.ok && extensions & EXT_Declaration != 0 { r = resolve_from_type_root(st, module_name) }
