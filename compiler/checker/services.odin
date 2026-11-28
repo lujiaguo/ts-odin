@@ -278,43 +278,119 @@ get_type_of_node :: proc(c: ^Checker, node: ^Node) -> ^Type {
 }
 
 // getSymbolOfNameOrPropertyAccessExpression (simplified)
-get_symbol_of_name_or_property_access_expression :: proc(c: ^Checker, name: ^Node) -> ^Symbol {
+get_symbol_of_name_or_property_access_expression :: proc(c: ^Checker, name_in: ^Node) -> ^Symbol {
+	name := name_in
 	if is_declaration_name(name) {
 		return get_symbol_of_node(c, name.parent)
 	}
-	if ast.is_part_of_type_node(name) {
-		meaning := ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE
-		parent := name.parent
-		for parent != nil && parent.kind == .Qualified_Name { parent = parent.parent }
-		if parent != nil && (parent.kind == .Type_Query || parent.kind == .Expression_With_Type_Arguments) {
-			meaning = ast.SYMBOL_VALUE
-		}
-		return resolve_entity_name(c, name, meaning + {.Alias}, true, true)
+	if name.parent.kind == .Export_Assignment && ast.is_entity_name_expression(name) {
+		success := resolve_entity_name(c, name, ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, true)
+		if success != nil && success != c.unknown_symbol { return success }
+	} else if is_entity_name(name) && is_in_right_side_of_import_or_export_assignment(name) {
+		return get_symbol_of_part_of_right_hand_side_of_import_equals(c, name, true)
 	}
-	#partial switch name.kind {
-	case .Identifier:
-		if ast.is_expression_node(name) || ast.is_in_expression_context(name) {
-			if resolved := get_node_links(c, name).resolved_symbol; resolved != nil && resolved != c.unknown_symbol {
-				return resolved
-			}
-			return resolve_entity_name(c, name, ast.SYMBOL_VALUE, true, true)
+	if is_entity_name(name) {
+		if import_node := is_import_type_qualifier_part(name); import_node != nil {
+			get_type_from_type_node(c, import_node)
+			sym := get_node_links(c, name).resolved_symbol
+			return sym == c.unknown_symbol ? nil : sym
 		}
-		return resolve_entity_name(c, name, ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, true, true)
-	case .Property_Access_Expression, .Qualified_Name:
-		links := get_node_links(c, name)
-		if links.resolved_symbol != nil { return links.resolved_symbol }
-		if name.kind == .Property_Access_Expression {
-			check_expression(c, name)
+	}
+	for is_right_side_of_qualified_name_or_property_access(name) {
+		name = name.parent
+	}
+	if is_in_name_of_expression_with_type_arguments(name) {
+		meaning: Symbol_Flags
+		if name.parent.kind == .Expression_With_Type_Arguments {
+			meaning = ast.is_part_of_type_node(name) ? ast.SYMBOL_TYPE : ast.SYMBOL_VALUE
+			if is_expression_with_type_arguments_in_class_extends_clause(name.parent) { meaning += ast.SYMBOL_VALUE }
 		} else {
-			return resolve_entity_name(c, name, ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, true, true)
+			meaning = ast.SYMBOL_NAMESPACE
 		}
-		return links.resolved_symbol
-	case .Private_Identifier:
-		if name.parent != nil && name.parent.kind == .Property_Access_Expression {
-			links := get_node_links(c, name.parent)
-			if links.resolved_symbol == nil { check_expression(c, name.parent) }
+		meaning += {.Alias}
+		if ast.is_entity_name_expression(name) {
+			if s := resolve_entity_name(c, name, meaning, true); s != nil { return s }
+		}
+	}
+	if ast.is_expression_node(name) {
+		if ast.node_is_missing(name) { return nil }
+		#partial switch name.kind {
+		case .Identifier:
+			return resolve_entity_name(c, name, ast.SYMBOL_VALUE, true, true)
+		case .Private_Identifier:
+			return get_symbol_for_private_identifier_expression(c, name)
+		case .Property_Access_Expression, .Qualified_Name:
+			links := get_node_links(c, name)
+			if links.resolved_symbol != nil { return links.resolved_symbol }
+			if name.kind == .Property_Access_Expression {
+				check_property_access_expression(c, name, CM_Normal)
+				if links.resolved_symbol == nil {
+					links.resolved_symbol = get_applicable_index_symbol(c, check_expression_cached(c, ast.expression_of(name)), get_literal_type_from_property_name(c, name.data.(ast.Access).name))
+				}
+			} else {
+				check_qualified_name(c, name, CM_Normal)
+			}
 			return links.resolved_symbol
 		}
+	} else if is_entity_name(name) && is_type_reference_identifier(name) {
+		meaning := name.parent.kind == .Type_Reference ? ast.SYMBOL_TYPE : ast.SYMBOL_NAMESPACE
+		symbol := resolve_entity_name(c, name, meaning, true, true)
+		return symbol != nil && symbol != c.unknown_symbol ? symbol : get_unresolved_symbol_for_entity_name(c, name)
+	}
+	if name.parent.kind == .Type_Predicate {
+		return resolve_entity_name(c, name, {.Function_Scoped_Variable}, true)
+	}
+	return nil
+}
+
+// isImportTypeQualifierPart
+is_import_type_qualifier_part :: proc(node_in: ^Node) -> ^Node {
+	node := node_in
+	parent := node.parent
+	for parent != nil && parent.kind == .Qualified_Name {
+		node = parent
+		parent = parent.parent
+	}
+	if parent != nil && parent.kind == .Import_Type && parent.data.(ast.Import_Type).qualifier == node { return parent }
+	return nil
+}
+
+is_in_name_of_expression_with_type_arguments :: proc(node_in: ^Node) -> bool {
+	node := node_in
+	for node.parent != nil && node.parent.kind == .Property_Access_Expression { node = node.parent }
+	return node.parent != nil && node.parent.kind == .Expression_With_Type_Arguments
+}
+
+is_expression_with_type_arguments_in_class_extends_clause :: proc(node: ^Node) -> bool {
+	if node.kind != .Expression_With_Type_Arguments { return false }
+	p := node.parent
+	if p == nil || p.kind != .Heritage_Clause || p.data.(ast.List_Node).op != .Extends_Keyword { return false }
+	return p.parent != nil && ast.is_class_like(p.parent)
+}
+
+// getApplicableIndexSymbol
+get_applicable_index_symbol :: proc(c: ^Checker, type: ^Type, key_type: ^Type) -> ^Symbol {
+	infos := get_applicable_index_infos(c, type, key_type)
+	if len(infos) == 0 || type.flags & TF_Object == 0 { return nil }
+	members := resolve_structured_type_members(c, type).members
+	symbol := members != nil ? ast.symbol_table_get(members, ast.NAME_INDEX) : nil
+	all := get_index_infos_of_type(c, type)
+	if len(infos) == len(all) { return symbol }
+	if symbol != nil {
+		links := get_symbol_links(c, symbol)
+		decls := make([dynamic]^Node, c.allocator)
+		for info in infos {
+			if info.declaration != nil { append(&decls, info.declaration) }
+		}
+		key := ""
+		for d in decls { key = concat(key, itoa(int(node_id(d))), ",") }
+		if links.filtered_index_symbol_cache == nil { links.filtered_index_symbol_cache = new(map[string]^Symbol, c.allocator) }
+		if s, ok := links.filtered_index_symbol_cache[key]; ok { return s }
+		copy := create_symbol(c, {.Signature}, ast.NAME_INDEX)
+		copy.declarations = decls
+		if len(decls) > 0 { copy.parent = type.alias_symbol != nil ? type.alias_symbol : (type.symbol != nil ? type.symbol : get_symbol_at_location(c, decls[0].parent)) }
+		links.filtered_index_symbol_cache[key] = copy
+		return copy
 	}
 	return nil
 }

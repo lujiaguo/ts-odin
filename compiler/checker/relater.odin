@@ -81,7 +81,7 @@ check_type_related_to :: proc(c: ^Checker, source, target: ^Type, relation: ^Rel
 		id := get_relation_key(c, source, target, IS_None, relation, false)
 		relation[id] = RCR_Failed | (r.relation_count <= 0 ? RCR_Complexity_Overflow : RCR_Stack_Depth_Overflow)
 		message := r.relation_count <= 0 ? diag.Excessive_complexity_comparing_types_0_and_1 : diag.Excessive_stack_depth_comparing_types_0_and_1
-		d := error(c, error_node != nil ? error_node : c.current_node, message, type_to_string(c, source), type_to_string(c, target))
+		d := error(c, r.error_node != nil ? r.error_node : c.current_node, message, type_to_string(c, source), type_to_string(c, target))
 		if error_output_container != nil {
 			append(&error_output_container.errors, d)
 		}
@@ -104,7 +104,7 @@ check_type_related_to :: proc(c: ^Checker, source, target: ^Type, relation: ^Rel
 				}
 			}
 		}
-		d := create_diagnostic_for_node_from_message_chain(c, ast.get_source_file_of_node(error_node), error_node, r.error_info, related_information[:])
+		d := create_diagnostic_for_node_from_message_chain(c, ast.get_source_file_of_node(r.error_node), r.error_node, r.error_info, related_information[:])
 		if len(r.related_info) > 0 {
 			add_related_info(d, ..r.related_info[:])
 		}

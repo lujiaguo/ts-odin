@@ -713,8 +713,26 @@ type_has_static_property :: proc(c: ^Checker, prop_name: string, containing_type
 }
 
 // TODO: port the lib feature table (getScriptTargetFeatures) for lib suggestions.
-get_suggested_lib_for_non_existent_name :: proc(c: ^Checker, name: string) -> (string, bool) { return "", false }
-get_suggested_lib_for_non_existent_property :: proc(c: ^Checker, missing_property: string, containing_type: ^Type) -> (string, bool) { return "", false }
+get_suggested_lib_for_non_existent_name :: proc(c: ^Checker, name: string) -> (string, bool) {
+	missing := ast.unescape_leading_underscores(name)
+	for &f in TARGET_FEATURES {
+		if f.type_name == missing { return f.lib, true }
+	}
+	return "", false
+}
+
+get_suggested_lib_for_non_existent_property :: proc(c: ^Checker, missing_property: string, containing_type: ^Type) -> (string, bool) {
+	container := get_apparent_type(c, containing_type).symbol
+	if container == nil { return "", false }
+	name := ast.symbol_name(container)
+	for &f in TARGET_FEATURES {
+		if f.type_name != name { continue }
+		for m in f.members {
+			if m == missing_property { return f.lib, true }
+		}
+	}
+	return "", false
+}
 
 get_suggested_symbol_for_nonexistent_class_member :: proc(c: ^Checker, name: string, base_type: ^Type) -> ^Symbol {
 	return get_spelling_suggestion_for_name(c, name, get_properties_of_type(c, base_type), ast.SYMBOL_CLASS_MEMBER)

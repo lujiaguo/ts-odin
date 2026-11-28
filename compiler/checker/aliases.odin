@@ -1084,7 +1084,7 @@ get_resolution_diagnostic :: proc(c: ^Checker, resolved: ^program.Resolved_Modul
 		return diag.Module_0_was_resolved_to_1_but_jsx_is_not_set
 	}
 	need_allow_js :: proc(o: ^core.Compiler_Options) -> Maybe(Message) {
-		if core.is_true(o.allow_js) || !core.get_strict_option_value(o, o.no_implicit_any) { return nil }
+		if core.get_allow_js(o) || !core.get_strict_option_value(o, o.no_implicit_any) { return nil }
 		return diag.Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type
 	}
 	switch resolved.extension {
