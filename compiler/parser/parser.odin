@@ -633,6 +633,10 @@ parse_literal_like_node :: proc(p: ^Parser, kind: Kind) -> ^Node {
 	if ast.is_template_literal_token(kind) {
 		lit.raw = template_raw_text(p, kind)
 	}
+	if kind == .String_Literal {
+		start := p.s.token_start
+		lit.single_quote = start < len(p.s.text) && p.s.text[start] == '\''
+	}
 	n := new_node(p, kind, lit)
 	next_token(p)
 	return finish(p, n, pos)

@@ -1033,7 +1033,7 @@ parse_import_declaration_or_import_equals_declaration :: proc(p: ^Parser, pos: i
 
 	import_clause: ^Node
 	if identifier != nil || token(p) == .Asterisk_Token || token(p) == .Open_Brace_Token {
-		import_clause = parse_import_clause(p, identifier, after_import_pos, is_type_only)
+		import_clause = parse_import_clause(p, identifier, after_import_pos, is_type_only, is_defer)
 		parse_expected(p, .From_Keyword)
 	}
 	module_specifier := parse_module_specifier(p)
@@ -1097,7 +1097,7 @@ parse_import_equals_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node_L
 	}), pos)
 }
 
-parse_import_clause :: proc(p: ^Parser, identifier: ^Node, pos: int, is_type_only: bool) -> ^Node {
+parse_import_clause :: proc(p: ^Parser, identifier: ^Node, pos: int, is_type_only: bool, is_defer := false) -> ^Node {
 	named_bindings: ^Node
 	if identifier == nil || parse_optional(p, .Comma_Token) {
 		if token(p) == .Asterisk_Token {
@@ -1106,7 +1106,7 @@ parse_import_clause :: proc(p: ^Parser, identifier: ^Node, pos: int, is_type_onl
 			named_bindings = parse_named_imports_or_exports(p, .Named_Imports)
 		}
 	}
-	return finish(p, new_node(p, .Import_Clause, ast.Pair{first = identifier, second = named_bindings, is_type_only = is_type_only}), pos)
+	return finish(p, new_node(p, .Import_Clause, ast.Pair{first = identifier, second = named_bindings, is_type_only = is_type_only, is_defer = is_defer}), pos)
 }
 
 parse_namespace_import :: proc(p: ^Parser) -> ^Node {

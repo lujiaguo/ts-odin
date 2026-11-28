@@ -130,6 +130,8 @@ Literal :: struct {
 	text:        string, // cooked value
 	raw:         string, // source text of template parts
 	token_flags: u32,
+	single_quote: bool,  // String_Literal written with single quotes
+	text_source_node: ^Node, // synthesized String_Literal: take text from this node
 }
 
 // One child (and an optional operator/keyword kind):
@@ -160,6 +162,7 @@ Pair :: struct {
 	first, second:       ^Node,
 	is_type_only:        bool,
 	possibly_exhaustive: bool, // Switch_Statement, set by the binder
+	is_defer:            bool, // Import_Clause: `import defer`
 }
 
 // Three children: If_Statement (expression, then, else), Try_Statement (try,

@@ -1431,6 +1431,17 @@ check_grammar_import_clause :: proc(c: ^Checker, node: ^Node) -> bool {
 		if p.second != nil && p.second.kind == .Named_Imports {
 			return check_grammar_named_imports_or_exports(c, p.second)
 		}
+	} else if p.is_defer {
+		if p.first != nil {
+			return grammar_error_on_node(c, node, diag.Default_imports_are_not_allowed_in_a_deferred_import)
+		}
+		if p.second != nil && p.second.kind == .Named_Imports {
+			return grammar_error_on_node(c, node, diag.Named_imports_are_not_allowed_in_a_deferred_import)
+		}
+		mk := core.get_emit_module_kind(c.options)
+		if mk != .ESNext && mk != .Preserve {
+			return grammar_error_on_node(c, node, diag.Deferred_imports_are_only_supported_when_the_module_flag_is_set_to_esnext_or_preserve)
+		}
 	}
 	return false
 }
