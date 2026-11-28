@@ -288,7 +288,7 @@ report_implicit_any :: proc(c: ^Checker, declaration: ^Node, type: ^Type, wideni
 				for p, i in params {
 					if p == declaration { index = i; break }
 				}
-				if index >= 0 && (resolve_name(c, declaration, ast.identifier_text(param.name), ast.SYMBOL_TYPE, nil, true) != nil ||
+				if index >= 0 && (resolve_name(c, declaration, escaped_text_of(param.name), ast.SYMBOL_TYPE, nil, true) != nil ||
 				   original_keyword_kind != nil && ast.is_type_node_kind(original_keyword_kind.?)) {
 					new_name := concat("arg", itoa(index))
 					type_name := concat(declaration_name_to_string(param.name), param.dot_dot_dot_token != nil ? "[]" : "")

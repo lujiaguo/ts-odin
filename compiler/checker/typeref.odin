@@ -275,7 +275,7 @@ is_local_type_alias :: proc(symbol: ^Symbol) -> bool {
 
 get_containing_function :: proc(node: ^Node) -> ^Node {
 	for n := node.parent; n != nil; n = n.parent {
-		if is_function_like_declaration(n) { return n }
+		if ast.is_function_like(n) { return n }
 	}
 	return nil
 }

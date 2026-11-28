@@ -384,7 +384,7 @@ get_symbol_for_expression :: proc(c: ^Checker, e: ^Node) -> ^Symbol {
 			lexically_scoped_symbol := lookup_symbol_for_private_identifier_declaration(c, ast.identifier_text(name), name)
 			return lexically_scoped_symbol != nil ? get_private_identifier_property_of_type(c, lhs_type, lexically_scoped_symbol) : nil
 		}
-		return get_property_of_type(c, lhs_type, ast.identifier_text(name))
+		return get_property_of_type(c, lhs_type, escaped_text_of(name))
 	}
 	if e.kind == .Element_Access_Expression {
 		prop_type := check_expression_cached(c, e.data.(ast.Access).name)
@@ -426,7 +426,7 @@ get_contextual_type_for_assignment_declaration :: proc(c: ^Checker, binary_expre
 		if overall_annotation != nil { return get_type_from_type_node(c, overall_annotation) }
 		lhs_expr := ast.expression_of(lhs)
 		if lhs_expr.kind == .Identifier {
-			parent_symbol := resolve_name(c, lhs_expr, ast.identifier_text(lhs_expr), ast.SYMBOL_VALUE, nil, true)
+			parent_symbol := resolve_name(c, lhs_expr, escaped_text_of(lhs_expr), ast.SYMBOL_VALUE, nil, true)
 			if parent_symbol != nil {
 				annotated := parent_symbol.value_declaration != nil ? ast.get_effective_type_annotation_node(parent_symbol.value_declaration) : nil
 				if annotated != nil {
@@ -452,7 +452,7 @@ is_possibly_aliased_this_property :: proc(c: ^Checker, declaration: ^Node, kind:
 	if kind == .This_Property { return true }
 	left := declaration.data.(ast.Binary).left
 	if !ast.is_in_js_file(declaration) || kind != .Property || ast.expression_of(left).kind != .Identifier { return false }
-	name := ast.identifier_text(ast.expression_of(left))
+	name := escaped_text_of(ast.expression_of(left))
 	symbol := resolve_name(c, left, name, ast.SYMBOL_VALUE, nil, true, true)
 	return symbol != nil && ast.is_this_initialized_declaration(symbol.value_declaration)
 }

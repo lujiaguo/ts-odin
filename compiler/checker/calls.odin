@@ -627,7 +627,7 @@ get_error_node_for_call_node :: proc(call_like: ^Node) -> ^Node {
 is_promise_resolve_arity_error :: proc(c: ^Checker, node: ^Node) -> bool {
 	if node.kind != .Call_Expression || ast.expression_of(node).kind != .Identifier { return false }
 	callee := ast.expression_of(node)
-	symbol := resolve_name(c, callee, ast.identifier_text(callee), ast.SYMBOL_VALUE, nil, false)
+	symbol := resolve_name(c, callee, escaped_text_of(callee), ast.SYMBOL_VALUE, nil, false)
 	decl := symbol != nil ? symbol.value_declaration : nil
 	if decl == nil || decl.kind != .Parameter || !is_function_expression_or_arrow_function(decl.parent) || decl.parent.parent.kind != .New_Expression || ast.expression_of(decl.parent.parent).kind != .Identifier {
 		return false

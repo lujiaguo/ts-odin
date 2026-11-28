@@ -352,6 +352,15 @@ report_circular_base_type :: proc(c: ^Checker, node: ^Node, type: ^Type) {
 }
 
 get_base_types :: proc(c: ^Checker, type: ^Type) -> []^Type {
+	if _, ok := type.data.(Interface_Data); !ok {
+		// TS may call getBaseTypes on the static side of a class; base types
+		// depend only on the symbol, so use its declared type.
+		if type.symbol != nil && type.symbol.flags & {.Class, .Interface} != {} {
+			declared := get_declared_type_of_symbol(c, type.symbol)
+			if _, is_iface := declared.data.(Interface_Data); is_iface { return get_base_types(c, declared) }
+		}
+		return nil
+	}
 	it := iface(type)
 	if !it.base_types_resolved {
 		if push_type_resolution(c, type, .Resolved_Base_Types) {

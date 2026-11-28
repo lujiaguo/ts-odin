@@ -1363,11 +1363,96 @@ can_use_property_access :: proc(name: string) -> bool {
 	return false
 }
 
+// hasNonGlobalAugmentationExternalModuleSymbol over a symbol's declarations.
+@(private = "file")
+has_non_global_augmentation_external_module_symbol :: proc(symbol: ^Symbol) -> bool {
+	for d in symbol.declarations {
+		if d.kind == .Module_Declaration && ast.node_name(d) != nil && ast.node_name(d).kind == .String_Literal { return true }
+		if d.kind == .Source_File && ast.is_external_or_common_js_module(d.data.(ast.Source_File_Data).file) { return true }
+	}
+	return false
+}
+
+@(private = "file")
+strip_module_extension :: proc(path: string) -> string {
+	for ext in ([]string{".d.ts", ".d.mts", ".d.cts", ".ts", ".tsx", ".js", ".jsx", ".json"}) {
+		if strings.has_suffix(path, ext) {
+			// .mts/.cts and their .d forms keep a JS extension in specifiers
+			return path[:len(path) - len(ext)]
+		}
+	}
+	return path
+}
+
+// relative_module_specifier: a minimal-ending specifier for target_file as
+// imported from from_file (TS moduleSpecifiers.getModuleSpecifiers with the
+// basic resolution host).
+relative_module_specifier :: proc(from_file, target_file: string) -> string {
+	target := strip_module_extension(target_file)
+	if i := strings.last_index(target, "/node_modules/"); i >= 0 {
+		pkg := target[i + len("/node_modules/"):]
+		if strings.has_prefix(pkg, "@types/") {
+			pkg = pkg[len("@types/"):]
+			if j := strings.index_byte(pkg, '_'); j >= 0 && strings.index_byte(pkg, '/') < 0 { pkg = cat("@", pkg[:j], "/", pkg[j + 1:]) }
+		}
+		if strings.has_suffix(pkg, "/index") { pkg = pkg[:len(pkg) - len("/index")] }
+		return pkg
+	}
+	if strings.has_suffix(target, "/index") { target = target[:len(target) - len("/index")] }
+	from_dir := from_file
+	if k := strings.last_index_byte(from_dir, '/'); k >= 0 { from_dir = from_dir[:k] } else { from_dir = "" }
+	from_parts := strings.split(from_dir, "/")
+	to_parts := strings.split(target, "/")
+	common := 0
+	for common < len(from_parts) && common < len(to_parts) - 1 && from_parts[common] == to_parts[common] { common += 1 }
+	b := strings.builder_make()
+	ups := len(from_parts) - common
+	if ups == 0 {
+		strings.write_string(&b, "./")
+	} else {
+		for _ in 0 ..< ups { strings.write_string(&b, "../") }
+	}
+	for part, i in to_parts[common:] {
+		if i > 0 { strings.write_byte(&b, '/') }
+		strings.write_string(&b, part)
+	}
+	return strings.to_string(b)
+}
+
+// getSpecifierForModuleSymbol
+get_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
+	file: ^ast.Source_File
+	for d in symbol.declarations {
+		if d.kind == .Source_File { file = d.data.(ast.Source_File_Data).file; break }
+	}
+	if file != nil && file.module_name != "" { return file.module_name }
+	name := symbol.escaped_name
+	is_ambient_name := len(name) >= 2 && name[0] == '"' && name[len(name) - 1] == '"'
+	if file == nil && is_ambient_name { return name[1:len(name) - 1] }
+	enclosing_file: ^ast.Source_File
+	if pr.enclosing != nil { enclosing_file = ast.get_source_file_of_node(pr.enclosing) }
+	if enclosing_file == nil || !pr.no_symbol_chain {
+		if is_ambient_name { return name[1:len(name) - 1] }
+		if file != nil { return file.file_name }
+		return name
+	}
+	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
+	return relative_module_specifier(enclosing_file.file_name, file.file_name)
+}
+
 // symbolToExpression / createExpressionFromSymbolChain
 pr_symbol_expression :: proc(pr: ^Printer, symbol: ^Symbol, meaning: ast.Symbol_Flags) -> string {
 	chain := pr_lookup_symbol_chain(pr, symbol)
 	b := strings.builder_make()
 	for s, index in chain {
+		if has_non_global_augmentation_external_module_symbol(s) {
+			spec := get_specifier_for_module_symbol(pr, s)
+			if index > 0 { strings.write_byte(&b, '[') }
+			strings.write_string(&b, cat("\"", escape_string(spec, '"'), "\""))
+			if index > 0 { strings.write_byte(&b, ']') }
+			pr.approx += len(spec) + 2
+			continue
+		}
 		name := get_name_of_symbol_as_written(pr, s, index == 0)
 		pr.approx += len(name) + 1
 		if index == 0 || can_use_property_access(name) {

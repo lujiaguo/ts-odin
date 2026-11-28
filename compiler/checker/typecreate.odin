@@ -4,6 +4,7 @@ package checker
 // types (checker.ts createType .. getResolvedTypeWithoutAbstractConstructSignatures,
 // and the intrinsic type variables of createTypeChecker).
 
+import "core:mem"
 import "../ast"
 import diag "../diagnostics"
 
@@ -136,8 +137,9 @@ create_signature :: proc(c: ^Checker, declaration: ^Node, type_parameters: []^Ty
 	sig := new(Signature, c.allocator)
 	sig.flags = flags
 	sig.declaration = declaration
-	sig.type_parameters = type_parameters
-	sig.parameters = parameters
+	// callers often pass compound literals; keep our own copies
+	sig.type_parameters = len(type_parameters) > 0 ? clone_slice(type_parameters, c.allocator) : nil
+	sig.parameters = len(parameters) > 0 ? clone_slice(parameters, c.allocator) : nil
 	sig.this_parameter = this_parameter
 	sig.resolved_return_type = resolved_return_type
 	sig.resolved_type_predicate = resolved_type_predicate
@@ -343,4 +345,10 @@ init_intrinsic_types :: proc(c: ^Checker) {
 	c.zero_big_int_type = get_big_int_literal_type(c, Pseudo_Big_Int{false, "0"})
 	c.typeof_type = create_typeof_type(c)
 	_ = diag.Message{}
+}
+
+clone_slice :: proc(s: []$T, allocator: mem.Allocator) -> []T {
+	r := make([]T, len(s), allocator)
+	copy(r, s)
+	return r
 }

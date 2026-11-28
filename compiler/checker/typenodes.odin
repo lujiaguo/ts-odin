@@ -317,7 +317,7 @@ resolve_import_symbol_type :: proc(c: ^Checker, node: ^Node, links: ^Node_Links,
 	resolved_symbol := resolve_symbol(c, symbol)
 	links.resolved_symbol = resolved_symbol
 	if meaning == ast.SYMBOL_VALUE {
-		return get_instantiation_expression_type(c, get_type_of_symbol(c, symbol), node, node.data.(ast.Type_Reference).type_arguments)
+		return get_instantiation_expression_type(c, get_type_of_symbol(c, symbol), node, node.data.(ast.Import_Type).type_arguments)
 	}
 	return get_type_reference_type(c, node, resolved_symbol)
 }

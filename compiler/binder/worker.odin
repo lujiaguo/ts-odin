@@ -408,6 +408,11 @@ bind_source_file_if_external_module :: proc(b: ^Binder) {
 	set_export_context_flag(b.file.root)
 	if ast.is_external_module(b.file) {
 		bind_source_file_as_external_module(b)
+	} else if b.file.is_json {
+		bind_source_file_as_external_module(b)
+		original_symbol := b.file.root.symbol
+		declare_symbol(b, b.file.root.symbol.exports, b.file.root.symbol, b.file.root, {.Property}, ast.SYMBOL_ALL)
+		b.file.root.symbol = original_symbol
 	}
 }
 

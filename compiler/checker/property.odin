@@ -369,7 +369,7 @@ get_private_identifier_property_of_type :: proc(c: ^Checker, left_type: ^Type, l
 
 check_private_identifier_property_access :: proc(c: ^Checker, left_type: ^Type, right: ^Node, lexically_scoped_identifier: ^Symbol) -> bool {
 	property_on_type: ^Symbol
-	right_text := ast.identifier_text(right)
+	right_text := escaped_text_of(right)
 	for symbol in get_properties_of_type(c, left_type) {
 		decl := symbol.value_declaration
 		if decl == nil { continue }
@@ -431,7 +431,7 @@ check_property_access_expression_or_qualified_name :: proc(c: ^Checker, node, le
 	assignment_kind := ast.get_assignment_target_kind(node)
 	apparent_type := get_apparent_type(c, assignment_kind != .None || is_method_access_for_call(node) ? get_widened_type(c, left_type) : left_type)
 	is_any_like := is_type_any(apparent_type) || apparent_type == c.silent_never_type
-	right_text := ast.identifier_text(right)
+	right_text := escaped_text_of(right)
 	prop: ^Symbol
 	if right.kind == .Private_Identifier {
 		lexically_scoped_symbol := lookup_symbol_for_private_identifier_declaration(c, right_text, right)
@@ -639,7 +639,7 @@ report_nonexistent_property :: proc(c: ^Checker, prop_node: ^Node, containing_ty
 	key := fmt.aprintf("%d|%v", containing_type.id, is_unchecked_js, allocator = c.allocator)
 	if key in links.non_existent_prop_check_cache^ { return }
 	links.non_existent_prop_check_cache^[key] = {}
-	prop_text := ast.identifier_text(prop_node)
+	prop_text := escaped_text_of(prop_node)
 	error_info: ^Message_Chain
 	related_info: ^Diagnostic
 	if prop_node.kind != .Private_Identifier && containing_type.flags & TF_Union != 0 && containing_type.flags & TF_Primitive == 0 {

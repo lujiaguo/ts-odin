@@ -766,7 +766,7 @@ check_function_expression_or_object_literal_method :: proc(c: ^Checker, node: ^N
 				if links.context_free_type != nil { return links.context_free_type }
 				return_type := get_return_type_from_body(c, node, check_mode)
 				return_only_signature := create_signature(c, nil, nil, nil, nil, return_type, nil, 0, SIGF_Is_Non_Inferrable)
-				return_only_type := create_anonymous_type(c, node.symbol, c.empty_symbols, {return_only_signature}, nil, nil)
+				return_only_type := create_anonymous_type(c, node.symbol, c.empty_symbols, clone_slice([]^Signature{return_only_signature}, c.allocator), nil, nil)
 				return_only_type.object_flags |= OF_Non_Inferrable_Type
 				links.context_free_type = return_only_type
 				return return_only_type

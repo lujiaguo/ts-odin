@@ -163,7 +163,7 @@ get_resolved_symbol :: proc(c: ^Checker, node: ^Node) -> ^Symbol {
 	if links.resolved_symbol == nil {
 		sym: ^Symbol
 		if !ast.node_is_missing(node) {
-			sym = resolve_name(c, node, ast.identifier_text(node), ast.SYMBOL_VALUE | {.Export_Value}, get_cannot_find_name_diagnostic_for_name(c, node), !is_write_only_access(node), false, node)
+			sym = resolve_name(c, node, escaped_text_of(node), ast.SYMBOL_VALUE | {.Export_Value}, get_cannot_find_name_diagnostic_for_name(c, node), !is_write_only_access(node), false, node)
 		}
 		links.resolved_symbol = sym != nil ? sym : c.unknown_symbol
 	}
@@ -339,7 +339,7 @@ index_of_node :: proc(list: ^ast.Node_List, n: ^Node) -> int {
 get_accessed_property_name :: proc(c: ^Checker, access: ^Node) -> (string, bool) {
 	#partial switch access.kind {
 	case .Property_Access_Expression:
-		return ast.identifier_text(access.data.(ast.Access).name), true
+		return escaped_text_of(access.data.(ast.Access).name), true
 	case .Element_Access_Expression:
 		return try_get_element_access_expression_name(c, access)
 	case .Binding_Element:
@@ -402,7 +402,7 @@ get_text_of_property_name :: proc(name: ^Node) -> (string, bool) {
 	if name == nil { return "", false }
 	#partial switch name.kind {
 	case .Identifier, .Private_Identifier:
-		return ast.identifier_text(name), true
+		return escaped_text_of(name), true
 	case .String_Literal, .Numeric_Literal, .Big_Int_Literal, .No_Substitution_Template_Literal:
 		return ast.escape_leading_underscores(ast.identifier_text(name)), true
 	case .Computed_Property_Name:
@@ -1152,7 +1152,7 @@ get_type_of_dotted_name :: proc(c: ^Checker, node: ^Node, diagnostic: ^Diagnosti
 				if type.symbol == nil { return nil }
 				prop = get_property_of_type(c, type, get_symbol_name_for_private_identifier(c, type.symbol, ast.identifier_text(name)))
 			} else {
-				prop = get_property_of_type(c, type, ast.identifier_text(name))
+				prop = get_property_of_type(c, type, escaped_text_of(name))
 			}
 			return prop != nil ? get_explicit_type_of_symbol(c, prop, diagnostic) : nil
 		}
@@ -2824,7 +2824,7 @@ mark_linked_references :: proc(c: ^Checker, location: ^Node, hint: Reference_Hin
 	case .Export_Assignment:
 		mark_export_assignment_alias_referenced(c, location)
 	case .Export_Import_Equals:
-		mark_export_as_referenced(c, location)
+		if ast.has_syntactic_modifier(location, .Export) { mark_export_as_referenced(c, location) }
 	case .Export_Specifier:
 		mark_export_specifier_alias_referenced(c, location)
 	case .Unspecified:
@@ -2883,7 +2883,7 @@ mark_property_alias_referenced :: proc(c: ^Checker, location: ^Node, prop_symbol
 			return
 		}
 		right := location.kind == .Property_Access_Expression ? location.data.(ast.Access).name : location.data.(ast.Pair).second
-		prop_symbol = get_property_of_type(c, parent_type, ast.identifier_text(right))
+		prop_symbol = get_property_of_type(c, parent_type, escaped_text_of(right))
 	}
 	if prop_symbol == nil || !(is_const_enum_or_const_enum_only_module(prop_symbol) || .Enum_Member in prop_symbol.flags && location.parent.kind == .Enum_Member) {
 		mark_alias_referenced(c, parent_symbol, location)
@@ -2905,7 +2905,7 @@ mark_export_specifier_alias_referenced :: proc(c: ^Checker, location: ^Node) {
 	if ed.module_specifier == nil && !spec.is_type_only && !ed.is_type_only {
 		export_name := spec.first != nil ? spec.first : spec.second
 		if export_name.kind == .String_Literal { return }
-		symbol := resolve_name(c, export_name, ast.identifier_text(export_name), ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, nil, true)
+		symbol := resolve_name(c, export_name, escaped_text_of(export_name), ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, nil, true)
 		if symbol != nil && (symbol == c.undefined_symbol || symbol == c.global_this_symbol || symbol.declarations != nil && is_global_source_file(get_declaration_container(symbol.declarations[0]))) {
 			// no-op: global exports are always referenced
 		} else {

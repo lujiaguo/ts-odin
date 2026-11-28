@@ -146,6 +146,7 @@ check_deferred_node :: proc(c: ^Checker, node: ^Node) {
 // skip_type_checking: TS skipTypeChecking / canIncludeBindAndCheckDiagnostics.
 skip_type_checking :: proc(c: ^Checker, sf: ^ast.Source_File) -> bool {
 	o := c.options
+	if sf.is_json { return true }
 	if v, ok := o.skip_lib_check.?; ok && v && sf.is_declaration_file { return true }
 	if v, ok := o.skip_default_lib_check.?; ok && v && sf.has_no_default_lib { return true }
 	if v, ok := o.no_check.?; ok && v { return true }

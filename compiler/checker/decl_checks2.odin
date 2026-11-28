@@ -365,7 +365,7 @@ check_async_function_return_type :: proc(c: ^Checker, node: ^Node, return_type_n
 			return
 		}
 		root_name := get_first_identifier(promise_constructor_name)
-		colliding_symbol := get_symbol(c, node.locals, ast.identifier_text(root_name), ast.SYMBOL_VALUE)
+		colliding_symbol := get_symbol(c, node.locals, escaped_text_of(root_name), ast.SYMBOL_VALUE)
 		if colliding_symbol != nil {
 			error(c, colliding_symbol.value_declaration, diag.Duplicate_identifier_0_Compiler_uses_declaration_1_to_support_async_functions, ast.identifier_text(root_name), entity_name_to_string(promise_constructor_name))
 			return
@@ -929,7 +929,7 @@ check_var_declared_names_not_shadowed :: proc(c: ^Checker, node: ^Node) {
 	if .Function_Scoped_Variable not_in symbol.flags { return }
 	name := node.data.(ast.Variable_Like).name
 	if name.kind != .Identifier { return }
-	local_declaration_symbol := resolve_name(c, node, ast.identifier_text(name), ast.SYMBOL_VARIABLE, nil, false)
+	local_declaration_symbol := resolve_name(c, node, escaped_text_of(name), ast.SYMBOL_VARIABLE, nil, false)
 	if local_declaration_symbol == nil || local_declaration_symbol == symbol || .Block_Scoped_Variable not_in local_declaration_symbol.flags { return }
 	if get_declaration_node_flags_from_symbol(c, local_declaration_symbol) & ast.BLOCK_SCOPED_FLAGS == {} { return }
 	var_decl_list := get_ancestor(local_declaration_symbol.value_declaration, .Variable_Declaration_List)

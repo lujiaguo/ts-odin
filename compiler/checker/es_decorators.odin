@@ -6,7 +6,7 @@ import "../ast"
 @(private="file")
 create_function_type_simple :: proc(c: ^Checker, this_param: ^Symbol, params: []^Symbol, return_type: ^Type, min_arg := -1) -> ^Type {
 	sig := create_call_signature(c, nil, this_param, params, return_type, nil, min_arg)
-	return create_anonymous_type(c, nil, c.empty_symbols, {sig}, nil, nil)
+	return create_anonymous_type(c, nil, c.empty_symbols, clone_slice([]^Signature{sig}, c.allocator), nil, nil)
 }
 
 create_getter_function_type :: proc(c: ^Checker, type: ^Type) -> ^Type {

@@ -509,7 +509,7 @@ check_export_specifier :: proc(c: ^Checker, node: ^Node) {
 	if !has_module_specifier {
 		exported_name := p.first != nil ? p.first : p.second
 		if exported_name.kind == .String_Literal { return }
-		symbol := resolve_name(c, exported_name, ast.identifier_text(exported_name), ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, nil, true)
+		symbol := resolve_name(c, exported_name, escaped_text_of(exported_name), ast.SYMBOL_VALUE + ast.SYMBOL_TYPE + ast.SYMBOL_NAMESPACE + {.Alias}, nil, true)
 		if symbol != nil && (symbol == c.undefined_symbol || symbol == c.global_this_symbol || len(symbol.declarations) > 0 && is_global_source_file(get_declaration_container(symbol.declarations[0]))) {
 			error(c, exported_name, diag.Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module, ast.identifier_text(exported_name))
 		} else {

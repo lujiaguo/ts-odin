@@ -138,7 +138,7 @@ resolve_name_helper :: proc(c: ^Checker, location_in: ^Node, name: string, meani
 			}
 			if location.kind == .Class_Expression && .Class in meaning {
 				class_name := ast.node_name(location)
-				if class_name != nil && name == ast.identifier_text(class_name) {
+				if class_name != nil && name == escaped_text_of(class_name) {
 					result = location.symbol
 					break loop
 				}
@@ -180,7 +180,7 @@ resolve_name_helper :: proc(c: ^Checker, location_in: ^Node, name: string, meani
 			}
 			if .Function in meaning {
 				function_name := ast.node_name(location)
-				if function_name != nil && name == ast.identifier_text(function_name) {
+				if function_name != nil && name == escaped_text_of(function_name) {
 					result = location.symbol
 					break loop
 				}
@@ -208,7 +208,7 @@ resolve_name_helper :: proc(c: ^Checker, location_in: ^Node, name: string, meani
 			if .Type_Parameter in meaning {
 				tp := location.data.(ast.Single).child
 				parameter_name := ast.node_name(tp)
-				if parameter_name != nil && name == ast.identifier_text(parameter_name) {
+				if parameter_name != nil && name == escaped_text_of(parameter_name) {
 					result = tp.symbol
 					break loop
 				}

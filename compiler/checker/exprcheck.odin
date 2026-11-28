@@ -902,7 +902,7 @@ check_const_enum_access :: proc(c: ^Checker, node: ^Node, type: ^Type) {
 	}
 	isolated := c.options.isolated_modules.? or_else false
 	verbatim := c.options.verbatim_module_syntax.? or_else false
-	if isolated || verbatim && ok && resolve_name(c, node, ast.identifier_text(get_first_identifier(node)), {.Alias}, nil, false, true) == nil {
+	if isolated || verbatim && ok && resolve_name(c, node, escaped_text_of(get_first_identifier(node)), {.Alias}, nil, false, true) == nil {
 		const_enum_declaration := type.symbol.value_declaration
 		if const_enum_declaration != nil && .Ambient in const_enum_declaration.flags && !is_valid_type_only_alias_use_site(node) {
 			error(c, node, diag.Cannot_access_ambient_const_enums_when_0_is_enabled, isolated ? "isolatedModules" : "verbatimModuleSyntax")

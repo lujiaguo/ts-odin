@@ -838,7 +838,7 @@ check_assignment_operator :: proc(c: ^Checker, bx: ^Binary_Ctx, value_type: ^Typ
 		if check_reference_expression(c, left, diag.The_left_hand_side_of_an_assignment_expression_must_be_a_variable_or_a_property_access, diag.The_left_hand_side_of_an_assignment_expression_may_not_be_an_optional_property_access) {
 			head_message: Maybe(Message)
 			if (c.options.exact_optional_property_types.? or_else false) && left.kind == .Property_Access_Expression && maybe_type_of_kind(c, x.value_type, TF_Undefined) {
-				target := get_type_of_property_of_type(c, get_type_of_expression(c, ast.expression_of(left)), ast.identifier_text(left.data.(ast.Access).name))
+				target := get_type_of_property_of_type(c, get_type_of_expression(c, ast.expression_of(left)), escaped_text_of(left.data.(ast.Access).name))
 				if is_exact_optional_property_mismatch(c, x.value_type, target) {
 					head_message = diag.Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_type_of_the_target
 				}

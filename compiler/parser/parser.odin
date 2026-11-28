@@ -96,6 +96,8 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 	file.is_js = strings.has_suffix(file_name, ".js") || strings.has_suffix(file_name, ".jsx") ||
 		strings.has_suffix(file_name, ".mjs") || strings.has_suffix(file_name, ".cjs")
 	file.is_declaration_file = is_declaration_file_name(file_name)
+	file.is_json = strings.has_suffix(file_name, ".json")
+	if file.is_json { file.is_declaration_file = false }
 	_ = virtual.arena_init_growing(&file.arena)
 	allocator := virtual.arena_allocator(&file.arena)
 	file.diagnostics = make([dynamic]diag.Diagnostic, allocator)
@@ -110,13 +112,14 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 		variant = .JSX
 	}
 	if file.is_js { p.context_flags += {.JavaScript_File} }
+	if file.is_json { p.context_flags += {.JavaScript_File} }
 	if file.is_declaration_file { p.context_flags += {.Ambient} }
 	scanner.init(&p.s, text, true, variant, allocator)
 	p.s.on_error = scan_error
 	p.s.on_error_user = &p
 
 	next_token(&p)
-	file.root = parse_source_file_worker(&p)
+	file.root = file.is_json ? parse_json_text_worker(&p) : parse_source_file_worker(&p)
 	process_pragmas(&p)
 	file.comment_directives = p.s.comment_directives
 	file.node_count = p.node_count
@@ -128,6 +131,65 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 scan_error :: proc(user: rawptr, message: diag.Message, start, length: int, arg: string) {
 	p := (^Parser)(user)
 	error_at(p, start, length, message, strings.clone(arg, p.allocator))
+}
+
+// parse_json_text_worker: TS parseJsonText.
+parse_json_text_worker :: proc(p: ^Parser) -> ^Node {
+	p.source_flags += context_node_flags(p.context_flags)
+	p.source_flags += {.Json_File}
+	pos := node_pos(p)
+	statements: ^Node_List
+	eof: ^Node
+	if p.s.token == .End_Of_File {
+		statements = make_list(p, nil, pos, pos)
+		eof = parse_token_node(p)
+	} else {
+		expressions := make([dynamic]^Node, p.allocator)
+		for p.s.token != .End_Of_File {
+			expression: ^Node
+			#partial switch p.s.token {
+			case .Open_Bracket_Token:
+				expression = parse_array_literal_expression(p)
+			case .True_Keyword, .False_Keyword, .Null_Keyword:
+				expression = parse_token_node(p)
+			case .Minus_Token:
+				if look_ahead(p, proc(p: ^Parser) -> bool { return next_token(p) == .Numeric_Literal && next_token(p) != .Colon_Token }) {
+					expression = parse_prefix_unary_expression(p)
+				} else {
+					expression = parse_object_literal_expression(p)
+				}
+			case .Numeric_Literal, .String_Literal:
+				if look_ahead(p, proc(p: ^Parser) -> bool { return next_token(p) != .Colon_Token }) {
+					expression = parse_literal_node(p)
+				} else {
+					expression = parse_object_literal_expression(p)
+				}
+			case:
+				expression = parse_object_literal_expression(p)
+			}
+			append(&expressions, expression)
+			if len(expressions) == 1 && p.s.token != .End_Of_File {
+				error_at_current_token(p, diag.Unexpected_token)
+			}
+		}
+		expression: ^Node
+		if len(expressions) > 1 {
+			list := make_list(p, expressions[:], pos)
+			expression = finish(p, new_node(p, .Array_Literal_Expression, ast.List_Node{list = list}), pos)
+		} else {
+			expression = expressions[0]
+		}
+		statement := finish(p, new_node(p, .Expression_Statement, ast.Single{child = expression}), pos)
+		one := make([]^Node, 1, p.allocator)
+		one[0] = statement
+		statements = make_list(p, one, pos)
+		eof = parse_expected_token(p, .End_Of_File, diag.Unexpected_token)
+	}
+	n := new_node(p, .Source_File, ast.Source_File_Data{statements = statements, end_of_file_token = eof, file = p.file})
+	n.pos = 0
+	n.end = len(p.file.text)
+	n.flags = p.source_flags
+	return n
 }
 
 parse_source_file_worker :: proc(p: ^Parser) -> ^Node {

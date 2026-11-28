@@ -210,7 +210,7 @@ are_type_parameters_identical :: proc(c: ^Checker, declarations: []^Node, target
 			source := source_parameters[i]
 			target := target_parameters[i]
 			stp := source.data.(ast.Type_Parameter)
-			if ast.identifier_text(stp.name) != target.symbol.escaped_name { return false }
+			if escaped_text_of(stp.name) != target.symbol.escaped_name { return false }
 			constraint := get_effective_constraint_of_type_parameter(source)
 			source_constraint := constraint != nil ? get_type_from_type_node(c, constraint) : nil
 			target_constraint := get_constraint_of_type_parameter(c, target)

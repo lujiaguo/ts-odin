@@ -149,7 +149,7 @@ check_array_literal :: proc(c: ^Checker, node: ^Node, check_mode: Check_Mode, fo
 
 create_array_literal_type :: proc(c: ^Checker, type: ^Type) -> ^Type {
 	if get_object_flags(type) & OF_Reference == 0 { return type }
-	rd := &type.data.(Reference_Data)
+	rd := type_ref(type)
 	if rd.literal_type == nil {
 		rd.literal_type = clone_type_reference(c, type)
 		rd.literal_type.object_flags |= OF_Array_Literal | OF_Contains_Object_Or_Array_Literal
