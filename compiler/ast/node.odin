@@ -73,6 +73,9 @@ Node :: struct {
 	next_container: ^Node,         // next container with locals, in declaration order
 	flow_node:      ^Flow_Node,
 	links:          rawptr, // checker's Node_Links
+	// set by transforms (TS node.original / node.emitNode)
+	original:       ^Node,
+	emit_node:      ^Emit_Node,
 }
 
 Node_Data :: union {

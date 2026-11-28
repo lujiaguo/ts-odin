@@ -367,6 +367,13 @@ Kind :: enum u16 {
 	JSDoc_Optional_Type,
 	JSDoc_Function_Type,
 	JSDoc_Variadic_Type,
+
+	// Transformation nodes (synthesized by transforms only)
+	Not_Emitted_Statement,
+	Not_Emitted_Type_Element,
+	Partially_Emitted_Expression, // Single
+	Comma_List_Expression,        // List_Node
+	Synthetic_Reference_Expression, // Pair (expression, this_arg)
 }
 
 FIRST_TRIVIA_TOKEN       :: Kind.Single_Line_Comment_Trivia
