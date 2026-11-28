@@ -51,6 +51,82 @@ Printer :: struct {
 	visited:               map[Type_Id]bool,
 	symbol_depth:          map[Depth_Key]int,
 	infer_type_parameters: []^Type,
+	// GenerateNamesForShadowedTypeParams state
+	tp_names:              map[Type_Id]string,
+	tp_names_by_text:      map[string]bool,
+	tp_next_count:         map[string]int,
+}
+
+Tp_Scope :: struct {
+	names:     map[Type_Id]string,
+	by_text:   map[string]bool,
+	next:      map[string]int,
+	enclosing: ^Node,
+	active:    bool,
+}
+
+@(private = "file")
+shadows_names :: proc(pr: ^Printer) -> bool { return pr.flags & TFF_Generate_Names_For_Shadowed_Type_Params != 0 }
+
+// typeParameterShadowsOtherTypeParameterInScope
+@(private = "file")
+type_parameter_shadows :: proc(pr: ^Printer, name: string, tp: ^Type) -> bool {
+	if pr.enclosing == nil { return false }
+	result := resolve_name(pr.c, pr.enclosing, name, ast.SYMBOL_TYPE, nil, false)
+	return result != nil && .Type_Parameter in result.flags && result != tp.symbol
+}
+
+// typeParameterToName
+pr_type_parameter_name :: proc(pr: ^Printer, tp: ^Type) -> string {
+	raw := tp.symbol != nil ? ast.symbol_name(tp.symbol) : "T"
+	if !shadows_names(pr) { return raw }
+	if cached, ok := pr.tp_names[tp.id]; ok { return cached }
+	i := pr.tp_next_count[raw]
+	text := raw
+	for pr.tp_names_by_text[text] || type_parameter_shadows(pr, text, tp) {
+		i += 1
+		text = strings.concatenate({raw, "_", itoa(i)})
+	}
+	pr.tp_next_count[raw] = i
+	pr.tp_names[tp.id] = text
+	pr.tp_names_by_text[text] = true
+	return text
+}
+
+// enterNewScope (type parameter part): copies the naming state and adds a
+// fake scope holding the type parameters, so references inside resolve to
+// them and outer ones count as shadowed.
+pr_enter_scope :: proc(pr: ^Printer, type_parameters: []^Type) -> Tp_Scope {
+	if !shadows_names(pr) { return {} }
+	saved := Tp_Scope{pr.tp_names, pr.tp_names_by_text, pr.tp_next_count, pr.enclosing, true}
+	clone_map :: proc(m: map[$K]$V) -> map[K]V {
+		r := make(map[K]V)
+		for k, v in m { r[k] = v }
+		return r
+	}
+	pr.tp_names = clone_map(saved.names)
+	pr.tp_names_by_text = clone_map(saved.by_text)
+	pr.tp_next_count = clone_map(saved.next)
+	if pr.enclosing != nil && len(type_parameters) > 0 {
+		fake := new(Node)
+		fake.kind = .Block
+		fake.parent = pr.enclosing
+		fake.locals = ast.symbol_table_make(context.allocator)
+		for tp in type_parameters {
+			if tp.symbol == nil { continue }
+			ast.symbol_table_set(fake.locals, pr_type_parameter_name(pr, tp), tp.symbol)
+		}
+		pr.enclosing = fake
+	}
+	return saved
+}
+
+pr_exit_scope :: proc(pr: ^Printer, saved: Tp_Scope) {
+	if !saved.active { return }
+	pr.tp_names = saved.names
+	pr.tp_names_by_text = saved.by_text
+	pr.tp_next_count = saved.next
+	pr.enclosing = saved.enclosing
 }
 
 @(private = "file")
@@ -314,7 +390,8 @@ pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
 		return txt("this")
 	}
 
-	if !in_type_alias && type.alias_symbol != nil {
+	if !in_type_alias && type.alias_symbol != nil &&
+	   (pr.flags & TFF_Declaration_Emit == 0 || pr.flags & TFF_Use_Alias_Defined_Outside_Current_Scope != 0 || is_symbol_accessible(c, type.alias_symbol, pr.enclosing, ast.SYMBOL_TYPE, true)) {
 		args := pr_map_types(pr, type.alias_type_arguments, false)
 		if len(args) == 1 && c.global_array_type != nil && type.alias_symbol == c.global_array_type.symbol {
 			return txt(cat(par_postfix(args[0]).s, "[]"))
@@ -332,7 +409,7 @@ pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
 	}
 	if type.flags & TF_Type_Parameter != 0 || object_flags & OF_Class_Or_Interface != 0 {
 		if type.flags & TF_Type_Parameter != 0 && index_of(pr.infer_type_parameters, type) >= 0 {
-			name := ast.symbol_name(type.symbol)
+			name := pr_type_parameter_name(pr, type)
 			pr.approx += len(name) + 6
 			if get_constraint_declaration(type) != nil {
 				constraint := get_constraint_of_type_parameter(c, type)
@@ -342,6 +419,11 @@ pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
 				}
 			}
 			return txt(cat("infer ", name), .Infer)
+		}
+		if shadows_names(pr) && type.flags & TF_Type_Parameter != 0 {
+			name := pr_type_parameter_name(pr, type)
+			pr.approx += len(name)
+			return txt(name)
 		}
 		if type.symbol != nil {
 			return pr_symbol_type_node(pr, type.symbol, false, nil)
@@ -566,6 +648,24 @@ pr_conditional :: proc(pr: ^Printer, type: ^Type) -> P {
 	d := type.data.(Conditional_Data)
 	check := pr_type(pr, d.check_type)
 	pr.approx += 15
+	if shadows_names(pr) && d.root.is_distributive && d.check_type.flags & TF_Type_Parameter == 0 {
+		// checkType extends infer T ? T extends checkType ? T extends extendsType<T> ? trueType<T> : falseType<T> : never : never
+		new_param := create_type_parameter(c, create_symbol(c, {.Type_Parameter}, "T"))
+		name := pr_type_parameter_name(pr, new_param)
+		pr.approx += 37
+		new_mapper := prepend_type_mapping(c, d.root.check_type, new_param, d.mapper)
+		saved_infer := pr.infer_type_parameters
+		pr.infer_type_parameters = d.root.infer_type_parameters
+		extends := pr_type(pr, instantiate_type(c, d.root.extends_type, new_mapper))
+		pr.infer_type_parameters = saved_infer
+		ct := d.root.node.data.(ast.Conditional_Type)
+		true_node := pr_type_or_circularity_elision(pr, instantiate_type(c, get_type_from_type_node(c, ct.true_type), new_mapper))
+		false_node := pr_type_or_circularity_elision(pr, instantiate_type(c, get_type_from_type_node(c, ct.false_type), new_mapper))
+		check2 := pr_type(pr, d.check_type)
+		inner := cat(name, " extends ", par_extends(extends).s, " ? ", true_node.s, " : ", false_node.s)
+		middle := cat(name, " extends ", par_extends(check2).s, " ? ", inner, " : never")
+		return txt(cat(par_check(check).s, " extends infer ", name, " ? ", middle, " : never"), .Conditional)
+	}
 	saved_infer := pr.infer_type_parameters
 	pr.infer_type_parameters = d.root.infer_type_parameters
 	extends := pr_type(pr, d.extends_type)
@@ -609,21 +709,65 @@ pr_mapped :: proc(pr: ^Printer, type: ^Type) -> P {
 	}
 	template_type := get_template_type_from_mapped_type(c, type)
 	type_parameter := get_type_parameter_from_mapped_type(c, type)
+	homomorphic_rewrite := shadows_names(pr) && md.target != nil &&
+		get_homomorphic_type_variable(c, md.target) != nil && get_homomorphic_type_variable(c, type) == nil
+	needs_modifier_wrapper := false
+	new_var := ""
 	constraint_s: string
 	if is_mapped_type_with_keyof_constraint_declaration(type) {
-		modifiers := pr_type(pr, get_modifiers_type_from_mapped_type(c, type))
-		constraint_s = cat("keyof ", par_operand(modifiers).s)
+		if homomorphic_rewrite {
+			new_param := create_type_parameter(c, create_symbol(c, {.Type_Parameter}, "T"))
+			new_var = pr_type_parameter_name(pr, new_param)
+			target := md.target
+			template_type = instantiate_type(c, get_template_type_from_mapped_type(c, target),
+				make_array_type_mapper(c, {get_type_parameter_from_mapped_type(c, target), get_modifiers_type_from_mapped_type(c, target)}, {type_parameter, new_param}))
+			constraint_s = cat("keyof ", new_var)
+		} else {
+			modifiers := pr_type(pr, get_modifiers_type_from_mapped_type(c, type))
+			constraint_s = cat("keyof ", par_operand(modifiers).s)
+		}
 	} else {
-		constraint_s = pr_type(pr, get_constraint_type_from_mapped_type(c, type)).s
+		ct := get_constraint_type_from_mapped_type(c, type)
+		needs_modifier_wrapper = shadows_names(pr) && get_modifiers_type_from_mapped_type(c, type).flags & TF_Unknown == 0
+		if needs_modifier_wrapper && ct.flags & TF_Type_Parameter != 0 {
+			if cc := get_constraint_of_type_parameter(c, ct); cc != nil && cc.flags & TF_Index != 0 { needs_modifier_wrapper = false }
+		}
+		if needs_modifier_wrapper {
+			new_param := create_type_parameter(c, create_symbol(c, {.Type_Parameter}, "T"))
+			new_var = pr_type_parameter_name(pr, new_param)
+			constraint_s = new_var
+		} else {
+			constraint_s = pr_type(pr, ct).s
+		}
 	}
-	name := ast.symbol_name(type_parameter.symbol)
+	name := pr_type_parameter_name(pr, type_parameter)
+	scope := pr_enter_scope(pr, {type_parameter})
 	name_s := ""
 	if decl.name_type != nil {
 		name_s = cat(" as ", pr_type(pr, get_name_type_from_mapped_type(c, type)).s)
 	}
 	template_s := pr_type(pr, remove_missing_type(c, template_type, get_mapped_type_modifiers(type) & MTM_Include_Optional != 0)).s
+	pr_exit_scope(pr, scope)
 	pr.approx += 10
-	return txt(cat("{ ", readonly_s, "[", name, " in ", constraint_s, name_s, "]", question_s, ": ", template_s, "; }"))
+	result := cat("{ ", readonly_s, "[", name, " in ", constraint_s, name_s, "]", question_s, ": ", template_s, "; }")
+	if homomorphic_rewrite && new_var != "" {
+		op := decl.type_parameter.data.(ast.Type_Parameter).constraint
+		original_constraint := c.unknown_type
+		if op != nil && op.kind == .Type_Operator {
+			if tp := get_type_from_type_node(c, op.data.(ast.Single).child); tp != nil && tp.flags & TF_Type_Parameter != 0 {
+				if cc := get_constraint_of_type_parameter(c, tp); cc != nil { original_constraint = instantiate_type(c, cc, md.mapper) }
+			}
+		}
+		check := pr_type(pr, get_modifiers_type_from_mapped_type(c, type))
+		infer_s := cat("infer ", new_var)
+		if original_constraint.flags & TF_Unknown == 0 { infer_s = cat(infer_s, " extends ", pr_type(pr, original_constraint).s) }
+		return txt(cat(par_check(check).s, " extends ", infer_s, " ? ", result, " : never"), .Conditional)
+	} else if needs_modifier_wrapper {
+		check := pr_type(pr, get_constraint_type_from_mapped_type(c, type))
+		modifiers := pr_type(pr, get_modifiers_type_from_mapped_type(c, type))
+		return txt(cat(par_check(check).s, " extends infer ", new_var, " extends keyof ", par_operand(modifiers).s, " ? ", result, " : never"), .Conditional)
+	}
+	return txt(result)
 }
 
 // ---------------------------------------------------------------------------
@@ -639,6 +783,8 @@ is_class_instance_side :: proc(c: ^Checker, type: ^Type) -> bool {
 @(private = "file")
 should_write_type_of_function_symbol :: proc(pr: ^Printer, type: ^Type) -> bool {
 	symbol := type.symbol
+	// a member with a computed name is not reachable through a symbol chain
+	if pr.flags & TFF_Use_Structural_Fallback != 0 && (get_check_flags(symbol) & CF_Late != 0 || symbol.escaped_name == ast.NAME_COMPUTED) { return false }
 	is_static_method_symbol := false
 	if .Method in symbol.flags {
 		for d in symbol.declarations {
@@ -774,6 +920,7 @@ pr_type_elements :: proc(pr: ^Printer, resolved: ^Resolved_Members) -> []string 
 		append(&elements, cat(pr_signature(pr, s, .Construct_Signature).s, ";"))
 	}
 	for info in resolved.index_infos {
+		if pr.flags & TFF_Declaration_Emit != 0 && pr_component_signatures(pr, info, &elements) { continue }
 		append(&elements, cat(pr_index_signature(pr, info), ";"))
 	}
 	properties := resolved.properties
@@ -793,6 +940,32 @@ pr_type_elements :: proc(pr: ^Printer, resolved: ^Resolved_Members) -> []string 
 		pr_add_property(pr, prop, &elements)
 	}
 	return elements[:]
+}
+
+// indexInfoToObjectComputedNamesOrSignatureDeclaration: an index info
+// derived from computed property names is written as those names when all
+// of them are visible entity names.
+@(private = "file")
+pr_component_signatures :: proc(pr: ^Printer, info: ^Index_Info, elements: ^[dynamic]string) -> bool {
+	c := pr.c
+	if len(info.components) == 0 || pr.enclosing == nil { return false }
+	for e in info.components {
+		name := ast.get_name_of_declaration(e)
+		if name == nil || name.kind != .Computed_Property_Name { return false }
+		expr := name.data.(ast.Single).child
+		if !ast.is_entity_name_expression(expr) { return false }
+		if is_entity_name_visible(c, expr, pr.enclosing, nil) != .Accessible { return false }
+	}
+	for e in info.components {
+		if has_late_bindable_name(c, e) { continue }
+		name := ast.get_name_of_declaration(e)
+		expr := name.data.(ast.Single).child
+		sym := get_symbol_of_declaration(c, e)
+		value := pr_type(pr, sym != nil ? get_type_of_symbol(c, sym) : c.any_type)
+		q := has_question_token(e) ? "?" : ""
+		append(elements, cat(info.is_readonly ? "readonly " : "", "[", entity_name_to_string(expr), "]", q, ": ", value.s, ";"))
+	}
+	return true
 }
 
 @(private = "file")
@@ -1086,7 +1259,7 @@ pr_type_parameter :: proc(pr: ^Printer, tp: ^Type) -> string {
 	if .Const in modifiers { strings.write_string(&b, "const ") }
 	if .In in modifiers { strings.write_string(&b, "in ") }
 	if .Out in modifiers { strings.write_string(&b, "out ") }
-	name := tp.symbol != nil ? ast.symbol_name(tp.symbol) : "T"
+	name := pr_type_parameter_name(pr, tp)
 	pr.approx += len(name)
 	strings.write_string(&b, name)
 	if constraint := get_constraint_of_type_parameter(c, tp); constraint != nil {
@@ -1176,6 +1349,8 @@ pr_return_type :: proc(pr: ^Printer, signature: ^Signature) -> (string, bool) {
 pr_signature :: proc(pr: ^Printer, signature: ^Signature, kind: Sig_Output, name := "", optional := false) -> P {
 	c := pr.c
 	pr.approx += 3
+	scope := pr_enter_scope(pr, signature.type_parameters)
+	defer pr_exit_scope(pr, scope)
 	type_params_s := ""
 	if pr.flags & TFF_Write_Type_Arguments_Of_Signature != 0 && signature.target != nil && signature.mapper != nil && len(signature.target.type_parameters) > 0 {
 		parts := make([]string, len(signature.target.type_parameters))
@@ -1575,4 +1750,33 @@ pr_symbol_type_node :: proc(pr: ^Printer, symbol: ^Symbol, is_type_of: bool, typ
 		ref_name = get_name_of_symbol_as_written(pr, chain[0], true)
 	}
 	return P{s = s, ref_name = ref_name}
+}
+
+// createLateBoundIndexSignatures: class index signatures that come from
+// computed member names, as class member texts (each ending in `;`).
+late_bound_index_signature_texts :: proc(c: ^Checker, cls: ^Node, enclosing: ^Node) -> []string {
+	sym := get_symbol_of_declaration(c, cls)
+	if sym == nil { return nil }
+	result := make([dynamic]string)
+	static_infos := get_index_infos_of_type(c, get_type_of_symbol(c, sym))
+	instance_infos: []^Index_Info
+	if index_symbol := get_index_symbol(c, sym); index_symbol != nil {
+		instance_infos = get_index_infos_of_index_symbol(c, index_symbol, get_members_of_symbol(c, sym).symbols[:])
+	}
+	for infos, k in ([2][]^Index_Info{static_infos, instance_infos}) {
+		is_static := k == 0
+		for info in infos {
+			if info.declaration != nil || info == c.any_base_type_index_info { continue }
+			pr := printer_make(c, enclosing, DECLARATION_EMIT_TFF)
+			if len(info.components) > 0 {
+				elements := make([dynamic]string)
+				if pr_component_signatures(&pr, info, &elements) {
+					for e in elements { append(&result, cat(is_static ? "static " : "", e)) }
+					continue
+				}
+			}
+			append(&result, cat(is_static ? "static " : "", pr_index_signature(&pr, info), ";"))
+		}
+	}
+	return result[:]
 }

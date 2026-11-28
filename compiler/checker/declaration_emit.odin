@@ -82,7 +82,7 @@ entity_name_visibility :: proc(c: ^Checker, first: string, meaning: Symbol_Flags
 		if first == "this" { return .Accessible }
 		return .Not_Resolved
 	}
-	if has_visible_declarations(c, symbol, true, aliases) { return .Accessible }
+	if has_visible_declarations(c, symbol, aliases != nil, aliases) { return .Accessible }
 	return .Not_Accessible
 }
 

@@ -294,6 +294,21 @@ parse_type_text :: proc(text: string) -> ^Node {
 }
 
 @(private = "file")
+parse_class_members_text :: proc(text: string) -> []^Node {
+	src := strings.concatenate({"declare class __C { ", text, " }"})
+	f := parser.parse_source_file("/__tsodin__/type.d.ts", src)
+	stmts := f.root.data.(ast.Source_File_Data).statements
+	if stmts == nil || len(stmts.nodes) == 0 || stmts.nodes[0].kind != .Class_Declaration { return nil }
+	members := stmts.nodes[0].data.(ast.Class_Like).members
+	result := make([dynamic]^Node)
+	for m in list_nodes(members) {
+		mark_synthesized(m)
+		append(&result, m)
+	}
+	return result[:]
+}
+
+@(private = "file")
 mark_synthesized :: proc(n: ^Node) {
 	walk :: proc(n: ^Node, user: rawptr) -> bool {
 		if n == nil { return false }
@@ -353,6 +368,17 @@ track_type_names :: proc(t: ^D, n: ^Node) {
 				if n.kind == .Type_Query { meaning = ast.SYMBOL_VALUE + {.Export_Value} } else if name.kind == .Qualified_Name { meaning = ast.SYMBOL_NAMESPACE }
 				aliases: [dynamic]^Node
 				if checker.entity_name_visibility(st.t.c, ast.identifier_text(first), meaning, st.t.enclosing, &aliases) == .Not_Accessible {
+					st.t.has_errors = true
+				}
+				handle_aliases(st.t, aliases)
+			}
+		case .Computed_Property_Name:
+			expr := n.data.(ast.Single).child
+			if expr != nil && ast.is_entity_name_expression(expr) {
+				first := expr
+				for first.kind == .Property_Access_Expression { first = first.data.(ast.Access).expression }
+				aliases: [dynamic]^Node
+				if checker.entity_name_visibility(st.t.c, ast.identifier_text(first), ast.SYMBOL_VALUE + {.Export_Value}, st.t.enclosing, &aliases) != .Accessible {
 					st.t.has_errors = true
 				}
 				handle_aliases(st.t, aliases)
@@ -693,6 +719,7 @@ visit_declaration_subtree :: proc(t: ^D, input: ^Node) -> ^Node {
 			name := ast.node_name(input)
 			expr := name.data.(ast.Single).child
 			if !checker.is_late_bound_declaration(t.c, input) || !ast.is_entity_name_expression(expr) { return nil }
+			check_entity_name_visibility(t, expr)
 		}
 	}
 	if ast.is_function_like(input) && checker.is_implementation_of_overload(t.c, input) { return nil }
@@ -1338,6 +1365,13 @@ transform_class_declaration :: proc(t: ^D, input: ^Node) -> ^Node {
 	if has_private {
 		append(&members, ef.create_property_declaration(nil, ef.create_private_identifier("#private"), nil, nil, nil))
 	}
+	// late-bound index signatures
+	if texts := checker.late_bound_index_signature_texts(t.c, input, t.enclosing); len(texts) > 0 {
+		for m in parse_class_members_text(strings.join(texts, " ")) {
+			track_type_names(t, m)
+			append(&members, m)
+		}
+	}
 	// parameter properties
 	ctor: ^Node
 	for m in list_nodes(d.members) {
@@ -1500,10 +1534,11 @@ type_from_expression :: proc(t: ^D, node: ^Node, is_const_context := false, requ
 			if node.kind == .Type_Assertion_Expression { expr, type = d.second, d.first }
 		}
 		if is_const_type_reference(type) { return type_from_expression(t, expr, true, requires_adding_undefined) }
+		if !annotation_is_nameable(t, type) { return nil }
 		if requires_adding_undefined && t.c.strict_null_checks && !can_add_undefined(t.c, type) {
 			return type_from_text(t, checker.type_node_text(t.c, type, true, t.enclosing))
 		}
-		visited := requote(t, visit_node(type, sub_visitor(t)))
+		visited := requote(t, visit_node(type, sub_visitor(t)), true)
 		if requires_adding_undefined && t.c.strict_null_checks { return add_undefined(visited) }
 		return visited
 	case .Prefix_Unary_Expression:
@@ -1532,7 +1567,7 @@ type_from_expression :: proc(t: ^D, node: ^Node, is_const_context := false, requ
 
 @(private = "file")
 type_from_primitive_literal :: proc(t: ^D, node: ^Node, base: Kind, preserve: bool, requires_adding_undefined: bool, owner: ^Node = nil) -> ^Node {
-	result := preserve ? literal_type_of(node) : keyword_type(base)
+	result := preserve ? requote(t, literal_type_of(node)) : keyword_type(base)
 	return add_undefined_if_needed(t, result, requires_adding_undefined, owner != nil ? owner : node)
 }
 
@@ -1548,11 +1583,14 @@ is_value_signature_declaration :: proc(n: ^Node) -> bool {
 // createReturnFromSignature
 return_from_signature :: proc(t: ^D, fn: ^Node) -> ^Node {
 	fl := fn.data.(ast.Function_Like)
-	if fl.type != nil { return requote(t, visit_node(fl.type, sub_visitor(t))) }
+	if fl.type != nil { return requote(t, visit_node(fl.type, sub_visitor(t)), fn.kind == .Arrow_Function || fn.kind == .Function_Expression) }
 	if is_value_signature_declaration(fn) {
 		if r := type_from_single_return_expression(t, fn); r != nil { return r }
 	}
-	return type_from_text(t, checker.return_type_of_signature_text(t.c, fn, t.enclosing))
+	// the node builder enters the signature's scope (enterNewScope)
+	enclosing := t.enclosing
+	if fn.kind == .Arrow_Function || fn.kind == .Function_Expression { enclosing = fn }
+	return type_from_text(t, checker.return_type_of_signature_text(t.c, fn, enclosing))
 }
 
 @(private = "file")
@@ -1585,7 +1623,7 @@ type_from_single_return_expression :: proc(t: ^D, fn: ^Node) -> ^Node {
 		type: ^Node
 		if candidate.kind == .As_Expression { type = candidate.data.(ast.Pair).second }
 		if candidate.kind == .Type_Assertion_Expression { type = candidate.data.(ast.Pair).first }
-		if type != nil && !is_const_type_reference(type) { return requote(t, visit_node(type, sub_visitor(t))) }
+		if type != nil && !is_const_type_reference(type) && annotation_is_nameable(t, type) { return requote(t, visit_node(type, sub_visitor(t)), true) }
 		return nil
 	}
 	return type_from_expression(t, candidate)
@@ -1594,11 +1632,72 @@ type_from_single_return_expression :: proc(t: ^D, fn: ^Node) -> ^Node {
 @(private = "file")
 type_from_function_like_expression :: proc(t: ^D, fn: ^Node) -> ^Node {
 	fl := fn.data.(ast.Function_Like)
+	if !can_reuse_signature_syntax(t, fn) { return nil }
 	return_type := return_from_signature(t, fn)
 	type_params := visit_nodes(fl.type_parameters, sub_visitor(t))
 	params := make([dynamic]^Node)
 	for p in list_nodes(fl.parameters) { append(&params, syntactic_parameter(t, p)) }
 	return ef.create_node(.Function_Type, ast.Function_Like{type_parameters = type_params, parameters = ef.list_of(params), type = return_type})
+}
+
+// The reused type parameters must not need renaming (a shadowed outer type
+// parameter), and the reused annotations must be nameable from the
+// signature; otherwise the type is serialized by the checker instead.
+@(private = "file")
+can_reuse_signature_syntax :: proc(t: ^D, fn: ^Node) -> bool {
+	fl := fn.data.(ast.Function_Like)
+	for tp in list_nodes(fl.type_parameters) {
+		name := ast.identifier_text(tp.data.(ast.Type_Parameter).name)
+		if fn.parent == nil || tp.symbol == nil { continue }
+		r := checker.resolve_name(t.c, fn.parent, name, ast.SYMBOL_TYPE, nil, false)
+		if r != nil && .Type_Parameter in r.flags && r != tp.symbol { return false }
+	}
+	for p in list_nodes(fl.parameters) {
+		if ty := p.data.(ast.Variable_Like).type; ty != nil && !annotation_is_nameable(t, ty) { return false }
+	}
+	return fl.type == nil || annotation_is_nameable(t, fl.type)
+}
+
+// tryReuseExistingTypeNode: every entity name in a reused annotation must
+// be nameable from the output.
+@(private = "file")
+annotation_is_nameable :: proc(t: ^D, type: ^Node) -> bool {
+	State :: struct { t: ^D, ok: bool }
+	st := State{t, true}
+	walk :: proc(n: ^Node, user: rawptr) -> bool {
+		if n == nil { return false }
+		st := (^State)(user)
+		if !st.ok { return true }
+		#partial switch n.kind {
+		case .Type_Reference, .Type_Query:
+			name := n.data.(ast.Type_Reference).name
+			if name != nil && (name.kind == .Identifier || name.kind == .Qualified_Name) {
+				first := name
+				for first.kind == .Qualified_Name { first = first.data.(ast.Pair).first }
+				meaning: checker.Symbol_Flags = ast.SYMBOL_TYPE
+				if n.kind == .Type_Query { meaning = ast.SYMBOL_VALUE + {.Export_Value} } else if name.kind == .Qualified_Name { meaning = ast.SYMBOL_NAMESPACE }
+				if !reference_is_nameable(st.t.c, first, meaning) {
+					st.ok = false
+					return true
+				}
+			}
+		}
+		ast.for_each_child(n, walk, user)
+		return false
+	}
+	walk(type, &st)
+	return st.ok
+}
+
+@(private = "file")
+reference_is_nameable :: proc(c: ^checker.Checker, first: ^Node, meaning: checker.Symbol_Flags) -> bool {
+	sym := checker.resolve_name(c, first, ast.identifier_text(first), meaning, nil, false)
+	if sym == nil { return ast.identifier_text(first) == "this" }
+	if .Type_Parameter in sym.flags { return true }
+	for d in sym.declarations {
+		if d.kind == .Parameter || d.kind == .Binding_Element { return true }
+	}
+	return checker.has_visible_declarations(c, sym, false, nil)
 }
 
 @(private = "file")
@@ -1621,7 +1720,8 @@ type_from_parameter :: proc(t: ^D, p: ^Node) -> ^Node {
 	vl := p.data.(ast.Variable_Like)
 	add := checker.requires_adding_implicit_undefined(t.c, p, t.enclosing)
 	if vl.type != nil {
-		visited := requote(t, visit_node(vl.type, sub_visitor(t)))
+		in_expr := p.parent != nil && (p.parent.kind == .Arrow_Function || p.parent.kind == .Function_Expression)
+		visited := requote(t, visit_node(vl.type, sub_visitor(t)), in_expr)
 		if add && can_add_undefined(t.c, vl.type) { return add_undefined(visited) }
 		if !add { return visited }
 	} else if vl.initializer != nil && vl.name.kind == .Identifier && !is_contextually_typed(p) {
@@ -1663,16 +1763,29 @@ syntactic_type_of_declaration :: proc(t: ^D, node: ^Node) -> ^Node {
 // requote: type nodes reused by the syntactic builder print string literals
 // with double quotes (they are not printed from the source text).
 @(private = "file")
-requote :: proc(t: ^D, n: ^Node) -> ^Node {
+requote :: proc(t: ^D, n: ^Node, single_line := false) -> ^Node {
 	if n == nil { return nil }
+	State :: struct { t: ^D, single_line: bool }
+	st := State{t, single_line}
 	fn :: proc(user: rawptr, node: ^Node) -> ^Node {
-		t := (^D)(user)
+		st := (^State)(user)
 		if node.kind == .String_Literal {
 			lit := node.data.(ast.Literal)
 			if !lit.single_quote { return node }
 			return ef.create_string_literal(lit.text)
 		}
-		return visit_each_child(node, Visitor{fn = fn, user = t}, t.ctx)
+		r := visit_each_child(node, Visitor{fn = fn, user = st}, st.t.ctx)
+		if st.single_line && (node.kind == .Tuple_Type || node.kind == .Mapped_Type) {
+			// visitExistingNodeTreeSymbols: reused tuples and mapped types print on one line
+			c := new(Node)
+			c^ = r^
+			c.emit_node = nil
+			if r.emit_node != nil { en := new(ast.Emit_Node); en^ = r.emit_node^; c.emit_node = en }
+			ast.add_emit_flags(c, {.Single_Line})
+			if c.original == nil { ast.set_original_node(c, node) }
+			return c
+		}
+		return r
 	}
-	return fn(t, n)
+	return fn(&st, n)
 }
