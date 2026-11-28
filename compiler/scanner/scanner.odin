@@ -1237,11 +1237,14 @@ scan_extended_unicode_escape :: proc(s: ^Scanner, should_emit_invalid_escape_err
 	write_code_point(s, rune(escaped_value))
 }
 
-// Lone surrogates can't be represented in UTF-8; emit U+FFFD like Go does.
+// Lone surrogates can't be represented in UTF-8; they are stored WTF-8
+// encoded (3 bytes, ED A0..BF xx) so the emitter can escape them back.
 @(private)
 write_code_point :: proc(s: ^Scanner, cp: rune) {
 	if cp >= 0xD800 && cp <= 0xDFFF {
-		strings.write_rune(&s.builder, utf8.RUNE_ERROR)
+		strings.write_byte(&s.builder, u8(0xE0 | (cp >> 12)))
+		strings.write_byte(&s.builder, u8(0x80 | ((cp >> 6) & 0x3F)))
+		strings.write_byte(&s.builder, u8(0x80 | (cp & 0x3F)))
 	} else {
 		strings.write_rune(&s.builder, cp)
 	}

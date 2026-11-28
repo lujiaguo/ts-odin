@@ -3,6 +3,7 @@ package checker
 import "core:strings"
 
 import "../ast"
+import "../core"
 import diag "../diagnostics"
 import "../jsnum"
 import "../utils"
@@ -2827,6 +2828,10 @@ mark_linked_references :: proc(c: ^Checker, location: ^Node, hint: Reference_Hin
 		if ast.has_syntactic_modifier(location, .Export) { mark_export_as_referenced(c, location) }
 	case .Export_Specifier:
 		mark_export_specifier_alias_referenced(c, location)
+	case .Async_Function:
+		mark_async_function_alias_referenced(c, location)
+	case .Decorator:
+		mark_decorator_alias_referenced(c, location)
 	case .Unspecified:
 		if location.kind == .Identifier && (ast.is_expression_node(location) || location.parent.kind == .Shorthand_Property_Assignment ||
 		   location.parent.kind == .Import_Equals_Declaration && location.parent.data.(ast.Declaration).body == location) && should_mark_identifier_alias_referenced(location) {
@@ -2851,6 +2856,12 @@ mark_linked_references :: proc(c: ^Checker, location: ^Node, hint: Reference_Hin
 			if is_internal_module_import_equals_declaration(location) { mark_export_as_referenced(c, location) }
 			return
 		}
+		if ast.is_function_like_declaration(location) || location.kind == .Method_Signature {
+			mark_async_function_alias_referenced(c, location)
+		}
+		if !core.is_true(c.options.emit_decorator_metadata) { return }
+		if !has_decorators(location) || location.parent == nil || !node_can_be_decorated(c.legacy_decorators, location, location.parent, location.parent.parent) { return }
+		mark_decorator_alias_referenced(c, location)
 	}
 }
 
@@ -3419,4 +3430,124 @@ get_non_nullable_type_if_needed :: proc(c: ^Checker, type: ^Type) -> ^Type {
 
 is_nullable_type :: proc(c: ^Checker, type: ^Type) -> bool {
 	return has_type_facts(c, type, TFA_Is_Undefined_Or_Null)
+}
+
+mark_async_function_alias_referenced :: proc(c: ^Checker, location: ^Node) {
+	if c.language_version < .ES2015 && get_function_flags(location) & FF_Async != 0 {
+		mark_type_node_as_referenced(c, get_effective_return_type_node(location))
+	}
+}
+
+mark_type_node_as_referenced :: proc(c: ^Checker, node: ^Node) {
+	mark_entity_name_or_entity_expression_as_reference(c, node != nil ? get_entity_name_from_type_node(node) : nil, false)
+}
+
+mark_entity_name_or_entity_expression_as_reference :: proc(c: ^Checker, type_name: ^Node, for_decorator_metadata: bool) {
+	if type_name == nil { return }
+	root_name := get_first_identifier(type_name)
+	meaning := (type_name.kind == .Identifier ? ast.SYMBOL_TYPE : ast.SYMBOL_NAMESPACE) + {.Alias}
+	root_symbol := resolve_name(c, root_name, ast.identifier_text(root_name), meaning, nil, true)
+	if root_symbol != nil && .Alias in root_symbol.flags {
+		if c.can_collect_symbol_alias_accessability_data && symbol_is_value(c, root_symbol) &&
+		   !is_const_enum_or_const_enum_only_module(resolve_alias(c, root_symbol)) && get_type_only_alias_declaration(c, root_symbol) == nil {
+			mark_alias_symbol_as_referenced(c, root_symbol)
+		}
+	}
+}
+
+@(private = "file")
+get_entity_name_for_decorator_metadata :: proc(c: ^Checker, node: ^Node) -> ^Node {
+	if node == nil { return nil }
+	#partial switch node.kind {
+	case .Intersection_Type, .Union_Type:
+		return get_entity_name_for_decorator_metadata_from_type_list(c, ast.nodes(node.data.(ast.List_Node).list))
+	case .Conditional_Type:
+		d := node.data.(ast.Conditional_Type)
+		return get_entity_name_for_decorator_metadata_from_type_list(c, []^Node{d.true_type, d.false_type})
+	case .Parenthesized_Type:
+		return get_entity_name_for_decorator_metadata(c, node.data.(ast.Single).child)
+	case .Named_Tuple_Member:
+		return get_entity_name_for_decorator_metadata(c, node.data.(ast.Variable_Like).type)
+	case .Type_Reference:
+		return node.data.(ast.Type_Reference).name
+	}
+	return nil
+}
+
+@(private = "file")
+get_entity_name_for_decorator_metadata_from_type_list :: proc(c: ^Checker, types: []^Node) -> ^Node {
+	common: ^Node
+	for t in types {
+		type_node := t
+		for {
+			if type_node.kind == .Parenthesized_Type { type_node = type_node.data.(ast.Single).child } else if type_node.kind == .Named_Tuple_Member { type_node = type_node.data.(ast.Variable_Like).type } else { break }
+		}
+		if type_node.kind == .Never_Keyword { continue }
+		if !c.strict_null_checks && (type_node.kind == .Literal_Type && type_node.data.(ast.Single).child.kind == .Null_Keyword || type_node.kind == .Undefined_Keyword) { continue }
+		individual := get_entity_name_for_decorator_metadata(c, type_node)
+		if individual == nil { return nil }
+		if common != nil {
+			if common.kind != .Identifier || individual.kind != .Identifier || ast.identifier_text(common) != ast.identifier_text(individual) { return nil }
+		} else {
+			common = individual
+		}
+	}
+	return common
+}
+
+@(private = "file")
+mark_decorator_medata_data_type_node_as_referenced :: proc(c: ^Checker, node: ^Node) {
+	entity_name := get_entity_name_for_decorator_metadata(c, node)
+	if entity_name != nil && (entity_name.kind == .Identifier || entity_name.kind == .Qualified_Name) {
+		mark_entity_name_or_entity_expression_as_reference(c, entity_name, true)
+	}
+}
+
+@(private = "file")
+get_parameter_type_node_for_decorator_check :: proc(node: ^Node) -> ^Node {
+	type_node := get_effective_type_annotation_node(node)
+	if node.data.(ast.Variable_Like).dot_dot_dot_token != nil {
+		if type_node == nil { return nil }
+		if type_node.kind == .Array_Type { return type_node.data.(ast.Single).child }
+		if type_node.kind == .Type_Reference {
+			d := type_node.data.(ast.Type_Reference)
+			args := ast.nodes(d.type_arguments)
+			if d.name.kind == .Identifier && len(args) == 1 {
+				n := ast.identifier_text(d.name)
+				if n == "Array" || n == "ReadonlyArray" { return args[0] }
+			}
+		}
+		return nil
+	}
+	return type_node
+}
+
+mark_decorator_alias_referenced :: proc(c: ^Checker, node: ^Node) {
+	if !core.is_true(c.options.emit_decorator_metadata) { return }
+	has_dec := false
+	for m in ast.nodes(ast.node_modifiers(node)) { if m.kind == .Decorator { has_dec = true; break } }
+	if !has_dec { return }
+	#partial switch node.kind {
+	case .Class_Declaration:
+		ctor := get_first_constructor_with_body(node)
+		if ctor != nil {
+			for p in ast.nodes(ctor.data.(ast.Function_Like).parameters) { mark_decorator_medata_data_type_node_as_referenced(c, get_parameter_type_node_for_decorator_check(p)) }
+		}
+	case .Get_Accessor, .Set_Accessor:
+		other_kind: ast.Kind = node.kind == .Get_Accessor ? .Set_Accessor : .Get_Accessor
+		other := get_declaration_of_kind(get_symbol_of_declaration(c, node), other_kind)
+		t := get_annotated_accessor_type_node(node)
+		if t == nil && other != nil { t = get_annotated_accessor_type_node(other) }
+		mark_decorator_medata_data_type_node_as_referenced(c, t)
+	case .Method_Declaration:
+		for p in ast.nodes(node.data.(ast.Function_Like).parameters) { mark_decorator_medata_data_type_node_as_referenced(c, get_parameter_type_node_for_decorator_check(p)) }
+		mark_decorator_medata_data_type_node_as_referenced(c, get_effective_return_type_node(node))
+	case .Property_Declaration:
+		mark_decorator_medata_data_type_node_as_referenced(c, get_effective_type_annotation_node(node))
+	case .Parameter:
+		mark_decorator_medata_data_type_node_as_referenced(c, get_parameter_type_node_for_decorator_check(node))
+		sig := node.parent
+		for p in ast.nodes(sig.data.(ast.Function_Like).parameters) { mark_decorator_medata_data_type_node_as_referenced(c, get_parameter_type_node_for_decorator_check(p)) }
+		mark_decorator_medata_data_type_node_as_referenced(c, get_effective_return_type_node(sig))
+	}
 }

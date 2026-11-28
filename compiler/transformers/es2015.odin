@@ -1408,7 +1408,7 @@ transform_function_body :: proc(t: ^T15, node: ^Node) -> ^Node {
 		append(&statements, ..list_nodes(visit_nodes(bl.list, v15(t), statement_offset)))
 		if !multi_line && bl.multiline { multi_line = true }
 	} else {
-		statements_location_pos, statements_location_end = body.pos, body.end
+		statements_location_pos, statements_location_end = body.pos, body.end - 1 // TS moveRangeEnd(body, -1)
 		egt := d.equals_greater_than_token
 		if egt != nil && egt.pos >= 0 && body.pos >= 0 {
 			if range_end_is_on_same_line_as_range_start(t, egt, body) {

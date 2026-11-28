@@ -33,6 +33,7 @@ TS_Transformer :: struct {
 	language_version:  core.Script_Target,
 	module_kind:       core.Module_Kind,
 	legacy_decorators: bool,
+	type_serializer:   ^Type_Serializer,
 
 	current_source_file:              ^Node,
 	current_namespace:                ^Node,
@@ -54,6 +55,7 @@ transform_type_script_create :: proc(ctx: ^Context) -> ^TS_Transformer {
 	t.language_version = ctx.target
 	t.module_kind = ctx.module_kind
 	t.legacy_decorators = core.is_true(ctx.options.experimental_decorators)
+	if core.is_true(ctx.options.emit_decorator_metadata) { t.type_serializer = type_serializer_create(ctx) }
 	add_emit_hook(ctx, ts_on_emit_node, t)
 	add_substitute_hook(ctx, ts_on_substitute_node, t)
 	enable_substitution(ctx, .Property_Access_Expression)
@@ -431,6 +433,7 @@ visit_class_declaration :: proc(t: ^T, node: ^Node) -> ^Node {
 	if promote_to_iife { start_lexical_environment(t.ctx) }
 	move_modifiers := promote_to_iife || .Is_Export_Of_Namespace in facts
 	modifiers := move_modifiers ? visit_nodes(d.modifiers, Visitor{modifier_eliding_visitor, t}) : visit_nodes(d.modifiers, vis(t))
+	if .Has_Class_Or_Constructor_Parameter_Decorators in facts { modifiers = inject_class_type_metadata(t, modifiers, node) }
 	needs_name := move_modifiers && d.name == nil || .Has_Member_Decorators in facts || .Has_Static_Initialized_Properties in facts
 	name := d.name
 	if needs_name && name == nil { name = ef.get_generated_name_for_node(node) }
@@ -493,6 +496,7 @@ visit_class_expression :: proc(t: ^T, node: ^Node) -> ^Node {
 	d := node.data.(ast.Class_Like)
 	nd := d
 	nd.modifiers = visit_nodes(d.modifiers, Visitor{modifier_eliding_visitor, t})
+	if class_or_constructor_parameter_is_decorated(t.legacy_decorators, node) { nd.modifiers = inject_class_type_metadata(t, nd.modifiers, node) }
 	nd.type_parameters = nil
 	nd.heritage_clauses = visit_nodes(d.heritage_clauses, vis(t))
 	nd.members = transform_class_members(t, node)
@@ -574,6 +578,7 @@ visit_property_declaration :: proc(t: ^T, node: ^Node, parent: ^Node) -> ^Node {
 	} else {
 		modifiers = visit_nodes(d.modifiers, Visitor{decorator_eliding_visitor, t})
 	}
+	modifiers = inject_class_element_type_metadata(t, modifiers, node, parent)
 	nd := d
 	nd.question_token = nil
 	nd.exclamation_token = nil
@@ -679,6 +684,7 @@ visit_method_declaration :: proc(t: ^T, node: ^Node, parent: ^Node) -> ^Node {
 	d := node.data.(ast.Function_Like)
 	nd := d
 	nd.modifiers = ast.is_class_like(parent) ? visit_nodes(d.modifiers, vis(t)) : visit_nodes(d.modifiers, Visitor{decorator_eliding_visitor, t})
+	nd.modifiers = inject_class_element_type_metadata(t, nd.modifiers, node, parent)
 	nd.name = visit_property_name_of_class_element(t, node)
 	nd.question_token = nil
 	nd.exclamation_token = nil
@@ -696,6 +702,7 @@ visit_accessor :: proc(t: ^T, node: ^Node, parent: ^Node) -> ^Node {
 	if ast.node_is_missing(d.body) && ast.has_syntactic_modifier(node, .Abstract) { return nil }
 	nd := d
 	nd.modifiers = ast.is_class_like(parent) ? visit_nodes(d.modifiers, vis(t)) : visit_nodes(d.modifiers, Visitor{decorator_eliding_visitor, t})
+	nd.modifiers = inject_class_element_type_metadata(t, nd.modifiers, node, parent)
 	nd.name = visit_property_name_of_class_element(t, node)
 	nd.type_parameters = nil
 	nd.parameters = visit_parameter_list(d.parameters, vis(t), t.ctx)
@@ -1323,4 +1330,82 @@ substitute_constant_value :: proc(t: ^T, node: ^Node) -> ^Node {
 		ast.add_synthetic_trailing_comment(substitute, .Multi_Line_Comment_Trivia, strings.concatenate({" ", text, " "}))
 	}
 	return substitute
+}
+
+@(private = "file")
+class_element_or_class_element_parameter_is_decorated :: proc(legacy: bool, node, parent: ^Node) -> bool {
+	parameters: ^List
+	if node.kind == .Get_Accessor || node.kind == .Set_Accessor {
+		a := get_all_accessor_declarations_t(list_nodes(parent.data.(ast.Class_Like).members), node)
+		first_with: ^Node
+		if has_decorators(a.first) { first_with = a.first } else if a.second != nil && has_decorators(a.second) { first_with = a.second }
+		if first_with == nil || node != first_with { return false }
+		if a.set != nil { parameters = a.set.data.(ast.Function_Like).parameters }
+	} else if node.kind == .Method_Declaration {
+		parameters = node.data.(ast.Function_Like).parameters
+	}
+	if checker.node_is_decorated(legacy, node, parent) { return true }
+	for p in list_nodes(parameters) {
+		if ast.parameter_is_this_keyword(p) { continue }
+		if checker.node_is_decorated(legacy, p, node, parent) { return true }
+	}
+	return false
+}
+
+@(private = "file")
+is_export_or_default_modifier :: proc(n: ^Node) -> bool {
+	return n.kind == .Export_Keyword || n.kind == .Default_Keyword
+}
+
+@(private = "file")
+inject_class_type_metadata :: proc(t: ^T, modifiers: ^List, node: ^Node) -> ^List {
+	metadata := get_type_metadata(t, node, node)
+	if len(metadata) == 0 { return modifiers }
+	ms := list_nodes(modifiers)
+	arr := make([dynamic]^Node)
+	i := 0
+	for i < len(ms) && is_export_or_default_modifier(ms[i]) { append(&arr, ms[i]); i += 1 }
+	for m in ms { if m.kind == .Decorator { append(&arr, m) } }
+	append(&arr, ..metadata[:])
+	for m in ms[i:] { if is_modifier(m) { append(&arr, m) } }
+	return ef.set_list_range(ef.list_of(arr), modifiers)
+}
+
+@(private = "file")
+inject_class_element_type_metadata :: proc(t: ^T, modifiers: ^List, node, container: ^Node) -> ^List {
+	if ast.is_class_like(container) && class_element_or_class_element_parameter_is_decorated(t.legacy_decorators, node, container) {
+		metadata := get_type_metadata(t, node, container)
+		if len(metadata) > 0 {
+			ms := list_nodes(modifiers)
+			arr := make([dynamic]^Node)
+			for m in ms { if m.kind == .Decorator { append(&arr, m) } }
+			append(&arr, ..metadata[:])
+			for m in ms { if is_modifier(m) { append(&arr, m) } }
+			return ef.set_list_range(ef.list_of(arr), modifiers)
+		}
+	}
+	return modifiers
+}
+
+@(private = "file")
+get_type_metadata :: proc(t: ^T, node, container: ^Node) -> [dynamic]^Node {
+	if !t.legacy_decorators || t.type_serializer == nil { return nil }
+	s := t.type_serializer
+	decorators: [dynamic]^Node
+	k := node.kind
+	if k == .Method_Declaration || k == .Get_Accessor || k == .Set_Accessor || k == .Property_Declaration {
+		append(&decorators, ef.create_decorator(create_metadata_helper(t.ctx, "design:type", serialize_type_of_node_ctx(s, t.current_lexical_scope, container, node, container))))
+	}
+	add_param := false
+	#partial switch k {
+	case .Class_Declaration, .Class_Expression: add_param = checker.get_first_constructor_with_body(node) != nil
+	case .Method_Declaration, .Get_Accessor, .Set_Accessor: add_param = true
+	}
+	if add_param {
+		append(&decorators, ef.create_decorator(create_metadata_helper(t.ctx, "design:paramtypes", serialize_parameter_types_of_node_ctx(s, t.current_lexical_scope, container, node, container))))
+	}
+	if k == .Method_Declaration {
+		append(&decorators, ef.create_decorator(create_metadata_helper(t.ctx, "design:returntype", serialize_return_type_of_node_ctx(s, t.current_lexical_scope, container, node))))
+	}
+	return decorators
 }

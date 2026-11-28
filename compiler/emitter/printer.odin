@@ -6,6 +6,7 @@ package emitter
 import "core:slice"
 import "core:strconv"
 import "core:strings"
+import "core:unicode/utf8"
 
 import "../ast"
 import "../scanner"
@@ -1285,13 +1286,15 @@ write_comment_range :: proc(p: ^Printer, text: string, line_map: []int, comment_
 calculate_indent :: proc(text: string, pos, end: int) -> int {
 	indent := 0
 	pos := pos
-	for pos < end && pos < len(text) && scanner.is_white_space_single_line(rune(text[pos])) {
-		if text[pos] == '\t' {
+	for pos < end && pos < len(text) {
+		r, size := utf8.decode_rune_in_string(text[pos:])
+		if !scanner.is_white_space_single_line(r) { break }
+		if r == '\t' {
 			indent += INDENT_SIZE - indent % INDENT_SIZE
 		} else {
 			indent += 1
 		}
-		pos += 1
+		pos += size
 	}
 	return indent
 }
@@ -1604,6 +1607,13 @@ escape_string_worker :: proc(s: string, quote: u8, non_ascii: bool) -> string {
 				strings.write_byte(&b, c)
 			}
 			i += 1
+			continue
+		}
+		if c == 0xED && i + 2 < len(s) && s[i + 1] >= 0xA0 && s[i + 1] <= 0xBF {
+			// WTF-8 lone surrogate (see scanner write_code_point)
+			cp := u32(c & 0x0F) << 12 | u32(s[i + 1] & 0x3F) << 6 | u32(s[i + 2] & 0x3F)
+			if non_ascii { write_utf16_escape(&b, cp) } else { strings.write_string(&b, "\uFFFD") }
+			i += 3
 			continue
 		}
 		r, size := utf8_decode(s[i:])
