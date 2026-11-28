@@ -43,8 +43,10 @@ function convertOptions(raw) {
     const d = decls.get(key);
     if (!d) continue;
     let v = value;
-    if (d.type === "boolean") v = value.toLowerCase() === "true";
-    else if (d.type === "number") v = Number(value);
+    // multi-valued test options ("true, false") run the first variant
+    const first = value.split(",")[0].trim();
+    if (d.type === "boolean") v = first.toLowerCase() === "true";
+    else if (d.type === "number") v = Number(first);
     else if (d.type === "list" || d.type === "listOrElement") v = value.split(",").map(s => s.trim()).filter(Boolean);
     else if (typeof d.type !== "string") v = value.split(",")[0].trim().toLowerCase();
     json[d.name] = v;

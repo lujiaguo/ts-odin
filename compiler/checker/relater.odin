@@ -2007,6 +2007,7 @@ rel_properties_related_to :: proc(r: ^Relater, source, target: ^Type, report_err
 
 				target_position := target_has_rest_element && source_position >= target_start_count ? target_arity - 1 - min(source_position_from_end, target_end_count) : source_position
 
+				if target_position < 0 || target_position >= len(target_tuple.element_flags) { return T_False } // defensive: TS never gets here
 				target_flags := target_tuple.element_flags[target_position]
 
 				if target_flags & EF_Variadic != {} && source_flags & EF_Variadic == {} {

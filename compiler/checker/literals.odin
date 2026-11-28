@@ -2,6 +2,7 @@ package checker
 
 import "../ast"
 import diag "../diagnostics"
+import "../scanner"
 
 // Array/object literal checking (TS checker.ts checkRegularExpressionLiteral ..
 // isValidSpreadType) and const contexts.
@@ -10,7 +11,7 @@ check_regular_expression_literal :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	links := get_node_links(c, node)
 	if links.flags & NCF_Type_Checked == 0 {
 		links.flags |= NCF_Type_Checked
-		// TODO: regular expression grammar checking (rescan with error reporting).
+		add_lazy_diagnostic(c, proc(c: ^Checker, data: rawptr) { check_grammar_regular_expression_literal(c, (^Node)(data)) }, node)
 	}
 	return c.global_reg_exp_type
 }
@@ -432,3 +433,37 @@ get_contextual_type_for_jsx_expression :: proc(c: ^Checker, node: ^Node, context
 get_contextual_type_for_jsx_attribute :: proc(c: ^Checker, node: ^Node, context_flags: Context_Flags) -> ^Type { return nil }
 get_contextual_jsx_element_attributes_type :: proc(c: ^Checker, node: ^Node, context_flags: Context_Flags) -> ^Type { return nil }
 get_effective_first_argument_for_jsx_signature :: proc(c: ^Checker, signature: ^Signature, node: ^Node) -> ^Type { return c.any_type }
+
+@(private = "file")
+Regex_Error_Ctx :: struct {
+	c:          ^Checker,
+	sf:         ^ast.Source_File,
+	last_error: ^Diagnostic,
+}
+
+// check_grammar_regular_expression_literal: TS checkGrammarRegularExpressionLiteral.
+check_grammar_regular_expression_literal :: proc(c: ^Checker, node: ^Node) -> bool {
+	sf := ast.get_source_file_of_node(node)
+	lit := node.data.(ast.Literal)
+	unterminated := transmute(scanner.Token_Flags)lit.token_flags
+	if has_parse_diagnostics(sf) || .Unterminated in unterminated { return false }
+	ctx := Regex_Error_Ctx{c = c, sf = sf}
+	s: scanner.Scanner
+	scanner.init(&s, sf.text, true, .Standard, context.temp_allocator)
+	s.language_version = int(c.language_version)
+	s.on_error_user = &ctx
+	s.on_error = proc(user: rawptr, message: diag.Message, start, length: int, arg: string) {
+		ctx := (^Regex_Error_Ctx)(user)
+		if message.category == .Message && ctx.last_error != nil && start == ctx.last_error.start && length == ctx.last_error.length {
+			d := create_file_diagnostic(ctx.c, ctx.sf, start, length, message, arg)
+			add_related_info(ctx.last_error, d)
+		} else if ctx.last_error == nil || start != ctx.last_error.start {
+			ctx.last_error = create_file_diagnostic(ctx.c, ctx.sf, start, length, message, arg)
+			diagnostic_collection_add(&ctx.c.diagnostics, ctx.last_error)
+		}
+	}
+	scanner.set_text(&s, sf.text, node.pos, node.end - node.pos)
+	scanner.scan(&s)
+	scanner.re_scan_slash_token(&s, true)
+	return ctx.last_error != nil
+}

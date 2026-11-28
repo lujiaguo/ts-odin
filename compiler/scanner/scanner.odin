@@ -67,6 +67,8 @@ Scanner :: struct {
 	end:              int,
 	skip_trivia:      bool,
 	language_variant: Language_Variant,
+	// core.Script_Target ordinal; only used for regex flag checks
+	language_version: int,
 
 	// Diagnostics are appended here unless `on_error` is set.
 	diagnostics: [dynamic]diag.Diagnostic,
@@ -100,6 +102,7 @@ init :: proc(s: ^Scanner, text: string, skip_trivia := true, variant := Language
 	s.end = len(text)
 	s.skip_trivia = skip_trivia
 	s.language_variant = variant
+	s.language_version = 99
 	s.diagnostics = make([dynamic]diag.Diagnostic, s.allocator)
 	s.builder = strings.builder_make(s.allocator)
 }
@@ -1353,7 +1356,7 @@ re_scan_greater_token :: proc(s: ^Scanner) -> ast.Kind {
 
 // re_scan_slash_token re-reads a `/` or `/=` token as a regular expression
 // literal when the parser expects an expression.
-re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
+re_scan_slash_token :: proc(s: ^Scanner, report_errors := false) -> ast.Kind {
 	if s.token != .Slash_Token && s.token != .Slash_Equals_Token { return s.token }
 	// Quickly get to the end of regex such that we know the flags
 	start_of_body := s.token_start + 1
@@ -1361,6 +1364,7 @@ re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
 	in_escape := false
 	// No nested character classes in this first pass (see TypeScript).
 	in_character_class := false
+	named_capture_groups := false
 	for {
 		// If we reach the end of a file, or hit a newline, then this is an
 		// unterminated regex.
@@ -1379,6 +1383,9 @@ re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
 			in_escape = true
 		} else if ch == ']' {
 			in_character_class = false
+		} else if !in_character_class && ch == '(' && p + 2 < s.end && s.text[p + 1] == '?' && s.text[p + 2] == '<' &&
+		   (p + 3 >= s.end || (s.text[p + 3] != '=' && s.text[p + 3] != '!')) {
+			named_capture_groups = true
 		}
 		p += size
 	}
@@ -1427,11 +1434,17 @@ re_scan_slash_token :: proc(s: ^Scanner) -> ast.Kind {
 		error(s, diag.Unterminated_regular_expression_literal, s.token_start, p - s.token_start)
 	} else {
 		// Consume the slash character, then the flags.
-		p += 1
-		for p < s.end {
-			ch, size := char_at(s, p)
-			if !is_identifier_part(ch) { break }
-			p += size
+		s.pos = p + 1
+		flags := scan_regular_expression_flags(s, report_errors)
+		p = s.pos
+		if report_errors {
+			save_end, save_pos, save_token_start := s.end, s.pos, s.token_start
+			save_token, save_value, save_flags := s.token, s.token_value, s.token_flags
+			s.pos = start_of_body
+			s.end = end_of_body
+			scan_regular_expression_worker(s, flags, true, named_capture_groups)
+			s.end, s.pos, s.token_start = save_end, save_pos, save_token_start
+			s.token, s.token_value, s.token_flags = save_token, save_value, save_flags
 		}
 	}
 	s.pos = p
