@@ -126,12 +126,18 @@ handler_is_emit_notification_enabled :: proc(user: rawptr, node: ^Node) -> bool 
 	return is_emit_notification_enabled(cast(^Context)user, node)
 }
 
+@(private = "file")
+handler_has_recorded_external_helpers :: proc(user: rawptr, sf: ^ast.Source_File) -> bool {
+	return sf.root != nil && has_recorded_external_helpers(sf.root)
+}
+
 print_handlers :: proc(ctx: ^Context) -> ef.Print_Handlers {
 	return ef.Print_Handlers{
 		user = ctx,
 		on_emit_node = handler_on_emit_node,
 		is_emit_notification_enabled = handler_is_emit_notification_enabled,
 		substitute_node = handler_substitute,
+		has_recorded_external_helpers = handler_has_recorded_external_helpers,
 	}
 }
 

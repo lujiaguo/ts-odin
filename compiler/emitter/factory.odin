@@ -745,6 +745,14 @@ create_import_declaration :: proc(modifiers: ^List, import_clause: ^Node, module
 	return create_node(.Import_Declaration, ast.Module_Import_Export{modifiers = modifiers, clause = import_clause, module_specifier = module_specifier, attributes = attributes})
 }
 
+create_import_equals_declaration :: proc(modifiers: ^List, is_type_only: bool, name: ^Node, module_reference: ^Node) -> ^Node {
+	return create_node(.Import_Equals_Declaration, ast.Declaration{modifiers = modifiers, name = name, body = module_reference, is_type_only = is_type_only})
+}
+
+create_external_module_reference :: proc(expression: ^Node) -> ^Node {
+	return create_node(.External_Module_Reference, ast.Single{child = expression})
+}
+
 create_import_clause :: proc(is_type_only: bool, name: ^Node, named_bindings: ^Node) -> ^Node {
 	return create_node(.Import_Clause, ast.Pair{first = name, second = named_bindings, is_type_only = is_type_only})
 }
@@ -970,7 +978,7 @@ is_ignorable_paren :: proc(n: ^Node) -> bool {
 
 restore_outer_expressions :: proc(outer: ^Node, inner: ^Node, kinds := OUTER_ALL) -> ^Node {
 	if outer != nil && is_outer_expression(outer, kinds) && !is_ignorable_paren(outer) {
-		return update_outer_expression(outer, restore_outer_expressions(outer_expression_child(outer), inner))
+		return update_outer_expression(outer, restore_outer_expressions(outer_expression_child(outer), inner, kinds))
 	}
 	return inner
 }

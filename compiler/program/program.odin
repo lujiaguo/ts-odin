@@ -328,6 +328,7 @@ find_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_
 		return nil
 	}
 	file := parser.parse_source_file(file_name, text)
+	set_external_module_indicator(file, p.options)
 	p.files_by_path[path] = file
 	p.skip_default_lib = p.skip_default_lib || (file.has_no_default_lib && !ignore_no_default_lib)
 	if !core.is_true(p.options.no_resolve) {
@@ -518,4 +519,44 @@ get_source_file :: proc(p: ^Program, file_name: string) -> ^ast.Source_File {
 
 is_source_file_default_library :: proc(p: ^Program, f: ^ast.Source_File) -> bool {
 	return f in p.default_lib_files
+}
+
+// set_external_module_indicator: TS getSetExternalModuleIndicator. A file
+// forced to be a module without import/export syntax gets its root node as
+// the indicator (TS uses `true`).
+set_external_module_indicator :: proc(file: ^ast.Source_File, options: ^core.Compiler_Options) {
+	if file.external_module_indicator != nil || file.is_declaration_file || file.is_json { return }
+	mk := core.get_emit_module_kind(options)
+	detection := options.module_detection.? or_else (mk >= .Node16 && mk <= .NodeNext ? core.Module_Detection_Kind.Force : .Auto)
+	#partial switch detection {
+	case .Force:
+		file.external_module_indicator = file.root
+	case .Auto:
+		jsx := options.jsx.? or_else .None
+		if (jsx == .React_JSX || jsx == .React_JSXDev) && file_has_jsx_tag(file.root) {
+			file.external_module_indicator = file.root
+			return
+		}
+		n := file.file_name
+		forced := strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs") || strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs")
+		if forced { file.external_module_indicator = file.root }
+	}
+}
+
+@(private = "file")
+file_has_jsx_tag :: proc(root: ^ast.Node) -> bool {
+	found := false
+	walk :: proc(n: ^ast.Node, user: rawptr) -> bool {
+		f := (^bool)(user)
+		if f^ { return true }
+		#partial switch n.kind {
+		case .Jsx_Element, .Jsx_Self_Closing_Element, .Jsx_Fragment:
+			f^ = true
+			return true
+		}
+		ast.for_each_child(n, walk, user)
+		return f^
+	}
+	walk(root, &found)
+	return found
 }

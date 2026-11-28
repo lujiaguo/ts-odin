@@ -12,16 +12,18 @@ Pipeline :: struct {
 	ts:  ^TS_Transformer,
 	esm: ^ESM_Transformer,
 	cjs: ^CJS_Transformer,
+	es2017: ^ES2017_Transformer,
 }
 
 pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Checker) -> ^Pipeline {
 	p := new(Pipeline)
 	p.ctx = context_make(options, resolver)
 	p.ts = transform_type_script_create(p.ctx)
+	if p.ctx.target < .ES2017 { p.es2017 = transform_es2017_create(p.ctx) }
 	#partial switch p.ctx.module_kind {
-	case .ESNext, .ES2022, .ES2020, .ES2015, .Preserve:
+	case .Preserve:
 		p.esm = transform_ecmascript_module_create(p.ctx)
-	case .Node16, .Node18, .Node20, .NodeNext:
+	case .ESNext, .ES2022, .ES2020, .ES2015, .Node16, .Node18, .Node20, .NodeNext, .CommonJS:
 		// TS transformImpliedNodeFormatDependentModule
 		p.esm = transform_ecmascript_module_create(p.ctx)
 		p.cjs = transform_module_create(p.ctx)
@@ -31,16 +33,55 @@ pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Chec
 	return p
 }
 
-// file_is_esm_format: approximates the implied node format (no package.json
-// lookup): .mts/.mjs are ESM, everything else CommonJS.
-file_is_esm_format :: proc(sf: ^ast.Source_File) -> bool {
-	return strings.has_suffix(sf.file_name, ".mts") || strings.has_suffix(sf.file_name, ".mjs")
+Implied_Format :: enum u8 { None, Common_JS, ES_Next }
+
+// get_implied_node_format_for_file: TS getImpliedNodeFormatForFile (no
+// package.json "type" lookup: extensionless formats default to CommonJS).
+get_implied_node_format_for_file :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options) -> Implied_Format {
+	n := sf.file_name
+	if strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs") { return .ES_Next }
+	if strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs") { return .Common_JS }
+	#partial switch core.get_emit_module_resolution_kind(options) {
+	case .Node16, .NodeNext:
+		return .Common_JS
+	}
+	return .None
+}
+
+// get_emit_module_format_of_file: TS getEmitModuleFormatOfFileWorker.
+get_emit_module_format_of_file :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options) -> core.Module_Kind {
+	mk := core.get_emit_module_kind(options)
+	implied := get_implied_node_format_for_file(sf, options)
+	n := sf.file_name
+	if mk >= .Node16 && mk <= .NodeNext {
+		#partial switch implied {
+		case .ES_Next: return .ESNext
+		case .Common_JS: return .CommonJS
+		}
+		return mk
+	}
+	if implied == .Common_JS && (strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs")) { return .CommonJS }
+	if implied == .ES_Next && (strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs")) { return .ESNext }
+	return mk
+}
+
+file_is_esm_format :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options) -> bool {
+	return get_emit_module_format_of_file(sf, options) >= .ES2015
 }
 
 pipeline_transform :: proc(p: ^Pipeline, sf: ^ast.Source_File) -> ^Node {
 	node := transform_type_script_source_file(p.ts, sf.root)
+	target := p.ctx.target
+	if target < .ES2021 { node = transform_es2021_source_file(p.ctx, node) }
+	if target < .ES2020 { node = transform_es2020_source_file(p.ctx, node) }
+	if target < .ES2019 { node = transform_es2019_source_file(p.ctx, node) }
+	if p.es2017 != nil { node = transform_es2017_source_file(p.es2017, node) }
+	if target < .ES2016 { node = transform_es2016_source_file(p.ctx, node) }
 	if p.esm != nil && p.cjs != nil {
-		if file_is_esm_format(sf) { return transform_ecmascript_module_source_file(p.esm, node) }
+		esm := file_is_esm_format(sf, p.ctx.options)
+		p.esm.inactive = !esm
+		p.cjs.inactive = esm
+		if esm { return transform_ecmascript_module_source_file(p.esm, node) }
 		return transform_module_source_file(p.cjs, node)
 	}
 	if p.esm != nil { node = transform_ecmascript_module_source_file(p.esm, node) }

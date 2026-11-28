@@ -53,6 +53,7 @@ run_emit :: proc(libdir, file_name: string, forced_arg: string) -> string {
 		root := transformers.pipeline_transform(pl, sf)
 		popts := emitter.Printer_Options{
 			remove_comments = core.is_true(options.remove_comments),
+			no_emit_helpers = core.is_true(options.no_emit_helpers),
 			target = int(core.get_emit_script_target(options)),
 			module_kind = int(core.get_emit_module_kind(options)),
 		}

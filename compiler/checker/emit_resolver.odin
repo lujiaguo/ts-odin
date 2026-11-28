@@ -230,3 +230,85 @@ resolver_get_referenced_value_declarations :: proc(c: ^Checker, reference_in: ^N
 	}
 	return r
 }
+
+// resolver_is_arguments_local_binding: TS isArgumentsLocalBinding.
+resolver_is_arguments_local_binding :: proc(c: ^Checker, node_in: ^Node) -> bool {
+	if ast.is_generated_identifier(node_in) { return false }
+	node := ast.get_parse_tree_node(node_in)
+	if node == nil || node.kind != .Identifier { return false }
+	parent := node.parent
+	if parent == nil { return false }
+	is_property_name := false
+	#partial switch parent.kind {
+	case .Property_Access_Expression: is_property_name = parent.data.(ast.Access).name == node
+	case .Property_Assignment:        is_property_name = parent.data.(ast.Variable_Like).name == node
+	}
+	return !is_property_name && get_referenced_value_symbol(c, node) == c.arguments_symbol
+}
+
+Type_Reference_Serialization_Kind :: enum u8 {
+	Unknown,
+	Type_With_Construct_Signature_And_Value,
+	Void_Nullable_Or_Never_Type,
+	Number_Like_Type,
+	Big_Int_Like_Type,
+	String_Like_Type,
+	Boolean_Type,
+	Array_Like_Type,
+	ES_Symbol_Type,
+	Promise,
+	Type_With_Call_Signature,
+	Object_Type,
+}
+
+// resolver_get_type_reference_serialization_kind: TS getTypeReferenceSerializationKind.
+resolver_get_type_reference_serialization_kind :: proc(c: ^Checker, type_name_in: ^Node, location_in: ^Node = nil) -> Type_Reference_Serialization_Kind {
+	type_name := ast.get_parse_tree_node(type_name_in)
+	if type_name == nil || !(type_name.kind == .Identifier || type_name.kind == .Qualified_Name) { return .Unknown }
+	location := location_in
+	if location != nil {
+		location = ast.get_parse_tree_node(location)
+		if location == nil { return .Unknown }
+	}
+	is_type_only := false
+	if type_name.kind == .Qualified_Name {
+		root_value_symbol := resolve_entity_name(c, get_first_identifier(type_name), ast.SYMBOL_VALUE, true, true, location)
+		if root_value_symbol != nil && len(root_value_symbol.declarations) > 0 {
+			all := true
+			for d in root_value_symbol.declarations { if !is_type_only_import_or_export_declaration(d) { all = false; break } }
+			is_type_only = all
+		}
+	}
+	value_symbol := resolve_entity_name(c, type_name, ast.SYMBOL_VALUE, true, true, location)
+	resolved_value_symbol := value_symbol
+	if value_symbol != nil && .Alias in value_symbol.flags { resolved_value_symbol = resolve_alias(c, value_symbol) }
+	is_type_only ||= value_symbol != nil && get_type_only_alias_declaration(c, value_symbol, ast.SYMBOL_VALUE) != nil
+	type_symbol := resolve_entity_name(c, type_name, ast.SYMBOL_TYPE, true, true, location)
+	resolved_type_symbol := type_symbol
+	if type_symbol != nil && .Alias in type_symbol.flags { resolved_type_symbol = resolve_alias(c, type_symbol) }
+	if value_symbol == nil {
+		is_type_only ||= type_symbol != nil && get_type_only_alias_declaration(c, type_symbol, ast.SYMBOL_TYPE) != nil
+	}
+	if resolved_value_symbol != nil && resolved_value_symbol == resolved_type_symbol {
+		global_promise_symbol := get_global_promise_constructor_symbol(c, false)
+		if global_promise_symbol != nil && resolved_value_symbol == global_promise_symbol { return .Promise }
+		constructor_type := get_type_of_symbol(c, resolved_value_symbol)
+		if constructor_type != nil && is_constructor_type(c, constructor_type) {
+			return is_type_only ? .Type_With_Call_Signature : .Type_With_Construct_Signature_And_Value
+		}
+	}
+	if resolved_type_symbol == nil { return is_type_only ? .Object_Type : .Unknown }
+	type := get_declared_type_of_symbol(c, resolved_type_symbol)
+	if is_error_type(c, type) { return is_type_only ? .Object_Type : .Unknown }
+	if type.flags & TF_Any_Or_Unknown != {} { return .Object_Type }
+	if is_type_assignable_to_kind(c, type, TF_Void | TF_Nullable | TF_Never) { return .Void_Nullable_Or_Never_Type }
+	if is_type_assignable_to_kind(c, type, TF_Boolean_Like) { return .Boolean_Type }
+	if is_type_assignable_to_kind(c, type, TF_Number_Like) { return .Number_Like_Type }
+	if is_type_assignable_to_kind(c, type, TF_BigInt_Like) { return .Big_Int_Like_Type }
+	if is_type_assignable_to_kind(c, type, TF_String_Like) { return .String_Like_Type }
+	if is_tuple_type(type) { return .Array_Like_Type }
+	if is_type_assignable_to_kind(c, type, TF_ES_Symbol_Like) { return .ES_Symbol_Type }
+	if is_function_type(c, type) { return .Type_With_Call_Signature }
+	if is_array_type(c, type) { return .Array_Like_Type }
+	return .Object_Type
+}

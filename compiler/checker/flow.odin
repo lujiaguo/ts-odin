@@ -2870,7 +2870,7 @@ mark_property_alias_referenced :: proc(c: ^Checker, location: ^Node, prop_symbol
 	if ast.is_this_identifier(left) || left.kind != .Identifier { return }
 	parent_symbol := get_resolved_symbol(c, left)
 	if parent_symbol == nil || parent_symbol == c.unknown_symbol { return }
-	if should_preserve_const_enums(c) && is_export_or_export_expression(location) {
+	if get_isolated_modules(c) || should_preserve_const_enums(c) && is_export_or_export_expression(location) {
 		mark_alias_referenced(c, parent_symbol, location)
 		return
 	}

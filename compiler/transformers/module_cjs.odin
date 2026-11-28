@@ -134,6 +134,7 @@ collect_external_module_info :: proc(ctx: ^Context, source_file: ^Node) -> ^Exte
 	resolver := ctx.resolver
 	unique_exports := make(map[string]bool)
 	has_export_default := false
+	has_import_star, has_import_default := false, false
 	add_binding :: proc(info: ^External_Module_Info, key: ^Node, value: ^Node) {
 		k := original_key(key)
 		if !(k in info.exported_bindings) { info.exported_bindings[k] = make([dynamic]^Node) }
@@ -190,6 +191,8 @@ collect_external_module_info :: proc(ctx: ^Context, source_file: ^Node) -> ^Exte
 		#partial switch node.kind {
 		case .Import_Declaration:
 			append(&info.external_imports, node)
+			if !has_import_star && get_import_needs_import_star_helper(node) { has_import_star = true }
+			if !has_import_default && get_import_needs_import_default_helper(node) { has_import_default = true }
 		case .Import_Equals_Declaration:
 			if node.data.(ast.Declaration).body.kind == .External_Module_Reference { append(&info.external_imports, node) }
 		case .Export_Declaration:
@@ -200,7 +203,9 @@ collect_external_module_info :: proc(ctx: ^Context, source_file: ^Node) -> ^Exte
 					info.has_export_stars_to_export_values = true
 				} else if d.clause.kind == .Named_Exports {
 					add_exported_names_for_export_declaration(info, resolver, node, &unique_exports, &has_export_default)
+					has_import_default ||= contains_default_reference(d.clause)
 				} else {
+					has_import_star = true
 					name := d.clause.data.(ast.Single).child
 					text := module_export_name_text(name)
 					if !unique_exports[text] {
@@ -243,6 +248,8 @@ collect_external_module_info :: proc(ctx: ^Context, source_file: ^Node) -> ^Exte
 			}
 		}
 	}
+	info.external_helpers_import_declaration = create_external_helpers_import_declaration_if_needed(ctx, source_file, info.has_export_stars_to_export_values, has_import_star, has_import_default)
+	if info.external_helpers_import_declaration != nil { inject_at(&info.external_imports, 0, info.external_helpers_import_declaration) }
 	return info
 }
 
@@ -274,6 +281,7 @@ CJS_Transformer :: struct {
 	ctx:                 ^Context,
 	options:             ^core.Compiler_Options,
 	resolver:            ^checker.Checker,
+	inactive:                 bool, // another module transform owns this file
 	language_version:    core.Script_Target,
 	module_kind:         core.Module_Kind,
 	module_info_map:     map[^Node]^External_Module_Info,
@@ -1301,6 +1309,7 @@ create_export_expression :: proc(name: ^Node, value: ^Node, location: ^Node = ni
 @(private = "file")
 cjs_on_emit_node :: proc(user: rawptr, ctx: ^Context, prev: int, p: ^ef.Printer, hint: Emit_Hint, node: ^Node) {
 	t := cast(^M)user
+	if t.inactive { ctx_emit_prev(ctx, prev, p, hint, node); return }
 	if node.kind == .Source_File {
 		t.current_source_file = node
 		t.current_module_info = t.module_info_map[ast.get_original_node(node)]
@@ -1315,6 +1324,7 @@ cjs_on_emit_node :: proc(user: rawptr, ctx: ^Context, prev: int, p: ^ef.Printer,
 @(private = "file")
 cjs_on_substitute_node :: proc(user: rawptr, ctx: ^Context, prev: int, hint: Emit_Hint, node_in: ^Node) -> ^Node {
 	t := cast(^M)user
+	if t.inactive { return ctx_substitute_prev(ctx, prev, hint, node_in) }
 	node := ctx_substitute_prev(ctx, prev, hint, node_in)
 	if t.no_substitution[node] { return node }
 	if hint == .Expression {

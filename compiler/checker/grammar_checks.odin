@@ -1313,7 +1313,12 @@ check_grammar_property :: proc(c: ^Checker, node: ^Node) -> bool {
 	if name.kind == .Computed_Property_Name {
 		expr := ast.expression_of(name)
 		if expr.kind == .Binary_Expression && expr.data.(ast.Binary).operator_token.kind == .In_Keyword {
-			members := ast.nodes(node.parent.data.(ast.Mapped_Type).members)
+			members: []^Node
+			#partial switch pd in node.parent.data {
+			case ast.Class_Like: members = ast.nodes(pd.members)
+			case ast.List_Node:  members = ast.nodes(pd.list)
+			case ast.Declaration: members = ast.nodes(pd.members)
+			}
 			return grammar_error_on_node(c, len(members) > 0 ? members[0] : node, diag.A_mapped_type_may_not_declare_properties_or_methods)
 		}
 	}

@@ -10,10 +10,14 @@ import ef "../emitter"
 ESM_Transformer :: struct {
 	ctx:                      ^Context,
 	options:                  ^core.Compiler_Options,
+	inactive:                 bool, // another module transform owns this file
 	language_version:         core.Script_Target,
 	current_source_file:      ^Node,
 	import_require_statements: [2]^Node,
 	has_import_require:       bool,
+	helper_name_substitutions: map[string]^Node,
+	use_helper_substitutions: bool,
+	no_substitution:          map[^Node]bool,
 }
 
 @(private = "file")
@@ -52,7 +56,17 @@ transform_ecmascript_module_source_file :: proc(t: ^ESM_Transformer, node: ^Node
 	if !(ast.is_external_module(sf) || core.get_isolated_modules(t.options)) { return node }
 	t.current_source_file = node
 	t.has_import_require = false
-	result := visit_each_child(node, Visitor{esm_visitor, t}, t.ctx)
+	result: ^Node
+	if helpers_decl := create_external_helpers_import_declaration_if_needed(t.ctx, node); helpers_decl != nil {
+		statements := make([dynamic]^Node)
+		src := list_nodes(node.data.(ast.Source_File_Data).statements)
+		offset := copy_prologue(src, &statements, false, Visitor{esm_visitor, t})
+		if v := esm_visitor(t, helpers_decl); v != nil { append(&statements, v) }
+		append(&statements, ..list_nodes(visit_nodes(node.data.(ast.Source_File_Data).statements, Visitor{esm_visitor, t}, offset)))
+		result = ef.update_source_file_statements(node, ef.set_list_range(ef.list_of(statements), node.data.(ast.Source_File_Data).statements))
+	} else {
+		result = visit_each_child(node, Visitor{esm_visitor, t}, t.ctx)
+	}
 	ast.add_emit_helpers(result, read_emit_helpers(t.ctx)[:])
 	t.current_source_file = nil
 	statements := result.data.(ast.Source_File_Data).statements
@@ -181,9 +195,14 @@ esm_visit_export_declaration :: proc(t: ^E, node: ^Node) -> ^Node {
 @(private = "file")
 esm_on_emit_node :: proc(user: rawptr, ctx: ^Context, prev: int, p: ^ef.Printer, hint: Emit_Hint, node: ^Node) {
 	t := cast(^E)user
+	if t.inactive { ctx_emit_prev(ctx, prev, p, hint, node); return }
 	if node.kind == .Source_File {
 		t.current_source_file = node
+		clear(&t.helper_name_substitutions)
+		sf := node.data.(ast.Source_File_Data).file
+		t.use_helper_substitutions = (ast.is_external_module(sf) || core.get_isolated_modules(t.options)) && (t.options.import_helpers.? or_else false)
 		ctx_emit_prev(ctx, prev, p, hint, node)
+		t.use_helper_substitutions = false
 		t.current_source_file = nil
 		return
 	}
@@ -191,8 +210,27 @@ esm_on_emit_node :: proc(user: rawptr, ctx: ^Context, prev: int, p: ^ef.Printer,
 }
 
 @(private = "file")
-esm_on_substitute_node :: proc(user: rawptr, ctx: ^Context, prev: int, hint: Emit_Hint, node: ^Node) -> ^Node {
-	return ctx_substitute_prev(ctx, prev, hint, node)
+esm_on_substitute_node :: proc(user: rawptr, ctx: ^Context, prev: int, hint: Emit_Hint, node_in: ^Node) -> ^Node {
+	t := cast(^E)user
+	if t.inactive { return ctx_substitute_prev(ctx, prev, hint, node_in) }
+	node := ctx_substitute_prev(ctx, prev, hint, node_in)
+	if t.no_substitution[node] { return node }
+	if node.kind == .Identifier && .Helper_Name in ast.get_emit_flags(node) {
+		if t.current_source_file != nil {
+			if m := get_external_helpers_module_name(t.current_source_file); m != nil {
+				t.no_substitution[node] = true
+				return ef.create_property_access(m, node)
+			}
+		}
+		if t.use_helper_substitutions {
+			name := ast.identifier_text(node)
+			if sub, ok := t.helper_name_substitutions[name]; ok { return sub }
+			sub := ef.create_unique_name(name, {.Optimistic, .File_Level})
+			t.helper_name_substitutions[name] = sub
+			return sub
+		}
+	}
+	return node
 }
 
 module_export_name_text :: proc(n: ^Node) -> string {
