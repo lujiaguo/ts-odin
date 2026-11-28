@@ -415,7 +415,7 @@ get_conditional_flow_type_of_type :: proc(c: ^Checker, type: ^Type, node_in: ^No
 	node := node_in
 	constraints: [dynamic]^Type
 	covariant := true
-	for node != nil && !ast.is_statement(node) && node.kind != .JSDoc {
+	for node != nil && !ast.is_statement(node) {
 		parent := node.parent
 		if parent.kind == .Parameter {
 			covariant = !covariant

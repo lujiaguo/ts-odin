@@ -249,7 +249,7 @@ get_this_argument_type :: proc(c: ^Checker, this_argument_node: ^Node) -> ^Type 
 
 is_right_side_of_instanceof_expression :: proc(node: ^Node) -> bool {
 	p := node.parent
-	return p.kind == .Binary_Expression && p.data.(ast.Binary).right == node && p.data.(ast.Binary).operator_token.kind == .Instanceof_Keyword
+	return p.kind == .Binary_Expression && p.data.(ast.Binary).right == node && p.data.(ast.Binary).operator_token.kind == .Instance_Of_Keyword
 }
 
 infer_type_arguments :: proc(c: ^Checker, node: ^Node, signature: ^Signature, args: []^Node, check_mode: Check_Mode, ctx: ^Inference_Context) -> []^Type {

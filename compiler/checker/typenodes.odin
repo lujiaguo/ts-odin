@@ -317,7 +317,7 @@ resolve_import_symbol_type :: proc(c: ^Checker, node: ^Node, links: ^Node_Links,
 	resolved_symbol := resolve_symbol(c, symbol)
 	links.resolved_symbol = resolved_symbol
 	if meaning == ast.SYMBOL_VALUE {
-		return get_instantiation_expression_type(c, get_type_of_symbol(c, symbol), node)
+		return get_instantiation_expression_type(c, get_type_of_symbol(c, symbol), node, node.data.(ast.Type_Reference).type_arguments)
 	}
 	return get_type_reference_type(c, node, resolved_symbol)
 }
@@ -341,7 +341,7 @@ get_type_from_type_literal_or_function_or_constructor_type_node :: proc(c: ^Chec
 
 get_alias_symbol_for_type_node :: proc(c: ^Checker, node: ^Node) -> ^Symbol {
 	host := node.parent
-	for host.kind == .Parenthesized_Type || host.kind == .JSDoc_Type_Expression || host.kind == .Type_Operator && host.data.(ast.Single).op == .Readonly_Keyword {
+	for host.kind == .Parenthesized_Type || host.kind == .Type_Operator && host.data.(ast.Single).op == .Readonly_Keyword {
 		host = host.parent
 	}
 	return ast.is_type_alias(host) ? get_symbol_of_declaration(c, host) : nil
@@ -736,13 +736,13 @@ get_type_from_type_node_worker :: proc(c: ^Checker, node: ^Node) -> ^Type {
 		return add_optionality(c, get_type_from_type_node(c, node.data.(ast.Single).child))
 	case .Named_Tuple_Member:
 		return get_type_from_named_tuple_type_node(c, node)
-	case .Parenthesized_Type, .JSDoc_Non_Nullable_Type, .JSDoc_Type_Expression:
+	case .Parenthesized_Type, .JSDoc_Non_Nullable_Type:
 		return get_type_from_type_node(c, node.data.(ast.Single).child)
 	case .Rest_Type:
 		return get_type_from_rest_type_node(c, node)
 	case .JSDoc_Variadic_Type:
 		return get_type_from_jsdoc_variadic_type(c, node)
-	case .Function_Type, .Constructor_Type, .Type_Literal, .JSDoc_Type_Literal, .JSDoc_Function_Type, .JSDoc_Signature:
+	case .Function_Type, .Constructor_Type, .Type_Literal, .JSDoc_Function_Type:
 		return get_type_from_type_literal_or_function_or_constructor_type_node(c, node)
 	case .Type_Operator:
 		return get_type_from_type_operator_node(c, node)

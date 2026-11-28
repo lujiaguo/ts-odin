@@ -262,13 +262,6 @@ get_return_type_from_annotation :: proc(c: ^Checker, declaration: ^Node) -> ^Typ
 	return nil
 }
 
-is_resolving_return_type_of_signature :: proc(c: ^Checker, signature: ^Signature) -> bool {
-	for s in signature.composite_signatures {
-		if is_resolving_return_type_of_signature(c, s) { return true }
-	}
-	return signature.resolved_return_type == nil && find_resolution_cycle_start_index(c, signature, .Resolved_Return_Type) >= 0
-}
-
 get_rest_type_of_signature :: proc(c: ^Checker, signature: ^Signature) -> ^Type {
 	t := try_get_rest_type_of_signature(c, signature)
 	return t != nil ? t : c.any_type

@@ -367,10 +367,6 @@ get_private_identifier_property_of_type :: proc(c: ^Checker, left_type: ^Type, l
 	return get_property_of_type(c, left_type, lexically_scoped_identifier.escaped_name)
 }
 
-diagnostic_name :: proc(n: ^Node) -> string {
-	return declaration_name_to_string(n)
-}
-
 check_private_identifier_property_access :: proc(c: ^Checker, left_type: ^Type, right: ^Node, lexically_scoped_identifier: ^Symbol) -> bool {
 	property_on_type: ^Symbol
 	right_text := ast.identifier_text(right)
@@ -383,7 +379,7 @@ check_private_identifier_property_access :: proc(c: ^Checker, left_type: ^Type, 
 			break
 		}
 	}
-	diag_name := diagnostic_name(right)
+	diag_name := declaration_name_to_string(right)
 	if property_on_type != nil {
 		type_value_decl := property_on_type.value_declaration
 		type_class := ast.get_containing_class(type_value_decl)
@@ -401,7 +397,7 @@ check_private_identifier_property_access :: proc(c: ^Checker, left_type: ^Type, 
 			}
 		}
 		class_name := ast.node_name(type_class)
-		error(c, right, diag.Property_0_is_not_accessible_outside_class_1_because_it_has_a_private_identifier, diag_name, class_name != nil ? diagnostic_name(class_name) : "(Anonymous class)")
+		error(c, right, diag.Property_0_is_not_accessible_outside_class_1_because_it_has_a_private_identifier, diag_name, class_name != nil ? declaration_name_to_string(class_name) : "(Anonymous class)")
 		return true
 	}
 	return false
@@ -693,7 +689,7 @@ report_nonexistent_property :: proc(c: ^Checker, prop_node: ^Node, containing_ty
 container_seems_to_be_empty_dom_element :: proc(c: ^Checker, containing_type: ^Type) -> bool {
 	if len(c.options.lib) == 0 { return false }
 	for l in c.options.lib { if l == "lib.dom.d.ts" { return false } }
-	if !every_contained_type(containing_type, proc(t: ^Type) -> bool {
+	if !every_contained_type_simple(containing_type, proc(t: ^Type) -> bool {
 		if t.symbol == nil { return false }
 		n := t.symbol.escaped_name
 		if n == "EventTarget" || n == "Node" || n == "Element" { return true }
@@ -702,7 +698,7 @@ container_seems_to_be_empty_dom_element :: proc(c: ^Checker, containing_type: ^T
 	return is_empty_object_type(c, containing_type)
 }
 
-every_contained_type :: proc(type: ^Type, f: proc(t: ^Type) -> bool) -> bool {
+every_contained_type_simple :: proc(type: ^Type, f: proc(t: ^Type) -> bool) -> bool {
 	if type.flags & TF_Union_Or_Intersection != 0 {
 		for t in union_types(type) { if !f(t) { return false } }
 		return true

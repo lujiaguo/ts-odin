@@ -344,7 +344,7 @@ create_union_or_intersection_property :: proc(c: ^Checker, containing_type: ^Typ
 			if .Protected in modifiers { check_flags |= CF_Contains_Protected }
 			if .Private in modifiers { check_flags |= CF_Contains_Private }
 			if .Static in modifiers { check_flags |= CF_Contains_Static }
-			if !is_prototype_property(prop) {
+			if !is_prototype_property(c, prop) {
 				synthetic_flag = CF_Synthetic_Property
 			}
 		} else if is_union {

@@ -694,7 +694,7 @@ get_property_type_for_index_type :: proc(c: ^Checker, original_object_type, obje
 		}
 		if index_type.flags & TF_Never != 0 { return c.never_type }
 		if is_js_literal_type(c, object_type) { return c.any_type }
-		if access_expression != nil && !is_const_enum_object_type(c, object_type) {
+		if access_expression != nil && !is_const_enum_object_type(object_type) {
 			ae := access_expression.data.(ast.Access)
 			if is_object_literal_type(object_type) {
 				if c.no_implicit_any && index_type.flags & (TF_String_Literal | TF_Number_Literal) != 0 {
@@ -723,11 +723,11 @@ get_property_type_for_index_type :: proc(c: ^Checker, original_object_type, obje
 					error(c, ae.name, diag.Element_implicitly_has_an_any_type_because_index_expression_is_not_of_type_number)
 				} else {
 					suggestion: string
-					if has_prop_name { suggestion = get_suggestion_for_nonexistent_property(c, prop_name, object_type) }
+					if has_prop_name { suggestion, _ = get_suggestion_for_nonexistent_property(c, nil, prop_name, object_type) }
 					if suggestion != "" {
 						error(c, ae.name, diag.Property_0_does_not_exist_on_type_1_Did_you_mean_2, prop_name, type_to_string(c, object_type), suggestion)
 					} else {
-						suggestion2 := get_suggestion_for_nonexistent_index_signature(c, object_type, access_expression, index_type)
+						suggestion2, _ := get_suggestion_for_nonexistent_index_signature(c, object_type, access_expression, index_type)
 						if suggestion2 != "" {
 							error(c, access_expression, diag.Element_implicitly_has_an_any_type_because_type_0_has_no_index_signature_Did_you_mean_to_call_1, type_to_string(c, object_type), suggestion2)
 						} else {

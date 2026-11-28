@@ -269,10 +269,6 @@ create_type_from_generic_global_type :: proc(c: ^Checker, generic_global_type: ^
 	return generic_global_type != c.empty_generic_type ? create_type_reference(c, generic_global_type, type_arguments) : c.empty_object_type
 }
 
-create_typed_property_descriptor_type :: proc(c: ^Checker, property_type: ^Type) -> ^Type {
-	return create_type_from_generic_global_type(c, get_global_typed_property_descriptor_type(c), {property_type})
-}
-
 create_iterable_type :: proc(c: ^Checker, iterated_type: ^Type) -> ^Type {
 	return create_type_from_generic_global_type(c, get_global_iterable_type(c, true), {iterated_type, c.void_type, c.undefined_type})
 }

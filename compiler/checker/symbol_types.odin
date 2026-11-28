@@ -547,7 +547,7 @@ get_type_for_variable_like_declaration :: proc(c: ^Checker, declaration: ^Node, 
 		return get_type_for_binding_element(c, declaration)
 	}
 	is_property := declaration.kind == .Property_Declaration && !has_accessor_modifier(declaration) || declaration.kind == .Property_Signature
-	is_optional := include_optionality && is_optional_declaration(declaration)
+	is_optional := include_optionality && is_optional_declaration(c, declaration)
 
 	declared_type := try_get_type_from_effective_type_node(c, declaration)
 	if ast.is_catch_clause_variable_declaration_or_binding_element(declaration) {
@@ -1240,7 +1240,7 @@ get_type_of_func_class_enum_module :: proc(c: ^Checker, symbol: ^Symbol) -> ^Typ
 
 get_type_of_func_class_enum_module_worker :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 	declaration := symbol.value_declaration
-	if .Module in symbol.flags && is_shorthand_ambient_module_symbol(symbol) {
+	if symbol.flags & ast.SYMBOL_MODULE != {} && is_shorthand_ambient_module_symbol(symbol) {
 		return c.any_type
 	} else if declaration != nil && (declaration.kind == .Binary_Expression || ast.is_access_expression(declaration) && declaration.parent.kind == .Binary_Expression) {
 		return get_widened_type_for_assignment_declaration(c, symbol)

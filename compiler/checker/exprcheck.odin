@@ -192,7 +192,7 @@ check_expression_with_type_arguments :: proc(c: ^Checker, node: ^Node) -> ^Type 
 	for t in ast.nodes(type_arguments) { check_source_element(c, t) }
 	if node.kind == .Expression_With_Type_Arguments {
 		parent := walk_up_parenthesized_expressions(node.parent)
-		if parent.kind == .Binary_Expression && parent.data.(ast.Binary).operator_token.kind == .Instanceof_Keyword && is_node_descendant_of(node, parent.data.(ast.Binary).right) {
+		if parent.kind == .Binary_Expression && parent.data.(ast.Binary).operator_token.kind == .Instance_Of_Keyword && is_node_descendant_of(node, parent.data.(ast.Binary).right) {
 			error(c, node, diag.The_right_hand_side_of_an_instanceof_expression_must_not_be_an_instantiation_expression)
 		}
 	}

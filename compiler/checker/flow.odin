@@ -1150,7 +1150,7 @@ get_type_of_dotted_name :: proc(c: ^Checker, node: ^Node, diagnostic: ^Diagnosti
 			prop: ^Symbol
 			if name.kind == .Private_Identifier {
 				if type.symbol == nil { return nil }
-				prop = get_property_of_type(c, type, get_symbol_name_for_private_identifier(type.symbol, ast.identifier_text(name)))
+				prop = get_property_of_type(c, type, get_symbol_name_for_private_identifier(c, type.symbol, ast.identifier_text(name)))
 			} else {
 				prop = get_property_of_type(c, type, ast.identifier_text(name))
 			}

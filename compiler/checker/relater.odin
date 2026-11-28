@@ -565,7 +565,7 @@ rel_get_type_of_property_in_types :: proc(r: ^Relater, types: []^Type, name: str
 
 rel_has_excess_properties :: proc(r: ^Relater, source, target: ^Type, report_errors: bool) -> bool {
 	c := r.c
-	if !is_excess_property_check_target(c, target) || !c.no_implicit_any && get_object_flags(target) & OF_JS_Literal != 0 {
+	if !is_excess_property_check_target(target) || !c.no_implicit_any && get_object_flags(target) & OF_JS_Literal != 0 {
 		return false // Disable excess property checks on JS literals outside of noImplicitAny
 	}
 	is_comparing_jsx_attributes := get_object_flags(source) & OF_Jsx_Attributes != 0
@@ -586,7 +586,7 @@ rel_has_excess_properties :: proc(r: ^Relater, source, target: ^Type, report_err
 				if report_errors {
 					// Report error in terms of object types in the target as those
 					// are the only ones we check in isKnownProperty.
-					error_target := filter_type(c, reduced_target, proc(c: ^Checker, t: ^Type, _: rawptr) -> bool { return is_excess_property_check_target(c, t) })
+					error_target := filter_type(c, reduced_target, proc(c: ^Checker, t: ^Type, _: rawptr) -> bool { return is_excess_property_check_target(t) })
 					assert(r.error_node != nil)
 					if ast.is_jsx_attributes(r.error_node) || ast.is_jsx_opening_like_element(r.error_node) || (r.error_node.parent != nil && ast.is_jsx_opening_like_element(r.error_node.parent)) {
 						if prop.value_declaration != nil && ast.is_jsx_attribute(prop.value_declaration) && ast.get_source_file_of_node(r.error_node) == ast.get_source_file_of_node(ast.get_name_of_declaration(prop.value_declaration)) {
@@ -611,7 +611,7 @@ rel_has_excess_properties :: proc(r: ^Relater, source, target: ^Type, report_err
 							if name != nil {
 								r.error_node = name
 								if name.kind == .Identifier {
-									suggestion, has_suggestion = get_suggestion_for_nonexistent_property(c, name, error_target)
+									suggestion, has_suggestion = get_suggestion_for_nonexistent_property(c, name, ast.identifier_text(name), error_target)
 								}
 							}
 						}
@@ -1909,7 +1909,7 @@ rel_report_unmatched_property :: proc(r: ^Relater, source, target: ^Type, unmatc
 		name := ast.get_name_of_declaration(unmatched_property.value_declaration)
 		if name != nil && name.kind == .Private_Identifier {
 			private_identifier_description := ast.identifier_text(name)
-			symbol_table_key := get_symbol_name_for_private_identifier(source.symbol, private_identifier_description)
+			symbol_table_key := get_symbol_name_for_private_identifier(c, source.symbol, private_identifier_description)
 			if symbol_table_key != "" && get_property_of_type(c, source, symbol_table_key) != nil {
 				source_name := ast.get_name_of_declaration(source.symbol.value_declaration)
 				target_name := ast.get_name_of_declaration(target.symbol.value_declaration)

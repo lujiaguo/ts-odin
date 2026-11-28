@@ -111,17 +111,6 @@ sort_nodes_by_position :: proc(nodes: []^Node) {
 	}
 }
 
-is_possibly_aliased_this_property :: proc(c: ^Checker, declaration: ^Node, kind: ast.Assignment_Declaration_Kind) -> bool {
-	if kind == .This_Property { return true }
-	if kind != .Property { return false }
-	left := declaration.data.(ast.Binary).left
-	if !ast.is_access_expression(left) { return false }
-	expr := left.data.(ast.Access).expression
-	if expr.kind != .Identifier { return false }
-	// TODO: isThisInitializedDeclaration via resolveName
-	return false
-}
-
 get_members_of_symbol :: proc(c: ^Checker, symbol: ^Symbol) -> ^Symbol_Table {
 	if symbol.flags & ast.SYMBOL_LATE_BINDING_CONTAINER != {} {
 		return get_resolved_members_or_exports_of_symbol(c, symbol, .Resolved_Members)

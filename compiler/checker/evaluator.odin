@@ -164,7 +164,7 @@ evaluate_element_access_expression :: proc(c: ^Checker, expr: ^Node, location: ^
 	arg := d.name
 	if ast.is_entity_name_expression(root) && arg != nil && (arg.kind == .String_Literal || arg.kind == .No_Substitution_Template_Literal) {
 		root_symbol := resolve_entity_name(c, root, ast.SYMBOL_VALUE, true)
-		if root_symbol != nil && .Enum in root_symbol.flags && root_symbol.exports != nil {
+		if root_symbol != nil && root_symbol.flags & ast.SYMBOL_ENUM != {} && root_symbol.exports != nil {
 			member := ast.symbol_table_get(root_symbol.exports, arg.data.(ast.Literal).text)
 			if member != nil {
 				return location != nil ? evaluate_enum_member(c, expr, member, location) : get_enum_member_value(c, member.value_declaration)

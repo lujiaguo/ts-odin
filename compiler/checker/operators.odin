@@ -732,7 +732,7 @@ check_binary_like_expression_worker :: proc(c: ^Checker, left, operator_token, r
 			report_operator_error_unless(c, &bx, comparable_for_equality)
 		}
 		return c.boolean_type
-	case .Instanceof_Keyword:
+	case .Instance_Of_Keyword:
 		return check_instance_of_expression(c, left, right, bx.left_type, bx.right_type, check_mode)
 	case .In_Keyword:
 		return check_in_expression(c, left, right, bx.left_type, bx.right_type)
@@ -849,7 +849,7 @@ check_assignment_operator :: proc(c: ^Checker, bx: ^Binary_Ctx, value_type: ^Typ
 }
 
 is_compound_assignment :: proc(k: ast.Kind) -> bool {
-	return k >= .First_Compound_Assignment && k <= .Last_Compound_Assignment
+	return k >= .Plus_Equals_Token && k <= .Caret_Equals_Token
 }
 
 is_assignment_declaration :: proc(c: ^Checker, bx: ^Binary_Ctx, kind: ast.Assignment_Declaration_Kind) -> bool {

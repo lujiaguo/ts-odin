@@ -586,7 +586,7 @@ on_failed_to_resolve_symbol :: proc(c: ^Checker, error_location: ^Node, name: st
 			   !check_and_report_error_for_using_type_as_value(c, el, name, meaning) &&
 			   !check_and_report_error_for_using_value_as_type(c, el, name, meaning) {
 			suggestion: ^Symbol
-			suggested_lib := get_suggested_lib_for_non_existent_name(name)
+			suggested_lib, _ := get_suggested_lib_for_non_existent_name(c, name)
 			display := diagnostic_name(name, d.name_arg)
 			if suggested_lib != "" {
 				error(c, el, d.message, display, suggested_lib)
