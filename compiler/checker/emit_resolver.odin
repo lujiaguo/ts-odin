@@ -152,3 +152,32 @@ is_implementation_of_overload :: proc(c: ^Checker, node: ^Node) -> bool {
 has_node_check_flag :: proc(c: ^Checker, node: ^Node, flag: Node_Check_Flags) -> bool {
 	return get_node_links(c, node).flags & flag != 0
 }
+
+// resolver_get_referenced_export_container: TS getReferencedExportContainer.
+resolver_get_referenced_export_container :: proc(c: ^Checker, node_in: ^Node, prefix_locals := false) -> ^Node {
+	node := ast.get_parse_tree_node(node_in)
+	if node == nil || node.kind != .Identifier { return nil }
+	start_in_container := node.parent != nil && is_module_or_enum_declaration(node.parent) && ast.node_name(node.parent) == node
+	symbol := get_referenced_value_symbol(c, node, start_in_container)
+	if symbol == nil { return nil }
+	if .Export_Value in symbol.flags {
+		export_symbol := get_merged_symbol(c, symbol.export_symbol)
+		EXPORT_HAS_LOCAL :: ast.Symbol_Flags{.Function, .Class, .Regular_Enum, .Const_Enum, .Value_Module}
+		if !prefix_locals && export_symbol.flags & EXPORT_HAS_LOCAL != {} && export_symbol.flags & ast.SYMBOL_VARIABLE == {} {
+			return nil
+		}
+		symbol = export_symbol
+	}
+	parent_symbol := get_parent_of_symbol(c, symbol)
+	if parent_symbol == nil { return nil }
+	if .Value_Module in parent_symbol.flags && parent_symbol.value_declaration != nil && parent_symbol.value_declaration.kind == .Source_File {
+		symbol_file := parent_symbol.value_declaration
+		reference_file := node
+		for reference_file != nil && reference_file.kind != .Source_File { reference_file = reference_file.parent }
+		return symbol_file != reference_file ? nil : symbol_file
+	}
+	for n := node.parent; n != nil; n = n.parent {
+		if is_module_or_enum_declaration(n) && get_symbol_of_declaration(c, n) == parent_symbol { return n }
+	}
+	return nil
+}

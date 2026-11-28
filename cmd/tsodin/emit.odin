@@ -1,0 +1,68 @@
+package main
+
+// `tsodin emit <libdir> <file> [k=v,...]`: transform and print the .js
+// outputs of a test file in the format of tools/ref_emit.js.
+
+import "core:os"
+import "core:strings"
+
+import "../../compiler/ast"
+import "../../compiler/checker"
+import "../../compiler/core"
+import "../../compiler/emitter"
+import "../../compiler/transformers"
+
+EMIT_DROPPED_OPTIONS :: []string{"nocheck", "noemit", "emitdeclarationonly", "outfile", "out", "outdir", "sourcemap",
+	"inlinesourcemap", "declaration", "composite", "declarationmap"}
+
+output_name_for :: proc(name: string, options: ^core.Compiler_Options) -> string {
+	ext_at := strings.last_index_byte(name, '.')
+	base := name[:ext_at]
+	ext := name[ext_at:]
+	switch ext {
+	case ".mts": return strings.concatenate({base, ".mjs"})
+	case ".cts": return strings.concatenate({base, ".cjs"})
+	case ".tsx":
+		if j, ok := options.jsx.?; ok && j == .Preserve { return strings.concatenate({base, ".jsx"}) }
+	}
+	return strings.concatenate({base, ".js"})
+}
+
+run_emit :: proc(libdir, file_name: string, forced_arg: string) -> string {
+	forced := make(map[string]string)
+	for k in EMIT_DROPPED_OPTIONS { forced[k] = "" }
+	for kv in strings.split(forced_arg, ",") {
+		if kv == "" { continue }
+		eq := strings.index_byte(kv, '=')
+		if eq < 0 { continue }
+		forced[strings.to_lower(kv[:eq])] = kv[eq + 1:]
+	}
+	p, options, ok := load_test_program(libdir, file_name, forced)
+	if !ok { return "crash cannot read\n" }
+	c := checker.create_checker(p)
+	b := strings.builder_make()
+	input_names := make(map[string]bool)
+	for sf in p.files { input_names[sf.file_name] = true }
+	for sf in p.files {
+		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json || sf.is_js { continue }
+		out_name := output_name_for(sf.file_name, options)
+		if out_name in input_names { continue } // TS5055: would overwrite an input file
+		checker.prepare_for_emit(c, sf)
+		pl := transformers.pipeline_create(options, c)
+		ctx := pl.ctx
+		root := transformers.pipeline_transform(pl, sf)
+		popts := emitter.Printer_Options{
+			remove_comments = core.is_true(options.remove_comments),
+			target = int(core.get_emit_script_target(options)),
+			module_kind = int(core.get_emit_module_kind(options)),
+		}
+		pr := emitter.printer_make(popts, transformers.print_handlers(ctx))
+		text := emitter.print_file(pr, sf, root)
+		strings.write_string(&b, "=== ")
+		strings.write_string(&b, out_name)
+		strings.write_string(&b, "\n")
+		strings.write_string(&b, text)
+	}
+	_ = ast.Kind.Unknown
+	return strings.to_string(b)
+}

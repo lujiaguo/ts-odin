@@ -167,10 +167,11 @@ filter_by_comment_directives :: proc(sf: ^ast.Source_File, diags: []^diag.Diagno
 	return out
 }
 
-run_test :: proc(libdir, file_name: string) -> string {
+load_test_program :: proc(libdir, file_name: string, forced: map[string]string = nil) -> (^program.Program, ^core.Compiler_Options, bool) {
 	data, ok := os.read_entire_file(file_name)
-	if !ok { return fmt.aprintf("crash cannot read %s\n", file_name) }
+	if !ok { return nil, nil, false }
 	units, raw_options := parse_test(file_name, string(data))
+	for k, v in forced { if v == "" { delete_key(&raw_options, k) } else { raw_options[k] = v } }
 	options := new(core.Compiler_Options)
 	for k, v in raw_options {
 		value := v
@@ -210,6 +211,12 @@ run_test :: proc(libdir, file_name: string) -> string {
 	}
 	p := program.create_program(roots[:], options, host)
 	if os.get_env("TSODIN_DEBUG") != "" { for f in p.files { fmt.eprintln(f.file_name) } }
+	return p, options, true
+}
+
+run_test :: proc(libdir, file_name: string) -> string {
+	p, options, ok := load_test_program(libdir, file_name)
+	if !ok { return fmt.aprintf("crash cannot read %s\n", file_name) }
 	c := checker.create_checker(p)
 
 	b := strings.builder_make()

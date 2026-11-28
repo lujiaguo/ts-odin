@@ -1,0 +1,576 @@
+package transformers
+
+// Emit helper definitions, generated from TS factory/emitHelpers.ts by
+// tools/gen_helpers.js. Do not edit.
+
+import "core:strings"
+
+import "../ast"
+
+DECORATE_HELPER := ast.Emit_Helper{
+	name = "typescript:decorate",
+	scoped = false,
+	import_name = "__decorate",
+	priority = 2,
+	has_priority = true,
+	text = `
+            var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+                var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+                if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+                else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+                return c > 3 && r && Object.defineProperty(target, key, r), r;
+            };`,
+}
+
+METADATA_HELPER := ast.Emit_Helper{
+	name = "typescript:metadata",
+	scoped = false,
+	import_name = "__metadata",
+	priority = 3,
+	has_priority = true,
+	text = `
+            var __metadata = (this && this.__metadata) || function (k, v) {
+                if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+            };`,
+}
+
+PARAM_HELPER := ast.Emit_Helper{
+	name = "typescript:param",
+	scoped = false,
+	import_name = "__param",
+	priority = 4,
+	has_priority = true,
+	text = `
+            var __param = (this && this.__param) || function (paramIndex, decorator) {
+                return function (target, key) { decorator(target, key, paramIndex); }
+            };`,
+}
+
+ES_DECORATE_HELPER := ast.Emit_Helper{
+	name = "typescript:esDecorate",
+	scoped = false,
+	import_name = "__esDecorate",
+	priority = 2,
+	has_priority = true,
+	text = `
+        var __esDecorate = (this && this.__esDecorate) || function (ctor, descriptorIn, decorators, contextIn, initializers, extraInitializers) {
+            function accept(f) { if (f !== void 0 && typeof f !== "function") throw new TypeError("Function expected"); return f; }
+            var kind = contextIn.kind, key = kind === "getter" ? "get" : kind === "setter" ? "set" : "value";
+            var target = !descriptorIn && ctor ? contextIn["static"] ? ctor : ctor.prototype : null;
+            var descriptor = descriptorIn || (target ? Object.getOwnPropertyDescriptor(target, contextIn.name) : {});
+            var _, done = false;
+            for (var i = decorators.length - 1; i >= 0; i--) {
+                var context = {};
+                for (var p in contextIn) context[p] = p === "access" ? {} : contextIn[p];
+                for (var p in contextIn.access) context.access[p] = contextIn.access[p];
+                context.addInitializer = function (f) { if (done) throw new TypeError("Cannot add initializers after decoration has completed"); extraInitializers.push(accept(f || null)); };
+                var result = (0, decorators[i])(kind === "accessor" ? { get: descriptor.get, set: descriptor.set } : descriptor[key], context);
+                if (kind === "accessor") {
+                    if (result === void 0) continue;
+                    if (result === null || typeof result !== "object") throw new TypeError("Object expected");
+                    if (_ = accept(result.get)) descriptor.get = _;
+                    if (_ = accept(result.set)) descriptor.set = _;
+                    if (_ = accept(result.init)) initializers.unshift(_);
+                }
+                else if (_ = accept(result)) {
+                    if (kind === "field") initializers.unshift(_);
+                    else descriptor[key] = _;
+                }
+            }
+            if (target) Object.defineProperty(target, contextIn.name, descriptor);
+            done = true;
+        };`,
+}
+
+RUN_INITIALIZERS_HELPER := ast.Emit_Helper{
+	name = "typescript:runInitializers",
+	scoped = false,
+	import_name = "__runInitializers",
+	priority = 2,
+	has_priority = true,
+	text = `
+        var __runInitializers = (this && this.__runInitializers) || function (thisArg, initializers, value) {
+            var useValue = arguments.length > 2;
+            for (var i = 0; i < initializers.length; i++) {
+                value = useValue ? initializers[i].call(thisArg, value) : initializers[i].call(thisArg);
+            }
+            return useValue ? value : void 0;
+        };`,
+}
+
+ASSIGN_HELPER := ast.Emit_Helper{
+	name = "typescript:assign",
+	scoped = false,
+	import_name = "__assign",
+	priority = 1,
+	has_priority = true,
+	text = `
+            var __assign = (this && this.__assign) || function () {
+                __assign = Object.assign || function(t) {
+                    for (var s, i = 1, n = arguments.length; i < n; i++) {
+                        s = arguments[i];
+                        for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                            t[p] = s[p];
+                    }
+                    return t;
+                };
+                return __assign.apply(this, arguments);
+            };`,
+}
+
+AWAIT_HELPER := ast.Emit_Helper{
+	name = "typescript:await",
+	scoped = false,
+	import_name = "__await",
+	text = `
+            var __await = (this && this.__await) || function (v) { return this instanceof __await ? (this.v = v, this) : new __await(v); }`,
+}
+
+ASYNC_GENERATOR_HELPER := ast.Emit_Helper{
+	name = "typescript:asyncGenerator",
+	scoped = false,
+	import_name = "__asyncGenerator",
+	text = `
+        var __asyncGenerator = (this && this.__asyncGenerator) || function (thisArg, _arguments, generator) {
+            if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
+            var g = generator.apply(thisArg, _arguments || []), i, q = [];
+            return i = Object.create((typeof AsyncIterator === "function" ? AsyncIterator : Object).prototype), verb("next"), verb("throw"), verb("return", awaitReturn), i[Symbol.asyncIterator] = function () { return this; }, i;
+            function awaitReturn(f) { return function (v) { return Promise.resolve(v).then(f, reject); }; }
+            function verb(n, f) { if (g[n]) { i[n] = function (v) { return new Promise(function (a, b) { q.push([n, v, a, b]) > 1 || resume(n, v); }); }; if (f) i[n] = f(i[n]); } }
+            function resume(n, v) { try { step(g[n](v)); } catch (e) { settle(q[0][3], e); } }
+            function step(r) { r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle(q[0][2], r); }
+            function fulfill(value) { resume("next", value); }
+            function reject(value) { resume("throw", value); }
+            function settle(f, v) { if (f(v), q.shift(), q.length) resume(q[0][0], q[0][1]); }
+        };`,
+}
+
+REST_HELPER := ast.Emit_Helper{
+	name = "typescript:rest",
+	scoped = false,
+	import_name = "__rest",
+	text = `
+            var __rest = (this && this.__rest) || function (s, e) {
+                var t = {};
+                for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+                    t[p] = s[p];
+                if (s != null && typeof Object.getOwnPropertySymbols === "function")
+                    for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+                        if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                            t[p[i]] = s[p[i]];
+                    }
+                return t;
+            };`,
+}
+
+AWAITER_HELPER := ast.Emit_Helper{
+	name = "typescript:awaiter",
+	scoped = false,
+	import_name = "__awaiter",
+	priority = 5,
+	has_priority = true,
+	text = `
+            var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+                function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+                return new (P || (P = Promise))(function (resolve, reject) {
+                    function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+                    function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+                    function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+                    step((generator = generator.apply(thisArg, _arguments || [])).next());
+                });
+            };`,
+}
+
+EXTENDS_HELPER := ast.Emit_Helper{
+	name = "typescript:extends",
+	scoped = false,
+	import_name = "__extends",
+	priority = 0,
+	has_priority = true,
+	text = `
+            var __extends = (this && this.__extends) || (function () {
+                var extendStatics = function (d, b) {
+                    extendStatics = Object.setPrototypeOf ||
+                        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+                        function (d, b) { for (var p in b) if (Object.prototype.hasOwnProperty.call(b, p)) d[p] = b[p]; };
+                    return extendStatics(d, b);
+                };
+
+                return function (d, b) {
+                    if (typeof b !== "function" && b !== null)
+                        throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
+                    extendStatics(d, b);
+                    function __() { this.constructor = d; }
+                    d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+                };
+            })();`,
+}
+
+TEMPLATE_OBJECT_HELPER := ast.Emit_Helper{
+	name = "typescript:makeTemplateObject",
+	scoped = false,
+	import_name = "__makeTemplateObject",
+	priority = 0,
+	has_priority = true,
+	text = `
+            var __makeTemplateObject = (this && this.__makeTemplateObject) || function (cooked, raw) {
+                if (Object.defineProperty) { Object.defineProperty(cooked, "raw", { value: raw }); } else { cooked.raw = raw; }
+                return cooked;
+            };`,
+}
+
+READ_HELPER := ast.Emit_Helper{
+	name = "typescript:read",
+	scoped = false,
+	import_name = "__read",
+	text = `
+            var __read = (this && this.__read) || function (o, n) {
+                var m = typeof Symbol === "function" && o[Symbol.iterator];
+                if (!m) return o;
+                var i = m.call(o), r, ar = [], e;
+                try {
+                    while ((n === void 0 || n-- > 0) && !(r = i.next()).done) ar.push(r.value);
+                }
+                catch (error) { e = { error: error }; }
+                finally {
+                    try {
+                        if (r && !r.done && (m = i["return"])) m.call(i);
+                    }
+                    finally { if (e) throw e.error; }
+                }
+                return ar;
+            };`,
+}
+
+SPREAD_ARRAY_HELPER := ast.Emit_Helper{
+	name = "typescript:spreadArray",
+	scoped = false,
+	import_name = "__spreadArray",
+	text = `
+            var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
+                if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+                    if (ar || !(i in from)) {
+                        if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+                        ar[i] = from[i];
+                    }
+                }
+                return to.concat(ar || Array.prototype.slice.call(from));
+            };`,
+}
+
+PROP_KEY_HELPER := ast.Emit_Helper{
+	name = "typescript:propKey",
+	scoped = false,
+	import_name = "__propKey",
+	text = `
+        var __propKey = (this && this.__propKey) || function (x) {
+            return typeof x === "symbol" ? x : "".concat(x);
+        };`,
+}
+
+SET_FUNCTION_NAME_HELPER := ast.Emit_Helper{
+	name = "typescript:setFunctionName",
+	scoped = false,
+	import_name = "__setFunctionName",
+	text = `
+        var __setFunctionName = (this && this.__setFunctionName) || function (f, name, prefix) {
+            if (typeof name === "symbol") name = name.description ? "[".concat(name.description, "]") : "";
+            return Object.defineProperty(f, "name", { configurable: true, value: prefix ? "".concat(prefix, " ", name) : name });
+        };`,
+}
+
+VALUES_HELPER := ast.Emit_Helper{
+	name = "typescript:values",
+	scoped = false,
+	import_name = "__values",
+	text = `
+            var __values = (this && this.__values) || function(o) {
+                var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
+                if (m) return m.call(o);
+                if (o && typeof o.length === "number") return {
+                    next: function () {
+                        if (o && i >= o.length) o = void 0;
+                        return { value: o && o[i++], done: !o };
+                    }
+                };
+                throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
+            };`,
+}
+
+GENERATOR_HELPER := ast.Emit_Helper{
+	name = "typescript:generator",
+	scoped = false,
+	import_name = "__generator",
+	priority = 6,
+	has_priority = true,
+	text = `
+            var __generator = (this && this.__generator) || function (thisArg, body) {
+                var _ = { label: 0, sent: function() { if (t[0] & 1) throw t[1]; return t[1]; }, trys: [], ops: [] }, f, y, t, g = Object.create((typeof Iterator === "function" ? Iterator : Object).prototype);
+                return g.next = verb(0), g["throw"] = verb(1), g["return"] = verb(2), typeof Symbol === "function" && (g[Symbol.iterator] = function() { return this; }), g;
+                function verb(n) { return function (v) { return step([n, v]); }; }
+                function step(op) {
+                    if (f) throw new TypeError("Generator is already executing.");
+                    while (g && (g = 0, op[0] && (_ = 0)), _) try {
+                        if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
+                        if (y = 0, t) op = [op[0] & 2, t.value];
+                        switch (op[0]) {
+                            case 0: case 1: t = op; break;
+                            case 4: _.label++; return { value: op[1], done: false };
+                            case 5: _.label++; y = op[1]; op = [0]; continue;
+                            case 7: op = _.ops.pop(); _.trys.pop(); continue;
+                            default:
+                                if (!(t = _.trys, t = t.length > 0 && t[t.length - 1]) && (op[0] === 6 || op[0] === 2)) { _ = 0; continue; }
+                                if (op[0] === 3 && (!t || (op[1] > t[0] && op[1] < t[3]))) { _.label = op[1]; break; }
+                                if (op[0] === 6 && _.label < t[1]) { _.label = t[1]; t = op; break; }
+                                if (t && _.label < t[2]) { _.label = t[2]; _.ops.push(op); break; }
+                                if (t[2]) _.ops.pop();
+                                _.trys.pop(); continue;
+                        }
+                        op = body.call(thisArg, _);
+                    } catch (e) { op = [6, e]; y = 0; } finally { f = t = 0; }
+                    if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
+                }
+            };`,
+}
+
+CREATE_BINDING_HELPER := ast.Emit_Helper{
+	name = "typescript:commonjscreatebinding",
+	scoped = false,
+	import_name = "__createBinding",
+	priority = 1,
+	has_priority = true,
+	text = `
+            var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+                if (k2 === undefined) k2 = k;
+                var desc = Object.getOwnPropertyDescriptor(m, k);
+                if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+                  desc = { enumerable: true, get: function() { return m[k]; } };
+                }
+                Object.defineProperty(o, k2, desc);
+            }) : (function(o, m, k, k2) {
+                if (k2 === undefined) k2 = k;
+                o[k2] = m[k];
+            }));`,
+}
+
+SET_MODULE_DEFAULT_HELPER := ast.Emit_Helper{
+	name = "typescript:commonjscreatevalue",
+	scoped = false,
+	import_name = "__setModuleDefault",
+	priority = 1,
+	has_priority = true,
+	text = `
+            var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+                Object.defineProperty(o, "default", { enumerable: true, value: v });
+            }) : function(o, v) {
+                o["default"] = v;
+            });`,
+}
+
+IMPORT_STAR_HELPER := ast.Emit_Helper{
+	name = "typescript:commonjsimportstar",
+	scoped = false,
+	import_name = "__importStar",
+	priority = 2,
+	has_priority = true,
+	text = `
+            var __importStar = (this && this.__importStar) || (function () {
+                var ownKeys = function(o) {
+                    ownKeys = Object.getOwnPropertyNames || function (o) {
+                        var ar = [];
+                        for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+                        return ar;
+                    };
+                    return ownKeys(o);
+                };
+                return function (mod) {
+                    if (mod && mod.__esModule) return mod;
+                    var result = {};
+                    if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+                    __setModuleDefault(result, mod);
+                    return result;
+                };
+            })();`,
+}
+
+IMPORT_DEFAULT_HELPER := ast.Emit_Helper{
+	name = "typescript:commonjsimportdefault",
+	scoped = false,
+	import_name = "__importDefault",
+	text = `
+            var __importDefault = (this && this.__importDefault) || function (mod) {
+                return (mod && mod.__esModule) ? mod : { "default": mod };
+            };`,
+}
+
+EXPORT_STAR_HELPER := ast.Emit_Helper{
+	name = "typescript:export-star",
+	scoped = false,
+	import_name = "__exportStar",
+	priority = 2,
+	has_priority = true,
+	text = `
+            var __exportStar = (this && this.__exportStar) || function(m, exports) {
+                for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+            };`,
+}
+
+CLASS_PRIVATE_FIELD_GET_HELPER := ast.Emit_Helper{
+	name = "typescript:classPrivateFieldGet",
+	scoped = false,
+	import_name = "__classPrivateFieldGet",
+	text = `
+            var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (receiver, state, kind, f) {
+                if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a getter");
+                if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+                return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
+            };`,
+}
+
+CLASS_PRIVATE_FIELD_SET_HELPER := ast.Emit_Helper{
+	name = "typescript:classPrivateFieldSet",
+	scoped = false,
+	import_name = "__classPrivateFieldSet",
+	text = `
+            var __classPrivateFieldSet = (this && this.__classPrivateFieldSet) || function (receiver, state, value, kind, f) {
+                if (kind === "m") throw new TypeError("Private method is not writable");
+                if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a setter");
+                if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
+                return (kind === "a" ? f.call(receiver, value) : f ? f.value = value : state.set(receiver, value)), value;
+            };`,
+}
+
+CLASS_PRIVATE_FIELD_IN_HELPER := ast.Emit_Helper{
+	name = "typescript:classPrivateFieldIn",
+	scoped = false,
+	import_name = "__classPrivateFieldIn",
+	text = `
+            var __classPrivateFieldIn = (this && this.__classPrivateFieldIn) || function(state, receiver) {
+                if (receiver === null || (typeof receiver !== "object" && typeof receiver !== "function")) throw new TypeError("Cannot use 'in' operator on non-object");
+                return typeof state === "function" ? receiver === state : state.has(receiver);
+            };`,
+}
+
+ADD_DISPOSABLE_RESOURCE_HELPER := ast.Emit_Helper{
+	name = "typescript:addDisposableResource",
+	scoped = false,
+	import_name = "__addDisposableResource",
+	text = `
+        var __addDisposableResource = (this && this.__addDisposableResource) || function (env, value, async) {
+            if (value !== null && value !== void 0) {
+                if (typeof value !== "object" && typeof value !== "function") throw new TypeError("Object expected.");
+                var dispose, inner;
+                if (async) {
+                    if (!Symbol.asyncDispose) throw new TypeError("Symbol.asyncDispose is not defined.");
+                    dispose = value[Symbol.asyncDispose];
+                }
+                if (dispose === void 0) {
+                    if (!Symbol.dispose) throw new TypeError("Symbol.dispose is not defined.");
+                    dispose = value[Symbol.dispose];
+                    if (async) inner = dispose;
+                }
+                if (typeof dispose !== "function") throw new TypeError("Object not disposable.");
+                if (inner) dispose = function() { try { inner.call(this); } catch (e) { return Promise.reject(e); } };
+                env.stack.push({ value: value, dispose: dispose, async: async });
+            }
+            else if (async) {
+                env.stack.push({ async: true });
+            }
+            return value;
+        };`,
+}
+
+DISPOSE_RESOURCES_HELPER := ast.Emit_Helper{
+	name = "typescript:disposeResources",
+	scoped = false,
+	import_name = "__disposeResources",
+	text = `
+        var __disposeResources = (this && this.__disposeResources) || (function (SuppressedError) {
+            return function (env) {
+                function fail(e) {
+                    env.error = env.hasError ? new SuppressedError(e, env.error, "An error was suppressed during disposal.") : e;
+                    env.hasError = true;
+                }
+                var r, s = 0;
+                function next() {
+                    while (r = env.stack.pop()) {
+                        try {
+                            if (!r.async && s === 1) return s = 0, env.stack.push(r), Promise.resolve().then(next);
+                            if (r.dispose) {
+                                var result = r.dispose.call(r.value);
+                                if (r.async) return s |= 2, Promise.resolve(result).then(next, function(e) { fail(e); return next(); });
+                            }
+                            else s |= 1;
+                        }
+                        catch (e) {
+                            fail(e);
+                        }
+                    }
+                    if (s === 1) return env.hasError ? Promise.reject(env.error) : Promise.resolve();
+                    if (env.hasError) throw env.error;
+                }
+                return next();
+            };
+        })(typeof SuppressedError === "function" ? SuppressedError : function (error, suppressed, message) {
+            var e = new Error(message);
+            return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
+        });`,
+}
+
+REWRITE_RELATIVE_IMPORT_EXTENSIONS_HELPER := ast.Emit_Helper{
+	name = "typescript:rewriteRelativeImportExtensions",
+	scoped = false,
+	import_name = "__rewriteRelativeImportExtension",
+	text = `
+        var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExtension) || function (path, preserveJsx) {
+            if (typeof path === "string" && /^\.\.?\//.test(path)) {
+                return path.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function (m, tsx, d, ext, cm) {
+                    return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : (d + ext + "." + cm.toLowerCase() + "js");
+                });
+            }
+            return path;
+        };`,
+}
+
+@(private = "file")
+asyncSuperHelper_text :: proc(make_unique_name: proc(user: rawptr, name: string) -> string, user: rawptr) -> string {
+	allocator := context.allocator
+	return strings.concatenate([]string{`
+            const `, make_unique_name(user, "_superIndex"), ` = name => super[name];`}, allocator)
+}
+
+ASYNC_SUPER_HELPER := ast.Emit_Helper{
+	name = "typescript:async-super",
+	scoped = true,
+	text_callback = asyncSuperHelper_text,
+}
+
+@(private = "file")
+advancedAsyncSuperHelper_text :: proc(make_unique_name: proc(user: rawptr, name: string) -> string, user: rawptr) -> string {
+	allocator := context.allocator
+	return strings.concatenate([]string{`
+            const `, make_unique_name(user, "_superIndex"), ` = (function (geti, seti) {
+                const cache = Object.create(null);
+                return name => cache[name] || (cache[name] = { get value() { return geti(name); }, set value(v) { seti(name, v); } });
+            })(name => super[name], (name, value) => super[name] = value);`}, allocator)
+}
+
+ADVANCED_ASYNC_SUPER_HELPER := ast.Emit_Helper{
+	name = "typescript:advanced-async-super",
+	scoped = true,
+	text_callback = advancedAsyncSuperHelper_text,
+}
+
+@(init)
+init_helper_dependencies :: proc "contextless" () {
+	@(static) asyncGeneratorHelper_deps: [1]^ast.Emit_Helper
+	asyncGeneratorHelper_deps[0] = &AWAIT_HELPER
+	ASYNC_GENERATOR_HELPER.dependencies = asyncGeneratorHelper_deps[:]
+	@(static) importStarHelper_deps: [2]^ast.Emit_Helper
+	importStarHelper_deps[0] = &CREATE_BINDING_HELPER
+	importStarHelper_deps[1] = &SET_MODULE_DEFAULT_HELPER
+	IMPORT_STAR_HELPER.dependencies = importStarHelper_deps[:]
+	@(static) exportStarHelper_deps: [1]^ast.Emit_Helper
+	exportStarHelper_deps[0] = &CREATE_BINDING_HELPER
+	EXPORT_STAR_HELPER.dependencies = exportStarHelper_deps[:]
+}

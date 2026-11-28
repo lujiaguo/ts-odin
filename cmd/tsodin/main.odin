@@ -56,6 +56,11 @@ main :: proc() {
 real_main :: proc() {
 	if len(os.args) < 3 { usage() }
 	cmd, path := os.args[1], os.args[2]
+	if cmd == "emit" {
+		// tsodin emit <libdir> <file> [k=v,...]
+		os.write_string(os.stdout, run_emit(path, os.args[3], len(os.args) > 4 ? os.args[4] : ""))
+		return
+	}
 	if cmd == "test" {
 		// tsodin test <libdir> <file>...
 		for f in os.args[3:] {

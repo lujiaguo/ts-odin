@@ -190,7 +190,8 @@ parenthesize_node_children :: proc(n: ^Node) {
 		d := n.data.(ast.Case_Clause)
 		d.expression = parenthesize_expression_for_disallowed_comma(d.expression, .Unknown)
 		n.data = d
-	case .Property_Assignment, .Enum_Member, .Shorthand_Property_Assignment:
+	case .Property_Assignment, .Enum_Member, .Shorthand_Property_Assignment, .Variable_Declaration, .Parameter,
+	     .Binding_Element, .Property_Declaration:
 		d := n.data.(ast.Variable_Like)
 		if d.initializer != nil { d.initializer = parenthesize_expression_for_disallowed_comma(d.initializer, .Unknown) }
 		n.data = d
