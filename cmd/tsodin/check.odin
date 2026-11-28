@@ -220,6 +220,9 @@ run_test :: proc(libdir, file_name: string) -> string {
 	c := checker.create_checker(p)
 
 	b := strings.builder_make()
+	for &d in p.diagnostics {
+		fmt.sbprintf(&b, "- %d %s\n", diag.code(d), escape_message(diag.flatten(d)))
+	}
 	for d in checker.get_global_diagnostics(c) {
 		fmt.sbprintf(&b, "- %d %s\n", diag.code(d^), escape_message(diag.flatten(d^)))
 	}

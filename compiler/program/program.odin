@@ -228,6 +228,7 @@ create_program :: proc(root_names: []string, options: ^core.Compiler_Options, ho
 	for f in p.files {
 		binder.bind_source_file(f, options)
 	}
+	verify_compiler_options(p)
 	return p
 }
 
