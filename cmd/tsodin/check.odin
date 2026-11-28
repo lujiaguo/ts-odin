@@ -235,6 +235,13 @@ run_test :: proc(libdir, file_name: string) -> string {
 			nd.has_file = true
 			append(&all, nd)
 		}
+		if pds, ok := p.file_diagnostics[sf]; ok {
+			for pd in pds {
+				nd := new(diag.Diagnostic)
+				nd^ = pd
+				append(&all, nd)
+			}
+		}
 		for d in checker.get_diagnostics(c, sf) {
 			if d.skipped_on == "noEmit" && no_emit { continue }
 			if !d.has_file { continue }

@@ -3,7 +3,6 @@ package checker
 import "../ast"
 import diag "../diagnostics"
 import "../scanner"
-import "core:strings"
 
 // Array/object literal checking (TS checker.ts checkRegularExpressionLiteral ..
 // isValidSpreadType) and const contexts.
@@ -417,64 +416,6 @@ is_valid_spread_type :: proc(c: ^Checker, type: ^Type) -> bool {
 	return false
 }
 
-// ---------------------------------------------------------------------------
-// JSX is not supported yet: these keep the checker total.
-
-check_jsx_unsupported :: proc(c: ^Checker, node: ^Node) -> ^Type {
-	links := get_node_links(c, node)
-	if links.flags & NCF_Type_Checked == 0 {
-		links.flags |= NCF_Type_Checked
-		error(c, node, diag.Jsx_Not_Supported)
-		walk_jsx_for_references(c, node)
-	}
-	return c.any_type
-}
-
-// walk_jsx_for_references checks the expressions embedded in JSX and marks
-// the factory / tag aliases referenced, so that import elision keeps them.
-walk_jsx_for_references :: proc(c: ^Checker, node: ^Node) {
-	if node == nil { return }
-	#partial switch node.kind {
-	case .Jsx_Element:
-		d := node.data.(ast.Jsx_Element)
-		walk_jsx_for_references(c, d.opening)
-		for child in ast.nodes(d.children) { walk_jsx_for_references(c, child) }
-	case .Jsx_Fragment:
-		d := node.data.(ast.Jsx_Element)
-		mark_jsx_alias_referenced(c, d.opening)
-		for child in ast.nodes(d.children) { walk_jsx_for_references(c, child) }
-	case .Jsx_Opening_Element, .Jsx_Self_Closing_Element:
-		mark_jsx_alias_referenced(c, node)
-		d := node.data.(ast.Jsx_Opening)
-		tag := d.tag_name
-		if !(tag.kind == .Identifier && is_intrinsic_jsx_name(ast.identifier_text(tag))) && tag.kind != .Jsx_Namespaced_Name {
-			check_expression(c, tag)
-		}
-		if d.attributes != nil {
-			for attr in ast.nodes(d.attributes.data.(ast.List_Node).list) {
-				if attr.kind == .Jsx_Spread_Attribute {
-					check_expression(c, attr.data.(ast.Single).child)
-				} else if attr.kind == .Jsx_Attribute {
-					walk_jsx_for_references(c, attr.data.(ast.Pair).second)
-				}
-			}
-		}
-	case .Jsx_Expression:
-		if e := node.data.(ast.Pair).second; e != nil { check_expression(c, e) }
-	}
-}
-
-is_intrinsic_jsx_name :: proc(name: string) -> bool {
-	if len(name) == 0 { return false }
-	ch := name[0]
-	return ch >= 'a' && ch <= 'z' || strings.contains(name, "-")
-}
-
-discriminate_contextual_type_by_jsx_attributes :: proc(c: ^Checker, node: ^Node, contextual_type: ^Type) -> ^Type { return contextual_type }
-get_contextual_type_for_jsx_expression :: proc(c: ^Checker, node: ^Node, context_flags: Context_Flags) -> ^Type { return nil }
-get_contextual_type_for_jsx_attribute :: proc(c: ^Checker, node: ^Node, context_flags: Context_Flags) -> ^Type { return nil }
-get_contextual_jsx_element_attributes_type :: proc(c: ^Checker, node: ^Node, context_flags: Context_Flags) -> ^Type { return nil }
-get_effective_first_argument_for_jsx_signature :: proc(c: ^Checker, signature: ^Signature, node: ^Node) -> ^Type { return c.any_type }
 
 @(private = "file")
 Regex_Error_Ctx :: struct {

@@ -95,16 +95,3 @@ get_es_decorator_call_signature :: proc(c: ^Checker, decorator: ^Node) -> ^Signa
 	return links.decorator_signature == c.any_signature ? nil : links.decorator_signature
 }
 
-// JSX is not supported by this port; these are minimal stand-ins used by the relater and symbol code.
-JSX_NAMES_INTRINSIC_ATTRIBUTES :: "IntrinsicAttributes"
-JSX_NAMES_INTRINSIC_CLASS_ATTRIBUTES :: "IntrinsicClassAttributes"
-
-get_jsx_type :: proc(c: ^Checker, name: string, location: ^Node) -> ^Type {
-	return c.error_type
-}
-
-check_jsx_attribute :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal) -> ^Type {
-	init := ast.initializer(node)
-	if init == nil { return c.true_type }
-	return check_expression_for_mutable_location(c, init, check_mode)
-}

@@ -154,6 +154,8 @@ elaborate_error :: proc(c: ^Checker, node: ^Node, source, target: ^Type, relatio
 		return elaborate_array_literal(c, node, source, target, relation, containing_message_chain, error_output_container)
 	case .Arrow_Function:
 		return elaborate_arrow_function(c, node, source, target, relation, containing_message_chain, error_output_container)
+	case .Jsx_Attributes:
+		return elaborate_jsx_components(c, node, source, target, relation, containing_message_chain, error_output_container)
 	}
 	return false
 }
@@ -371,4 +373,152 @@ generate_object_literal_elements :: proc(c: ^Checker, node: ^Node) -> []Elaborat
 elaborate_object_literal :: proc(c: ^Checker, node: ^Node, source, target: ^Type, relation: ^Relation, containing_message_chain: ^Message_Chain_Thunk, error_output_container: ^Error_Output_Container) -> bool {
 	if target.flags & (TF_Primitive | TF_Never) != 0 { return false }
 	return elaborate_elementwise(c, generate_object_literal_elements(c, node), source, target, relation, containing_message_chain, error_output_container)
+}
+
+@(private = "file")
+elaborate_iterable_or_array_like_target_elementwise :: proc(c: ^Checker, elements: []Elaboration_Element, source, target: ^Type, relation: ^Relation, containing_message_chain: ^Message_Chain_Thunk, error_output_container: ^Error_Output_Container) -> bool {
+	is_aot :: proc(c: ^Checker, t: ^Type, _: rawptr) -> bool { return is_array_or_tuple_like_type(c, t) }
+	not_aot :: proc(c: ^Checker, t: ^Type, _: rawptr) -> bool { return !is_array_or_tuple_like_type(c, t) }
+	tuple_or_array_like_target_parts := filter_type(c, target, is_aot)
+	non_tuple_or_array_like_target_parts := filter_type(c, target, not_aot)
+	iteration_type: ^Type
+	if non_tuple_or_array_like_target_parts != c.never_type {
+		iteration_type = get_iteration_type_of_iterable(c, IU_For_Of, .Yield, non_tuple_or_array_like_target_parts, nil)
+	}
+	reported_error := false
+	for value in elements {
+		prop := value.error_node
+		next := value.inner_expression
+		name_type := value.name_type
+		target_prop_type := iteration_type
+		target_indexed_prop_type: ^Type
+		if tuple_or_array_like_target_parts != c.never_type {
+			target_indexed_prop_type = get_best_match_indexed_access_type_or_undefined(c, source, tuple_or_array_like_target_parts, name_type)
+		}
+		if target_indexed_prop_type != nil && target_indexed_prop_type.flags & TF_Indexed_Access == 0 {
+			target_prop_type = iteration_type != nil ? get_union_type(c, {iteration_type, target_indexed_prop_type}) : target_indexed_prop_type
+		}
+		if target_prop_type == nil { continue }
+		source_prop_type := get_indexed_access_type_or_undefined(c, source, name_type)
+		if source_prop_type == nil { continue }
+		prop_name, has_prop_name := get_property_name_from_index(name_type, nil)
+		if !check_type_related_to(c, source_prop_type, target_prop_type, relation, nil) {
+			elaborated := next != nil && elaborate_error(c, next, source_prop_type, target_prop_type, relation, nil, containing_message_chain, error_output_container)
+			reported_error = true
+			if elaborated { continue }
+			local: Error_Output_Container
+			out := error_output_container != nil ? error_output_container : &local
+			specific_source := next != nil ? check_expression_for_mutable_location_with_contextual_type(c, next, source_prop_type) : source_prop_type
+			if c.exact_optional_property_types && is_exact_optional_property_mismatch(c, specific_source, target_prop_type) {
+				d := create_diagnostic_for_node(c, prop, diag.Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_type_of_the_target, type_to_string(c, specific_source), type_to_string(c, target_prop_type))
+				diagnostic_collection_add(&c.diagnostics, d)
+				clear(&out.errors)
+				append(&out.errors, d)
+			} else {
+				target_is_optional := false
+				source_is_optional := false
+				if has_prop_name {
+					if p := get_property_of_type(c, tuple_or_array_like_target_parts, prop_name); p != nil { target_is_optional = .Optional in p.flags }
+					if p := get_property_of_type(c, source, prop_name); p != nil { source_is_optional = .Optional in p.flags }
+				}
+				target_prop_type = remove_missing_type(c, target_prop_type, target_is_optional)
+				source_prop_type = remove_missing_type(c, source_prop_type, target_is_optional && source_is_optional)
+				result := check_type_related_to(c, specific_source, target_prop_type, relation, prop, value.error_message, containing_message_chain, out)
+				if result && specific_source != source_prop_type {
+					check_type_related_to(c, source_prop_type, target_prop_type, relation, prop, value.error_message, containing_message_chain, out)
+				}
+			}
+		}
+	}
+	return reported_error
+}
+
+@(private = "file")
+generate_jsx_attributes :: proc(c: ^Checker, node: ^Node) -> []Elaboration_Element {
+	result := make([dynamic]Elaboration_Element, c.allocator)
+	for prop in ast.nodes(node.data.(ast.List_Node).list) {
+		if prop.kind == .Jsx_Spread_Attribute { continue }
+		p := prop.data.(ast.Pair)
+		name := get_escaped_text_of_jsx_attribute_name(c, p.first)
+		if is_hyphenated_jsx_name(name) { continue }
+		append(&result, Elaboration_Element{error_node = p.first, inner_expression = p.second, name_type = get_string_literal_type(c, name)})
+	}
+	return result[:]
+}
+
+@(private = "file")
+get_elaboration_element_for_jsx_child :: proc(c: ^Checker, child: ^Node, name_type: ^Type, invalid_text_diagnostic: Message) -> (Elaboration_Element, bool) {
+	#partial switch child.kind {
+	case .Jsx_Expression:
+		return Elaboration_Element{error_node = child, inner_expression = child.data.(ast.Pair).second, name_type = name_type}, true
+	case .Jsx_Text:
+		if child.data.(ast.Literal).token_flags & ast.JSX_TEXT_ALL_WHITE_SPACES != 0 { return {}, false }
+		return Elaboration_Element{error_node = child, name_type = name_type, error_message = invalid_text_diagnostic}, true
+	case .Jsx_Element, .Jsx_Self_Closing_Element, .Jsx_Fragment:
+		return Elaboration_Element{error_node = child, inner_expression = child, name_type = name_type}, true
+	}
+	return {}, false
+}
+
+@(private = "file")
+elaborate_jsx_components :: proc(c: ^Checker, node: ^Node, source, target: ^Type, relation: ^Relation, containing_message_chain: ^Message_Chain_Thunk, error_output_container: ^Error_Output_Container) -> bool {
+	result := elaborate_elementwise(c, generate_jsx_attributes(c, node), source, target, relation, containing_message_chain, error_output_container)
+	if !(node.parent.kind == .Jsx_Opening_Element && node.parent.parent.kind == .Jsx_Element) { return result }
+	containing_element := node.parent.parent
+	child_prop_name, has_child_prop_name := get_jsx_element_children_property_name(c, get_jsx_namespace_at(c, node))
+	children_prop_name := has_child_prop_name ? ast.unescape_leading_underscores(child_prop_name) : "children"
+	children_name_type := get_string_literal_type(c, children_prop_name)
+	children_target_type := get_indexed_access_type(c, target, children_name_type)
+	valid_children := get_semantic_jsx_children(c, jsx_children_of(containing_element))
+	if len(valid_children) == 0 { return result }
+	more_than_one_real_children := len(valid_children) > 1
+	array_like_target_parts, non_array_like_target_parts: ^Type
+	iterable_type := get_global_iterable_type(c, false)
+	if iterable_type != c.empty_generic_type {
+		any_iterable := create_iterable_type(c, c.any_type)
+		Ctx :: struct { it: ^Type }
+		ctx := Ctx{any_iterable}
+		array_like_target_parts = filter_type(c, children_target_type, proc(c: ^Checker, t: ^Type, d: rawptr) -> bool { return is_type_assignable_to(c, t, (cast(^Ctx)d).it) }, &ctx)
+		non_array_like_target_parts = filter_type(c, children_target_type, proc(c: ^Checker, t: ^Type, d: rawptr) -> bool { return !is_type_assignable_to(c, t, (cast(^Ctx)d).it) }, &ctx)
+	} else {
+		array_like_target_parts = filter_type(c, children_target_type, proc(c: ^Checker, t: ^Type, _: rawptr) -> bool { return is_array_or_tuple_like_type(c, t) })
+		non_array_like_target_parts = filter_type(c, children_target_type, proc(c: ^Checker, t: ^Type, _: rawptr) -> bool { return !is_array_or_tuple_like_type(c, t) })
+	}
+	// TS getInvalidTextualChildDiagnostic: a pre-formatted message
+	tag_name_text := text_of_node(node.parent.data.(ast.Jsx_Opening).tag_name)
+	invalid_text_base := diag._0_components_don_t_accept_text_as_child_elements_Text_in_JSX_has_the_type_string_but_the_expected_type_of_1_is_2
+	invalid_text := invalid_text_base
+	invalid_text.text = diag.format_message(invalid_text_base.text, {tag_name_text, children_prop_name, type_to_string(c, children_target_type)}, c.allocator)
+	opening_tag := containing_element.data.(ast.Jsx_Element).opening.data.(ast.Jsx_Opening).tag_name
+	if more_than_one_real_children {
+		if array_like_target_parts != c.never_type {
+			real_source := create_tuple_type(c, check_jsx_children(c, containing_element, CM_Normal)[:])
+			children := make([dynamic]Elaboration_Element, c.allocator)
+			member_offset := 0
+			for child, i in jsx_children_of(containing_element) {
+				elem, ok := get_elaboration_element_for_jsx_child(c, child, get_number_literal_type(c, f64(i - member_offset)), invalid_text)
+				if ok { append(&children, elem) } else { member_offset += 1 }
+			}
+			result = elaborate_iterable_or_array_like_target_elementwise(c, children[:], real_source, array_like_target_parts, relation, containing_message_chain, error_output_container) || result
+		} else if !is_type_related_to(c, get_indexed_access_type(c, source, children_name_type), children_target_type, relation) {
+			result = true
+			d := error(c, opening_tag, diag.This_JSX_tag_s_0_prop_expects_a_single_child_of_type_1_but_multiple_children_were_provided, children_prop_name, type_to_string(c, children_target_type))
+			if error_output_container != nil && error_output_container.skip_logging { append(&error_output_container.errors, d) }
+		}
+	} else {
+		if non_array_like_target_parts != c.never_type {
+			child := valid_children[0]
+			elem, ok := get_elaboration_element_for_jsx_child(c, child, children_name_type, invalid_text)
+			if ok {
+				one := make([]Elaboration_Element, 1, c.allocator)
+				one[0] = elem
+				result = elaborate_elementwise(c, one, source, target, relation, containing_message_chain, error_output_container) || result
+			}
+		} else if !is_type_related_to(c, get_indexed_access_type(c, source, children_name_type), children_target_type, relation) {
+			result = true
+			d := error(c, opening_tag, diag.This_JSX_tag_s_0_prop_expects_type_1_which_requires_multiple_children_but_only_a_single_child_was_provided, children_prop_name, type_to_string(c, children_target_type))
+			if error_output_container != nil && error_output_container.skip_logging { append(&error_output_container.errors, d) }
+		}
+	}
+	return result
 }

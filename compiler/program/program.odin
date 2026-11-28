@@ -44,6 +44,7 @@ Program :: struct {
 	module_augmentations: map[^ast.Source_File][dynamic]^ast.Node,
 	ambient_module_names: map[^ast.Source_File][dynamic]string,
 	diagnostics:      [dynamic]diag.Diagnostic, // file processing diagnostics
+	file_diagnostics: map[^ast.Source_File][dynamic]diag.Diagnostic, // located in a referencing file
 	skip_default_lib: bool,
 	processing_default_lib_files: [dynamic]^ast.Source_File,
 	processing_other_files: [dynamic]^ast.Source_File,
@@ -269,30 +270,51 @@ has_js_file_extension :: proc(name: string) -> bool {
 // process_source_file: TS getSourceFileFromReferenceWorker + findSourceFile.
 // referencing is the file whose reference is processed (nil for roots).
 process_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_no_default_lib: bool, referencing: ^ast.Source_File, ref_index: int) -> ^ast.Source_File {
+	// TS `fail`: a global diagnostic for roots, a diagnostic at the
+	// reference for triple-slash references, nothing otherwise.
+	fail :: proc(p: ^Program, referencing: ^ast.Source_File, ref_index: int, message: diag.Message, args: ..string) {
+		if referencing == nil {
+			add_global_diagnostic(p, message, ..args)
+		} else if ref_index >= 0 && ref_index < len(referencing.referenced_files) {
+			ref := referencing.referenced_files[ref_index]
+			d := diag.Diagnostic{message = message, start = ref.pos, length = ref.end - ref.pos, file = referencing, has_file = true}
+			for a, i in args { if i < len(d.args) { d.args[i] = a } }
+			if p.file_diagnostics[referencing] == nil { p.file_diagnostics[referencing] = make([dynamic]diag.Diagnostic) }
+			append(&p.file_diagnostics[referencing], d)
+		}
+	}
+	can_fail := referencing == nil || ref_index >= 0
 	if has_extension(file_name) {
 		if !core.is_true(p.options.allow_non_ts_extensions) && !is_supported_extension(p, file_name) {
-			if referencing == nil {
+			if can_fail {
 				if has_js_file_extension(file_name) {
-					add_global_diagnostic(p, diag.File_0_is_a_JavaScript_file_Did_you_mean_to_enable_the_allowJs_option, file_name)
+					fail(p, referencing, ref_index, diag.File_0_is_a_JavaScript_file_Did_you_mean_to_enable_the_allowJs_option, file_name)
 				} else {
-					add_global_diagnostic(p, diag.File_0_has_an_unsupported_extension_The_only_supported_extensions_are_1, file_name, supported_extensions_text(p))
+					fail(p, referencing, ref_index, diag.File_0_has_an_unsupported_extension_The_only_supported_extensions_are_1, file_name, supported_extensions_text(p))
 				}
 			}
 			return nil
 		}
 		file := find_source_file(p, file_name, is_default_lib, ignore_no_default_lib)
-		if file == nil && referencing == nil {
-			add_global_diagnostic(p, diag.File_0_not_found, file_name)
+		if can_fail {
+			if file == nil {
+				fail(p, referencing, ref_index, diag.File_0_not_found, file_name)
+			} else if referencing != nil && ref_index >= 0 && file == referencing {
+				fail(p, referencing, ref_index, diag.A_file_cannot_have_a_reference_to_itself)
+			}
 		}
 		return file
 	}
 	if core.is_true(p.options.allow_non_ts_extensions) {
 		if f := find_source_file(p, file_name, is_default_lib, ignore_no_default_lib); f != nil { return f }
+		if can_fail { fail(p, referencing, ref_index, diag.File_0_not_found, file_name) }
+		return nil
 	}
 	for ext in ([]string{".ts", ".tsx", ".d.ts"}) {
 		name := strings.concatenate({file_name, ext})
 		if f := find_source_file(p, name, is_default_lib, ignore_no_default_lib); f != nil { return f }
 	}
+	if can_fail { fail(p, referencing, ref_index, diag.Could_not_resolve_the_path_0_with_the_extensions_Colon_1, file_name, supported_extensions_text(p)) }
 	return nil
 }
 

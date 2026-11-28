@@ -59,7 +59,7 @@ resolve_untyped_call :: proc(c: ^Checker, node: ^Node) -> ^Signature {
 	if node.kind == .Tagged_Template_Expression {
 		check_expression(c, node.data.(ast.Tagged_Template).template)
 	} else if ast.is_jsx_opening_like_element(node) {
-		check_jsx_unsupported(c, node)
+		check_expression(c, node.data.(ast.Jsx_Opening).attributes)
 	} else if node.kind == .Binary_Expression {
 		check_expression(c, node.data.(ast.Binary).left)
 	} else if is_call_or_new_expression(node) {
@@ -157,7 +157,12 @@ has_correct_arity :: proc(c: ^Checker, node: ^Node, args: []^Node, signature: ^S
 	case .Binary_Expression:
 		arg_count = 1
 	case .Jsx_Opening_Element, .Jsx_Self_Closing_Element:
-		return true
+		attributes := node.data.(ast.Jsx_Opening).attributes
+		call_is_incomplete = attributes.end == node.end
+		if call_is_incomplete { return true }
+		arg_count = effective_minimum_arguments == 0 ? len(args) : 1
+		effective_parameter_count = len(args) == 0 ? effective_parameter_count : 1
+		effective_minimum_arguments = min(effective_minimum_arguments, 1)
 	case:
 		call := node.data.(ast.Call)
 		if call.arguments == nil {
@@ -254,7 +259,7 @@ is_right_side_of_instanceof_expression :: proc(node: ^Node) -> bool {
 
 infer_type_arguments :: proc(c: ^Checker, node: ^Node, signature: ^Signature, args: []^Node, check_mode: Check_Mode, ctx: ^Inference_Context) -> []^Type {
 	if ast.is_jsx_opening_like_element(node) {
-		return get_inferred_types(c, ctx)
+		return infer_jsx_type_arguments(c, node, signature, check_mode, ctx)
 	}
 	if node.kind != .Decorator && node.kind != .Binary_Expression {
 		skip_binding_patterns := true
@@ -437,6 +442,9 @@ get_signature_applicability_error :: proc(c: ^Checker, node: ^Node, args: []^Nod
 	eoc.skip_logging = true
 	ai := Await_Info_Ctx{c, relation, report_errors, eoc}
 	if ast.is_jsx_opening_like_element(node) || node.kind == .Jsx_Opening_Fragment {
+		if !check_applicable_signature_for_jsx_call_like_element(c, node, signature, relation, check_mode, report_errors, containing_message_chain, eoc) {
+			return eoc.errors[:], true
+		}
 		return nil, false
 	}
 	this_type := get_this_type_of_signature(c, signature)
@@ -517,7 +525,7 @@ create_synthetic_expression :: proc(c: ^Checker, parent: ^Node, type: ^Type, is_
 get_effective_call_arguments :: proc(c: ^Checker, node: ^Node) -> []^Node {
 	if node.kind == .Jsx_Opening_Fragment {
 		r := make([]^Node, 1, c.allocator)
-		r[0] = create_synthetic_expression(c, node, c.any_type)
+		r[0] = create_synthetic_expression(c, node, c.empty_fresh_jsx_object_type)
 		return r
 	}
 	if node.kind == .Tagged_Template_Expression {
@@ -535,7 +543,15 @@ get_effective_call_arguments :: proc(c: ^Checker, node: ^Node) -> []^Node {
 		r[0] = node.data.(ast.Binary).left
 		return r
 	}
-	if ast.is_jsx_opening_like_element(node) { return nil }
+	if ast.is_jsx_opening_like_element(node) {
+		attributes := node.data.(ast.Jsx_Opening).attributes
+		if len(ast.nodes(attributes.data.(ast.List_Node).list)) > 0 || node.kind == .Jsx_Opening_Element && len(jsx_children_of(node.parent)) > 0 {
+			r := make([]^Node, 1, c.allocator)
+			r[0] = attributes
+			return r
+		}
+		return nil
+	}
 	args := ast.nodes(node.data.(ast.Call).arguments)
 	spread_index := get_spread_argument_index(args)
 	if spread_index >= 0 {
@@ -1521,8 +1537,7 @@ resolve_signature :: proc(c: ^Checker, node: ^Node, candidates_out_array: ^[dyna
 	case .Tagged_Template_Expression: return resolve_tagged_template_expression(c, node, candidates_out_array, check_mode)
 	case .Decorator: return resolve_decorator(c, node, candidates_out_array, check_mode)
 	case .Jsx_Opening_Fragment, .Jsx_Opening_Element, .Jsx_Self_Closing_Element:
-		check_jsx_unsupported(c, node)
-		return resolve_untyped_call(c, node)
+		return resolve_jsx_opening_like_element(c, node, candidates_out_array, check_mode)
 	case .Binary_Expression: return resolve_instanceof_expression(c, node, candidates_out_array, check_mode)
 	}
 	panic("unreachable: resolve_signature")

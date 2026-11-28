@@ -167,6 +167,10 @@ check_deferred_node :: proc(c: ^Checker, node: ^Node) {
 		check_expression(c, ast.expression_of(node))
 	case .Binary_Expression:
 		if is_instance_of_expression(node) { resolve_untyped_call(c, node) }
+	case .Jsx_Self_Closing_Element:
+		check_jsx_self_closing_element_deferred(c, node)
+	case .Jsx_Element:
+		check_jsx_element_deferred(c, node)
 	}
 	c.current_node = save_current_node
 }

@@ -975,9 +975,11 @@ check_expression_worker :: proc(c: ^Checker, node: ^Node, check_mode: Check_Mode
 	case .Omitted_Expression: return c.undefined_widening_type
 	case .Yield_Expression: return check_yield_expression(c, node)
 	case .Synthetic_Expression: return check_synthetic_expression(c, node)
-	case .Jsx_Expression, .Jsx_Element, .Jsx_Self_Closing_Element, .Jsx_Fragment, .Jsx_Attributes:
-		check_jsx_unsupported(c, node)
-		return c.any_type
+	case .Jsx_Expression: return check_jsx_expression(c, node, check_mode)
+	case .Jsx_Element: return check_jsx_element(c, node, check_mode)
+	case .Jsx_Self_Closing_Element: return check_jsx_self_closing_element(c, node, check_mode)
+	case .Jsx_Fragment: return check_jsx_fragment(c, node)
+	case .Jsx_Attributes: return check_jsx_attributes(c, node, check_mode)
 	}
 	return c.error_type
 }

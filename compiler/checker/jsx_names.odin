@@ -146,25 +146,26 @@ get_jsx_runtime_import :: proc(base: string, options: ^core.Compiler_Options) ->
 }
 
 mark_jsx_alias_referenced :: proc(c: ^Checker, node: ^Node) {
-	if !c.can_collect_symbol_alias_accessability_data { return }
 	file := ast.get_source_file_of_node(node)
 	if get_jsx_namespace_container_for_implicit_import(c, node) != nil { return }
 	jsx := c.options.jsx.? or_else .None
+	ref_err: Maybe(Message)
+	if jsx == .React { ref_err = diag.This_JSX_tag_requires_0_to_be_in_scope_but_it_could_not_be_found }
 	namespace := get_jsx_namespace(c, node)
 	location := node.kind == .Jsx_Opening_Fragment ? node : node.data.(ast.Jsx_Opening).tag_name
 	should_err := jsx != .Preserve && jsx != .React_Native
 	meaning := should_err ? ast.SYMBOL_VALUE : ast.SYMBOL_VALUE - ast.SYMBOL_ENUM
 	sym: ^Symbol
 	if !(node.kind == .Jsx_Opening_Fragment && namespace == "null") {
-		sym = resolve_name(c, location, namespace, meaning, nil, true)
+		sym = resolve_name(c, location, namespace, meaning, ref_err, true)
 	}
 	if sym != nil {
 		sym.is_referenced = ast.SYMBOL_ALL
-		if .Alias in sym.flags && get_type_only_alias_declaration(c, sym) == nil { mark_alias_symbol_as_referenced(c, sym) }
+		if c.can_collect_symbol_alias_accessability_data && .Alias in sym.flags && get_type_only_alias_declaration(c, sym) == nil { mark_alias_symbol_as_referenced(c, sym) }
 	}
 	if node.kind == .Jsx_Opening_Fragment {
 		if entity := get_jsx_factory_entity(c, file.root); entity != nil {
-			resolve_name(c, location, ast.identifier_text(get_first_identifier(entity)), meaning, nil, true)
+			resolve_name(c, location, ast.identifier_text(get_first_identifier(entity)), meaning, ref_err, true)
 		}
 	}
 }

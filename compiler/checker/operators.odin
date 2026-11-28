@@ -3,6 +3,7 @@ package checker
 import "core:fmt"
 
 import "../ast"
+import "../scanner"
 import "../binder"
 import "../utils"
 import diag "../diagnostics"
@@ -774,7 +775,16 @@ check_binary_like_expression_worker :: proc(c: ^Checker, left, operator_token, r
 	case .Comma_Token:
 		allow_unreachable := c.options.allow_unreachable_code.? or_else false
 		if !allow_unreachable && is_side_effect_free(left) && !is_indirect_call(left.parent) {
-			error(c, left, diag.Left_side_of_comma_operator_is_unused_and_has_no_side_effects)
+			sf := ast.get_source_file_of_node(left)
+			start := scanner.skip_trivia(sf.text, left.pos)
+			in_2657 := false
+			for &d in sf.diagnostics {
+				if d.message.code == diag.JSX_expressions_must_have_one_parent_element.code && start >= d.start && start < d.start + d.length {
+					in_2657 = true
+					break
+				}
+			}
+			if !in_2657 { error(c, left, diag.Left_side_of_comma_operator_is_unused_and_has_no_side_effects) }
 		}
 		return bx.right_type
 	}
