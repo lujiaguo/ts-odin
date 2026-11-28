@@ -632,7 +632,11 @@ Inference_Info :: struct {
 	implied_arity:     int, // -1 when unset
 }
 
-Type_Comparer :: proc(c: ^Checker, s, t: ^Type, report_errors: bool) -> Ternary
+// Type_Comparer: a comparison callback with its context (TS closures).
+Type_Comparer :: struct {
+	func: proc(c: ^Checker, data: rawptr, s, t: ^Type, report_errors: bool) -> Ternary,
+	data: rawptr,
+}
 
 Inference_Context :: struct {
 	inferences:              [dynamic]^Inference_Info,

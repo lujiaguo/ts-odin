@@ -552,3 +552,37 @@ get_combined_node_flags_cached :: proc(c: ^Checker, node: ^Node) -> ast.Node_Fla
 	c.last_get_combined_node_flags_result = ast.get_combined_node_flags(node)
 	return c.last_get_combined_node_flags_result
 }
+
+jsx_children_of :: proc(node: ^Node) -> []^Node {
+	if d, ok := node.data.(ast.Jsx_Element); ok && d.children != nil { return d.children.nodes[:] }
+	return nil
+}
+
+get_effective_type_annotation_node :: ast.get_effective_type_annotation_node
+get_effective_return_type_node :: ast.get_effective_return_type_node
+
+// escapeString: escapes a string for display inside double quotes.
+escape_string :: proc(s: string, quote: rune = '"', allocator := context.allocator) -> string {
+	b := strings.builder_make(allocator)
+	for r in s {
+		switch r {
+		case '\\': strings.write_string(&b, "\\\\")
+		case '\n': strings.write_string(&b, "\\n")
+		case '\r': strings.write_string(&b, "\\r")
+		case '\t': strings.write_string(&b, "\\t")
+		case '\v': strings.write_string(&b, "\\v")
+		case '\f': strings.write_string(&b, "\\f")
+		case '\b': strings.write_string(&b, "\\b")
+		case 0: strings.write_string(&b, "\\0")
+		case 0x2028: strings.write_string(&b, "\\u2028")
+		case 0x2029: strings.write_string(&b, "\\u2029")
+		case 0x85: strings.write_string(&b, "\\u0085")
+		case:
+			if r == quote {
+				strings.write_rune(&b, '\\')
+			}
+			strings.write_rune(&b, r)
+		}
+	}
+	return strings.to_string(b)
+}

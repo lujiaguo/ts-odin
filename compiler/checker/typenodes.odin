@@ -569,22 +569,22 @@ get_big_int_literal_type :: proc(c: ^Checker, value: Pseudo_Big_Int) -> ^Type {
 	return type
 }
 
-get_enum_literal_type :: proc(c: ^Checker, value: Literal_Value, enum_id: u32, symbol: ^Symbol) -> ^Type {
+get_enum_literal_type :: proc(c: ^Checker, value: Evaluated_Value, enum_id: u32, symbol: ^Symbol) -> ^Type {
 	key: string
 	flags := TF_Enum_Literal
+	lv: Literal_Value
 	switch v in value {
 	case string:
 		key = fmt.aprintf("%d@%s", enum_id, v, allocator = c.allocator)
 		flags |= TF_String_Literal
+		lv = v
 	case f64:
 		key = fmt.aprintf("%d#%s", enum_id, jsnum.to_string(v), allocator = c.allocator)
 		flags |= TF_Number_Literal
-	case Pseudo_Big_Int:
-		key = fmt.aprintf("%d#%s", enum_id, pseudo_big_int_to_string(v), allocator = c.allocator)
-		flags |= TF_Number_Literal
+		lv = v
 	}
 	if t, ok := c.enum_literal_types[key]; ok { return t }
-	type := create_literal_type(c, flags, value, symbol)
+	type := create_literal_type(c, flags, lv, symbol)
 	c.enum_literal_types[key] = type
 	return type
 }

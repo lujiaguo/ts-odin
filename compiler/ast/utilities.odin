@@ -1,5 +1,7 @@
 package ast
 
+import "core:strings"
+
 // Syntax-tree predicates and accessors ported from TypeScript's
 // utilities.ts / utilitiesPublic.ts. Names follow the TypeScript functions.
 
@@ -1189,7 +1191,7 @@ is_call_or_new_expression :: proc(node: ^Node) -> bool {
 
 is_type_alias :: proc(node: ^Node) -> bool {
 	#partial switch node.kind {
-	case .Type_Alias_Declaration, .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Enum_Tag:
+	case .Type_Alias_Declaration:
 		return true
 	}
 	return false
@@ -1224,4 +1226,71 @@ source_file :: proc(node: ^Node) -> ^Source_File {
 // is_prototype_property_assignment: `x.prototype.y = ...` (or element access).
 is_prototype_property_assignment :: proc(node: ^Node) -> bool {
 	return node.kind == .Binary_Expression && get_assignment_declaration_kind(node) == .Prototype_Property
+}
+
+is_this_identifier :: proc(node: ^Node) -> bool {
+	return node != nil && node.kind == .Identifier && identifier_text(node) == "this"
+}
+
+// for_each_return_statement visits the return statements of a function
+// body, not descending into nested functions or classes.
+for_each_return_statement :: proc(body: ^Node, visit: Visitor, user: rawptr) -> bool {
+	Ctx :: struct { visit: Visitor, user: rawptr }
+	ctx := Ctx{visit, user}
+	traverse :: proc(node: ^Node, user: rawptr) -> bool {
+		x := cast(^Ctx)user
+		#partial switch node.kind {
+		case .Return_Statement:
+			return x.visit(node, x.user)
+		case .Case_Block, .Block, .If_Statement, .Do_Statement, .While_Statement, .For_Statement, .For_In_Statement, .For_Of_Statement,
+		     .With_Statement, .Switch_Statement, .Case_Clause, .Default_Clause, .Labeled_Statement, .Try_Statement, .Catch_Clause:
+			return for_each_child(node, traverse, user)
+		}
+		return false
+	}
+	return traverse(body, &ctx)
+}
+
+parameter_is_this_keyword :: proc(parameter: ^Node) -> bool {
+	return is_this_identifier(parameter.data.(Variable_Like).name)
+}
+
+// get_effective_type_annotation_node: the type annotation of a declaration
+// (JSDoc types are not consulted).
+get_effective_type_annotation_node :: proc(node: ^Node) -> ^Node {
+	#partial switch d in node.data {
+	case Variable_Like: return d.type
+	case Function_Like: return d.type
+	}
+	return nil
+}
+
+get_effective_return_type_node :: proc(node: ^Node) -> ^Node {
+	if d, ok := node.data.(Function_Like); ok { return d.type }
+	return nil
+}
+
+has_context_sensitive_parameters :: proc(node: ^Node) -> bool {
+	fl := node.data.(Function_Like)
+	if fl.type_parameters == nil {
+		params := fl.parameters != nil ? fl.parameters.nodes[:] : nil
+		for p in params {
+			if get_effective_type_annotation_node(p) == nil { return true }
+		}
+		if node.kind != .Arrow_Function {
+			if len(params) == 0 || !parameter_is_this_keyword(params[0]) { return true }
+		}
+	}
+	return false
+}
+
+// isHyphenatedJsxName: JSX attribute names containing a hyphen (e.g. data-foo).
+is_hyphenated_jsx_name :: proc(name: string) -> bool {
+	return strings.contains_rune(name, '-')
+}
+
+is_jsx_attributes :: proc(node: ^Node) -> bool { return node.kind == .Jsx_Attributes }
+is_jsx_attribute :: proc(node: ^Node) -> bool { return node.kind == .Jsx_Attribute }
+is_jsx_opening_like_element :: proc(node: ^Node) -> bool {
+	return node.kind == .Jsx_Opening_Element || node.kind == .Jsx_Self_Closing_Element
 }

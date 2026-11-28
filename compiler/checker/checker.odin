@@ -16,14 +16,15 @@ Message_Chain :: diag.Message_Chain
 
 // Relation_Comparison_Result: TS RelationComparisonResult.
 Relation_Comparison_Result :: distinct u8
-RCR_None              :: Relation_Comparison_Result(0)
-RCR_Succeeded         :: Relation_Comparison_Result(1 << 0)
-RCR_Failed            :: Relation_Comparison_Result(1 << 1)
-RCR_Reported_Error    :: Relation_Comparison_Result(1 << 2)
-RCR_Complex_Reported  :: Relation_Comparison_Result(1 << 3)
-RCR_Overflow          :: Relation_Comparison_Result(1 << 4)
-RCR_Complex_Overflow  :: Relation_Comparison_Result(1 << 5)
-RCR_Reported          :: RCR_Reported_Error | RCR_Complex_Reported | RCR_Overflow | RCR_Complex_Overflow
+RCR_None                 :: Relation_Comparison_Result(0)
+RCR_Succeeded            :: Relation_Comparison_Result(1 << 0)
+RCR_Failed               :: Relation_Comparison_Result(1 << 1)
+RCR_Reports_Unmeasurable :: Relation_Comparison_Result(1 << 3)
+RCR_Reports_Unreliable   :: Relation_Comparison_Result(1 << 4)
+RCR_Reports_Mask         :: RCR_Reports_Unmeasurable | RCR_Reports_Unreliable
+RCR_Complexity_Overflow  :: Relation_Comparison_Result(1 << 5)
+RCR_Stack_Depth_Overflow :: Relation_Comparison_Result(1 << 6)
+RCR_Overflow             :: RCR_Complexity_Overflow | RCR_Stack_Depth_Overflow
 
 Relation :: map[string]Relation_Comparison_Result
 
@@ -286,7 +287,7 @@ Checker :: struct {
 	inference_context_count: int,
 
 	active_type_mappers:        [dynamic]^Type_Mapper,
-	active_type_mappers_caches: [dynamic]map[Type_Id]^Type,
+	active_type_mappers_caches: [dynamic]map[string]^Type,
 	active_type_mappers_count:  int,
 
 	empty_string_type, zero_type, zero_big_int_type: ^Type,
