@@ -323,6 +323,7 @@ Checker :: struct {
 	diagnostics:               Diagnostic_Collection,
 	suggestion_diagnostics:    Diagnostic_Collection,
 	deferred_diagnostics_callbacks: [dynamic]Deferred_Callback,
+	eager_lazy_diagnostics:    bool,
 
 	typeof_type:               ^Type,
 	jsx_namespace:             string,
@@ -707,6 +708,10 @@ error_and_maybe_suggest_await :: proc(c: ^Checker, location: ^Node, maybe_missin
 }
 
 add_lazy_diagnostic :: proc(c: ^Checker, run: proc(c: ^Checker, data: rawptr), data: rawptr) {
+	if c.eager_lazy_diagnostics {
+		run(c, data)
+		return
+	}
 	append(&c.deferred_diagnostics_callbacks, Deferred_Callback{run, data})
 }
 
