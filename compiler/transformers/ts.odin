@@ -334,7 +334,6 @@ visit_object_literal_expression :: proc(t: ^T, node: ^Node) -> ^Node {
 // ---------------------------------------------------------------------------
 // Classes
 
-@(private = "file")
 node_or_parameters_decorated :: proc(legacy: bool, node: ^Node) -> bool {
 	if has_decorators(node) { return true }
 	if !legacy { return false }
@@ -345,7 +344,6 @@ node_or_parameters_decorated :: proc(legacy: bool, node: ^Node) -> bool {
 	return false
 }
 
-@(private = "file")
 class_or_constructor_parameter_is_decorated :: proc(legacy: bool, node: ^Node) -> bool {
 	if has_decorators(node) { return true }
 	if !legacy { return false }
@@ -353,7 +351,6 @@ class_or_constructor_parameter_is_decorated :: proc(legacy: bool, node: ^Node) -
 	return ctor != nil && node_or_parameters_decorated(legacy, ctor) && !has_decorators(ctor)
 }
 
-@(private = "file")
 child_is_decorated :: proc(legacy: bool, node: ^Node) -> bool {
 	for m in list_nodes(node.data.(ast.Class_Like).members) {
 		if m.kind == .Constructor {

@@ -358,6 +358,7 @@ check_property_declaration :: proc(c: ^Checker, node: ^Node) {
 		check_grammar_computed_property_name(c, v.name)
 	}
 	check_variable_like_declaration(c, node)
+	set_node_links_for_private_identifier_scope(c, node)
 	if ast.has_syntactic_modifier(node, .Abstract) && node.kind == .Property_Declaration && v.initializer != nil {
 		error(c, node, diag.Property_0_cannot_have_an_initializer_because_it_is_marked_abstract, declaration_name_to_string(v.name))
 	}
@@ -383,6 +384,7 @@ check_method_declaration :: proc(c: ^Checker, node: ^Node) {
 	if f.name.kind == .Private_Identifier && ast.get_containing_class(node) == nil {
 		error(c, node, diag.Private_identifiers_are_not_allowed_outside_class_bodies)
 	}
+	set_node_links_for_private_identifier_scope(c, node)
 }
 
 check_class_static_block_declaration :: proc(c: ^Checker, node: ^Node) {
@@ -492,6 +494,7 @@ check_accessor_declaration :: proc(c: ^Checker, node: ^Node) {
 	}
 	add_lazy_diagnostic(c, check_accessor_declaration_diagnostics, node)
 	check_source_element(c, f.body)
+	set_node_links_for_private_identifier_scope(c, node)
 }
 
 @(private = "file")

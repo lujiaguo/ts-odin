@@ -14,12 +14,14 @@ Pipeline :: struct {
 	cjs: ^CJS_Transformer,
 	es2017: ^ES2017_Transformer,
 	es2018: ^ES2018_Transformer,
+	class_fields: ^Class_Fields_Transformer,
 }
 
 pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Checker) -> ^Pipeline {
 	p := new(Pipeline)
 	p.ctx = context_make(options, resolver)
 	p.ts = transform_type_script_create(p.ctx)
+	p.class_fields = transform_class_fields_create(p.ctx)
 	if p.ctx.target < .ES2018 { p.es2018 = transform_es2018_create(p.ctx) }
 	if p.ctx.target < .ES2017 { p.es2017 = transform_es2017_create(p.ctx) }
 	#partial switch p.ctx.module_kind {
@@ -73,6 +75,7 @@ file_is_esm_format :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options
 
 pipeline_transform :: proc(p: ^Pipeline, sf: ^ast.Source_File) -> ^Node {
 	node := transform_type_script_source_file(p.ts, sf.root)
+	node = transform_class_fields_source_file(p.class_fields, node)
 	target := p.ctx.target
 	if target < .ES2021 { node = transform_es2021_source_file(p.ctx, node) }
 	if target < .ES2020 { node = transform_es2020_source_file(p.ctx, node) }

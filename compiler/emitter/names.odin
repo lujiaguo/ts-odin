@@ -223,17 +223,23 @@ get_node_for_generated_name :: proc(name: ^Node) -> ^Node {
 @(private)
 format_prefix :: proc(p: ^Printer, ag: ^ast.Auto_Generate_Info) -> string {
 	if ag.prefix_node != nil {
-		if ast.is_generated_identifier(ag.prefix_node) || ast.is_generated_private_identifier(ag.prefix_node) {
-			return generate_name(p, ag.prefix_node)
+		n := ag.prefix_node
+		base: string
+		if ast.is_generated_private_identifier(n) {
+			base = generate_name(p, n)[1:]
+		} else if ast.is_generated_identifier(n) {
+			base = generate_name(p, n)
+		} else {
+			base = ast.identifier_text(n)
+			if n.kind == .Private_Identifier { base = base[1:] }
 		}
-		return ast.identifier_text(ag.prefix_node)
+		return strings.concatenate({ag.prefix, base, ag.prefix_node_suffix})
 	}
 	return ag.prefix
 }
 
 @(private)
 format_suffix :: proc(p: ^Printer, ag: ^ast.Auto_Generate_Info) -> string {
-	if ag.suffix_node != nil { return ast.identifier_text(ag.suffix_node) }
 	return ag.suffix
 }
 

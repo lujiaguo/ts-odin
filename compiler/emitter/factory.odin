@@ -231,7 +231,7 @@ create_token :: proc(kind: Kind) -> ^Node {
 create_modifier :: create_token
 
 create_base_generated_identifier :: proc(text: string, kind: ast.Generated_Identifier_Kind, flags: ast.Generated_Identifier_Flags, prefix := "", suffix := "") -> ^Node {
-	n := create_identifier(ast.escape_leading_underscores(text))
+	n := create_identifier(text)
 	ag := new(ast.Auto_Generate_Info)
 	ag^ = {kind = kind, flags = flags, id = next_auto_generate_id, prefix = prefix, suffix = suffix}
 	next_auto_generate_id += 1

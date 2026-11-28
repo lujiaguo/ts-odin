@@ -96,9 +96,12 @@ Auto_Generate_Info :: struct {
 	flags:  Generated_Identifier_Flags,
 	id:     int,
 	prefix: string,
-	prefix_node: ^Node, // generated name part (TS GeneratedNamePart)
+	// TS GeneratedNamePart {prefix, node, suffix} used as the prefix: when
+	// prefix_node is set, `prefix` is the part's prefix and prefix_node_suffix
+	// its suffix.
+	prefix_node: ^Node,
+	prefix_node_suffix: string,
 	suffix: string,
-	suffix_node: ^Node,
 }
 
 Constant_Value :: union {
