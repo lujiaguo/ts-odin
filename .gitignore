@@ -1,3 +1,4 @@
-tsodin
+/tsodin
+/tsodin_dbg
 *.bin
 /node_modules/
