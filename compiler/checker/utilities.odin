@@ -586,3 +586,111 @@ escape_string :: proc(s: string, quote: rune = '"', allocator := context.allocat
 	}
 	return strings.to_string(b)
 }
+
+// isCheckJsEnabledForFile: a `// @ts-check` / `// @ts-nocheck` directive wins
+// over the checkJs option.
+is_check_js_enabled_for_file :: proc(file: ^ast.Source_File, options: ^core.Compiler_Options) -> bool {
+	if d, ok := file.check_js_directive.?; ok { return d.enabled }
+	return core.is_true(options.check_js)
+}
+
+// parse_pseudo_big_int: the base-10 digits of a bigint literal's text
+// (without the trailing `n`; 0x/0o/0b prefixes allowed).
+parse_pseudo_big_int :: proc(text: string) -> string {
+	base := 10
+	digits := text
+	if len(text) > 2 && text[0] == '0' {
+		switch text[1] {
+		case 'x', 'X': base = 16; digits = text[2:]
+		case 'o', 'O': base = 8; digits = text[2:]
+		case 'b', 'B': base = 2; digits = text[2:]
+		}
+	}
+	if base == 10 {
+		i := 0
+		for i < len(digits) - 1 && digits[i] == '0' { i += 1 }
+		return strings.clone(digits[i:])
+	}
+	// Repeated multiply-and-add on a little-endian base-10 digit array.
+	dec := make([dynamic]u8)
+	append(&dec, 0)
+	for ch in transmute([]u8)digits {
+		d: int
+		switch {
+		case ch >= '0' && ch <= '9': d = int(ch - '0')
+		case ch >= 'a' && ch <= 'f': d = int(ch - 'a') + 10
+		case ch >= 'A' && ch <= 'F': d = int(ch - 'A') + 10
+		case: continue
+		}
+		carry := d
+		for k in 0 ..< len(dec) {
+			v := int(dec[k]) * base + carry
+			dec[k] = u8(v % 10)
+			carry = v / 10
+		}
+		for carry > 0 {
+			append(&dec, u8(carry % 10))
+			carry /= 10
+		}
+	}
+	out := make([]u8, len(dec))
+	for k in 0 ..< len(dec) {
+		out[len(dec) - 1 - k] = '0' + dec[k]
+	}
+	return string(out)
+}
+
+// isValidBigIntString: `s` followed by `n` scans as a bigint literal,
+// optionally preceded by `-`, with no numeric separators.
+is_valid_big_int_string :: proc(s: string, round_trip_only: bool) -> bool {
+	if s == "" { return false }
+	text := s
+	negative := false
+	if text[0] == '-' {
+		negative = true
+		text = text[1:]
+	}
+	if text == "" { return false }
+	base := 10
+	digits := text
+	if len(text) > 1 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X' || text[1] == 'o' || text[1] == 'O' || text[1] == 'b' || text[1] == 'B') {
+		switch text[1] {
+		case 'x', 'X': base = 16
+		case 'o', 'O': base = 8
+		case: base = 2
+		}
+		digits = text[2:]
+		if digits == "" { return false }
+	} else if len(text) > 1 && text[0] == '0' {
+		return false // legacy octal-like literals cannot be bigints
+	}
+	for ch in transmute([]u8)digits {
+		ok: bool
+		switch base {
+		case 16: ok = (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F')
+		case 8:  ok = ch >= '0' && ch <= '7'
+		case 2:  ok = ch == '0' || ch == '1'
+		case:    ok = ch >= '0' && ch <= '9'
+		}
+		if !ok { return false }
+	}
+	if round_trip_only {
+		return s == pseudo_big_int_to_string(Pseudo_Big_Int{negative = negative, base10_value = parse_pseudo_big_int(text)})
+	}
+	return true
+}
+
+// parseValidBigInt: a valid bigint string (no trailing `n`, optional `-`).
+parse_valid_big_int :: proc(text: string) -> Pseudo_Big_Int {
+	negative := len(text) > 0 && text[0] == '-'
+	return Pseudo_Big_Int{negative = negative, base10_value = parse_pseudo_big_int(negative ? text[1:] : text)}
+}
+
+// isValidNumberString: `s` can be parsed as a finite number (and, with
+// round_trip_only, converts back to the same string).
+is_valid_number_string :: proc(s: string, round_trip_only: bool) -> bool {
+	if s == "" { return false }
+	n := string_to_number(s)
+	if math.is_nan(n) || math.is_inf(n) { return false }
+	return !round_trip_only || jsnum.to_string(n) == s
+}

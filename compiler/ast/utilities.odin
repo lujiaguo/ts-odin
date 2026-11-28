@@ -1294,3 +1294,25 @@ is_jsx_attribute :: proc(node: ^Node) -> bool { return node.kind == .Jsx_Attribu
 is_jsx_opening_like_element :: proc(node: ^Node) -> bool {
 	return node.kind == .Jsx_Opening_Element || node.kind == .Jsx_Self_Closing_Element
 }
+
+// identifier_to_keyword_kind: the keyword an identifier's text spells, if any.
+identifier_to_keyword_kind :: proc(node: ^Node) -> Maybe(Kind) {
+	if k, ok := keyword_from_text(identifier_text(node)); ok { return k }
+	return nil
+}
+
+is_type_node_kind :: proc(kind: Kind) -> bool {
+	#partial switch kind {
+	case .Any_Keyword, .Unknown_Keyword, .Number_Keyword, .Big_Int_Keyword, .Object_Keyword, .Boolean_Keyword,
+	     .String_Keyword, .Symbol_Keyword, .Void_Keyword, .Undefined_Keyword, .Never_Keyword, .Intrinsic_Keyword,
+	     .Expression_With_Type_Arguments, .JSDoc_All_Type, .JSDoc_Unknown_Type, .JSDoc_Nullable_Type,
+	     .JSDoc_Non_Nullable_Type, .JSDoc_Optional_Type, .JSDoc_Function_Type, .JSDoc_Variadic_Type:
+		return true
+	}
+	return kind >= FIRST_TYPE_NODE && kind <= LAST_TYPE_NODE
+}
+
+
+is_function_like_declaration :: proc(node: ^Node) -> bool {
+	return node != nil && is_function_like_declaration_kind(node.kind)
+}

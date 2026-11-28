@@ -726,6 +726,7 @@ Symbol_Links :: struct {
 }
 
 Node_Links :: struct {
+	skip_direct_inference:      bool,
 	flags:                  Node_Check_Flags,
 	calculated_flags:       Node_Check_Flags,
 	resolved_type:          ^Type,
