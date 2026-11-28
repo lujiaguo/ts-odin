@@ -374,6 +374,7 @@ Kind :: enum u16 {
 	Partially_Emitted_Expression, // Single
 	Comma_List_Expression,        // List_Node
 	Synthetic_Reference_Expression, // Pair (expression, this_arg)
+	Syntax_List,                  // List_Node: several nodes returned by a transform visitor
 }
 
 FIRST_TRIVIA_TOKEN       :: Kind.Single_Line_Comment_Trivia

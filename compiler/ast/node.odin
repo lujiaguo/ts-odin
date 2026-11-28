@@ -76,6 +76,7 @@ Node :: struct {
 	// set by transforms (TS node.original / node.emitNode)
 	original:       ^Node,
 	emit_node:      ^Emit_Node,
+	transform_flags: Transform_Flags, // computed lazily (see get_transform_flags)
 }
 
 Node_Data :: union {
