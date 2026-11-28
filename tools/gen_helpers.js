@@ -1,6 +1,6 @@
 const fs=require("fs");
 const src=fs.readFileSync(process.argv[2],"utf8");
-const re=/^(?:export )?const (\w+Helper): \w+ = \{([\s\S]*?)^\};/gm;
+const re=/^(?:export )?const (\w+): (?:Unscoped|Scoped)?EmitHelper = \{([\s\S]*?)^\};/gm;
 let m; const helpers=[];
 function helperString(input,...args){ return {parts:input.raw ? Array.from(input) : input, args}; }
 const defs={};

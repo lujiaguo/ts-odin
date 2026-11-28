@@ -145,6 +145,32 @@ ASYNC_GENERATOR_HELPER := ast.Emit_Helper{
         };`,
 }
 
+ASYNC_DELEGATOR := ast.Emit_Helper{
+	name = "typescript:asyncDelegator",
+	scoped = false,
+	import_name = "__asyncDelegator",
+	text = `
+            var __asyncDelegator = (this && this.__asyncDelegator) || function (o) {
+                var i, p;
+                return i = {}, verb("next"), verb("throw", function (e) { throw e; }), verb("return"), i[Symbol.iterator] = function () { return this; }, i;
+                function verb(n, f) { i[n] = o[n] ? function (v) { return (p = !p) ? { value: __await(o[n](v)), done: false } : f ? f(v) : v; } : f; }
+            };`,
+}
+
+ASYNC_VALUES := ast.Emit_Helper{
+	name = "typescript:asyncValues",
+	scoped = false,
+	import_name = "__asyncValues",
+	text = `
+            var __asyncValues = (this && this.__asyncValues) || function (o) {
+                if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
+                var m = o[Symbol.asyncIterator], i;
+                return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function () { return this; }, i);
+                function verb(n) { i[n] = o[n] && function (v) { return new Promise(function (resolve, reject) { v = o[n](v), settle(resolve, reject, v.done, v.value); }); }; }
+                function settle(resolve, reject, d, v) { Promise.resolve(v).then(function(v) { resolve({ value: v, done: d }); }, reject); }
+            };`,
+}
+
 REST_HELPER := ast.Emit_Helper{
 	name = "typescript:rest",
 	scoped = false,
@@ -566,6 +592,9 @@ init_helper_dependencies :: proc "contextless" () {
 	@(static) asyncGeneratorHelper_deps: [1]^ast.Emit_Helper
 	asyncGeneratorHelper_deps[0] = &AWAIT_HELPER
 	ASYNC_GENERATOR_HELPER.dependencies = asyncGeneratorHelper_deps[:]
+	@(static) asyncDelegator_deps: [1]^ast.Emit_Helper
+	asyncDelegator_deps[0] = &AWAIT_HELPER
+	ASYNC_DELEGATOR.dependencies = asyncDelegator_deps[:]
 	@(static) importStarHelper_deps: [2]^ast.Emit_Helper
 	importStarHelper_deps[0] = &CREATE_BINDING_HELPER
 	importStarHelper_deps[1] = &SET_MODULE_DEFAULT_HELPER
