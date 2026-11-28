@@ -44,7 +44,7 @@ run_emit :: proc(libdir, file_name: string, forced_arg: string) -> string {
 	input_names := make(map[string]bool)
 	for sf in p.files { input_names[sf.file_name] = true }
 	for sf in p.files {
-		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json || sf.is_js { continue }
+		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json { continue }
 		out_name := output_name_for(sf.file_name, options)
 		if out_name in input_names { continue } // TS5055: would overwrite an input file
 		checker.prepare_for_emit(c, sf)

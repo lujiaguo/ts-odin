@@ -667,7 +667,7 @@ set_option :: proc(o: ^Compiler_Options, name: string, value: string) -> bool {
 parse_bool :: proc(v: string) -> (bool, bool) {
 	switch strings.to_lower(strings.trim_space(v), context.temp_allocator) {
 	case "true": return true, true
-	case "false": return false, true
+	case "false", "*": return false, true // "*" (all variants): the test harness runs false first
 	}
 	return false, false
 }

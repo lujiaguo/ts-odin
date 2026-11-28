@@ -117,6 +117,7 @@ is_identifier_text :: proc(name: string) -> bool {
 // skip_trivia returns the position of the first non-trivia character at or
 // after `pos` (TypeScript's skipTrivia, without JSDoc handling).
 skip_trivia :: proc(text: string, pos: int, stop_after_line_break := false, stop_at_comments := false) -> int {
+	if pos < 0 { return pos } // synthesized position
 	pos := pos
 	can_consume_star := false
 	for pos < len(text) {

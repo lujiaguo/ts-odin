@@ -414,6 +414,11 @@ collect_external_module_references :: proc(p: ^Program, file: ^ast.Source_File) 
 	for s in ast.nodes(ast.statements_of(file.root)) {
 		collect(p, file, s, false, is_external, &imports, &augmentations, &ambient)
 	}
+	if (core.get_isolated_modules(p.options) || is_external) && !file.is_declaration_file {
+		if base, ok := get_jsx_implicit_import_base(p.options, file); ok {
+			append(&imports, create_synthetic_import(get_jsx_runtime_import(base, p.options), file))
+		}
+	}
 	if .Possibly_Contains_Dynamic_Import in file.root.flags || file.is_js {
 		collect_dynamic_imports(file.root, file.is_js, &imports)
 	}
@@ -498,7 +503,7 @@ process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
 		name := ast.identifier_text(n)
 		r := resolutions[name]
 		if r == nil || r.file != nil { continue }
-		is_js := !(strings.has_suffix(r.extension, "ts") || r.extension == ".json")
+		is_js := r.extension == ".js" || r.extension == ".jsx" || r.extension == ".mjs" || r.extension == ".cjs"
 		if is_js && r.is_external_library_import { continue }
 		if is_js && !core.get_allow_js(p.options) { continue }
 		if r.extension == ".json" && !core.get_resolve_json_module(p.options) { continue }
@@ -559,4 +564,21 @@ file_has_jsx_tag :: proc(root: ^ast.Node) -> bool {
 	}
 	walk(root, &found)
 	return found
+}
+
+// create_synthetic_import: TS createSyntheticImport — a module specifier
+// for an implicit import (JSX runtime), parented to an import declaration.
+@(private)
+create_synthetic_import :: proc(text: string, file: ^ast.Source_File) -> ^ast.Node {
+	lit := new(ast.Node)
+	lit.kind = .String_Literal
+	lit.data = ast.Literal{text = text}
+	lit.pos, lit.end = -1, -1
+	decl := new(ast.Node)
+	decl.kind = .Import_Declaration
+	decl.data = ast.Module_Import_Export{module_specifier = lit}
+	decl.pos, decl.end = -1, -1
+	decl.parent = file.root
+	lit.parent = decl
+	return lit
 }
