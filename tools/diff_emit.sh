@@ -6,7 +6,7 @@ mkdir -p "$OUT"
 pass=0; fail=0; crash=0; i=0
 : > "$OUT/fails.txt"
 while read -r f; do
-  timeout 20 ./tsodin emit "$LIB" "$f" "$FORCED" > "$OUT/$i.js" 2> "$OUT/$i.err"
+  timeout 20 ./tsodin ${CMD:-emit} "$LIB" "$f" "$FORCED" > "$OUT/$i.js" 2> "$OUT/$i.err"
   rc=$?
   if [ $rc -ne 0 ]; then crash=$((crash+1)); echo "$i CRASH($rc) $f" >> "$OUT/fails.txt";
   elif cmp -s "$OUT/$i.js" "$REF/$i.js"; then pass=$((pass+1));

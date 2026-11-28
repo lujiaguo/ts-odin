@@ -74,3 +74,53 @@ run_emit :: proc(libdir, file_name: string, forced_arg: string) -> string {
 	_ = ast.Kind.Unknown
 	return strings.to_string(b)
 }
+
+declaration_output_name_for :: proc(name: string) -> string {
+	ext_at := strings.last_index_byte(name, '.')
+	base := name[:ext_at]
+	switch name[ext_at:] {
+	case ".mts", ".mjs": return strings.concatenate({base, ".d.mts"})
+	case ".cts", ".cjs": return strings.concatenate({base, ".d.cts"})
+	}
+	return strings.concatenate({base, ".d.ts"})
+}
+
+print_declaration_file :: proc(c: ^checker.Checker, sf: ^ast.Source_File, options: ^core.Compiler_Options) -> string {
+	root := transformers.transform_declarations(c, options, sf.root)
+	popts := emitter.Printer_Options{
+		remove_comments = core.is_true(options.remove_comments),
+		only_print_js_doc_style = true,
+		target = int(core.get_emit_script_target(options)),
+		module_kind = int(core.get_emit_module_kind(options)),
+	}
+	pr := emitter.printer_make(popts, {})
+	return emitter.print_file(pr, root.data.(ast.Source_File_Data).file, root)
+}
+
+// `tsodin dts <libdir> <file> [k=v,...]`: the .d.ts outputs (tools/ref_emit.js with DTS=1).
+run_dts :: proc(libdir, file_name: string, forced_arg: string) -> string {
+	forced := make(map[string]string)
+	for k in EMIT_DROPPED_OPTIONS { forced[k] = "" }
+	for kv in strings.split(forced_arg, ",") {
+		if kv == "" { continue }
+		eq := strings.index_byte(kv, '=')
+		if eq < 0 { continue }
+		forced[strings.to_lower(kv[:eq])] = kv[eq + 1:]
+	}
+	forced["declaration"] = "true"
+	p, options, ok := load_test_program(libdir, file_name, forced)
+	if !ok { return "crash cannot read\n" }
+	c := checker.create_checker(p)
+	b := strings.builder_make()
+	for sf in p.files {
+		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json { continue }
+		if sf.is_js && !core.is_true(options.allow_js) { continue }
+		checker.prepare_for_emit(c, sf)
+		text := print_declaration_file(c, sf, options)
+		strings.write_string(&b, "=== ")
+		strings.write_string(&b, declaration_output_name_for(sf.file_name))
+		strings.write_string(&b, "\n")
+		strings.write_string(&b, text)
+	}
+	return strings.to_string(b)
+}

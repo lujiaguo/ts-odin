@@ -54,7 +54,7 @@ main :: proc() {
 	posix.pthread_join(tid, nil)
 }
 
-DEBUG_COMMANDS :: []string{"emit", "test", "ast", "pragmas", "diags", "bind", "print", "printbatch", "parse", "tokens", "bench"}
+DEBUG_COMMANDS :: []string{"emit", "dts", "test", "ast", "pragmas", "diags", "bind", "print", "printbatch", "parse", "tokens", "bench"}
 
 real_main :: proc() {
 	// anything but a debug command is a tsc command line
@@ -70,6 +70,10 @@ real_main :: proc() {
 	if cmd == "emit" {
 		// tsodin emit <libdir> <file> [k=v,...]
 		os.write_string(os.stdout, run_emit(path, os.args[3], len(os.args) > 4 ? os.args[4] : ""))
+		return
+	}
+	if cmd == "dts" {
+		os.write_string(os.stdout, run_dts(path, os.args[3], len(os.args) > 4 ? os.args[4] : ""))
 		return
 	}
 	if cmd == "test" {

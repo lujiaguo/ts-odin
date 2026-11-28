@@ -76,6 +76,7 @@ function run(file) {
   delete raw.nocheck; delete raw.noemit; delete raw.emitdeclarationonly; delete raw.outfile; delete raw.out; delete raw.outdir;
   if (!process.env.SOURCEMAP) { delete raw.sourcemap; delete raw.inlinesourcemap; }
   delete raw.declaration; delete raw.composite; delete raw.declarationmap;
+  if (process.env.DTS) { raw.declaration = "true"; raw.emitdeclarationonly = "true"; }
   const options = convertOptions(raw);
   options.noEmitOnError = false;
   const files = new Map();
@@ -92,7 +93,7 @@ function run(file) {
     getSourceFile: (f, lang) => { const t = readFile(f); return t === undefined ? undefined : ts.createSourceFile(f, t, lang); },
     getDefaultLibFileName: o => "/.lib/" + ts.getDefaultLibFileName(o),
     getDefaultLibLocation: () => "/.lib",
-    writeFile: (name, text) => { if (/\.[cm]?jsx?$/.test(name) || process.env.SOURCEMAP && /\.map$/.test(name)) outputs.push(`=== ${name}\n${text}`); },
+    writeFile: (name, text) => { if (process.env.DTS) { if (/\.d\.[cm]?ts$/.test(name)) outputs.push(`=== ${name}\n${text}`); return; } if (/\.[cm]?jsx?$/.test(name) || process.env.SOURCEMAP && /\.map$/.test(name)) outputs.push(`=== ${name}\n${text}`); },
     getCurrentDirectory: () => "/",
     getCanonicalFileName: f => f,
     useCaseSensitiveFileNames: () => true,
