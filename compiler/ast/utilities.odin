@@ -1316,3 +1316,15 @@ is_type_node_kind :: proc(kind: Kind) -> bool {
 is_function_like_declaration :: proc(node: ^Node) -> bool {
 	return node != nil && is_function_like_declaration_kind(node.kind)
 }
+
+// is_expression mirrors TypeScript's isExpression (a kind test).
+is_expression :: proc(n: ^Node) -> bool {
+	#partial switch n.kind {
+	case .Conditional_Expression, .Yield_Expression, .Arrow_Function, .Binary_Expression, .Spread_Element,
+	     .As_Expression, .Omitted_Expression, .Satisfies_Expression,
+	     .Prefix_Unary_Expression, .Postfix_Unary_Expression, .Delete_Expression, .Type_Of_Expression,
+	     .Void_Expression, .Await_Expression, .Type_Assertion_Expression, .Synthetic_Expression:
+		return true
+	}
+	return is_left_hand_side_expression_kind(n.kind)
+}

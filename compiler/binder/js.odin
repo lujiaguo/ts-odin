@@ -315,7 +315,6 @@ is_same_entity_name :: proc(name, initializer: ^Node) -> bool {
 	return false
 }
 
-@(private)
 get_assigned_expando_initializer :: proc(node: ^Node) -> ^Node {
 	if node != nil && node.parent != nil && node.parent.kind == .Binary_Expression {
 		pd := node.parent.data.(ast.Binary)

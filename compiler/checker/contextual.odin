@@ -855,10 +855,6 @@ pop_inference_context :: proc(c: ^Checker) {
 	c.inference_contexts[c.inference_context_count] = nil
 }
 
-is_node_descendant_of :: proc(node, ancestor: ^Node) -> bool {
-	for n := node; n != nil; n = n.parent { if n == ancestor { return true } }
-	return false
-}
 
 get_inference_context :: proc(c: ^Checker, node: ^Node) -> ^Inference_Context {
 	for i := c.inference_context_count - 1; i >= 0; i -= 1 {
