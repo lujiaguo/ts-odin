@@ -10,7 +10,6 @@ import "../core"
 import "../scanner"
 import diag "../diagnostics"
 
-@(private = "file")
 type_parameter_list_of :: proc(n: ^Node) -> ^ast.Node_List {
 	if n == nil { return nil }
 	#partial switch d in n.data {
