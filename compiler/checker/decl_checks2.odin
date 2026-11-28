@@ -101,7 +101,7 @@ report_implementation_expected_error :: proc(oc: ^Overload_Check, node: ^Node) {
 				}
 				return
 			}
-			if ast.body_of(subsequent_node) != nil {
+			if body_is_present_of(subsequent_node) {
 				error(c, error_node, diag.Function_implementation_name_must_be_0, declaration_name_to_string(name))
 				return
 			}
@@ -149,7 +149,7 @@ check_function_or_constructor_symbol_worker :: proc(c: ^Checker, symbol: ^Symbol
 			hq := has_question_token(node)
 			some_have_question_token = some_have_question_token || hq
 			all_have_question_token = all_have_question_token && hq
-			body_is_present := ast.body_of(node) != nil
+			body_is_present := body_is_present_of(node)
 			if body_is_present && body_declaration != nil {
 				if is_constructor { multiple_constructor_implementation = true } else { duplicate_function_declaration = true }
 			} else if previous_declaration != nil && previous_declaration.parent == node.parent && previous_declaration.end != node.pos {
@@ -958,4 +958,10 @@ set_node_links_for_private_identifier_scope :: proc(c: ^Checker, node: ^Node) {
 			}
 		}
 	}
+}
+
+// body_is_present_of: TS nodeIsPresent(node.body).
+body_is_present_of :: proc(node: ^Node) -> bool {
+	body := ast.body_of(node)
+	return body != nil && !ast.node_is_missing(body)
 }

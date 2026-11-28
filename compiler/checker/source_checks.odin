@@ -84,6 +84,34 @@ check_source_element_worker :: proc(c: ^Checker, node: ^Node) {
 	case .Export_Assignment: check_export_assignment(c, node)
 	case .Empty_Statement, .Debugger_Statement: check_grammar_statement_in_ambient_context(c, node)
 	case .Missing_Declaration: check_missing_declaration(c, node)
+	case .JSDoc_Function_Type, .JSDoc_Non_Nullable_Type, .JSDoc_Nullable_Type, .JSDoc_All_Type, .JSDoc_Unknown_Type, .JSDoc_Optional_Type:
+		check_jsdoc_type_is_in_js_file(c, node)
+		ast.for_each_child(node, proc(n: ^Node, user: rawptr) -> bool {
+			check_source_element(cast(^Checker)user, n)
+			return false
+		}, c)
+	case .JSDoc_Variadic_Type:
+		check_jsdoc_type_is_in_js_file(c, node)
+		check_source_element(c, node.data.(ast.Single).child)
+	}
+}
+
+// check_jsdoc_type_is_in_js_file: TS checkJSDocTypeIsInJsFile.
+check_jsdoc_type_is_in_js_file :: proc(c: ^Checker, node: ^Node) {
+	if ast.is_in_js_file(node) { return }
+	if node.kind == .JSDoc_Non_Nullable_Type || node.kind == .JSDoc_Nullable_Type {
+		token := node.kind == .JSDoc_Non_Nullable_Type ? "!" : "?"
+		child := node.data.(ast.Single).child
+		postfix := child != nil && child.pos == node.pos
+		message := postfix ? diag._0_at_the_end_of_a_type_is_not_valid_TypeScript_syntax_Did_you_mean_to_write_1 : diag._0_at_the_start_of_a_type_is_not_valid_TypeScript_syntax_Did_you_mean_to_write_1
+		type := get_type_from_type_node(c, child)
+		shown := type
+		if node.kind == .JSDoc_Nullable_Type && !(type == c.never_type || type == c.void_type) {
+			if postfix { shown = get_union_type(c, {type, c.undefined_type}) } else { shown = get_union_type(c, {type, c.undefined_type, c.null_type}) }
+		}
+		grammar_error_on_node(c, node, message, token, type_to_string(c, shown))
+	} else {
+		grammar_error_on_node(c, node, diag.JSDoc_types_can_only_be_used_inside_documentation_comments)
 	}
 }
 

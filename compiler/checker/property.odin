@@ -556,7 +556,7 @@ is_duplicated_common_js_export :: proc(declarations: []^Node) -> bool {
 is_property_without_initializer :: proc(node: ^Node) -> bool {
 	if node.kind != .Property_Declaration { return false }
 	vl := node.data.(ast.Variable_Like)
-	return !ast.has_syntactic_modifier(node, .Abstract) && vl.question_token == nil && vl.initializer == nil
+	return !ast.has_syntactic_modifier(node, .Abstract) && vl.exclamation_token == nil && vl.initializer == nil
 }
 
 get_flow_type_of_access_expression :: proc(c: ^Checker, node: ^Node, prop: ^Symbol, prop_type_in: ^Type, error_node: ^Node, check_mode: Check_Mode) -> ^Type {
