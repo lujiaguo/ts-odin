@@ -16,6 +16,7 @@ Pipeline :: struct {
 	es2018: ^ES2018_Transformer,
 	class_fields: ^Class_Fields_Transformer,
 	es2015: ^ES2015_Transformer,
+	generators: ^Generators_Transformer,
 }
 
 pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Checker) -> ^Pipeline {
@@ -25,7 +26,10 @@ pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Chec
 	p.class_fields = transform_class_fields_create(p.ctx)
 	if p.ctx.target < .ES2018 { p.es2018 = transform_es2018_create(p.ctx) }
 	if p.ctx.target < .ES2017 { p.es2017 = transform_es2017_create(p.ctx) }
-	if p.ctx.target < .ES2015 { p.es2015 = transform_es2015_create(p.ctx) }
+	if p.ctx.target < .ES2015 {
+		p.es2015 = transform_es2015_create(p.ctx)
+		p.generators = transform_generators_create(p.ctx)
+	}
 	#partial switch p.ctx.module_kind {
 	case .Preserve:
 		p.esm = transform_ecmascript_module_create(p.ctx)
@@ -86,6 +90,7 @@ pipeline_transform :: proc(p: ^Pipeline, sf: ^ast.Source_File) -> ^Node {
 	if p.es2017 != nil { node = transform_es2017_source_file(p.es2017, node) }
 	if target < .ES2016 { node = transform_es2016_source_file(p.ctx, node) }
 	if p.es2015 != nil { node = transform_es2015_source_file(p.es2015, node) }
+	if p.generators != nil { node = transform_generators_source_file(p.generators, node) }
 	if p.esm != nil && p.cjs != nil {
 		esm := file_is_esm_format(sf, p.ctx.options)
 		p.esm.inactive = !esm
