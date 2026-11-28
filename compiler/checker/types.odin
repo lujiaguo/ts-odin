@@ -732,6 +732,7 @@ Node_Links :: struct {
 	resolved_type:          ^Type,
 	resolved_signature:     ^Signature,
 	resolved_symbol:        ^Symbol,
+	resolved_symbol_set:    bool, // private identifier lookups cache misses too
 	effects_signature:      ^Signature,
 	enum_member_value:      Maybe(Evaluator_Result),
 	is_visible:             Maybe(bool),

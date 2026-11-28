@@ -714,3 +714,81 @@ get_declared_expando_initializer :: proc(node: ^Node) -> ^Node {
 	name := ast.get_name_of_declaration(node)
 	return get_expando_initializer(init, name != nil && ast.is_prototype_access(name))
 }
+
+object_mapper :: proc(type: ^Type) -> ^Type_Mapper {
+	#partial switch d in type.data {
+	case Anonymous_Data: return d.mapper
+	case Mapped_Data: return d.mapper
+	case Reference_Data: return d.mapper
+	}
+	return nil
+}
+
+skip_parentheses :: ast.skip_parentheses
+has_context_sensitive_parameters :: ast.has_context_sensitive_parameters
+
+get_type_of_parameter :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
+	declaration := symbol.value_declaration
+	optional := declaration != nil && (ast.initializer(declaration) != nil || is_optional_declaration(c, declaration))
+	return add_optionality(c, get_type_of_symbol(c, symbol), false, optional)
+}
+
+literal_data :: #force_inline proc(t: ^Type) -> ^Literal_Data { return &t.data.(Literal_Data) }
+substitution_data :: #force_inline proc(t: ^Type) -> ^Substitution_Data { return &t.data.(Substitution_Data) }
+type_parameter_data :: #force_inline proc(t: ^Type) -> ^Type_Parameter_Data { return &t.data.(Type_Parameter_Data) }
+
+get_first_constructor_with_body :: proc(node: ^Node) -> ^Node {
+	for member in ast.nodes(node.data.(ast.Class_Like).members) {
+		if member.kind == .Constructor && ast.body_of(member) != nil { return member }
+	}
+	return nil
+}
+
+node_can_be_decorated :: proc(use_legacy_decorators: bool, node: ^Node, parent: ^Node = nil, grandparent: ^Node = nil) -> bool {
+	if use_legacy_decorators {
+		name := ast.node_name(node)
+		if name != nil && name.kind == .Private_Identifier { return false }
+	}
+	#partial switch node.kind {
+	case .Class_Declaration:
+		return true
+	case .Class_Expression:
+		return !use_legacy_decorators
+	case .Property_Declaration:
+		if parent == nil { return false }
+		if use_legacy_decorators { return parent.kind == .Class_Declaration }
+		return ast.is_class_like(parent) && !ast.has_syntactic_modifier(node, .Abstract) && !ast.has_syntactic_modifier(node, .Ambient)
+	case .Get_Accessor, .Set_Accessor, .Method_Declaration:
+		return ast.body_of(node) != nil && parent != nil && (use_legacy_decorators ? parent.kind == .Class_Declaration : ast.is_class_like(parent))
+	case .Parameter:
+		if !use_legacy_decorators { return false }
+		return parent != nil && ast.body_of(parent) != nil && (parent.kind == .Constructor || parent.kind == .Method_Declaration || parent.kind == .Set_Accessor) &&
+			get_this_parameter(parent) != node && grandparent != nil && grandparent.kind == .Class_Declaration
+	}
+	return false
+}
+
+node_is_decorated :: proc(use_legacy_decorators: bool, node: ^Node, parent: ^Node = nil, grandparent: ^Node = nil) -> bool {
+	return has_decorators(node) && node_can_be_decorated(use_legacy_decorators, node, parent, grandparent)
+}
+
+node_or_child_is_decorated :: proc(use_legacy_decorators: bool, node: ^Node, parent: ^Node = nil, grandparent: ^Node = nil) -> bool {
+	return node_is_decorated(use_legacy_decorators, node, parent, grandparent) || child_is_decorated(use_legacy_decorators, node, parent)
+}
+
+child_is_decorated :: proc(use_legacy_decorators: bool, node: ^Node, parent: ^Node = nil) -> bool {
+	#partial switch node.kind {
+	case .Class_Declaration, .Class_Expression:
+		if node.kind == .Class_Expression && use_legacy_decorators { return false }
+		for m in ast.nodes(node.data.(ast.Class_Like).members) { if node_or_child_is_decorated(use_legacy_decorators, m, node, parent) { return true } }
+	case .Method_Declaration, .Set_Accessor, .Constructor:
+		for p in ast.parameters_of(node).nodes { if node_is_decorated(use_legacy_decorators, p, node, parent) { return true } }
+	}
+	return false
+}
+
+class_or_constructor_parameter_is_decorated :: proc(use_legacy_decorators: bool, node: ^Node) -> bool {
+	if node_is_decorated(use_legacy_decorators, node) { return true }
+	ctor := get_first_constructor_with_body(node)
+	return ctor != nil && child_is_decorated(use_legacy_decorators, ctor, node)
+}
