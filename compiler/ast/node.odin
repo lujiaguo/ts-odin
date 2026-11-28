@@ -104,6 +104,15 @@ Node_Data :: union {
 	Source_File_Data,
 	Jsx_Element,
 	Jsx_Opening,
+	Synthetic,
+}
+
+// Synthetic_Expression: created by the checker for spread tuple elements and
+// decorator arguments. `type` is a checker ^Type.
+Synthetic :: struct {
+	type:              rawptr,
+	is_spread:         bool,
+	tuple_name_source: ^Node,
 }
 
 // Identifier

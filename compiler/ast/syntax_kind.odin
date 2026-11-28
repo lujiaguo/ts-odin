@@ -273,6 +273,7 @@ Kind :: enum u16 {
 	Non_Null_Expression,
 	Meta_Property,
 	Satisfies_Expression,
+	Synthetic_Expression, // checker-created argument placeholder
 
 	// Misc
 	Template_Span,

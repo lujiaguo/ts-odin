@@ -20,7 +20,7 @@ for_each_child :: proc(node: ^Node, visit: Visitor, user: rawptr) -> bool {
 	}
 
 	switch d in node.data {
-	case Identifier, Literal:
+	case Identifier, Literal, Synthetic:
 		return false
 	case Single:
 		return v(d.child, visit, user)
