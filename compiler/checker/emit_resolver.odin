@@ -312,3 +312,58 @@ resolver_get_type_reference_serialization_kind :: proc(c: ^Checker, type_name_in
 	if is_array_type(c, type) { return .Array_Like_Type }
 	return .Object_Type
 }
+
+@(private = "file")
+is_statement_with_locals :: proc(n: ^Node) -> bool {
+	#partial switch n.kind {
+	case .Block, .Case_Block, .For_Statement, .For_In_Statement, .For_Of_Statement: return true
+	}
+	return false
+}
+
+// is_symbol_of_declaration_with_colliding_name: TS checker.ts.
+is_symbol_of_declaration_with_colliding_name :: proc(c: ^Checker, symbol: ^Symbol) -> bool {
+	if symbol.flags & ast.SYMBOL_BLOCK_SCOPED == {} || symbol.value_declaration == nil || symbol.value_declaration.kind == .Source_File { return false }
+	links := get_symbol_links(c, symbol)
+	if links.is_declaration_with_colliding_name == nil {
+		vd := symbol.value_declaration
+		container := get_enclosing_block_scope_container(vd)
+		catch_binding := vd.kind == .Binding_Element && ast.walk_up_binding_elements_and_patterns(vd).parent.kind == .Catch_Clause
+		if container != nil && (is_statement_with_locals(container) || catch_binding) {
+			if resolve_name(c, container.parent, symbol.escaped_name, ast.SYMBOL_VALUE, nil, false) != nil {
+				links.is_declaration_with_colliding_name = true
+			} else if has_node_check_flag(c, vd, NCF_Captured_Block_Scoped_Binding) {
+				in_loop := has_node_check_flag(c, vd, NCF_Block_Scoped_Binding_In_Loop)
+				in_loop_initializer := is_iteration_statement(container, false)
+				in_loop_body_block := container.kind == .Block && container.parent != nil && is_iteration_statement(container.parent, false)
+				top := container.kind == .Source_File || container.kind == .Module_Declaration || ast.is_function_like_or_class_static_block_declaration(container)
+				links.is_declaration_with_colliding_name = !top && (!in_loop || (!in_loop_initializer && !in_loop_body_block))
+			} else {
+				links.is_declaration_with_colliding_name = false
+			}
+		}
+	}
+	return links.is_declaration_with_colliding_name.? or_else false
+}
+
+resolver_get_referenced_declaration_with_colliding_name :: proc(c: ^Checker, node_in: ^Node) -> ^Node {
+	if ast.is_generated_identifier(node_in) { return nil }
+	node := ast.get_parse_tree_node(node_in)
+	if node == nil || node.kind != .Identifier { return nil }
+	symbol := get_referenced_value_symbol(c, node)
+	if symbol != nil && is_symbol_of_declaration_with_colliding_name(c, symbol) { return symbol.value_declaration }
+	return nil
+}
+
+resolver_is_declaration_with_colliding_name :: proc(c: ^Checker, node_in: ^Node) -> bool {
+	node := ast.get_parse_tree_node(node_in)
+	if node == nil { return false }
+	symbol := get_symbol_of_declaration(c, node)
+	return symbol != nil && is_symbol_of_declaration_with_colliding_name(c, symbol)
+}
+
+resolver_is_binding_captured_by_node :: proc(c: ^Checker, node_in, decl_in: ^Node) -> bool {
+	node := ast.get_parse_tree_node(node_in)
+	decl := ast.get_parse_tree_node(decl_in)
+	return node != nil && decl != nil && (decl.kind == .Variable_Declaration || decl.kind == .Binding_Element) && is_binding_captured_by_node(c, node, decl)
+}
