@@ -85,8 +85,9 @@ declaration_output_name_for :: proc(name: string) -> string {
 	return strings.concatenate({base, ".d.ts"})
 }
 
-print_declaration_file :: proc(c: ^checker.Checker, sf: ^ast.Source_File, options: ^core.Compiler_Options) -> string {
-	root := transformers.transform_declarations(c, options, sf.root)
+print_declaration_file :: proc(c: ^checker.Checker, sf: ^ast.Source_File, options: ^core.Compiler_Options) -> (string, bool) {
+	root, ok := transformers.transform_declarations(c, options, sf.root)
+	if !ok { return "", false }
 	popts := emitter.Printer_Options{
 		remove_comments = core.is_true(options.remove_comments),
 		only_print_js_doc_style = true,
@@ -94,7 +95,7 @@ print_declaration_file :: proc(c: ^checker.Checker, sf: ^ast.Source_File, option
 		module_kind = int(core.get_emit_module_kind(options)),
 	}
 	pr := emitter.printer_make(popts, {})
-	return emitter.print_file(pr, root.data.(ast.Source_File_Data).file, root)
+	return emitter.print_file(pr, root.data.(ast.Source_File_Data).file, root), true
 }
 
 // `tsodin dts <libdir> <file> [k=v,...]`: the .d.ts outputs (tools/ref_emit.js with DTS=1).
@@ -116,7 +117,8 @@ run_dts :: proc(libdir, file_name: string, forced_arg: string) -> string {
 		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json { continue }
 		if sf.is_js && !core.is_true(options.allow_js) { continue }
 		checker.prepare_for_emit(c, sf)
-		text := print_declaration_file(c, sf, options)
+		text, ok := print_declaration_file(c, sf, options)
+		if !ok { continue }
 		strings.write_string(&b, "=== ")
 		strings.write_string(&b, declaration_output_name_for(sf.file_name))
 		strings.write_string(&b, "\n")

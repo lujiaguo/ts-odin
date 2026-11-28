@@ -95,7 +95,58 @@ update_node :: proc(node: ^Node, data: ast.Node_Data) -> ^Node {
 // parenthesize_node_children applies the parenthesizer rules TS's
 // create* functions apply, to a freshly created node.
 parenthesize_node_children :: proc(n: ^Node) {
+	map_list :: proc(l: ^ast.Node_List, f: proc(n: ^Node, _: Kind) -> ^Node, first_only := false) -> ^ast.Node_List {
+		if l == nil || len(l.nodes) == 0 { return l }
+		changed := false
+		out := make([]^Node, len(l.nodes))
+		for c, i in l.nodes {
+			out[i] = (first_only && i > 0) ? c : f(c, .Unknown)
+			if out[i] != c { changed = true }
+		}
+		if !changed { return l }
+		nl := new(ast.Node_List)
+		nl^ = l^
+		nl.nodes = out
+		return nl
+	}
 	#partial switch n.kind {
+	case .Union_Type:
+		d := n.data.(ast.List_Node)
+		d.list = map_list(d.list, parenthesize_constituent_type_of_union_type)
+		n.data = d
+	case .Intersection_Type:
+		d := n.data.(ast.List_Node)
+		d.list = map_list(d.list, parenthesize_constituent_type_of_intersection_type)
+		n.data = d
+	case .Array_Type:
+		d := n.data.(ast.Single)
+		d.child = parenthesize_non_array_type_of_postfix_type(d.child, .Unknown)
+		n.data = d
+	case .Optional_Type:
+		d := n.data.(ast.Single)
+		d.child = parenthesize_type_of_optional_type(d.child, .Unknown)
+		n.data = d
+	case .Type_Operator:
+		d := n.data.(ast.Single)
+		d.child = d.op == .Readonly_Keyword ? parenthesize_operand_of_readonly_type_operator(d.child, .Unknown) : parenthesize_operand_of_type_operator(d.child, .Unknown)
+		n.data = d
+	case .Indexed_Access_Type:
+		d := n.data.(ast.Pair)
+		d.first = parenthesize_non_array_type_of_postfix_type(d.first, .Unknown)
+		n.data = d
+	case .Conditional_Type:
+		d := n.data.(ast.Conditional_Type)
+		d.check_type = parenthesize_check_type_of_conditional_type(d.check_type, .Unknown)
+		d.extends_type = parenthesize_extends_type_of_conditional_type(d.extends_type, .Unknown)
+		n.data = d
+	case .Type_Reference, .Type_Query:
+		d := n.data.(ast.Type_Reference)
+		d.type_arguments = map_list(d.type_arguments, parenthesize_leading_type_argument, true)
+		n.data = d
+	case .Import_Type:
+		d := n.data.(ast.Import_Type)
+		d.type_arguments = map_list(d.type_arguments, parenthesize_leading_type_argument, true)
+		n.data = d
 	case .Computed_Property_Name:
 		d := n.data.(ast.Single)
 		d.child = parenthesize_expression_of_computed_property_name(d.child, .Unknown)
@@ -165,6 +216,7 @@ parenthesize_node_children :: proc(n: ^Node) {
 	case .Expression_With_Type_Arguments:
 		d := n.data.(ast.Type_Reference)
 		d.name = parenthesize_left_side_of_access(d.name, .Unknown)
+		d.type_arguments = map_list(d.type_arguments, parenthesize_leading_type_argument, true)
 		n.data = d
 	case .Non_Null_Expression:
 		d := n.data.(ast.Single)

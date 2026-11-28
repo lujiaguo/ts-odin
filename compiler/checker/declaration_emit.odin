@@ -12,7 +12,7 @@ import "../ast"
 import "../jsnum"
 
 DECLARATION_EMIT_TFF :: TFF_No_Truncation | TFF_Multiline_Object_Literals | TFF_Write_Class_Expression_As_Type_Literal |
-	TFF_Use_Type_Of_Function | TFF_Use_Structural_Fallback | TFF_Generate_Names_For_Shadowed_Type_Params
+	TFF_Use_Type_Of_Function | TFF_Use_Structural_Fallback | TFF_Generate_Names_For_Shadowed_Type_Params | TFF_Declaration_Emit
 
 Symbol_Visibility :: enum u8 { Accessible, Not_Accessible, Not_Resolved }
 
@@ -124,7 +124,7 @@ requires_adding_implicit_undefined :: proc(c: ^Checker, parameter: ^Node, enclos
 		ast.get_syntactic_modifier_flags(parameter) & ast.MODIFIER_PARAMETER_PROPERTY != {}
 	if !(required_initialized || optional_uninitialized_property) { return false }
 	// declaredParameterTypeContainsUndefined
-	if vl.type == nil { return false }
+	if vl.type == nil { return true }
 	type := get_type_from_type_node(c, vl.type)
 	if type.flags & TF_Undefined != 0 { return false }
 	if type.flags & TF_Union != 0 {
@@ -304,4 +304,11 @@ is_import_required_by_augmentation :: proc(c: ^Checker, node: ^Node) -> bool {
 		}
 	}
 	return false
+}
+
+// resolver.serializeExistingTypeNode with addUndefined
+type_node_text :: proc(c: ^Checker, type_node: ^Node, add_undefined: bool, enclosing: ^Node) -> string {
+	type := get_type_from_type_node(c, type_node)
+	if add_undefined { type = get_optional_type(c, type) }
+	return type_to_string(c, type, enclosing, DECLARATION_EMIT_TFF)
 }

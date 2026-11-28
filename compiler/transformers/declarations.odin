@@ -26,6 +26,7 @@ Decl_Transformer :: struct {
 	late_marked:       [dynamic]^Node,
 	late_map:          map[^Node]^Node,
 	strip_internal:    bool,
+	has_errors:        bool, // a declaration emit (accessibility) error: tsc does not write the file
 }
 
 @(private = "file")
@@ -42,10 +43,10 @@ visit_declaration_subtree_cb :: proc(user: rawptr, node: ^Node) -> ^Node { retur
 visit_declaration_statements_cb :: proc(user: rawptr, node: ^Node) -> ^Node { return visit_declaration_statements((^D)(user), node) }
 
 // transform_declarations returns the declaration file's Source_File node.
-transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Options, root: ^Node) -> ^Node {
+transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Options, root: ^Node) -> (result: ^Node, ok: bool) {
 	sfd := root.data.(ast.Source_File_Data)
 	sf := sfd.file
-	if sf.is_declaration_file { return root }
+	if sf.is_declaration_file { return root, true }
 	t := new(D)
 	t.c = c
 	t.options = options
@@ -71,8 +72,6 @@ transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Opti
 	nf.referenced_files = {}
 	nf.type_reference_directives = {}
 	nf.lib_reference_directives = {}
-	nf.module_name = ""
-	nf.amd_dependencies = {}
 	for r in sf.referenced_files {
 		if !r.preserve { continue }
 		nr := r
@@ -101,7 +100,7 @@ transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Opti
 	n.symbol = root.symbol
 	n.locals = root.locals
 	ast.set_original_node(n, root)
-	return n
+	return n, !t.has_errors
 }
 
 @(private = "file")
@@ -135,7 +134,7 @@ handle_aliases :: proc(t: ^D, aliases: [dynamic]^Node) {
 @(private = "file")
 check_entity_name_visibility :: proc(t: ^D, entity: ^Node) {
 	aliases: [dynamic]^Node
-	checker.is_entity_name_visible(t.c, entity, t.enclosing, &aliases)
+	if checker.is_entity_name_visible(t.c, entity, t.enclosing, &aliases) == .Not_Accessible { t.has_errors = true }
 	handle_aliases(t, aliases)
 }
 
@@ -301,10 +300,19 @@ mark_synthesized :: proc(n: ^Node) {
 		n.pos, n.end = -1, -1
 		n.flags += {.Synthesized}
 		n.parent = nil
+		if n.kind == .Type_Reference {
+			if name := n.data.(ast.Type_Reference).name; name != nil && name.kind == .Identifier && ast.identifier_text(name) == checker.ELIDED_SENTINEL {
+				n.kind = .Any_Keyword
+				n.data = nil
+				ast.add_synthetic_leading_comment(n, .Multi_Line_Comment_Trivia, "elided")
+				return false
+			}
+		}
 		#partial switch n.kind {
 		case .Tuple_Type, .Mapped_Type: ast.add_emit_flags(n, {.Single_Line})
 		}
 		mark_lists(n)
+		ef.parenthesize_node_children(n)
 		ast.for_each_child(n, walk, nil)
 		return false
 	}
@@ -344,7 +352,9 @@ track_type_names :: proc(t: ^D, n: ^Node) {
 				meaning: checker.Symbol_Flags = ast.SYMBOL_TYPE
 				if n.kind == .Type_Query { meaning = ast.SYMBOL_VALUE + {.Export_Value} } else if name.kind == .Qualified_Name { meaning = ast.SYMBOL_NAMESPACE }
 				aliases: [dynamic]^Node
-				checker.entity_name_visibility(st.t.c, ast.identifier_text(first), meaning, st.t.enclosing, &aliases)
+				if checker.entity_name_visibility(st.t.c, ast.identifier_text(first), meaning, st.t.enclosing, &aliases) == .Not_Accessible {
+					st.t.has_errors = true
+				}
 				handle_aliases(st.t, aliases)
 			}
 		}
@@ -468,13 +478,14 @@ ensure_type :: proc(t: ^D, node: ^Node, ignore_private := false) -> ^Node {
 		return accessor_type(t, node.parent)
 	}
 	if has_inferred_type(node) {
+		if r := syntactic_type_of_declaration(t, node); r != nil { return r }
 		return type_from_text(t, checker.type_of_declaration_text(t.c, node, t.enclosing))
 	}
 	if node.kind == .Get_Accessor || node.kind == .Set_Accessor {
 		return accessor_type(t, node)
 	}
 	if ast.is_function_like(node) {
-		return type_from_text(t, checker.return_type_of_signature_text(t.c, node, t.enclosing))
+		return return_from_signature(t, node)
 	}
 	return keyword_type(.Any_Keyword)
 }
@@ -487,8 +498,8 @@ accessor_type :: proc(t: ^D, accessor: ^Node) -> ^Node {
 	if annotation == nil && getter != nil && getter != accessor { annotation = func_or_setter_annotation(getter) }
 	if annotation == nil && setter != nil && setter != accessor { annotation = func_or_setter_annotation(setter) }
 	if annotation != nil && annotation.kind != .Type_Predicate { return visit_node(annotation, sub_visitor(t)) }
-	target := getter != nil ? getter : accessor
-	return type_from_text(t, checker.accessor_type_text(t.c, target, t.enclosing))
+	if getter != nil { return return_from_signature(t, getter) }
+	return type_from_text(t, checker.accessor_type_text(t.c, accessor, t.enclosing))
 }
 
 @(private = "file")
@@ -1217,13 +1228,22 @@ expando_namespace :: proc(t: ^D, input, clean: ^Node) -> ^Node {
 	props := checker.get_properties_of_container_function(t.c, input)
 	decls := make([dynamic]^Node)
 	export_mappings := make([dynamic][2]^Node)
+	// fakespace: a namespace scope holding the properties, so they shadow outer names
+	fake := ef.create_node(.Module_Declaration, ast.Declaration{name = input.data.(ast.Function_Like).name}, {.Namespace})
+	fake.parent = t.enclosing
+	fake.locals = ast.symbol_table_make(context.allocator)
+	for p in props { ast.symbol_table_set(fake.locals, p.escaped_name, p) }
+	if len(props) > 0 { fake.symbol = props[0].parent }
+	old_enclosing := t.enclosing
+	t.enclosing = fake
+	defer t.enclosing = old_enclosing
 	for p in props {
 		if !checker.is_expando_property_declaration(p.value_declaration) { continue }
 		name_str := p.escaped_name
 		if !is_identifier_text_es_next(name_str) { continue }
 		type := type_from_text(t, checker.type_of_expando_property_text(t.c, p, t.enclosing))
 		is_keyword := is_non_contextual_keyword(name_str)
-		name := is_keyword ? ef.create_unique_name(name_str, {.Optimistic}) : ef.create_identifier(name_str)
+		name := is_keyword ? ef.get_generated_name_for_node(p.value_declaration) : ef.create_identifier(name_str)
 		if is_keyword { append(&export_mappings, [2]^Node{name, ef.create_identifier(name_str)}) }
 		vd := ef.create_variable_declaration(name, nil, type, nil)
 		mods := is_keyword ? nil : ef.list1(ef.create_modifier(.Export_Keyword))
@@ -1406,4 +1426,253 @@ walk_param_pattern :: proc(t: ^D, param, pattern: ^Node, out: ^[dynamic]^Node) {
 		if ast.is_binding_pattern(name) { walk_param_pattern(t, param, name, out) }
 		append(out, ef.create_property_declaration(ensure_modifiers(t, param), name, nil, ensure_type(t, e), nil))
 	}
+}
+
+// ---------------------------------------------------------------------------
+// The syntactic type node builder (expressionToTypeNode.ts) for the cases
+// declaration emit uses without isolatedDeclarations: type assertions,
+// primitive literals and function expressions are written from the source.
+
+@(private = "file")
+is_contextually_typed :: proc(node: ^Node) -> bool {
+	for n := node.parent; n != nil; n = n.parent {
+		if n.kind == .Call_Expression || n.kind == .Jsx_Element || n.kind == .Jsx_Expression || n.kind == .Jsx_Self_Closing_Element { return true }
+		if !ast.is_function_like_declaration(n) && declared_type_of(n) != nil { return true }
+	}
+	return false
+}
+
+@(private = "file")
+is_const_type_reference :: proc(n: ^Node) -> bool {
+	if n.kind != .Type_Reference { return false }
+	d := n.data.(ast.Type_Reference)
+	return d.type_arguments == nil && d.name.kind == .Identifier && ast.identifier_text(d.name) == "const"
+}
+
+@(private = "file")
+add_undefined_if_needed :: proc(t: ^D, node: ^Node, add: bool, owner: ^Node) -> ^Node {
+	optional_declaration := false
+	if owner != nil {
+		p := owner
+		for p.parent != nil && p.parent.kind == .Parenthesized_Expression { p = p.parent }
+		pd := p.parent
+		if pd != nil && ast.is_declaration(pd) {
+			#partial switch d in pd.data {
+			case ast.Variable_Like: optional_declaration = d.question_token != nil
+			case ast.Function_Like: optional_declaration = d.question_token != nil
+			}
+		}
+	}
+	if !t.c.strict_null_checks || !(add || optional_declaration) { return node }
+	return add_undefined(node)
+}
+
+@(private = "file")
+undefined_type_node :: proc(t: ^D) -> ^Node {
+	return keyword_type(t.c.strict_null_checks ? .Undefined_Keyword : .Any_Keyword)
+}
+
+@(private = "file")
+literal_type_of :: proc(n: ^Node) -> ^Node {
+	return ef.create_node(.Literal_Type, ast.Single{child = n})
+}
+
+// typeFromExpression; nil when the type has to be inferred.
+type_from_expression :: proc(t: ^D, node: ^Node, is_const_context := false, requires_adding_undefined := false, preserve_literals := false) -> ^Node {
+	#partial switch node.kind {
+	case .Parenthesized_Expression:
+		return type_from_expression(t, node.data.(ast.Single).child, is_const_context, requires_adding_undefined)
+	case .Identifier:
+		if ast.identifier_text(node) == "undefined" && checker.get_resolved_symbol(t.c, node) == t.c.undefined_symbol {
+			return undefined_type_node(t)
+		}
+	case .Null_Keyword:
+		if t.c.strict_null_checks {
+			return add_undefined_if_needed(t, literal_type_of(ef.create_null()), requires_adding_undefined, node)
+		}
+		return keyword_type(.Any_Keyword)
+	case .Arrow_Function, .Function_Expression:
+		return type_from_function_like_expression(t, node)
+	case .Type_Assertion_Expression, .As_Expression:
+		d := node.data.(ast.Pair)
+		expr, type := d.first, d.second
+		if node.kind == .As_Expression || node.kind == .Type_Assertion_Expression {
+			if node.kind == .Type_Assertion_Expression { expr, type = d.second, d.first }
+		}
+		if is_const_type_reference(type) { return type_from_expression(t, expr, true, requires_adding_undefined) }
+		if requires_adding_undefined && t.c.strict_null_checks && !can_add_undefined(t.c, type) {
+			return type_from_text(t, checker.type_node_text(t.c, type, true, t.enclosing))
+		}
+		visited := requote(t, visit_node(type, sub_visitor(t)))
+		if requires_adding_undefined && t.c.strict_null_checks { return add_undefined(visited) }
+		return visited
+	case .Prefix_Unary_Expression:
+		d := node.data.(ast.Single)
+		if (d.op == .Minus_Token || d.op == .Plus_Token) && (d.child.kind == .Numeric_Literal || d.child.kind == .Big_Int_Literal) {
+			base := d.child.kind == .Big_Int_Literal ? Kind.Big_Int_Keyword : Kind.Number_Keyword
+			lit := d.op == .Plus_Token ? d.child : node
+			return type_from_primitive_literal(t, lit, base, is_const_context || preserve_literals, requires_adding_undefined)
+		}
+	case .Template_Expression:
+		if !is_const_context && !preserve_literals { return keyword_type(.String_Keyword) }
+	case .Numeric_Literal:
+		return type_from_primitive_literal(t, node, .Number_Keyword, is_const_context || preserve_literals, requires_adding_undefined)
+	case .No_Substitution_Template_Literal:
+		lit := ef.create_string_literal(node.data.(ast.Literal).text)
+		return type_from_primitive_literal(t, lit, .String_Keyword, is_const_context || preserve_literals, requires_adding_undefined, node)
+	case .String_Literal:
+		return type_from_primitive_literal(t, node, .String_Keyword, is_const_context || preserve_literals, requires_adding_undefined)
+	case .Big_Int_Literal:
+		return type_from_primitive_literal(t, node, .Big_Int_Keyword, is_const_context || preserve_literals, requires_adding_undefined)
+	case .True_Keyword, .False_Keyword:
+		return type_from_primitive_literal(t, node, .Boolean_Keyword, is_const_context || preserve_literals, requires_adding_undefined)
+	}
+	return nil
+}
+
+@(private = "file")
+type_from_primitive_literal :: proc(t: ^D, node: ^Node, base: Kind, preserve: bool, requires_adding_undefined: bool, owner: ^Node = nil) -> ^Node {
+	result := preserve ? literal_type_of(node) : keyword_type(base)
+	return add_undefined_if_needed(t, result, requires_adding_undefined, owner != nil ? owner : node)
+}
+
+@(private = "file")
+is_value_signature_declaration :: proc(n: ^Node) -> bool {
+	#partial switch n.kind {
+	case .Function_Expression, .Arrow_Function, .Method_Declaration, .Get_Accessor, .Set_Accessor, .Function_Declaration, .Constructor:
+		return true
+	}
+	return false
+}
+
+// createReturnFromSignature
+return_from_signature :: proc(t: ^D, fn: ^Node) -> ^Node {
+	fl := fn.data.(ast.Function_Like)
+	if fl.type != nil { return requote(t, visit_node(fl.type, sub_visitor(t))) }
+	if is_value_signature_declaration(fn) {
+		if r := type_from_single_return_expression(t, fn); r != nil { return r }
+	}
+	return type_from_text(t, checker.return_type_of_signature_text(t.c, fn, t.enclosing))
+}
+
+@(private = "file")
+type_from_single_return_expression :: proc(t: ^D, fn: ^Node) -> ^Node {
+	fl := fn.data.(ast.Function_Like)
+	if fl.body == nil || ast.node_is_missing(fl.body) { return nil }
+	if checker.get_function_flags(fn) & checker.FF_Async_Generator != 0 { return nil }
+	candidate: ^Node
+	if fl.body.kind == .Block {
+		S :: struct { body: ^Node, candidate: ^Node, done: bool }
+		s := S{body = fl.body}
+		ast.for_each_return_statement(fl.body, proc(n: ^Node, user: rawptr) -> bool {
+			s := (^S)(user)
+			if n.parent != s.body { s.candidate = nil; s.done = true; return true }
+			if s.candidate == nil && !s.done {
+				s.candidate = n.data.(ast.Single).child
+				if s.candidate == nil { s.done = true }
+				return false
+			}
+			s.candidate = nil
+			s.done = true
+			return true
+		}, &s)
+		candidate = s.candidate
+	} else {
+		candidate = fl.body
+	}
+	if candidate == nil { return nil }
+	if is_contextually_typed(candidate) {
+		type: ^Node
+		if candidate.kind == .As_Expression { type = candidate.data.(ast.Pair).second }
+		if candidate.kind == .Type_Assertion_Expression { type = candidate.data.(ast.Pair).first }
+		if type != nil && !is_const_type_reference(type) { return requote(t, visit_node(type, sub_visitor(t))) }
+		return nil
+	}
+	return type_from_expression(t, candidate)
+}
+
+@(private = "file")
+type_from_function_like_expression :: proc(t: ^D, fn: ^Node) -> ^Node {
+	fl := fn.data.(ast.Function_Like)
+	return_type := return_from_signature(t, fn)
+	type_params := visit_nodes(fl.type_parameters, sub_visitor(t))
+	params := make([dynamic]^Node)
+	for p in list_nodes(fl.parameters) { append(&params, syntactic_parameter(t, p)) }
+	return ef.create_node(.Function_Type, ast.Function_Like{type_parameters = type_params, parameters = ef.list_of(params), type = return_type})
+}
+
+@(private = "file")
+syntactic_parameter :: proc(t: ^D, p: ^Node) -> ^Node {
+	vl := p.data.(ast.Variable_Like)
+	nv := vl
+	nv.modifiers = nil
+	nv.name = filter_binding_pattern_initializers(t, vl.name)
+	nv.question_token = checker.is_optional_parameter(t.c, p) ? ef.create_token(.Question_Token) : nil
+	nv.type = type_from_parameter(t, p)
+	nv.initializer = nil
+	nv.equals_token = nil
+	return ef.update_node(p, nv)
+}
+
+// typeFromParameter
+@(private = "file")
+type_from_parameter :: proc(t: ^D, p: ^Node) -> ^Node {
+	if p.parent != nil && p.parent.kind == .Set_Accessor { return accessor_type(t, p.parent) }
+	vl := p.data.(ast.Variable_Like)
+	add := checker.requires_adding_implicit_undefined(t.c, p, t.enclosing)
+	if vl.type != nil {
+		visited := requote(t, visit_node(vl.type, sub_visitor(t)))
+		if add && can_add_undefined(t.c, vl.type) { return add_undefined(visited) }
+		if !add { return visited }
+	} else if vl.initializer != nil && vl.name.kind == .Identifier && !is_contextually_typed(p) {
+		if r := type_from_expression(t, vl.initializer, false, add); r != nil { return r }
+	}
+	return type_from_text(t, checker.type_of_declaration_text(t.c, p, t.enclosing))
+}
+
+@(private = "file")
+syntactic_type_of_declaration :: proc(t: ^D, node: ^Node) -> ^Node {
+	#partial switch node.kind {
+	case .Variable_Declaration:
+		vl := node.data.(ast.Variable_Like)
+		if vl.type != nil || vl.initializer == nil { return nil }
+		sym := node.symbol
+		if sym != nil {
+			count := 0
+			for d in sym.declarations { if d.kind == .Variable_Declaration { count += 1 } }
+			if len(sym.declarations) != 1 && count != 1 { return nil }
+		}
+		if checker.is_expando_function_declaration(t.c, node) || is_contextually_typed(node) { return nil }
+		return type_from_expression(t, vl.initializer, false, false, checker.is_var_const_like(t.c, node))
+	case .Parameter:
+		vl := node.data.(ast.Variable_Like)
+		if vl.type != nil { return nil }
+		if vl.initializer != nil && vl.name.kind == .Identifier && !is_contextually_typed(node) {
+			return type_from_expression(t, vl.initializer, false, checker.requires_adding_implicit_undefined(t.c, node, t.enclosing))
+		}
+	case .Property_Declaration:
+		vl := node.data.(ast.Variable_Like)
+		if vl.type != nil || vl.initializer == nil || is_contextually_typed(node) { return nil }
+		return type_from_expression(t, vl.initializer, false, false, checker.is_declaration_readonly(t.c, node))
+	case .Export_Assignment:
+		return type_from_expression(t, node.data.(ast.Statement_Like).child, false, false, true)
+	}
+	return nil
+}
+
+// requote: type nodes reused by the syntactic builder print string literals
+// with double quotes (they are not printed from the source text).
+@(private = "file")
+requote :: proc(t: ^D, n: ^Node) -> ^Node {
+	if n == nil { return nil }
+	fn :: proc(user: rawptr, node: ^Node) -> ^Node {
+		t := (^D)(user)
+		if node.kind == .String_Literal {
+			lit := node.data.(ast.Literal)
+			if !lit.single_quote { return node }
+			return ef.create_string_literal(lit.text)
+		}
+		return visit_each_child(node, Visitor{fn = fn, user = t}, t.ctx)
+	}
+	return fn(t, n)
 }

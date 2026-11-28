@@ -142,10 +142,14 @@ check_truncation_length :: proc(pr: ^Printer) -> bool {
 	return pr.truncating
 }
 
+// ELIDED_SENTINEL: `/*elided*/ any` for declaration emit (the transformer turns it back into a commented `any`).
+ELIDED_SENTINEL :: "__tsodin_elided__"
+
 @(private = "file")
 elided_placeholder :: proc(pr: ^Printer) -> P {
 	pr.approx += 3
 	if pr.flags & TFF_No_Truncation == 0 { return txt("...") }
+	if pr.flags & TFF_Declaration_Emit != 0 { return txt(ELIDED_SENTINEL) }
 	return txt("any")
 }
 
@@ -655,7 +659,8 @@ should_write_type_of_function_symbol :: proc(pr: ^Printer, type: ^Type) -> bool 
 		}
 	}
 	if is_static_method_symbol || is_non_local_function_symbol {
-		return pr.flags & TFF_Use_Type_Of_Function != 0 || pr.visited[type.id]
+		return (pr.flags & TFF_Use_Type_Of_Function != 0 || pr.visited[type.id]) &&
+			(pr.flags & TFF_Use_Structural_Fallback == 0 || is_symbol_accessible(pr.c, symbol, pr.enclosing, ast.SYMBOL_VALUE, true))
 	}
 	return false
 }
@@ -857,6 +862,15 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 		}
 		if len(signatures) > 0 || !optional {
 			return
+		}
+	}
+	if pr.flags & TFF_Declaration_Emit != 0 && optional && c.strict_null_checks {
+		// serializeTypeForDeclaration reuses the annotation (without the optional `undefined`)
+		if d := prop.value_declaration; d != nil && (d.kind == .Property_Signature || d.kind == .Property_Declaration) {
+			if ann := d.data.(ast.Variable_Like).type; ann != nil {
+				at := get_type_from_type_node(c, ann)
+				if get_optional_type(c, at, true) == property_type { property_type = at }
+			}
 		}
 	}
 	type_node := pr_type(pr, property_type)
@@ -1333,8 +1347,16 @@ is_symbol_accessible_by_name :: proc(pr: ^Printer, symbol: ^Symbol) -> bool {
 // lookupSymbolChain (approximation of getAccessibleSymbolChain: a symbol is
 // qualified by its parents until it can be reached by name from the
 // enclosing declaration, or up to its containing module).
-pr_lookup_symbol_chain :: proc(pr: ^Printer, symbol: ^Symbol) -> []^Symbol {
+pr_lookup_symbol_chain :: proc(pr: ^Printer, symbol: ^Symbol, meaning := ast.SYMBOL_TYPE) -> []^Symbol {
 	c := pr.c
+	if pr.flags & TFF_Declaration_Emit != 0 {
+		if .Type_Parameter in symbol.flags || pr.enclosing == nil {
+			r := make([]^Symbol, 1)
+			r[0] = symbol
+			return r
+		}
+		return get_symbol_chain(c, symbol, pr.enclosing, meaning, true)
+	}
 	if .Type_Parameter in symbol.flags || pr.no_symbol_chain ||
 	   (pr.enclosing == nil && pr.flags & TFF_Use_Fully_Qualified_Type == 0) {
 		r := make([]^Symbol, 1)
@@ -1450,9 +1472,24 @@ get_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> string
 	return relative_module_specifier(enclosing_file.file_name, file.file_name)
 }
 
+// getSpecifierForModuleSymbol for declaration emit: a relative (or package) specifier.
+decl_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
+	file: ^ast.Source_File
+	for d in symbol.declarations {
+		if d.kind == .Source_File { file = d.data.(ast.Source_File_Data).file; break }
+	}
+	if file != nil && file.module_name != "" { return file.module_name }
+	name := symbol.escaped_name
+	is_ambient_name := len(name) >= 2 && name[0] == '"' && name[len(name) - 1] == '"'
+	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
+	enclosing_file := ast.get_source_file_of_node(pr.enclosing)
+	if enclosing_file == nil { return file.file_name }
+	return relative_module_specifier(enclosing_file.file_name, file.file_name)
+}
+
 // symbolToExpression / createExpressionFromSymbolChain
 pr_symbol_expression :: proc(pr: ^Printer, symbol: ^Symbol, meaning: ast.Symbol_Flags) -> string {
-	chain := pr_lookup_symbol_chain(pr, symbol)
+	chain := pr_lookup_symbol_chain(pr, symbol, meaning)
 	b := strings.builder_make()
 	for s, index in chain {
 		if has_non_global_augmentation_external_module_symbol(s) {
@@ -1486,7 +1523,7 @@ pr_symbol_expression :: proc(pr: ^Printer, symbol: ^Symbol, meaning: ast.Symbol_
 // `typeof X` form (meaning === SymbolFlags.Value).
 pr_symbol_type_node :: proc(pr: ^Printer, symbol: ^Symbol, is_type_of: bool, type_arguments: []P) -> P {
 	if symbol == nil { return txt("?") }
-	chain := pr_lookup_symbol_chain(pr, symbol)
+	chain := pr_lookup_symbol_chain(pr, symbol, is_type_of ? ast.SYMBOL_VALUE : ast.SYMBOL_TYPE)
 	args_s := ""
 	if len(type_arguments) > 0 {
 		args_s = cat("<", join_p(type_arguments, ", "), ">")
@@ -1494,7 +1531,25 @@ pr_symbol_type_node :: proc(pr: ^Printer, symbol: ^Symbol, is_type_of: bool, typ
 	b := strings.builder_make()
 	start := 0
 	is_import := false
-	if is_external_module_symbol_for_printing(chain[0]) {
+	if pr.flags & TFF_Declaration_Emit != 0 && symbol_has_non_global_augmentation_external_module(chain[0]) {
+		specifier := decl_specifier_for_module_symbol(pr, chain[0])
+		pr.approx += len(specifier) + 10
+		strings.write_string(&b, "import(\"")
+		strings.write_string(&b, escape_string(specifier, '"'))
+		strings.write_string(&b, "\")")
+		start = 1
+		is_import = true
+		for i in start ..< len(chain) {
+			name := get_name_of_symbol_as_written(pr, chain[i], false)
+			pr.approx += len(name) + 1
+			strings.write_byte(&b, '.')
+			strings.write_string(&b, name)
+		}
+		strings.write_string(&b, args_s)
+		s := strings.to_string(b)
+		if is_type_of { return txt(cat("typeof ", s), .Type_Query) }
+		return P{s = s}
+	} else if is_external_module_symbol_for_printing(chain[0]) {
 		name := chain[0].escaped_name
 		specifier := name[1:len(name) - 1]
 		pr.approx += len(specifier) + 10

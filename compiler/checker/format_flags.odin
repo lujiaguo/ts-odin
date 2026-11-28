@@ -26,6 +26,7 @@ TFF_In_Type_Alias                         :: Type_Format_Flags(1 << 23)
 TFF_Omit_This_Parameter                   :: Type_Format_Flags(1 << 25)
 TFF_Use_Single_Quotes_For_String_Literal_Type :: Type_Format_Flags(1 << 28)
 TFF_No_Type_Reduction                     :: Type_Format_Flags(1 << 29)
+TFF_Declaration_Emit                      :: Type_Format_Flags(1 << 30) // internal: the node builder as used by declaration emit
 
 Symbol_Format_Flags :: distinct u32
 SFF_None                                :: Symbol_Format_Flags(0)
