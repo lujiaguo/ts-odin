@@ -429,7 +429,7 @@ resolve_base_types_of_class :: proc(c: ^Checker, type: ^Type) {
 		elaboration := elaborate_never_intersection(c, nil, base_type)
 		chain := chain_diagnostic_messages(c, elaboration, diag.Base_constructor_return_type_0_is_not_an_object_type_or_intersection_of_object_types_with_statically_known_members, type_to_string(c, reduced_base_type))
 		expr := base_type_node.data.(ast.Type_Reference).name
-		add_diagnostic(c, create_diagnostic_for_node_from_message_chain(c, ast.get_source_file_of_node(expr), expr, chain))
+		diagnostic_collection_add(&c.diagnostics, create_diagnostic_for_node_from_message_chain(c, ast.get_source_file_of_node(expr), expr, chain))
 		it.resolved_base_types = nil
 		return
 	}

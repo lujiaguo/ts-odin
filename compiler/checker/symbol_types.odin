@@ -431,7 +431,7 @@ get_destructuring_property_name :: proc(c: ^Checker, node: ^Node) -> (string, bo
 	if node.kind == .Property_Assignment || node.kind == .Shorthand_Property_Assignment {
 		return get_literal_property_name_text(c, ast.node_name(node))
 	}
-	return int_to_string(index_of(parent.data.(ast.List_Node).list.nodes, node)), true
+	return itoa(index_of(parent.data.(ast.List_Node).list.nodes, node)), true
 }
 
 get_literal_property_name_text :: proc(c: ^Checker, name: ^Node) -> (string, bool) {
