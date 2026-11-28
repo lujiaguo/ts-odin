@@ -377,7 +377,7 @@ get_default_construct_signatures :: proc(c: ^Checker, class_type: ^Type) -> []^S
 
 find_matching_signature :: proc(c: ^Checker, signature_list: []^Signature, signature: ^Signature, partial_match, ignore_this_types, ignore_return_types: bool) -> ^Signature {
 	for s in signature_list {
-		if compare_signatures_identical(c, s, signature, partial_match, ignore_this_types, ignore_return_types, partial_match ? compare_types_subtype_of : compare_types_identical) != T_False {
+		if compare_signatures_identical(c, s, signature, partial_match, ignore_this_types, ignore_return_types, partial_match ? compare_types_subtype_of_comparer : compare_types_identical_comparer) != T_False {
 			return s
 		}
 	}
@@ -672,7 +672,7 @@ append_signatures :: proc(c: ^Checker, signatures: ^[dynamic]^Signature, new_sig
 	for sig in new_signatures {
 		dup := false
 		for s in signatures^ {
-			if compare_signatures_identical(c, s, sig, false, false, false, compare_types_identical) != T_False { dup = true; break }
+			if compare_signatures_identical(c, s, sig, false, false, false, compare_types_identical_comparer) != T_False { dup = true; break }
 		}
 		if !dup {
 			if signatures^ == nil { signatures^ = make([dynamic]^Signature, c.allocator) }

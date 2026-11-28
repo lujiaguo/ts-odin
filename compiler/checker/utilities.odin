@@ -694,3 +694,23 @@ is_valid_number_string :: proc(s: string, round_trip_only: bool) -> bool {
 	if math.is_nan(n) || math.is_inf(n) { return false }
 	return !round_trip_only || jsnum.to_string(n) == s
 }
+
+// getExpandoInitializer
+get_expando_initializer :: proc(initializer: ^Node, is_prototype_assignment: bool) -> ^Node {
+	if initializer == nil { return nil }
+	if initializer.kind == .Call_Expression {
+		e := ast.skip_parentheses(initializer.data.(ast.Call).expression)
+		return e.kind == .Function_Expression || e.kind == .Arrow_Function ? initializer : nil
+	}
+	if initializer.kind == .Function_Expression || initializer.kind == .Class_Expression || initializer.kind == .Arrow_Function { return initializer }
+	if initializer.kind == .Object_Literal_Expression && (len(ast.list_of(initializer).nodes) == 0 || is_prototype_assignment) { return initializer }
+	return nil
+}
+
+// getDeclaredExpandoInitializer
+get_declared_expando_initializer :: proc(node: ^Node) -> ^Node {
+	init := ast.initializer(node)
+	if init == nil { return nil }
+	name := ast.get_name_of_declaration(node)
+	return get_expando_initializer(init, name != nil && ast.is_prototype_access(name))
+}

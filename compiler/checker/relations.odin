@@ -447,7 +447,7 @@ get_normalized_type :: proc(c: ^Checker, type_in: ^Type, writing: bool) -> ^Type
 		t: ^Type
 		if is_fresh_literal_type(type) {
 			t = type.regular_type
-		} else if is_generic_tuple_type(c, type) {
+		} else if is_generic_tuple_type(type) {
 			t = get_normalized_tuple_type(c, type, writing)
 		} else if get_object_flags(type) & OF_Reference != 0 {
 			if type_ref(type).node != nil {

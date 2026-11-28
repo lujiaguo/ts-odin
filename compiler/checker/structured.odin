@@ -97,7 +97,7 @@ resolve_reverse_mapped_type_members :: proc(c: ^Checker, type: ^Type) {
 get_lower_bound_of_key_type :: proc(c: ^Checker, type: ^Type) -> ^Type {
 	if type.flags & TF_Index != 0 {
 		t := get_apparent_type(c, type.data.(Index_Data).type)
-		return is_generic_tuple_type(c, t) ? get_known_keys_of_tuple_type(c, t) : get_index_type(c, t)
+		return is_generic_tuple_type(t) ? get_known_keys_of_tuple_type(c, t) : get_index_type(c, t)
 	}
 	if type.flags & TF_Conditional != 0 {
 		cd := conditional_data(type)
@@ -519,7 +519,7 @@ is_const_type_variable :: proc(c: ^Checker, type: ^Type, depth := 0) -> bool {
 	if type.flags & TF_Conditional != 0 && is_const_type_variable(c, get_constraint_of_conditional_type(c, type), depth + 1) { return true }
 	if type.flags & TF_Substitution != 0 && is_const_type_variable(c, type.data.(Substitution_Data).base_type, depth) { return true }
 	if get_object_flags(type) & OF_Mapped != 0 && is_const_mapped_type(c, type, depth) { return true }
-	if is_generic_tuple_type(c, type) {
+	if is_generic_tuple_type(type) {
 		flags := iface(type_target(type)).tuple.element_flags
 		for t, i in get_element_types(c, type) {
 			if flags[i] & EF_Variadic != 0 && is_const_type_variable(c, t, depth) { return true }

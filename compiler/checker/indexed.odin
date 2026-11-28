@@ -201,10 +201,10 @@ get_literal_type_from_properties :: proc(c: ^Checker, type: ^Type, include: Type
 }
 
 should_defer_index_type :: proc(c: ^Checker, type: ^Type, index_flags := IXF_None) -> bool {
-	if type.flags & TF_Instantiable_Non_Primitive != 0 || is_generic_tuple_type(c, type) { return true }
+	if type.flags & TF_Instantiable_Non_Primitive != 0 || is_generic_tuple_type(type) { return true }
 	if is_generic_mapped_type(c, type) && (!has_distributive_name_type(c, type) || get_mapped_type_name_type_kind(c, type) == .Remapping) { return true }
 	if type.flags & TF_Union != 0 && index_flags & IXF_No_Reducible_Check == 0 && is_generic_reducible_type(c, type) { return true }
-	if type.flags & TF_Intersection != 0 && maybe_type_of_kind(type, TF_Instantiable) {
+	if type.flags & TF_Intersection != 0 && maybe_type_of_kind(c, type, TF_Instantiable) {
 		for t in union_types(type) { if is_empty_anonymous_object_type(c, t) { return true } }
 	}
 	return false
@@ -610,7 +610,7 @@ get_property_type_for_index_type :: proc(c: ^Checker, original_object_type, obje
 		}
 		prop := get_property_of_type(c, object_type, prop_name)
 		if prop != nil {
-			if access_flags & AF_Report_Deprecated != 0 && access_node != nil && len(prop.declarations) > 0 && is_deprecated_symbol(c, prop) && is_uncalled_function_reference(c, access_node, prop) {
+			if access_flags & AF_Report_Deprecated != 0 && access_node != nil && len(prop.declarations) > 0 && is_deprecated_symbol(prop) && is_uncalled_function_reference(c, access_node, prop) {
 				deprecated_node: ^Node
 				if access_expression != nil {
 					deprecated_node = access_expression.data.(ast.Access).name
@@ -619,7 +619,7 @@ get_property_type_for_index_type :: proc(c: ^Checker, original_object_type, obje
 				} else {
 					deprecated_node = access_node
 				}
-				add_deprecated_suggestion(c, deprecated_node, prop.declarations, prop_name)
+				add_deprecated_suggestion(c, deprecated_node, prop.declarations[:], prop_name)
 			}
 			if access_expression != nil {
 				ae := access_expression.data.(ast.Access)
@@ -826,7 +826,7 @@ get_generic_object_flags :: proc(c: ^Checker, type: ^Type) -> Object_Flags {
 		return type.object_flags & OF_Is_Generic_Type
 	}
 	result: Object_Flags
-	if type.flags & TF_Instantiable_Non_Primitive != 0 || is_generic_mapped_type(c, type) || is_generic_tuple_type(c, type) { result |= OF_Is_Generic_Object_Type }
+	if type.flags & TF_Instantiable_Non_Primitive != 0 || is_generic_mapped_type(c, type) || is_generic_tuple_type(type) { result |= OF_Is_Generic_Object_Type }
 	if type.flags & (TF_Instantiable_Non_Primitive | TF_Index) != 0 || is_generic_string_like_type(c, type) { result |= OF_Is_Generic_Index_Type }
 	return result
 }
@@ -876,7 +876,7 @@ get_simplified_indexed_access_type :: proc(c: ^Checker, type: ^Type, writing: bo
 			return d
 		}
 	}
-	if is_generic_tuple_type(c, object_type) && index_type.flags & TF_Number_Like != 0 {
+	if is_generic_tuple_type(object_type) && index_type.flags & TF_Number_Like != 0 {
 		element_type := get_element_type_of_slice_of_tuple_type(c, object_type, index_type.flags & TF_Number != 0 ? 0 : iface(type_target(object_type)).tuple.fixed_length, 0, writing)
 		if element_type != nil {
 			cache^ = element_type
@@ -982,7 +982,7 @@ get_indexed_access_type_or_undefined :: proc(c: ^Checker, object_type_in, index_
 	deferred := is_generic_index_type(c, index_type)
 	if !deferred {
 		if access_node != nil && access_node.kind != .Indexed_Access_Type {
-			deferred = is_generic_tuple_type(c, object_type) && !index_type_less_than(c, index_type, get_total_fixed_element_count(type_target(object_type)))
+			deferred = is_generic_tuple_type(object_type) && !index_type_less_than(c, index_type, get_total_fixed_element_count(type_target(object_type)))
 		} else {
 			deferred = is_generic_object_type(c, object_type) && !(is_tuple_type(object_type) && index_type_less_than(c, index_type, get_total_fixed_element_count(type_target(object_type)))) || is_generic_reducible_type(c, object_type)
 		}

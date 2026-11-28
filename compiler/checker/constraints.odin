@@ -10,7 +10,7 @@ import "../ast"
 import diag "../diagnostics"
 
 get_base_constraint_of_type :: proc(c: ^Checker, type: ^Type) -> ^Type {
-	if type.flags & (TF_Instantiable_Non_Primitive | TF_Union_Or_Intersection | TF_Template_Literal | TF_String_Mapping) != 0 || is_generic_tuple_type(c, type) {
+	if type.flags & (TF_Instantiable_Non_Primitive | TF_Union_Or_Intersection | TF_Template_Literal | TF_String_Mapping) != 0 || is_generic_tuple_type(type) {
 		constraint := get_resolved_base_constraint(c, type)
 		return constraint != c.no_constraint_type && constraint != c.circular_constraint_type ? constraint : nil
 	}
@@ -142,7 +142,7 @@ compute_base_constraint :: proc(c: ^Checker, st: ^Base_Constraint_State, t: ^Typ
 	if t.flags & TF_Substitution != 0 {
 		return get_base_constraint(c, st, get_substitution_intersection(c, t))
 	}
-	if is_generic_tuple_type(c, t) {
+	if is_generic_tuple_type(t) {
 		target := iface(type_target(t))
 		element_types := get_element_types(c, t)
 		new_elements := make([]^Type, len(element_types), c.allocator)
@@ -152,7 +152,7 @@ compute_base_constraint :: proc(c: ^Checker, st: ^Base_Constraint_State, t: ^Typ
 				if bc := get_base_constraint(c, st, v); bc != nil { constraint = bc }
 			}
 			ok := constraint != v && every_type(c, constraint, proc(c: ^Checker, t: ^Type, _: rawptr) -> bool {
-				return is_array_or_tuple_type(c, t) && !is_generic_tuple_type(c, t)
+				return is_array_or_tuple_type(c, t) && !is_generic_tuple_type(t)
 			})
 			new_elements[i] = ok ? constraint : v
 		}
@@ -322,7 +322,7 @@ create_union_or_intersection_property :: proc(c: ^Checker, containing_type: ^Typ
 				pt := get_target_symbol(c, prop)
 				st := get_target_symbol(c, single_prop)
 				is_instantiation := (pt != nil ? pt : prop) == (st != nil ? st : single_prop)
-				if is_instantiation && compare_properties(c, single_prop, prop, proc(c: ^Checker, a, b: ^Type) -> Ternary { return a == b ? T_True : T_False }) == T_True {
+				if is_instantiation && compare_properties(c, single_prop, prop, Type_Comparer{func = proc(c: ^Checker, _: rawptr, a, b: ^Type, _: bool) -> Ternary { return a == b ? T_True : T_False }}) == T_True {
 					merged_instantiations = single_prop.parent != nil && len(get_local_type_parameters_of_class_or_interface_or_type_alias(c, single_prop.parent)) > 0
 				} else {
 					if prop_set == nil {
@@ -421,7 +421,7 @@ create_union_or_intersection_property :: proc(c: ^Checker, containing_type: ^Typ
 		if type != first_type {
 			check_flags |= CF_Has_Non_Uniform_Type
 		}
-		if is_literal_type(c, type) || is_pattern_literal_type(c, type) {
+		if is_literal_type(type) || is_pattern_literal_type(c, type) {
 			check_flags |= CF_Has_Literal_Type
 		}
 		if type.flags & TF_Never != 0 && type != c.unique_literal_type {

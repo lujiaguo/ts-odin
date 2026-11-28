@@ -104,7 +104,7 @@ infer_from_intra_expression_sites :: proc(c: ^Checker, ctx: ^Inference_Context) 
 		sites := ctx.intra_expression_inference_sites
 		ctx.intra_expression_inference_sites = nil
 		for site in sites {
-			contextual_type := site.node.kind == .Method_Declaration ? get_contextual_type_for_object_literal_method(c, site.node, CF_No_Constraints) : get_contextual_type(c, site.node, CF_No_Constraints)
+			contextual_type := site.node.kind == .Method_Declaration ? get_contextual_type_for_object_literal_method(c, site.node, CTX_No_Constraints) : get_contextual_type(c, site.node, CTX_No_Constraints)
 			if contextual_type != nil {
 				infer_types(c, ctx.inferences[:], site.type, contextual_type)
 			}

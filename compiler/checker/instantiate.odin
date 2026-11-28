@@ -552,7 +552,7 @@ instantiate_mapped_type_template :: proc(c: ^Checker, type, key: ^Type, is_optio
 	template_mapper := append_type_mapping(c, mapper, get_type_parameter_from_mapped_type(c, type), key)
 	prop_type := instantiate_type(c, get_template_type_from_mapped_type(c, md.target != nil ? md.target : type), template_mapper)
 	modifiers := get_mapped_type_modifiers(type)
-	if c.strict_null_checks && modifiers & MTM_Include_Optional != 0 && !maybe_type_of_kind(prop_type, TF_Undefined | TF_Void) {
+	if c.strict_null_checks && modifiers & MTM_Include_Optional != 0 && !maybe_type_of_kind(c, prop_type, TF_Undefined | TF_Void) {
 		return get_optional_type(c, prop_type, true)
 	}
 	if c.strict_null_checks && modifiers & MTM_Exclude_Optional != 0 && is_optional {
