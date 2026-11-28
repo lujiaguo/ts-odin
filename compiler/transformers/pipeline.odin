@@ -16,6 +16,7 @@ Pipeline :: struct {
 	es2018: ^ES2018_Transformer,
 	class_fields: ^Class_Fields_Transformer,
 	legacy: ^Legacy_Decorators_Transformer,
+	esnext: ^ESNext_Transformer,
 	es2015: ^ES2015_Transformer,
 	generators: ^Generators_Transformer,
 	system: ^System_Transformer,
@@ -26,6 +27,7 @@ pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Chec
 	p.ctx = context_make(options, resolver)
 	p.ts = transform_type_script_create(p.ctx)
 	if core.is_true(options.experimental_decorators) { p.legacy = transform_legacy_decorators_create(p.ctx) }
+	if p.ctx.target < .ESNext { p.esnext = transform_esnext_create(p.ctx) }
 	p.class_fields = transform_class_fields_create(p.ctx)
 	if p.ctx.target < .ES2018 { p.es2018 = transform_es2018_create(p.ctx) }
 	if p.ctx.target < .ES2017 { p.es2017 = transform_es2017_create(p.ctx) }
@@ -87,6 +89,7 @@ file_is_esm_format :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options
 pipeline_transform :: proc(p: ^Pipeline, sf: ^ast.Source_File) -> ^Node {
 	node := transform_type_script_source_file(p.ts, sf.root)
 	if p.legacy != nil { node = transform_legacy_decorators_source_file(p.legacy, node) }
+	if p.esnext != nil { node = transform_esnext_source_file(p.esnext, node) }
 	node = transform_class_fields_source_file(p.class_fields, node)
 	target := p.ctx.target
 	if target < .ES2021 { node = transform_es2021_source_file(p.ctx, node) }
