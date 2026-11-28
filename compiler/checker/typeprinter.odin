@@ -1,0 +1,1428 @@
+package checker
+
+// Type printer: a direct string writer that mirrors the TypeScript node
+// builder + printer pair (typeToTypeNodeHelper and friends) closely enough to
+// reproduce the type text tsc shows in diagnostics. Instead of building type
+// nodes and then printing them, each step returns the printed text together
+// with the syntactic kind of the node it stands for, which is all the
+// parenthesizer rules need.
+
+import "core:strings"
+import "../ast"
+import "../jsnum"
+import "../scanner"
+
+DEFAULT_MAXIMUM_TRUNCATION_LENGTH :: 160
+NO_TRUNCATION_MAXIMUM_TRUNCATION_LENGTH :: 1_000_000
+
+P_Kind :: enum u8 {
+	Other,
+	Union,
+	Intersection,
+	Function,
+	Constructor,
+	Conditional,
+	Type_Operator,
+	Infer,
+	Type_Query,
+}
+
+// A printed type node. ref_name is set when the node is a type reference
+// whose name is a single identifier (isIdentifierTypeReference).
+P :: struct {
+	s:        string,
+	kind:     P_Kind,
+	ref_name: string,
+}
+
+Depth_Key :: struct {
+	p:    rawptr,
+	ctor: bool,
+}
+
+Printer :: struct {
+	c:                     ^Checker,
+	flags:                 Type_Format_Flags,
+	enclosing:             ^Node,
+	approx:                int,
+	max_len:               int,
+	truncating:            bool,
+	no_symbol_chain:       bool,
+	visited:               map[Type_Id]bool,
+	symbol_depth:          map[Depth_Key]int,
+	infer_type_parameters: []^Type,
+}
+
+@(private = "file")
+cat :: proc(parts: ..string) -> string {
+	return strings.concatenate(parts)
+}
+
+@(private = "file")
+txt :: proc(s: string, kind := P_Kind.Other) -> P {
+	return P{s = s, kind = kind}
+}
+
+@(private = "file")
+paren :: proc(p: P) -> P {
+	return P{s = cat("(", p.s, ")")}
+}
+
+// parenthesizeCheckTypeOfConditionalType
+@(private = "file")
+par_check :: proc(p: P) -> P {
+	#partial switch p.kind {
+	case .Function, .Constructor, .Conditional: return paren(p)
+	}
+	return p
+}
+
+@(private = "file")
+par_extends :: proc(p: P) -> P {
+	return p.kind == .Conditional ? paren(p) : p
+}
+
+// parenthesizeConstituentTypeOfUnionType / OfIntersectionType (identical)
+@(private = "file")
+par_member :: proc(p: P) -> P {
+	#partial switch p.kind {
+	case .Union, .Intersection: return paren(p)
+	}
+	return par_check(p)
+}
+
+// parenthesizeOperandOfTypeOperator
+@(private = "file")
+par_operand :: proc(p: P) -> P {
+	return par_member(p)
+}
+
+@(private = "file")
+par_readonly_operand :: proc(p: P) -> P {
+	if p.kind == .Type_Operator { return paren(p) }
+	return par_operand(p)
+}
+
+// parenthesizeNonArrayTypeOfPostfixType
+@(private = "file")
+par_postfix :: proc(p: P) -> P {
+	#partial switch p.kind {
+	case .Infer, .Type_Operator, .Type_Query: return paren(p)
+	}
+	return par_operand(p)
+}
+
+@(private = "file")
+join_p :: proc(items: []P, sep: string) -> string {
+	b := strings.builder_make()
+	for it, i in items {
+		if i > 0 { strings.write_string(&b, sep) }
+		strings.write_string(&b, it.s)
+	}
+	return strings.to_string(b)
+}
+
+@(private = "file")
+join_s :: proc(items: []string, sep: string) -> string {
+	return strings.join(items, sep)
+}
+
+printer_make :: proc(c: ^Checker, enclosing: ^Node, flags: Type_Format_Flags) -> Printer {
+	pr := Printer{c = c, flags = flags, enclosing = enclosing}
+	pr.max_len = flags & TFF_No_Truncation != 0 ? NO_TRUNCATION_MAXIMUM_TRUNCATION_LENGTH : DEFAULT_MAXIMUM_TRUNCATION_LENGTH
+	pr.visited = make(map[Type_Id]bool, 8, context.temp_allocator)
+	pr.symbol_depth = make(map[Depth_Key]int, 8, context.temp_allocator)
+	return pr
+}
+
+@(private = "file")
+check_truncation_length :: proc(pr: ^Printer) -> bool {
+	if pr.truncating { return true }
+	pr.truncating = pr.approx > pr.max_len
+	return pr.truncating
+}
+
+@(private = "file")
+elided_placeholder :: proc(pr: ^Printer) -> P {
+	pr.approx += 3
+	if pr.flags & TFF_No_Truncation == 0 { return txt("...") }
+	return txt("any")
+}
+
+// ---------------------------------------------------------------------------
+// Public entry points
+
+type_to_string :: proc(c: ^Checker, type: ^Type, enclosing: ^Node = nil, flags := TFF_Allow_Unique_ES_Symbol_Type | TFF_Use_Alias_Defined_Outside_Current_Scope) -> string {
+	no_truncation := c.options.no_error_truncation.? or_else false || flags & TFF_No_Truncation != 0
+	f := flags
+	if no_truncation { f |= TFF_No_Truncation }
+	pr := printer_make(c, enclosing, f)
+	result := pr_type(&pr, type).s
+	if type == c.unresolved_type { result = cat("/*unresolved*/ ", result) }
+	max_length := no_truncation ? NO_TRUNCATION_MAXIMUM_TRUNCATION_LENGTH * 2 : DEFAULT_MAXIMUM_TRUNCATION_LENGTH * 2
+	if len(result) >= max_length {
+		return cat(result[:max_length - 3], "...")
+	}
+	return result
+}
+
+get_type_name_for_error_display :: proc(c: ^Checker, type: ^Type) -> string {
+	return type_to_string(c, type, nil, TFF_Use_Fully_Qualified_Type)
+}
+
+signature_to_string :: proc(c: ^Checker, signature: ^Signature, enclosing: ^Node = nil, flags := TFF_None, kind := Signature_Kind.Call) -> string {
+	pr := printer_make(c, enclosing, flags)
+	out: Sig_Output
+	if flags & TFF_Write_Arrow_Style_Signature != 0 {
+		out = kind == .Construct ? .Constructor_Type : .Function_Type
+	} else {
+		out = kind == .Construct ? .Construct_Signature : .Call_Signature
+	}
+	return pr_signature(&pr, signature, out).s
+}
+
+type_predicate_to_string :: proc(c: ^Checker, predicate: ^Type_Predicate, enclosing: ^Node = nil, flags := TFF_Use_Alias_Defined_Outside_Current_Scope) -> string {
+	pr := printer_make(c, enclosing, flags)
+	return pr_type_predicate(&pr, predicate).s
+}
+
+symbol_to_string :: proc(c: ^Checker, symbol: ^Symbol, enclosing: ^Node = nil, meaning := ast.Symbol_Flags{}, flags := SFF_Allow_Any_Node_Kind) -> string {
+	tff := TFF_None
+	if flags & SFF_Use_Alias_Defined_Outside_Current_Scope != 0 { tff |= TFF_Use_Alias_Defined_Outside_Current_Scope }
+	pr := printer_make(c, enclosing, tff)
+	pr.no_symbol_chain = flags & SFF_Do_Not_Include_Symbol_Chain != 0
+	if flags & SFF_Write_Computed_Props != 0 && symbol.value_declaration != nil {
+		name := ast.get_name_of_declaration(symbol.value_declaration)
+		if name != nil && name.kind == .Computed_Property_Name {
+			return text_of_node(name)
+		}
+		name_type := get_symbol_links(c, symbol).name_type
+		if name_type != nil && name_type.flags & (TF_Enum_Literal | TF_Unique_ES_Symbol) != 0 {
+			pr.enclosing = name_type.symbol.value_declaration
+			return cat("[", pr_symbol_expression(&pr, name_type.symbol, meaning), "]")
+		}
+	}
+	return pr_symbol_expression(&pr, symbol, meaning)
+}
+
+// literalValueToString-like helper for literal type values.
+literal_value_to_string :: proc(value: Literal_Value) -> string {
+	switch v in value {
+	case string: return v
+	case f64: return jsnum.to_string(v)
+	case Pseudo_Big_Int: return pseudo_big_int_to_string(v)
+	}
+	return ""
+}
+
+
+// ---------------------------------------------------------------------------
+// typeToTypeNodeHelper
+
+pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
+	c := pr.c
+	saved_flags := pr.flags
+	defer pr.flags = saved_flags
+	in_type_alias := pr.flags & TFF_In_Type_Alias != 0
+	pr.flags &~= TFF_In_Type_Alias
+
+	type := type_in
+	if type == nil {
+		pr.approx += 3
+		return txt("any")
+	}
+	if pr.flags & TFF_No_Type_Reduction == 0 {
+		type = get_reduced_type(c, type)
+	}
+
+	if type.flags & TF_Any != 0 {
+		if type.alias_symbol != nil {
+			return pr_symbol_type_node(pr, type.alias_symbol, false, pr_map_types(pr, type.alias_type_arguments, false))
+		}
+		pr.approx += 3
+		return txt(type == c.intrinsic_marker_type ? "intrinsic" : "any")
+	}
+	if type.flags & TF_Unknown != 0 { return txt("unknown") }
+	if type.flags & TF_String != 0 { pr.approx += 6; return txt("string") }
+	if type.flags & TF_Number != 0 { pr.approx += 6; return txt("number") }
+	if type.flags & TF_BigInt != 0 { pr.approx += 6; return txt("bigint") }
+	if type.flags & TF_Boolean != 0 && type.alias_symbol == nil { pr.approx += 7; return txt("boolean") }
+	if type.flags & TF_Enum_Like != 0 {
+		if .Enum_Member in type.symbol.flags {
+			parent := get_parent_of_symbol(c, type.symbol)
+			parent_name := pr_symbol_type_node(pr, parent, false, nil)
+			if get_declared_type_of_symbol(c, parent) == type {
+				return parent_name
+			}
+			member_name := ast.symbol_name(type.symbol)
+			if scanner.is_identifier_text(member_name) {
+				return txt(cat(parent_name.s, ".", member_name))
+			}
+			return txt(cat("(typeof ", parent_name.s, ")[\"", escape_string(member_name, '"'), "\"]"))
+		}
+		return pr_symbol_type_node(pr, type.symbol, false, nil)
+	}
+	if type.flags & TF_String_Literal != 0 {
+		value := type.data.(Literal_Data).value.(string)
+		pr.approx += len(value) + 2
+		if pr.flags & TFF_Use_Single_Quotes_For_String_Literal_Type != 0 {
+			return txt(cat("'", escape_string(value, '\''), "'"))
+		}
+		return txt(cat("\"", escape_string(value, '"'), "\""))
+	}
+	if type.flags & TF_Number_Literal != 0 {
+		value := type.data.(Literal_Data).value.(f64)
+		s := jsnum.to_string(value)
+		pr.approx += len(s)
+		return txt(s)
+	}
+	if type.flags & TF_BigInt_Literal != 0 {
+		s := pseudo_big_int_to_string(type.data.(Literal_Data).value.(Pseudo_Big_Int))
+		pr.approx += len(s) + 1
+		return txt(cat(s, "n"))
+	}
+	if type.flags & TF_Boolean_Literal != 0 {
+		name := type.data.(Intrinsic_Data).intrinsic_name
+		pr.approx += len(name)
+		return txt(name)
+	}
+	if type.flags & TF_Unique_ES_Symbol != 0 {
+		if pr.flags & TFF_Allow_Unique_ES_Symbol_Type == 0 && type.symbol != nil {
+			pr.approx += 6
+			return pr_symbol_type_node(pr, type.symbol, true, nil)
+		}
+		pr.approx += 13
+		return txt("unique symbol", .Type_Operator)
+	}
+	if type.flags & TF_Void != 0 { pr.approx += 4; return txt("void") }
+	if type.flags & TF_Undefined != 0 { pr.approx += 9; return txt("undefined") }
+	if type.flags & TF_Null != 0 { pr.approx += 4; return txt("null") }
+	if type.flags & TF_Never != 0 { pr.approx += 5; return txt("never") }
+	if type.flags & TF_ES_Symbol != 0 { pr.approx += 6; return txt("symbol") }
+	if type.flags & TF_Non_Primitive != 0 { pr.approx += 6; return txt("object") }
+	if is_this_type_parameter(type) {
+		pr.approx += 4
+		return txt("this")
+	}
+
+	if !in_type_alias && type.alias_symbol != nil {
+		args := pr_map_types(pr, type.alias_type_arguments, false)
+		if len(args) == 1 && c.global_array_type != nil && type.alias_symbol == c.global_array_type.symbol {
+			return txt(cat(par_postfix(args[0]).s, "[]"))
+		}
+		return pr_symbol_type_node(pr, type.alias_symbol, false, args)
+	}
+
+	object_flags := get_object_flags(type)
+
+	if object_flags & OF_Reference != 0 {
+		if type_ref(type).node != nil {
+			return pr_visit(pr, type, .Type_Reference)
+		}
+		return pr_type_reference(pr, type)
+	}
+	if type.flags & TF_Type_Parameter != 0 || object_flags & OF_Class_Or_Interface != 0 {
+		if type.flags & TF_Type_Parameter != 0 && index_of(pr.infer_type_parameters, type) >= 0 {
+			name := ast.symbol_name(type.symbol)
+			pr.approx += len(name) + 6
+			if get_constraint_declaration(type) != nil {
+				constraint := get_constraint_of_type_parameter(c, type)
+				if constraint != nil {
+					pr.approx += 9
+					return txt(cat("infer ", name, " extends ", pr_type(pr, constraint).s), .Infer)
+				}
+			}
+			return txt(cat("infer ", name), .Infer)
+		}
+		if type.symbol != nil {
+			return pr_symbol_type_node(pr, type.symbol, false, nil)
+		}
+		return txt("?")
+	}
+	if type.flags & TF_Union != 0 {
+		if origin := union_data(type).origin; origin != nil {
+			type = origin
+		}
+	}
+	if type.flags & (TF_Union | TF_Intersection) != 0 {
+		is_union := type.flags & TF_Union != 0
+		types := is_union ? format_union_types(c, union_types(type), false) : union_types(type)
+		if len(types) == 1 {
+			return pr_type(pr, types[0])
+		}
+		nodes := pr_map_types(pr, types, true)
+		if len(nodes) == 0 { return txt("") }
+		for &n in nodes { n = par_member(n) }
+		return txt(join_p(nodes, is_union ? " | " : " & "), is_union ? .Union : .Intersection)
+	}
+	if object_flags & (OF_Anonymous | OF_Mapped) != 0 {
+		return pr_anonymous(pr, type, false, false)
+	}
+	if type.flags & TF_Index != 0 {
+		pr.approx += 6
+		operand := pr_type(pr, type.data.(Index_Data).type)
+		return txt(cat("keyof ", par_operand(operand).s), .Type_Operator)
+	}
+	if type.flags & TF_Template_Literal != 0 {
+		d := type.data.(Template_Literal_Data)
+		b := strings.builder_make()
+		strings.write_byte(&b, '`')
+		write_template_text(&b, d.texts[0])
+		for t, i in d.types {
+			strings.write_string(&b, "${")
+			strings.write_string(&b, pr_type(pr, t).s)
+			strings.write_byte(&b, '}')
+			write_template_text(&b, d.texts[i + 1])
+		}
+		strings.write_byte(&b, '`')
+		pr.approx += 2
+		return txt(strings.to_string(b))
+	}
+	if type.flags & TF_String_Mapping != 0 {
+		inner := pr_type(pr, type.data.(String_Mapping_Data).type)
+		args := make([]P, 1)
+		args[0] = inner
+		return pr_symbol_type_node(pr, type.symbol, false, args)
+	}
+	if type.flags & TF_Indexed_Access != 0 {
+		d := type.data.(Indexed_Access_Data)
+		obj := pr_type(pr, d.object_type)
+		idx := pr_type(pr, d.index_type)
+		pr.approx += 2
+		return txt(cat(par_postfix(obj).s, "[", idx.s, "]"))
+	}
+	if type.flags & TF_Conditional != 0 {
+		return pr_visit(pr, type, .Conditional)
+	}
+	if type.flags & TF_Substitution != 0 {
+		base := pr_type(pr, type.data.(Substitution_Data).base_type)
+		if is_no_infer_type(type) {
+			if no_infer := get_global_type_symbol(c, "NoInfer", false); no_infer != nil {
+				args := make([]P, 1)
+				args[0] = base
+				return pr_symbol_type_node(pr, no_infer, false, args)
+			}
+		}
+		return base
+	}
+	return txt("?")
+}
+
+@(private = "file")
+write_template_text :: proc(b: ^strings.Builder, s: string) {
+	for i := 0; i < len(s); i += 1 {
+		ch := s[i]
+		switch ch {
+		case '`', '\\':
+			strings.write_byte(b, '\\')
+			strings.write_byte(b, ch)
+		case '$':
+			if i + 1 < len(s) && s[i + 1] == '{' { strings.write_byte(b, '\\') }
+			strings.write_byte(b, ch)
+		case '\n': strings.write_string(b, "\\n")
+		case '\r': strings.write_string(b, "\\r")
+		case '\t': strings.write_string(b, "\\t")
+		case: strings.write_byte(b, ch)
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// mapToTypeNodes
+
+@(private = "file")
+Seen_Entry :: struct {
+	type:  ^Type,
+	index: int,
+}
+
+@(private = "file")
+types_are_same_reference :: proc(a, b: ^Type) -> bool {
+	return a == b || a.symbol != nil && a.symbol == b.symbol || a.alias_symbol != nil && a.alias_symbol == b.alias_symbol
+}
+
+pr_map_types :: proc(pr: ^Printer, types: []^Type, is_bare_list: bool) -> []P {
+	if len(types) == 0 { return nil }
+	if check_truncation_length(pr) {
+		if !is_bare_list {
+			r := make([]P, 1)
+			r[0] = txt(pr.flags & TFF_No_Truncation != 0 ? "any" : "...")
+			return r
+		} else if len(types) > 2 {
+			r := make([]P, 3)
+			r[0] = pr_type(pr, types[0])
+			r[1] = txt(pr.flags & TFF_No_Truncation != 0 ? "any" : cat("... ", itoa(len(types) - 2), " more ..."))
+			r[2] = pr_type(pr, types[len(types) - 1])
+			return r
+		}
+	}
+	may_have_name_collisions := pr.flags & TFF_Use_Fully_Qualified_Type == 0
+	seen: map[string][dynamic]Seen_Entry
+	seen_order: [dynamic]string
+	if may_have_name_collisions {
+		seen = make(map[string][dynamic]Seen_Entry, 8, context.temp_allocator)
+		seen_order = make([dynamic]string, context.temp_allocator)
+	}
+	result := make([dynamic]P, 0, len(types))
+	i := 0
+	for t in types {
+		i += 1
+		if check_truncation_length(pr) && i + 2 < len(types) - 1 {
+			append(&result, txt(pr.flags & TFF_No_Truncation != 0 ? "any" : cat("... ", itoa(len(types) - i), " more ...")))
+			append(&result, pr_type(pr, types[len(types) - 1]))
+			break
+		}
+		pr.approx += 2
+		node := pr_type(pr, t)
+		append(&result, node)
+		if may_have_name_collisions && node.ref_name != "" {
+			entries, ok := &seen[node.ref_name]
+			if !ok {
+				seen[node.ref_name] = make([dynamic]Seen_Entry, context.temp_allocator)
+				entries = &seen[node.ref_name]
+				append(&seen_order, node.ref_name)
+			}
+			append(entries, Seen_Entry{t, len(result) - 1})
+		}
+	}
+	if may_have_name_collisions {
+		saved := pr.flags
+		pr.flags |= TFF_Use_Fully_Qualified_Type
+		for name in seen_order {
+			entries := seen[name]
+			homogeneous := true
+			for k in 1 ..< len(entries) {
+				if !types_are_same_reference(entries[0].type, entries[k].type) { homogeneous = false; break }
+			}
+			if !homogeneous {
+				for e in entries {
+					result[e.index] = pr_type(pr, e.type)
+				}
+			}
+		}
+		pr.flags = saved
+	}
+	return result[:]
+}
+
+// ---------------------------------------------------------------------------
+// visitAndTransformType
+
+Visit_Kind :: enum u8 {
+	Type_Reference,
+	Object,
+	Conditional,
+	Plain,
+}
+
+pr_visit :: proc(pr: ^Printer, type: ^Type, kind: Visit_Kind) -> P {
+	key: Depth_Key
+	if get_object_flags(type) & OF_Reference != 0 && type_ref(type).node != nil {
+		key.p = type_ref(type).node
+	} else if type.flags & TF_Conditional != 0 {
+		key.p = type.data.(Conditional_Data).root.node
+	} else if type.symbol != nil {
+		key.p = type.symbol
+		key.ctor = get_object_flags(type) & OF_Anonymous != 0 && .Class in type.symbol.flags
+	}
+	depth := 0
+	if key.p != nil {
+		depth = pr.symbol_depth[key]
+		if depth > 10 {
+			return elided_placeholder(pr)
+		}
+		pr.symbol_depth[key] = depth + 1
+	}
+	pr.visited[type.id] = true
+	result: P
+	switch kind {
+	case .Type_Reference: result = pr_type_reference(pr, type)
+	case .Object:         result = pr_object_type(pr, type)
+	case .Conditional:    result = pr_conditional(pr, type)
+	case .Plain:          result = pr_type(pr, type)
+	}
+	delete_key(&pr.visited, type.id)
+	if key.p != nil {
+		pr.symbol_depth[key] = depth
+	}
+	return result
+}
+
+// ---------------------------------------------------------------------------
+// Conditional and mapped types
+
+@(private = "file")
+pr_conditional :: proc(pr: ^Printer, type: ^Type) -> P {
+	c := pr.c
+	d := type.data.(Conditional_Data)
+	check := pr_type(pr, d.check_type)
+	pr.approx += 15
+	saved_infer := pr.infer_type_parameters
+	pr.infer_type_parameters = d.root.infer_type_parameters
+	extends := pr_type(pr, d.extends_type)
+	pr.infer_type_parameters = saved_infer
+	true_node := pr_type_or_circularity_elision(pr, get_true_type_from_conditional_type(c, type))
+	false_node := pr_type_or_circularity_elision(pr, get_false_type_from_conditional_type(c, type))
+	return txt(cat(par_check(check).s, " extends ", par_extends(extends).s, " ? ", true_node.s, " : ", false_node.s), .Conditional)
+}
+
+@(private = "file")
+pr_type_or_circularity_elision :: proc(pr: ^Printer, type: ^Type) -> P {
+	if type.flags & TF_Union != 0 {
+		if pr.visited[type.id] {
+			return elided_placeholder(pr)
+		}
+		return pr_visit(pr, type, .Plain)
+	}
+	return pr_type(pr, type)
+}
+
+@(private = "file")
+pr_mapped :: proc(pr: ^Printer, type: ^Type) -> P {
+	c := pr.c
+	md := mapped_data(type)
+	decl := md.declaration.data.(ast.Mapped_Type)
+	readonly_s := ""
+	if decl.readonly_token != nil {
+		#partial switch decl.readonly_token.kind {
+		case .Plus_Token:  readonly_s = "+readonly "
+		case .Minus_Token: readonly_s = "-readonly "
+		case:              readonly_s = "readonly "
+		}
+	}
+	question_s := ""
+	if decl.question_token != nil {
+		#partial switch decl.question_token.kind {
+		case .Plus_Token:  question_s = "+?"
+		case .Minus_Token: question_s = "-?"
+		case:              question_s = "?"
+		}
+	}
+	template_type := get_template_type_from_mapped_type(c, type)
+	type_parameter := get_type_parameter_from_mapped_type(c, type)
+	constraint_s: string
+	if is_mapped_type_with_keyof_constraint_declaration(type) {
+		modifiers := pr_type(pr, get_modifiers_type_from_mapped_type(c, type))
+		constraint_s = cat("keyof ", par_operand(modifiers).s)
+	} else {
+		constraint_s = pr_type(pr, get_constraint_type_from_mapped_type(c, type)).s
+	}
+	name := ast.symbol_name(type_parameter.symbol)
+	name_s := ""
+	if decl.name_type != nil {
+		name_s = cat(" as ", pr_type(pr, get_name_type_from_mapped_type(c, type)).s)
+	}
+	template_s := pr_type(pr, remove_missing_type(c, template_type, get_mapped_type_modifiers(type) & MTM_Include_Optional != 0)).s
+	pr.approx += 10
+	return txt(cat("{ ", readonly_s, "[", name, " in ", constraint_s, name_s, "]", question_s, ": ", template_s, "; }"))
+}
+
+// ---------------------------------------------------------------------------
+// Anonymous and object types
+
+@(private = "file")
+is_class_instance_side :: proc(c: ^Checker, type: ^Type) -> bool {
+	return type.symbol != nil && .Class in type.symbol.flags &&
+		(type == get_declared_type_of_class_or_interface(c, type.symbol) ||
+			type.flags & TF_Object != 0 && get_object_flags(type) & OF_Is_Class_Instance_Clone != 0)
+}
+
+@(private = "file")
+should_write_type_of_function_symbol :: proc(pr: ^Printer, type: ^Type) -> bool {
+	symbol := type.symbol
+	is_static_method_symbol := false
+	if .Method in symbol.flags {
+		for d in symbol.declarations {
+			if ast.is_static(d) { is_static_method_symbol = true; break }
+		}
+	}
+	is_non_local_function_symbol := false
+	if .Function in symbol.flags {
+		if symbol.parent != nil {
+			is_non_local_function_symbol = true
+		} else {
+			for d in symbol.declarations {
+				if d.parent != nil && (d.parent.kind == .Source_File || d.parent.kind == .Module_Block) {
+					is_non_local_function_symbol = true
+					break
+				}
+			}
+		}
+	}
+	if is_static_method_symbol || is_non_local_function_symbol {
+		return pr.flags & TFF_Use_Type_Of_Function != 0 || pr.visited[type.id]
+	}
+	return false
+}
+
+pr_anonymous :: proc(pr: ^Printer, type: ^Type, force_class_expansion, force_expansion: bool) -> P {
+	c := pr.c
+	symbol := type.symbol
+	if symbol == nil {
+		return pr_object_type(pr, type)
+	}
+	if get_object_flags(type) & OF_Instantiation_Expression_Type != 0 {
+		if pr.visited[type.id] {
+			return elided_placeholder(pr)
+		}
+		return pr_visit(pr, type, .Object)
+	}
+	is_type_of := !is_class_instance_side(c, type)
+	if is_js_constructor(c, symbol.value_declaration) {
+		return pr_symbol_type_node(pr, symbol, is_type_of, nil)
+	}
+	if !force_expansion {
+		use_name := false
+		if .Class in symbol.flags && !force_class_expansion && get_base_type_variable_of_class(c, symbol) == nil {
+			use_name = true
+			if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && symbol.value_declaration != nil && symbol.value_declaration.kind == .Class_Expression {
+				use_name = false
+			}
+		}
+		if !use_name && symbol.flags & (ast.SYMBOL_ENUM + {.Value_Module}) != {} {
+			use_name = true
+		}
+		if !use_name && should_write_type_of_function_symbol(pr, type) {
+			use_name = true
+		}
+		if use_name {
+			return pr_symbol_type_node(pr, symbol, is_type_of, nil)
+		}
+	}
+	if pr.visited[type.id] {
+		if alias := get_type_alias_for_type_literal(c, type); alias != nil {
+			return pr_symbol_type_node(pr, alias, false, nil)
+		}
+		return elided_placeholder(pr)
+	}
+	return pr_visit(pr, type, .Object)
+}
+
+// createTypeNodeFromObjectType
+pr_object_type :: proc(pr: ^Printer, type: ^Type) -> P {
+	c := pr.c
+	if is_generic_mapped_type(c, type) || get_object_flags(type) & OF_Mapped != 0 && mapped_data(type).contains_error {
+		return pr_mapped(pr, type)
+	}
+	resolved := resolve_structured_type_members(c, type)
+	if len(resolved.properties) == 0 && len(resolved.index_infos) == 0 {
+		if len(resolved.call_signatures) == 0 && len(resolved.construct_signatures) == 0 {
+			pr.approx += 2
+			return txt("{}")
+		}
+		if len(resolved.call_signatures) == 1 && len(resolved.construct_signatures) == 0 {
+			return pr_signature(pr, resolved.call_signatures[0], .Function_Type)
+		}
+		if len(resolved.construct_signatures) == 1 && len(resolved.call_signatures) == 0 {
+			return pr_signature(pr, resolved.construct_signatures[0], .Constructor_Type)
+		}
+	}
+	abstract_count := 0
+	for s in resolved.construct_signatures {
+		if s.flags & SIGF_Abstract != 0 { abstract_count += 1 }
+	}
+	if abstract_count > 0 {
+		types := make([dynamic]^Type, 0, abstract_count + 1)
+		for s in resolved.construct_signatures {
+			if s.flags & SIGF_Abstract != 0 { append(&types, get_or_create_type_from_signature(c, s)) }
+		}
+		property_count := len(resolved.properties)
+		if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 {
+			property_count = 0
+			for p in resolved.properties {
+				if .Prototype not_in p.flags { property_count += 1 }
+			}
+		}
+		type_element_count := len(resolved.call_signatures) + (len(resolved.construct_signatures) - abstract_count) + len(resolved.index_infos) + property_count
+		if type_element_count > 0 {
+			append(&types, get_resolved_type_without_abstract_construct_signatures(c, type))
+		}
+		return pr_type(pr, get_intersection_type(c, types[:]))
+	}
+	members := pr_type_elements(pr, resolved)
+	pr.approx += 2
+	if len(members) == 0 { return txt("{}") }
+	return txt(cat("{ ", join_s(members, " "), " }"))
+}
+
+// createTypeNodesFromResolvedType. Each element is returned with its
+// trailing semicolon.
+@(private = "file")
+pr_type_elements :: proc(pr: ^Printer, resolved: ^Resolved_Members) -> []string {
+	if check_truncation_length(pr) {
+		if pr.flags & TFF_No_Truncation != 0 { return nil }
+		r := make([]string, 1)
+		r[0] = "...;"
+		return r
+	}
+	elements := make([dynamic]string)
+	for s in resolved.call_signatures {
+		append(&elements, cat(pr_signature(pr, s, .Call_Signature).s, ";"))
+	}
+	for s in resolved.construct_signatures {
+		if s.flags & SIGF_Abstract != 0 { continue }
+		append(&elements, cat(pr_signature(pr, s, .Construct_Signature).s, ";"))
+	}
+	for info in resolved.index_infos {
+		append(&elements, cat(pr_index_signature(pr, info), ";"))
+	}
+	properties := resolved.properties
+	i := 0
+	for prop in properties {
+		i += 1
+		if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && .Prototype in prop.flags {
+			continue
+		}
+		if check_truncation_length(pr) && i + 2 < len(properties) - 1 {
+			if pr.flags & TFF_No_Truncation == 0 {
+				append(&elements, cat("... ", itoa(len(properties) - i), " more ...;"))
+			}
+			pr_add_property(pr, properties[len(properties) - 1], &elements)
+			break
+		}
+		pr_add_property(pr, prop, &elements)
+	}
+	return elements[:]
+}
+
+@(private = "file")
+pr_index_signature :: proc(pr: ^Printer, info: ^Index_Info) -> string {
+	name := "x"
+	if info.declaration != nil {
+		params := ast.parameters_of(info.declaration)
+		if params != nil && len(params.nodes) > 0 {
+			name = declaration_name_to_string(ast.get_name_of_declaration(params.nodes[0]))
+		}
+	}
+	key := pr_type(pr, info.key_type)
+	value := pr_type(pr, info.type != nil ? info.type : pr.c.any_type)
+	pr.approx += len(name) + 4
+	return cat(info.is_readonly ? "readonly " : "", "[", name, ": ", key.s, "]: ", value.s)
+}
+
+@(private = "file")
+not_undefined_filter :: proc(c: ^Checker, t: ^Type, data: rawptr) -> bool {
+	return t.flags & TF_Undefined == 0
+}
+
+@(private = "file")
+pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string) {
+	c := pr.c
+	property_type := get_non_missing_type_of_symbol(c, prop)
+	saved_enclosing := pr.enclosing
+	pr.enclosing = prop.value_declaration
+	if pr.enclosing == nil && len(prop.declarations) > 0 { pr.enclosing = prop.declarations[0] }
+	if pr.enclosing == nil { pr.enclosing = saved_enclosing }
+	property_name := pr_property_name(pr, prop)
+	pr.enclosing = saved_enclosing
+	pr.approx += len(ast.symbol_name(prop)) + 1
+
+	if prop.flags & ast.SYMBOL_ACCESSOR != {} {
+		write_type := get_write_type_of_symbol(c, prop)
+		if !is_error_type(c, property_type) && !is_error_type(c, write_type) {
+			mapper := get_symbol_links(c, prop).mapper
+			prop_declaration := get_declaration_of_kind(prop, .Property_Declaration)
+			parent_is_class := prop.parent != nil && .Class in prop.parent.flags
+			if property_type != write_type || parent_is_class && prop_declaration == nil {
+				if getter := get_declaration_of_kind(prop, .Get_Accessor); getter != nil {
+					sig := get_signature_from_declaration(c, getter)
+					if mapper != nil { sig = instantiate_signature(c, sig, mapper) }
+					append(elements, cat(pr_signature(pr, sig, .Get_Accessor, property_name).s, ";"))
+				}
+				if setter := get_declaration_of_kind(prop, .Set_Accessor); setter != nil {
+					sig := get_signature_from_declaration(c, setter)
+					if mapper != nil { sig = instantiate_signature(c, sig, mapper) }
+					append(elements, cat(pr_signature(pr, sig, .Set_Accessor, property_name).s, ";"))
+				}
+				return
+			}
+			if parent_is_class && prop_declaration != nil && ast.has_syntactic_modifier(prop_declaration, .Accessor) {
+				append(elements, cat("get ", property_name, "(): ", pr_type(pr, property_type).s, ";"))
+				append(elements, cat("set ", property_name, "(arg: ", pr_type(pr, write_type).s, ");"))
+				return
+			}
+		}
+	}
+
+	optional := .Optional in prop.flags
+	if prop.flags & {.Function, .Method} != {} && len(get_properties_of_object_type(c, property_type)) == 0 && !is_readonly_symbol(c, prop) {
+		signatures := get_signatures_of_type(c, filter_type(c, property_type, not_undefined_filter), .Call)
+		for s in signatures {
+			append(elements, cat(pr_signature(pr, s, .Method_Signature, property_name, optional).s, ";"))
+		}
+		if len(signatures) > 0 || !optional {
+			return
+		}
+	}
+	type_node := pr_type(pr, property_type)
+	readonly := is_readonly_symbol(c, prop)
+	if readonly { pr.approx += 9 }
+	append(elements, cat(readonly ? "readonly " : "", property_name, optional ? "?" : "", ": ", type_node.s, ";"))
+}
+
+@(private = "file")
+is_string_named :: proc(d: ^Node) -> bool {
+	name := ast.get_name_of_declaration(d)
+	return name != nil && name.kind == .String_Literal
+}
+
+@(private = "file")
+is_single_quoted_string_named :: proc(d: ^Node) -> bool {
+	name := ast.get_name_of_declaration(d)
+	if name == nil || name.kind != .String_Literal { return false }
+	t := text_of_node(name)
+	return len(t) > 0 && t[0] == '\''
+}
+
+@(private = "file")
+quote_string :: proc(s: string, single_quote: bool) -> string {
+	return single_quote ? cat("'", escape_string(s, '\''), "'") : cat("\"", escape_string(s, '"'), "\"")
+}
+
+// createPropertyNameNodeForIdentifierOrLiteral
+@(private = "file")
+property_name_for_identifier_or_literal :: proc(name: string, single_quote, string_named, is_method: bool) -> string {
+	is_method_named_new := is_method && name == "new"
+	if !is_method_named_new && scanner.is_identifier_text(name) {
+		return name
+	}
+	if !string_named && !is_method_named_new && is_numeric_literal_name(name) && string_to_number(name) >= 0 {
+		return jsnum.to_string(string_to_number(name))
+	}
+	return quote_string(name, single_quote)
+}
+
+// getPropertyNameNodeForSymbol
+@(private = "file")
+pr_property_name :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
+	c := pr.c
+	if symbol.value_declaration != nil {
+		if n := ast.get_name_of_declaration(symbol.value_declaration); n != nil && n.kind == .Private_Identifier {
+			return ast.identifier_text(n)
+		}
+	}
+	string_named := len(symbol.declarations) > 0
+	single_quote := len(symbol.declarations) > 0
+	for d in symbol.declarations {
+		if !is_string_named(d) { string_named = false }
+		if !is_single_quoted_string_named(d) { single_quote = false }
+	}
+	is_method := .Method in symbol.flags
+	if name_type := get_symbol_links(c, symbol).name_type; name_type != nil {
+		if name_type.flags & TF_String_Or_Number_Literal != 0 {
+			name := literal_value_to_string(name_type.data.(Literal_Data).value)
+			if !scanner.is_identifier_text(name) && (string_named || !is_numeric_literal_name(name)) {
+				return quote_string(name, single_quote)
+			}
+			if is_numeric_literal_name(name) && strings.has_prefix(name, "-") {
+				return cat("[", name, "]")
+			}
+			return property_name_for_identifier_or_literal(name, single_quote, string_named, is_method)
+		}
+		if name_type.flags & TF_Unique_ES_Symbol != 0 {
+			return cat("[", pr_symbol_expression(pr, name_type.symbol, {.Function_Scoped_Variable, .Block_Scoped_Variable, .Property}), "]")
+		}
+	}
+	return property_name_for_identifier_or_literal(ast.symbol_name(symbol), single_quote, string_named, is_method)
+}
+
+// ---------------------------------------------------------------------------
+// Type references
+
+@(private = "file")
+range_equals :: proc(a, b: []^Type, start, end: int) -> bool {
+	for i in start ..< end {
+		if i >= len(a) || i >= len(b) || a[i] != b[i] { return false }
+	}
+	return true
+}
+
+pr_type_reference :: proc(pr: ^Printer, type: ^Type) -> P {
+	c := pr.c
+	type_arguments := get_type_arguments(c, type)
+	target := type_target(type)
+	if target == c.global_array_type || target == c.global_readonly_array_type {
+		element := pr_type(pr, type_arguments[0])
+		if pr.flags & TFF_Write_Array_As_Generic_Type != 0 {
+			name := target == c.global_array_type ? "Array" : "ReadonlyArray"
+			return P{s = cat(name, "<", element.s, ">"), ref_name = name}
+		}
+		array := cat(par_postfix(element).s, "[]")
+		if target == c.global_array_type { return txt(array) }
+		return txt(cat("readonly ", array), .Type_Operator)
+	}
+	if target.object_flags & OF_Tuple != 0 {
+		tuple := iface(target).tuple
+		readonly := tuple.readonly
+		if len(type_arguments) > 0 {
+			args := make([]^Type, len(type_arguments))
+			for t, i in type_arguments {
+				optional := i < len(tuple.element_flags) && tuple.element_flags[i] & EF_Optional != 0
+				args[i] = remove_missing_type(c, t, optional)
+			}
+			arity := get_type_reference_arity(type)
+			nodes := pr_map_types(pr, args[:min(arity, len(args))], false)
+			if len(nodes) > 0 {
+				parts := make([]string, len(nodes))
+				for node, i in nodes {
+					flags := i < len(tuple.element_flags) ? tuple.element_flags[i] : EF_Required
+					label: ^Node
+					if i < len(tuple.labeled_element_declarations) { label = tuple.labeled_element_declarations[i] }
+					if label != nil {
+						type_s := flags & EF_Rest != 0 ? cat(par_postfix(node).s, "[]") : node.s
+						parts[i] = cat(flags & EF_Variable != 0 ? "..." : "", get_tuple_element_label(c, label), flags & EF_Optional != 0 ? "?" : "", ": ", type_s)
+					} else if flags & EF_Variable != 0 {
+						parts[i] = cat("...", flags & EF_Rest != 0 ? cat(par_postfix(node).s, "[]") : node.s)
+					} else if flags & EF_Optional != 0 {
+						parts[i] = cat(par_postfix(node).s, "?")
+					} else {
+						parts[i] = node.s
+					}
+				}
+				s := cat("[", join_s(parts, ", "), "]")
+				if readonly { return txt(cat("readonly ", s), .Type_Operator) }
+				return txt(s)
+			}
+		}
+		if readonly { return txt("readonly []", .Type_Operator) }
+		return txt("[]")
+	}
+	if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && type.symbol != nil && type.symbol.value_declaration != nil && type.symbol.value_declaration.kind == .Class_Expression {
+		return pr_anonymous(pr, type, false, false)
+	}
+
+	outer_type_parameters := iface(target).outer_type_parameters
+	i := 0
+	result := ""
+	if len(outer_type_parameters) > 0 {
+		length := len(outer_type_parameters)
+		for i < length {
+			start := i
+			parent := get_parent_symbol_of_type_parameter(c, outer_type_parameters[i])
+			for {
+				i += 1
+				if !(i < length && get_parent_symbol_of_type_parameter(c, outer_type_parameters[i]) == parent) { break }
+			}
+			if !range_equals(outer_type_parameters, type_arguments, start, i) {
+				slice := pr_map_types(pr, type_arguments[start:min(i, len(type_arguments))], false)
+				ref := pr_symbol_type_node(pr, parent, false, slice)
+				result = result == "" ? ref.s : cat(result, ".", ref.s)
+			}
+		}
+	}
+	type_argument_nodes: []P
+	if len(type_arguments) > 0 {
+		type_parameter_count := 0
+		type_parameters := iface(target).type_parameters
+		if len(type_parameters) > 0 {
+			type_parameter_count = min(len(type_parameters), len(type_arguments))
+			if is_reference_to_type(type, get_global_iterable_type(c, false)) ||
+			   is_reference_to_type(type, get_global_iterable_iterator_type(c, false)) ||
+			   is_reference_to_type(type, get_global_async_iterable_type(c, false)) ||
+			   is_reference_to_type(type, get_global_async_iterable_iterator_type(c, false)) {
+				node := type_ref(type).node
+				written_count := -1
+				if node != nil && node.kind == .Type_Reference {
+					if args := node.data.(ast.Type_Reference).type_arguments; args != nil {
+						written_count = len(args.nodes)
+					}
+				}
+				if written_count < type_parameter_count {
+					for type_parameter_count > 0 {
+						type_argument := type_arguments[type_parameter_count - 1]
+						default_type := get_default_from_type_parameter(c, type_parameters[type_parameter_count - 1])
+						if default_type == nil || !is_type_identical_to(c, type_argument, default_type) { break }
+						type_parameter_count -= 1
+					}
+				}
+			}
+		}
+		if i < type_parameter_count {
+			type_argument_nodes = pr_map_types(pr, type_arguments[i:type_parameter_count], false)
+		}
+	}
+	final_ref := pr_symbol_type_node(pr, type.symbol, false, type_argument_nodes)
+	if result == "" { return final_ref }
+	return txt(cat(result, ".", final_ref.s))
+}
+
+// ---------------------------------------------------------------------------
+// Signatures
+
+Sig_Output :: enum u8 {
+	Call_Signature,
+	Construct_Signature,
+	Method_Signature,
+	Function_Type,
+	Constructor_Type,
+	Get_Accessor,
+	Set_Accessor,
+}
+
+@(private = "file")
+pr_type_parameter :: proc(pr: ^Printer, tp: ^Type) -> string {
+	c := pr.c
+	b := strings.builder_make()
+	modifiers := get_type_parameter_modifiers(c, tp)
+	if .Const in modifiers { strings.write_string(&b, "const ") }
+	if .In in modifiers { strings.write_string(&b, "in ") }
+	if .Out in modifiers { strings.write_string(&b, "out ") }
+	name := tp.symbol != nil ? ast.symbol_name(tp.symbol) : "T"
+	pr.approx += len(name)
+	strings.write_string(&b, name)
+	if constraint := get_constraint_of_type_parameter(c, tp); constraint != nil {
+		strings.write_string(&b, " extends ")
+		strings.write_string(&b, pr_type(pr, constraint).s)
+	}
+	if default_type := get_default_from_type_parameter(c, tp); default_type != nil {
+		strings.write_string(&b, " = ")
+		strings.write_string(&b, pr_type(pr, default_type).s)
+	}
+	return strings.to_string(b)
+}
+
+@(private = "file")
+binding_name_to_string :: proc(n: ^Node) -> string {
+	if n == nil { return "" }
+	#partial switch n.kind {
+	case .Identifier:
+		return ast.identifier_text(n)
+	case .Object_Binding_Pattern, .Array_Binding_Pattern:
+		elements := n.data.(ast.List_Node).list
+		parts := make([dynamic]string)
+		if elements != nil {
+			for e in elements.nodes {
+				if e.kind == .Omitted_Expression {
+					append(&parts, "")
+					continue
+				}
+				v := e.data.(ast.Variable_Like)
+				s := binding_name_to_string(v.name)
+				if v.property_name != nil {
+					s = cat(v.property_name.kind == .Identifier ? ast.identifier_text(v.property_name) : text_of_node(v.property_name), ": ", s)
+				}
+				if v.dot_dot_dot_token != nil { s = cat("...", s) }
+				append(&parts, s)
+			}
+		}
+		if n.kind == .Array_Binding_Pattern {
+			return cat("[", join_s(parts[:], ", "), "]")
+		}
+		if len(parts) == 0 { return "{}" }
+		return cat("{ ", join_s(parts[:], ", "), " }")
+	}
+	return text_of_node(n)
+}
+
+@(private = "file")
+pr_parameter :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
+	c := pr.c
+	declaration := get_declaration_of_kind(symbol, .Parameter)
+	parameter_type := get_type_of_symbol(c, symbol)
+	type_s := pr_type(pr, parameter_type).s
+	is_rest := get_check_flags(symbol) & CF_Rest_Parameter != 0
+	is_optional := get_check_flags(symbol) & CF_Optional_Parameter != 0
+	name := ast.symbol_name(symbol)
+	if declaration != nil {
+		v := declaration.data.(ast.Variable_Like)
+		if v.dot_dot_dot_token != nil { is_rest = true }
+		if is_optional_parameter(c, declaration) { is_optional = true }
+		if v.name != nil {
+			name = binding_name_to_string(v.name)
+		}
+	}
+	pr.approx += len(ast.symbol_name(symbol)) + 3
+	return cat(is_rest ? "..." : "", name, is_optional ? "?" : "", ": ", type_s)
+}
+
+// serializeReturnTypeForSignature; returns "" when the return type is
+// suppressed.
+@(private = "file")
+pr_return_type :: proc(pr: ^Printer, signature: ^Signature) -> (string, bool) {
+	c := pr.c
+	suppress_any := pr.flags & TFF_Suppress_Any_Return_Type != 0
+	saved := pr.flags
+	defer pr.flags = saved
+	pr.flags &~= TFF_Suppress_Any_Return_Type
+	return_type := get_return_type_of_signature(c, signature)
+	if !(suppress_any && is_type_any(return_type)) {
+		if predicate := get_type_predicate_of_signature(c, signature); predicate != nil {
+			return pr_type_predicate(pr, predicate).s, true
+		}
+		return pr_type(pr, return_type).s, true
+	}
+	return "", false
+}
+
+pr_signature :: proc(pr: ^Printer, signature: ^Signature, kind: Sig_Output, name := "", optional := false) -> P {
+	c := pr.c
+	pr.approx += 3
+	type_params_s := ""
+	if pr.flags & TFF_Write_Type_Arguments_Of_Signature != 0 && signature.target != nil && signature.mapper != nil && len(signature.target.type_parameters) > 0 {
+		parts := make([]string, len(signature.target.type_parameters))
+		for tp, i in signature.target.type_parameters {
+			parts[i] = pr_type(pr, instantiate_type(c, tp, signature.mapper)).s
+		}
+		type_params_s = cat("<", join_s(parts, ", "), ">")
+	} else if len(signature.type_parameters) > 0 {
+		parts := make([]string, len(signature.type_parameters))
+		for tp, i in signature.type_parameters {
+			parts[i] = pr_type_parameter(pr, tp)
+		}
+		type_params_s = cat("<", join_s(parts, ", "), ">")
+	}
+
+	saved := pr.flags
+	pr.flags &~= TFF_Suppress_Any_Return_Type
+	expanded := get_expanded_parameters(c, signature, true)[0]
+	params := expanded
+	for p, i in expanded {
+		if i != len(expanded) - 1 && get_check_flags(p) & CF_Rest_Parameter != 0 {
+			params = signature.parameters
+			break
+		}
+	}
+	param_strings := make([dynamic]string, 0, len(params) + 1)
+	if pr.flags & TFF_Omit_This_Parameter == 0 && signature.this_parameter != nil {
+		append(&param_strings, pr_parameter(pr, signature.this_parameter))
+	}
+	for p in params {
+		append(&param_strings, pr_parameter(pr, p))
+	}
+	pr.flags = saved
+	params_s := cat("(", join_s(param_strings[:], ", "), ")")
+
+	return_s, has_return := "", false
+	if kind != .Set_Accessor {
+		return_s, has_return = pr_return_type(pr, signature)
+	}
+	annotation := has_return ? cat(": ", return_s) : ""
+
+	switch kind {
+	case .Call_Signature:
+		return txt(cat(type_params_s, params_s, annotation))
+	case .Construct_Signature:
+		return txt(cat("new ", type_params_s, params_s, annotation))
+	case .Method_Signature:
+		return txt(cat(name, optional ? "?" : "", type_params_s, params_s, annotation))
+	case .Function_Type:
+		return txt(cat(type_params_s, params_s, " => ", return_s), .Function)
+	case .Constructor_Type:
+		prefix := signature.flags & SIGF_Abstract != 0 ? "abstract new " : "new "
+		return txt(cat(prefix, type_params_s, params_s, " => ", return_s), .Constructor)
+	case .Get_Accessor:
+		return txt(cat("get ", name, params_s, annotation))
+	case .Set_Accessor:
+		return txt(cat("set ", name, params_s))
+	}
+	return txt("")
+}
+
+pr_type_predicate :: proc(pr: ^Printer, predicate: ^Type_Predicate) -> P {
+	asserts := predicate.kind == .Asserts_This || predicate.kind == .Asserts_Identifier
+	name := predicate.kind == .Identifier || predicate.kind == .Asserts_Identifier ? predicate.parameter_name : "this"
+	s := cat(asserts ? "asserts " : "", name)
+	if predicate.type != nil {
+		s = cat(s, " is ", pr_type(pr, predicate.type).s)
+	}
+	return txt(s)
+}
+
+// ---------------------------------------------------------------------------
+// Symbols
+
+// getNameOfSymbolFromNameType
+@(private = "file")
+name_of_symbol_from_name_type :: proc(pr: ^Printer, symbol: ^Symbol) -> (string, bool) {
+	name_type := get_symbol_links(pr.c, symbol).name_type
+	if name_type == nil { return "", false }
+	if name_type.flags & TF_String_Or_Number_Literal != 0 {
+		name := literal_value_to_string(name_type.data.(Literal_Data).value)
+		if !scanner.is_identifier_text(name) && !is_numeric_literal_name(name) {
+			return cat("\"", escape_string(name, '"'), "\""), true
+		}
+		if is_numeric_literal_name(name) && strings.has_prefix(name, "-") {
+			return cat("[", name, "]"), true
+		}
+		return name, true
+	}
+	if name_type.flags & TF_Unique_ES_Symbol != 0 {
+		return cat("[", get_name_of_symbol_as_written(pr, name_type.symbol, false), "]"), true
+	}
+	return "", false
+}
+
+// getNameOfSymbolAsWritten
+get_name_of_symbol_as_written :: proc(pr: ^Printer, symbol: ^Symbol, in_initial_entity_name: bool) -> string {
+	if symbol.escaped_name == ast.NAME_DEFAULT && pr.flags & TFF_Use_Alias_Defined_Outside_Current_Scope == 0 &&
+	   (!in_initial_entity_name || len(symbol.declarations) == 0) {
+		return "default"
+	}
+	if len(symbol.declarations) > 0 {
+		declaration: ^Node
+		name: ^Node
+		for d in symbol.declarations {
+			if n := ast.get_name_of_declaration(d); n != nil {
+				declaration = d
+				name = n
+				break
+			}
+		}
+		if declaration != nil && name != nil {
+			if declaration.kind == .Call_Expression && ast.is_bindable_object_define_property_call(declaration) {
+				return ast.symbol_name(symbol)
+			}
+			if name.kind == .Computed_Property_Name && get_check_flags(symbol) & CF_Late == 0 {
+				name_type := get_symbol_links(pr.c, symbol).name_type
+				if name_type != nil && name_type.flags & TF_String_Or_Number_Literal != 0 {
+					if result, ok := name_of_symbol_from_name_type(pr, symbol); ok {
+						return result
+					}
+				}
+			}
+			return declaration_name_to_string(name)
+		}
+		declaration = symbol.declarations[0]
+		if declaration.parent != nil && declaration.parent.kind == .Variable_Declaration {
+			return declaration_name_to_string(declaration.parent.data.(ast.Variable_Like).name)
+		}
+		#partial switch declaration.kind {
+		case .Class_Expression:
+			return "(Anonymous class)"
+		case .Function_Expression, .Arrow_Function:
+			return "(Anonymous function)"
+		}
+	}
+	if result, ok := name_of_symbol_from_name_type(pr, symbol); ok {
+		return result
+	}
+	return ast.symbol_name(symbol)
+}
+
+@(private = "file")
+is_external_module_symbol_for_printing :: proc(symbol: ^Symbol) -> bool {
+	name := symbol.escaped_name
+	return symbol.flags & ast.SYMBOL_MODULE != {} && len(name) >= 2 && name[0] == '"' && name[len(name) - 1] == '"'
+}
+
+@(private = "file")
+is_symbol_accessible_by_name :: proc(pr: ^Printer, symbol: ^Symbol) -> bool {
+	c := pr.c
+	if pr.enclosing == nil { return false }
+	meaning := ast.SYMBOL_TYPE + ast.SYMBOL_VALUE + ast.SYMBOL_NAMESPACE + {.Alias}
+	found := resolve_name(c, pr.enclosing, symbol.escaped_name, meaning, nil, false)
+	if found == nil { return false }
+	if found == symbol || get_merged_symbol(c, found) == get_merged_symbol(c, symbol) { return true }
+	if .Alias in found.flags {
+		target := resolve_alias(c, found)
+		return target == symbol || get_merged_symbol(c, target) == get_merged_symbol(c, symbol)
+	}
+	return false
+}
+
+// lookupSymbolChain (approximation of getAccessibleSymbolChain: a symbol is
+// qualified by its parents until it can be reached by name from the
+// enclosing declaration, or up to its containing module).
+pr_lookup_symbol_chain :: proc(pr: ^Printer, symbol: ^Symbol) -> []^Symbol {
+	c := pr.c
+	if .Type_Parameter in symbol.flags || pr.no_symbol_chain ||
+	   (pr.enclosing == nil && pr.flags & TFF_Use_Fully_Qualified_Type == 0) {
+		r := make([]^Symbol, 1)
+		r[0] = symbol
+		return r
+	}
+	chain := make([dynamic]^Symbol)
+	current := symbol
+	append(&chain, current)
+	for depth := 0; depth < 32; depth += 1 {
+		if is_external_module_symbol_for_printing(current) { break }
+		if is_symbol_accessible_by_name(pr, current) { break }
+		parent := get_parent_of_symbol(c, current)
+		if parent == nil { break }
+		if parent.flags & ast.SYMBOL_MODULE != {} && len(parent.declarations) > 0 && parent.declarations[0].kind == .Source_File && !is_external_module_symbol_for_printing(parent) {
+			break
+		}
+		append(&chain, parent)
+		current = parent
+	}
+	// reverse: outermost first
+	n := len(chain)
+	for i in 0 ..< n / 2 {
+		chain[i], chain[n - 1 - i] = chain[n - 1 - i], chain[i]
+	}
+	return chain[:]
+}
+
+@(private = "file")
+can_use_property_access :: proc(name: string) -> bool {
+	if len(name) == 0 { return false }
+	if name[0] == '#' { return len(name) > 1 && scanner.is_identifier_start(rune(name[1])) }
+	for r in name {
+		return scanner.is_identifier_start(r)
+	}
+	return false
+}
+
+// symbolToExpression / createExpressionFromSymbolChain
+pr_symbol_expression :: proc(pr: ^Printer, symbol: ^Symbol, meaning: ast.Symbol_Flags) -> string {
+	chain := pr_lookup_symbol_chain(pr, symbol)
+	b := strings.builder_make()
+	for s, index in chain {
+		name := get_name_of_symbol_as_written(pr, s, index == 0)
+		pr.approx += len(name) + 1
+		if index == 0 || can_use_property_access(name) {
+			if index > 0 { strings.write_byte(&b, '.') }
+			strings.write_string(&b, name)
+			continue
+		}
+		inner := name
+		if len(inner) >= 2 && inner[0] == '[' {
+			inner = inner[1:len(inner) - 1]
+		}
+		strings.write_byte(&b, '[')
+		strings.write_string(&b, inner)
+		strings.write_byte(&b, ']')
+	}
+	return strings.to_string(b)
+}
+
+// symbolToTypeNode: an entity name (or import type) for the symbol, with the
+// given type arguments attached to the last name. is_type_of gives the
+// `typeof X` form (meaning === SymbolFlags.Value).
+pr_symbol_type_node :: proc(pr: ^Printer, symbol: ^Symbol, is_type_of: bool, type_arguments: []P) -> P {
+	if symbol == nil { return txt("?") }
+	chain := pr_lookup_symbol_chain(pr, symbol)
+	args_s := ""
+	if len(type_arguments) > 0 {
+		args_s = cat("<", join_p(type_arguments, ", "), ">")
+	}
+	b := strings.builder_make()
+	start := 0
+	is_import := false
+	if is_external_module_symbol_for_printing(chain[0]) {
+		name := chain[0].escaped_name
+		specifier := name[1:len(name) - 1]
+		pr.approx += len(specifier) + 10
+		strings.write_string(&b, "import(\"")
+		strings.write_string(&b, specifier)
+		strings.write_string(&b, "\")")
+		start = 1
+		is_import = true
+	}
+	for i in start ..< len(chain) {
+		name := get_name_of_symbol_as_written(pr, chain[i], i == 0)
+		pr.approx += len(name) + 1
+		if i > 0 { strings.write_byte(&b, '.') }
+		strings.write_string(&b, name)
+	}
+	strings.write_string(&b, args_s)
+	s := strings.to_string(b)
+	if is_type_of {
+		return txt(cat("typeof ", s), .Type_Query)
+	}
+	ref_name := ""
+	if !is_import && len(chain) == 1 {
+		ref_name = get_name_of_symbol_as_written(pr, chain[0], true)
+	}
+	return P{s = s, ref_name = ref_name}
+}
