@@ -18,6 +18,7 @@ Pipeline :: struct {
 	legacy: ^Legacy_Decorators_Transformer,
 	es2015: ^ES2015_Transformer,
 	generators: ^Generators_Transformer,
+	system: ^System_Transformer,
 }
 
 pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Checker) -> ^Pipeline {
@@ -33,6 +34,8 @@ pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Chec
 		p.generators = transform_generators_create(p.ctx)
 	}
 	#partial switch p.ctx.module_kind {
+	case .System:
+		p.system = transform_system_module_create(p.ctx)
 	case .Preserve:
 		p.esm = transform_ecmascript_module_create(p.ctx)
 	case .ESNext, .ES2022, .ES2020, .ES2015, .Node16, .Node18, .Node20, .NodeNext, .CommonJS:
@@ -94,6 +97,7 @@ pipeline_transform :: proc(p: ^Pipeline, sf: ^ast.Source_File) -> ^Node {
 	if target < .ES2016 { node = transform_es2016_source_file(p.ctx, node) }
 	if p.es2015 != nil { node = transform_es2015_source_file(p.es2015, node) }
 	if p.generators != nil { node = transform_generators_source_file(p.generators, node) }
+	if p.system != nil { return transform_system_module_source_file(p.system, node) }
 	if p.esm != nil && p.cjs != nil {
 		esm := file_is_esm_format(sf, p.ctx.options)
 		p.esm.inactive = !esm
