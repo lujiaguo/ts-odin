@@ -552,7 +552,7 @@ get_matching_union_constituent_for_object_literal :: proc(c: ^Checker, union_typ
 is_possibly_discriminant_value :: proc(node: ^Node) -> bool {
 	#partial switch node.kind {
 	case .Identifier, .String_Literal, .No_Substitution_Template_Literal, .Numeric_Literal, .Big_Int_Literal,
-	     .True_Keyword, .False_Keyword, .Null_Keyword:
+	     .Template_Expression, .True_Keyword, .False_Keyword, .Null_Keyword, .Undefined_Keyword:
 		return true
 	case .Property_Access_Expression, .Parenthesized_Expression:
 		return is_possibly_discriminant_value(ast.expression_of(node))

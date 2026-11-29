@@ -275,7 +275,19 @@ process_source_file :: proc(p: ^Program, file_name: string, is_default_lib, igno
 	// reference for triple-slash references, nothing otherwise.
 	fail :: proc(p: ^Program, referencing: ^ast.Source_File, ref_index: int, message: diag.Message, args: ..string) {
 		if referencing == nil {
-			add_global_diagnostic(p, message, ..args)
+			// createDiagnosticExplainingFile: why the root file is in the program
+			d := diag.Diagnostic{message = message}
+			for a, i in args { if i < len(d.args) { d.args[i] = a } }
+			reason := new(diag.Message_Chain)
+			reason^ = {text = diag.Root_file_specified_for_compilation.text, code = diag.Root_file_specified_for_compilation.code, category = .Message}
+			because := new(diag.Message_Chain)
+			because^ = {text = diag.The_file_is_in_the_program_because_Colon.text, code = diag.The_file_is_in_the_program_because_Colon.code, category = .Message}
+			append(&because.next, reason)
+			head := new(diag.Message_Chain)
+			head^ = {text = diag.format(d, context.allocator), code = message.code, category = message.category}
+			append(&head.next, because)
+			d.chain = head
+			append(&p.diagnostics, d)
 		} else if ref_index >= 0 && ref_index < len(referencing.referenced_files) {
 			ref := referencing.referenced_files[ref_index]
 			d := diag.Diagnostic{message = message, start = ref.pos, length = ref.end - ref.pos, file = referencing, has_file = true}
@@ -323,8 +335,12 @@ process_source_file :: proc(p: ^Program, file_name: string, is_default_lib, igno
 supported_extensions_text :: proc(p: ^Program) -> string {
 	b := strings.builder_make()
 	exts := make([dynamic]string, context.temp_allocator)
-	append(&exts, ".ts", ".tsx", ".d.ts", ".cts", ".d.cts", ".mts", ".d.mts")
-	if core.get_allow_js(p.options) { append(&exts, ".js", ".jsx", ".cjs", ".mjs") }
+	if core.get_allow_js(p.options) {
+		// allSupportedExtensions: each module kind's TS and JS extensions together
+		append(&exts, ".ts", ".tsx", ".d.ts", ".js", ".jsx", ".cts", ".d.cts", ".cjs", ".mts", ".d.mts", ".mjs")
+	} else {
+		append(&exts, ".ts", ".tsx", ".d.ts", ".cts", ".d.cts", ".mts", ".d.mts")
+	}
 	for e, i in exts {
 		if i > 0 { strings.write_string(&b, ", ") }
 		strings.write_string(&b, "'")
