@@ -204,8 +204,13 @@ get_non_array_rest_type :: proc(c: ^Checker, signature: ^Signature) -> ^Type {
 	return rest_type != nil && !is_array_type(c, rest_type) && !is_type_any(rest_type) ? rest_type : nil
 }
 
+// isOptionalDeclaration (utilities.ts): only an explicit `?` makes a declaration optional
 is_optional_declaration :: proc(c: ^Checker, declaration: ^Node) -> bool {
-	return is_optional_parameter(c, declaration) || ast.question_token(declaration) != nil
+	#partial switch declaration.kind {
+	case .Property_Declaration, .Property_Signature, .Parameter:
+		return ast.question_token(declaration) != nil
+	}
+	return false
 }
 
 infer_from_annotated_parameters_and_return :: proc(c: ^Checker, signature, ctx: ^Signature, inference_context: ^Inference_Context) {

@@ -716,7 +716,14 @@ is_internal_declaration :: proc(t: ^D, node: ^Node) -> bool {
 		params := parse.parent.data.(ast.Function_Like).parameters.nodes
 		idx := -1
 		for p, i in params { if p == parse { idx = i } }
-		if idx > 0 { return has_internal(text, params[idx - 1].end) }
+		ranges: [dynamic]scanner.Comment_Range
+		if idx > 0 {
+			ranges = scanner.get_trailing_comment_ranges(text, scanner.skip_trivia(text, params[idx - 1].end + 1, false, true), context.temp_allocator)
+			for r in scanner.get_leading_comment_ranges(text, parse.pos, context.temp_allocator) { append(&ranges, r) }
+		} else {
+			ranges = scanner.get_trailing_comment_ranges(text, scanner.skip_trivia(text, parse.pos, false, true), context.temp_allocator)
+		}
+		return len(ranges) > 0 && strings.contains(text[ranges[len(ranges) - 1].pos:ranges[len(ranges) - 1].end], "@internal")
 	}
 	return has_internal(text, parse.pos)
 }
