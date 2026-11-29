@@ -3522,9 +3522,10 @@ get_parameter_type_node_for_decorator_check :: proc(node: ^Node) -> ^Node {
 
 mark_decorator_alias_referenced :: proc(c: ^Checker, node: ^Node) {
 	if !core.is_true(c.options.emit_decorator_metadata) { return }
-	has_dec := false
-	for m in ast.nodes(ast.node_modifiers(node)) { if m.kind == .Decorator { has_dec = true; break } }
-	if !has_dec { return }
+	first_decorator: ^Node
+	for m in ast.nodes(ast.node_modifiers(node)) { if m.kind == .Decorator { first_decorator = m; break } }
+	if first_decorator == nil { return }
+	check_external_emit_helpers(c, first_decorator, EEH_Metadata)
 	#partial switch node.kind {
 	case .Class_Declaration:
 		ctor := get_first_constructor_with_body(node)

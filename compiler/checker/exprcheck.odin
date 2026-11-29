@@ -90,6 +90,7 @@ check_tagged_template_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	if !check_grammar_tagged_template_chain(c, node) {
 		check_grammar_type_arguments(c, node, node.data.(ast.Tagged_Template).type_arguments)
 	}
+	if c.language_version < .ES2015 { check_external_emit_helpers(c, node, EEH_Make_Template_Object) }
 	signature := get_resolved_signature(c, node)
 	check_deprecated_signature(c, signature, node)
 	return get_return_type_of_signature(c, signature)
@@ -370,7 +371,7 @@ check_import_meta_property :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	#partial switch c.module_kind {
 	case .Node16, .Node18, .Node20, .NodeNext:
 		sf := ast.get_source_file_of_node(node)
-		if sf.common_js_module_indicator != nil && sf.external_module_indicator == nil {
+		if implied_node_format(c, sf) != .ES_Next {
 			error(c, node, diag.The_import_meta_meta_property_is_not_allowed_in_files_which_will_build_into_CommonJS_output)
 		}
 	case .ES2020, .ES2022, .ESNext, .System, .Preserve:
@@ -400,6 +401,12 @@ check_yield_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	is_async := function_flags & FF_Async != 0
 	yd := node.data.(ast.Pair)
 	asterisk, expression := yd.first, yd.second
+	if asterisk != nil {
+		if is_async && c.language_version < .ES2018 { check_external_emit_helpers(c, node, EEH_Async_Delegator_Includes) }
+		if !is_async && c.language_version < .ES2015 && (c.options.downlevel_iteration.? or_else false) {
+			check_external_emit_helpers(c, node, EEH_Values)
+		}
+	}
 	return_type := get_return_type_from_annotation(c, fn)
 	if return_type != nil && return_type.flags & TF_Union != 0 {
 		gx := Generator_Filter_Ctx{function_flags}

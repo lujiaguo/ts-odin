@@ -26,6 +26,8 @@ Resolved_Module :: struct {
 	extension:                 string,
 	is_external_library_import: bool,
 	file:                      ^ast.Source_File,
+	package_name:              string, // packageId.name ("" when the package.json lacks a name or version)
+	alternate_result:          string, // types found when exports are ignored (TS alternateResult)
 }
 
 Program :: struct {
@@ -50,6 +52,31 @@ Program :: struct {
 	processing_other_files: [dynamic]^ast.Source_File,
 	arena:            virtual.Arena,
 	allocator:        mem.Allocator,
+	package_json_cache: map[string]^Package_Json_Contents, // package.json path -> contents (nil: missing)
+	packages_map:     map[string]bool, // package name -> bundles .d.ts (TS getPackagesMap)
+	packages_map_computed: bool,
+}
+
+// TS getPackagesMap / typesPackageExists / packageBundlesTypes
+get_packages_map :: proc(p: ^Program) -> ^map[string]bool {
+	if !p.packages_map_computed {
+		p.packages_map_computed = true
+		for _, per_file in p.resolved_modules {
+			for _, m in per_file {
+				if m == nil || m.package_name == "" { continue }
+				p.packages_map[m.package_name] = m.extension == ".d.ts" || p.packages_map[m.package_name]
+			}
+		}
+	}
+	return &p.packages_map
+}
+
+types_package_exists :: proc(p: ^Program, package_name: string) -> bool {
+	return strings.concatenate({"@types/", mangle_scoped_package_name(package_name)}, context.temp_allocator) in get_packages_map(p)
+}
+
+package_bundles_types :: proc(p: ^Program, package_name: string) -> bool {
+	return get_packages_map(p)[package_name] or_else false
 }
 
 // lib_file_name_for: the file of a `lib` option or `/// <reference lib>`
@@ -367,6 +394,8 @@ find_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_
 		return nil
 	}
 	file := parser.parse_source_file(file_name, text)
+	file.implied_node_format, file.package_json_type, file.package_json_directory = get_implied_node_format_for_file(p, path)
+	file.implied_node_format_set = true
 	set_external_module_indicator(file, p.options)
 	p.files_by_path[path] = file
 	p.skip_default_lib = p.skip_default_lib || (file.has_no_default_lib && !ignore_no_default_lib)
@@ -453,7 +482,10 @@ collect_external_module_references :: proc(p: ^Program, file: ^ast.Source_File) 
 	for s in ast.nodes(ast.statements_of(file.root)) {
 		collect(p, file, s, false, is_external, &imports, &augmentations, &ambient)
 	}
-	if (core.get_isolated_modules(p.options) || is_external) && !file.is_declaration_file {
+	if (core.get_isolated_modules(p.options) || is_external) && (file.is_js || !file.is_declaration_file) {
+		if core.is_true(p.options.import_helpers) {
+			inject_at(&imports, 0, create_synthetic_import("tslib", file))
+		}
 		if base, ok := get_jsx_implicit_import_base(p.options, file); ok {
 			append(&imports, create_synthetic_import(get_jsx_runtime_import(base, p.options), file))
 		}
@@ -537,14 +569,16 @@ process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
 	resolutions := make(map[string]^Resolved_Module)
 	for n in names {
 		name := ast.identifier_text(n)
-		if name in resolutions { continue }
-		r := resolve_module_name(p, name, file.file_name)
-		resolutions[name] = r
+		mode := get_mode_for_usage_location(file, n, p.options)
+		key := mode_aware_key(name, mode)
+		if key in resolutions { continue }
+		r := resolve_module_name(p, name, file.file_name, mode)
+		resolutions[strings.clone(key)] = r
 	}
 	p.resolved_modules[file] = resolutions
 	for n in names {
 		name := ast.identifier_text(n)
-		r := resolutions[name]
+		r := resolutions[mode_aware_key(name, get_mode_for_usage_location(file, n, p.options))]
 		if r == nil || r.file != nil { continue }
 		is_js := r.extension == ".js" || r.extension == ".jsx" || r.extension == ".mjs" || r.extension == ".cjs"
 		if is_js && r.is_external_library_import { continue }
@@ -555,10 +589,16 @@ process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
 	}
 }
 
-get_resolved_module :: proc(p: ^Program, file: ^ast.Source_File, name: string) -> ^Resolved_Module {
+get_resolved_module :: proc(p: ^Program, file: ^ast.Source_File, name: string, mode: ast.Resolution_Mode = .None) -> ^Resolved_Module {
 	m, ok := p.resolved_modules[file]
 	if !ok { return nil }
-	return m[name]
+	return m[mode_aware_key(name, mode)]
+}
+
+// mode_aware_key: TS createModeAwareCacheKey.
+mode_aware_key :: proc(name: string, mode: ast.Resolution_Mode) -> string {
+	if mode == .None { return name }
+	return strings.concatenate({mode == .ES_Next ? "99|" : "1|", name}, context.temp_allocator)
 }
 
 get_source_file :: proc(p: ^Program, file_name: string) -> ^ast.Source_File {
@@ -585,8 +625,10 @@ set_external_module_indicator :: proc(file: ^ast.Source_File, options: ^core.Com
 			file.external_module_indicator = file.root
 			return
 		}
+		// isFileForcedToBeModuleByFormat
 		n := file.file_name
-		forced := strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs") || strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs")
+		forced := get_implied_node_format_for_emit(file, options) == .ES_Next ||
+			strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs") || strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs")
 		if forced { file.external_module_indicator = file.root }
 	}
 }
@@ -611,7 +653,6 @@ file_has_jsx_tag :: proc(root: ^ast.Node) -> bool {
 
 // create_synthetic_import: TS createSyntheticImport — a module specifier
 // for an implicit import (JSX runtime), parented to an import declaration.
-@(private)
 create_synthetic_import :: proc(text: string, file: ^ast.Source_File) -> ^ast.Node {
 	lit := new(ast.Node)
 	lit.kind = .String_Literal
@@ -624,4 +665,89 @@ create_synthetic_import :: proc(text: string, file: ^ast.Source_File) -> ^ast.No
 	decl.parent = file.root
 	lit.parent = decl
 	return lit
+}
+
+// get_implied_node_format_for_emit: TS getImpliedNodeFormatForEmitWorker.
+get_implied_node_format_for_emit :: proc(file: ^ast.Source_File, options: ^core.Compiler_Options) -> ast.Resolution_Mode {
+	format := file.implied_node_format
+	if !file.implied_node_format_set {
+		// a file outside a program: its format comes from the extension
+		n := file.file_name
+		if strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs") { format = .ES_Next }
+		else if strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs") { format = .Common_JS }
+		else {
+			kind := core.get_emit_module_resolution_kind(options)
+			if kind == .Node16 || kind == .NodeNext { format = .Common_JS }
+		}
+	}
+	mk := core.get_emit_module_kind(options)
+	if mk >= .Node16 && mk <= .NodeNext { return format }
+	n := file.file_name
+	if format == .Common_JS && (file.package_json_type == "commonjs" || strings.has_suffix(n, ".cjs") || strings.has_suffix(n, ".cts")) { return .Common_JS }
+	if format == .ES_Next && (file.package_json_type == "module" || strings.has_suffix(n, ".mjs") || strings.has_suffix(n, ".mts")) { return .ES_Next }
+	return .None
+}
+
+// get_emit_module_format_of_file: TS getEmitModuleFormatOfFileWorker.
+get_emit_module_format_of_file :: proc(file: ^ast.Source_File, options: ^core.Compiler_Options) -> core.Module_Kind {
+	#partial switch get_implied_node_format_for_emit(file, options) {
+	case .ES_Next: return .ESNext
+	case .Common_JS: return .CommonJS
+	}
+	return core.get_emit_module_kind(options)
+}
+
+// get_mode_for_usage_location: TS getModeForUsageLocationWorker.
+get_mode_for_usage_location :: proc(file: ^ast.Source_File, usage: ^ast.Node, options: ^core.Compiler_Options) -> ast.Resolution_Mode {
+	parent := usage.parent
+	if parent != nil && (parent.kind == .Import_Declaration || parent.kind == .Export_Declaration || parent.kind == .JSDoc_Import_Tag) {
+		if ast.is_exclusively_type_only_import_or_export(parent) {
+			if override := get_resolution_mode_override(ast.import_attributes_of(parent)); override != .None { return override }
+		}
+	}
+	if parent != nil && parent.parent != nil && parent.parent.kind == .Import_Type {
+		if override := get_resolution_mode_override(parent.parent.data.(ast.Import_Type).attributes); override != .None { return override }
+	}
+	if import_syntax_affects_module_resolution(options) {
+		return get_emit_syntax_for_usage_location(file, usage, options)
+	}
+	return .None
+}
+
+// get_emit_syntax_for_usage_location: TS getEmitSyntaxForUsageLocationWorker.
+get_emit_syntax_for_usage_location :: proc(file: ^ast.Source_File, usage: ^ast.Node, options: ^core.Compiler_Options) -> ast.Resolution_Mode {
+	walked := ast.walk_up_parenthesized_expressions(usage.parent)
+	expr_parent_parent := walked != nil ? walked.parent : nil
+	if expr_parent_parent != nil && expr_parent_parent.kind == .Import_Equals_Declaration || usage.parent != nil && ast.is_require_call(usage.parent, false) {
+		return .Common_JS
+	}
+	if walked != nil && ast.is_import_call(walked) {
+		mk := core.get_emit_module_kind(options)
+		transform := !(mk >= .Node16 && mk <= .NodeNext || mk == .Preserve) && get_emit_module_format_of_file(file, options) < .ES2015
+		return transform ? .Common_JS : .ES_Next
+	}
+	format := get_emit_module_format_of_file(file, options)
+	if format == .CommonJS { return .Common_JS }
+	if format >= .ES2015 && format <= .ESNext || format == .Preserve { return .ES_Next }
+	return .None
+}
+
+// get_default_resolution_mode_for_file: TS getDefaultResolutionModeForFileWorker.
+get_default_resolution_mode_for_file :: proc(file: ^ast.Source_File, options: ^core.Compiler_Options) -> ast.Resolution_Mode {
+	return import_syntax_affects_module_resolution(options) ? get_implied_node_format_for_emit(file, options) : .None
+}
+
+// get_resolution_mode_override: TS getResolutionModeOverride (no diagnostics).
+get_resolution_mode_override :: proc(attributes: ^ast.Node) -> ast.Resolution_Mode {
+	if attributes == nil { return .None }
+	elements := ast.nodes(attributes.data.(ast.List_Node).list)
+	if len(elements) != 1 { return .None }
+	elem := elements[0].data.(ast.Pair)
+	if !ast.is_string_literal_like(elem.first) || elem.first.data.(ast.Literal).text != "resolution-mode" { return .None }
+	if !ast.is_string_literal_like(elem.second) { return .None }
+	switch elem.second.data.(ast.Literal).text {
+	case "import": return .ES_Next
+	case "require": return .Common_JS
+	}
+	return .None
 }

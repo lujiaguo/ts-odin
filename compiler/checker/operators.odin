@@ -77,9 +77,6 @@ get_containing_function_or_class_static_block :: proc(node: ^Node) -> ^Node {
 	return nil
 }
 
-is_effective_external_module :: proc(c: ^Checker, sf: ^ast.Source_File) -> bool {
-	return ast.is_external_module(sf) || (c.options.module_detection.? or_else .Auto) == .Force && !sf.is_json && !sf.is_declaration_file
-}
 
 check_await_grammar :: proc(c: ^Checker, node: ^Node) -> bool {
 	has_error := false
@@ -101,7 +98,7 @@ check_await_grammar :: proc(c: ^Checker, node: ^Node) -> bool {
 				ok := false
 				#partial switch c.module_kind {
 				case .Node16, .Node18, .Node20, .NodeNext:
-					if sf.common_js_module_indicator != nil && sf.external_module_indicator == nil {
+					if implied_node_format(c, sf) == .Common_JS {
 						diagnostic_collection_add(&c.diagnostics, create_file_diagnostic(c, sf, span.start, span.length, diag.The_current_file_is_a_CommonJS_module_and_cannot_use_await_at_the_top_level))
 						has_error = true
 						ok = true
@@ -261,6 +258,9 @@ has_empty_object_intersection :: proc(c: ^Checker, type: ^Type) -> bool {
 check_in_expression :: proc(c: ^Checker, left, right: ^Node, left_type, right_type: ^Type) -> ^Type {
 	if left_type == c.silent_never_type || right_type == c.silent_never_type { return c.silent_never_type }
 	if left.kind == .Private_Identifier {
+		if c.language_version < .ESNext || !c.use_define_for_class_fields {
+			check_external_emit_helpers(c, left, EEH_Class_Private_Field_In)
+		}
 		if get_node_links(c, left).resolved_symbol == nil && ast.get_containing_class(left) != nil {
 			is_unchecked_js := is_unchecked_js_suggestion(c, left, right_type.symbol, true)
 			report_nonexistent_property(c, left, right_type, is_unchecked_js)
@@ -310,6 +310,7 @@ check_object_literal_destructuring_property_assignment :: proc(c: ^Checker, node
 		if property_index < len(properties) - 1 {
 			error(c, property, diag.A_rest_element_must_be_last_in_a_destructuring_pattern)
 		} else {
+			if c.language_version < .ES2018 { check_external_emit_helpers(c, property, EEH_Rest) }
 			non_rest_names := make([dynamic]^Node, c.allocator)
 			for other in ast.nodes(all_properties) {
 				if other.kind != .Spread_Assignment { append(&non_rest_names, ast.get_name_of_declaration(other)) }
@@ -326,6 +327,9 @@ check_object_literal_destructuring_property_assignment :: proc(c: ^Checker, node
 
 check_array_literal_assignment :: proc(c: ^Checker, node: ^Node, source_type: ^Type, check_mode := CM_Normal) -> ^Type {
 	elements := ast.nodes(node.data.(ast.List_Node).list)
+	if c.language_version < .ES2015 && (c.options.downlevel_iteration.? or_else false) {
+		check_external_emit_helpers(c, node, EEH_Read)
+	}
 	possibly_out_of_bounds_type := check_iterated_type_or_element_type(c, IU_Destructuring | IU_Possibly_Out_Of_Bounds, source_type, c.undefined_type, node)
 	if possibly_out_of_bounds_type == nil { possibly_out_of_bounds_type = c.error_type }
 	in_bounds_type: ^Type = (c.options.no_unchecked_indexed_access.? or_else false) ? nil : possibly_out_of_bounds_type
@@ -415,6 +419,9 @@ check_reference_assignment :: proc(c: ^Checker, target: ^Node, source_type: ^Typ
 	optional_err := in_rest ? diag.The_target_of_an_object_rest_assignment_may_not_be_an_optional_property_access : diag.The_left_hand_side_of_an_assignment_expression_may_not_be_an_optional_property_access
 	if check_reference_expression(c, target, err, optional_err) {
 		check_type_assignable_to_and_optionally_elaborate(c, source_type, target_type, target, target)
+	}
+	if target.kind == .Property_Access_Expression && target.data.(ast.Access).name.kind == .Private_Identifier {
+		check_external_emit_helpers(c, target.parent, EEH_Class_Private_Field_Set)
 	}
 	return source_type
 }

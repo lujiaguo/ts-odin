@@ -229,6 +229,7 @@ are_type_parameters_identical :: proc(c: ^Checker, declarations: []^Node, target
 check_class_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	check_class_like_declaration(c, node)
 	check_node_deferred(c, node)
+	check_class_expression_external_helpers(c, node)
 	return get_type_of_symbol(c, get_symbol_of_declaration(c, node))
 }
 
@@ -296,6 +297,7 @@ check_class_like_declaration :: proc(c: ^Checker, node: ^Node) {
 	if base_type_node != nil {
 		bt := base_type_node.data.(ast.Type_Reference)
 		for t in ast.nodes(bt.type_arguments) { check_source_element(c, t) }
+		if c.language_version < .ES2015 { check_external_emit_helpers(c, base_type_node.parent, EEH_Extends) }
 		extends_node := get_class_extends_heritage_element(node)
 		if extends_node != nil && extends_node != base_type_node {
 			check_expression(c, extends_node.data.(ast.Type_Reference).name)

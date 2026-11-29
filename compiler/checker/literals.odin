@@ -1,6 +1,7 @@
 package checker
 
 import "../ast"
+import "../core"
 import diag "../diagnostics"
 import "../scanner"
 
@@ -17,6 +18,9 @@ check_regular_expression_literal :: proc(c: ^Checker, node: ^Node) -> ^Type {
 }
 
 check_spread_expression :: proc(c: ^Checker, node: ^Node, check_mode: Check_Mode) -> ^Type {
+	if c.language_version < .ES2015 {
+		check_external_emit_helpers(c, node, core.is_true(c.options.downlevel_iteration) ? EEH_Spread_Includes : EEH_Spread_Array)
+	}
 	array_or_iterable_type := check_expression(c, ast.expression_of(node), check_mode)
 	return check_iterated_type_or_element_type(c, IU_Spread, array_or_iterable_type, c.undefined_type, ast.expression_of(node))
 }
@@ -94,6 +98,9 @@ check_array_literal :: proc(c: ^Checker, node: ^Node, check_mode: Check_Mode, fo
 	exact_optional := c.options.exact_optional_property_types.? or_else false
 	for e in elements {
 		if e.kind == .Spread_Element {
+			if c.language_version < .ES2015 {
+				check_external_emit_helpers(c, e, core.is_true(c.options.downlevel_iteration) ? EEH_Spread_Includes : EEH_Spread_Array)
+			}
 			spread_type := check_expression(c, ast.expression_of(e), check_mode, force_tuple)
 			if is_array_like_type(c, spread_type) {
 				append(&element_types, spread_type)
@@ -366,6 +373,9 @@ check_object_literal :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal) 
 				add_intra_expression_inference_site(inference_context, inference_node, type)
 			}
 		} else if member_decl.kind == .Spread_Assignment {
+			if c.language_version < .ES2015 {
+				check_external_emit_helpers(c, member_decl, EEH_Assign)
+			}
 			if len(st.properties_array) > 0 {
 				spread = get_spread_type(c, spread, create_object_literal_type(c, &st), node.symbol, st.object_flags, in_const_context)
 				reset_object_literal_state(c, &st)

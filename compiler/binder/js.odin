@@ -7,7 +7,8 @@ import "../ast"
 
 @(private)
 set_common_js_module_indicator :: proc(b: ^Binder, node: ^Node) -> bool {
-	if b.file.external_module_indicator != nil { return false }
+	// a forced (format-implied) indicator is TS `true`, which still allows CommonJS
+	if b.file.external_module_indicator != nil && b.file.external_module_indicator != b.file.root { return false }
 	if b.file.common_js_module_indicator == nil {
 		b.file.common_js_module_indicator = node
 		bind_source_file_as_external_module(b)

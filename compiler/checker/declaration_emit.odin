@@ -164,7 +164,7 @@ literal_const_value :: proc(c: ^Checker, node: ^Node) -> Literal_Const_Value {
 		if v < 0 { return {kind = .Number, text = jsnum.to_string(-v), negative = true} }
 		return {kind = .Number, text = jsnum.to_string(v)}
 	case Pseudo_Big_Int:
-		return {kind = .Big_Int, text = v.base10_value, negative = v.negative && v.base10_value != "0"}
+		return {kind = .Big_Int, text = concat(v.base10_value, "n"), negative = v.negative && v.base10_value != "0"}
 	}
 	return {kind = .Number, text = "0"}
 }

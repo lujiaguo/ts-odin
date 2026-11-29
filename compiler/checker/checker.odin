@@ -124,6 +124,8 @@ Checker :: struct {
 	language_version:  core.Script_Target,
 	module_kind:       core.Module_Kind,
 	legacy_decorators: bool,
+	requested_external_emit_helpers: map[^Symbol]External_Emit_Helpers,
+	external_helpers_module: map[^ast.Source_File]^Symbol,
 	use_define_for_class_fields: bool,
 	emit_standard_class_fields: bool,
 	allow_synthetic_default_imports: bool,

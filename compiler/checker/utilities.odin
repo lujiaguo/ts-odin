@@ -598,6 +598,8 @@ is_check_js_enabled_for_file :: proc(file: ^ast.Source_File, options: ^core.Comp
 // (without the trailing `n`; 0x/0o/0b prefixes allowed).
 parse_pseudo_big_int :: proc(text: string) -> string {
 	base := 10
+	text := text
+	if len(text) > 0 && text[len(text) - 1] == 'n' { text = text[:len(text) - 1] }
 	digits := text
 	if len(text) > 2 && text[0] == '0' {
 		switch text[1] {

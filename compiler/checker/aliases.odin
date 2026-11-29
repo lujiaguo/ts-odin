@@ -111,7 +111,7 @@ is_syntactic_default :: proc(node: ^Node) -> bool {
 // Emit syntax of a module specifier (TS host.getEmitSyntaxForUsageLocation).
 // Only meaningful for node16+ module kinds, where it depends on the
 // importing file's format; files are treated as their declared syntax.
-Emit_Syntax :: enum u8 { None, Common_JS, ES_Next }
+Emit_Syntax :: ast.Resolution_Mode
 
 get_emit_syntax_for_module_specifier_expression :: proc(c: ^Checker, usage: ^Node) -> Emit_Syntax {
 	if !ast.is_string_literal_like(usage) { return .None }
@@ -119,26 +119,12 @@ get_emit_syntax_for_module_specifier_expression :: proc(c: ^Checker, usage: ^Nod
 }
 
 get_emit_syntax_for_usage_location :: proc(c: ^Checker, file: ^ast.Source_File, usage: ^Node) -> Emit_Syntax {
-	if .Node16 <= c.module_kind && c.module_kind <= .NodeNext {
-		if find_ancestor_kind(usage, .Import_Equals_Declaration) != nil { return .Common_JS }
-		if usage.parent != nil && ast.is_import_call(usage.parent) { return .ES_Next }
-		return implied_node_format(c, file)
-	}
-	if c.module_kind == .Preserve {
-		if find_ancestor_kind(usage, .Import_Equals_Declaration) != nil || usage.parent != nil && ast.is_require_call(usage.parent, false) { return .Common_JS }
-		return .ES_Next
-	}
-	return c.module_kind >= .ES2015 ? .ES_Next : .Common_JS
+	return program.get_emit_syntax_for_usage_location(file, usage, c.options)
 }
 
-// implied_node_format: the module format of a file under node16+, from its
-// extension (package.json "type" lookup is not supported yet: .ts/.js are CommonJS).
+// implied_node_format: TS host.getImpliedNodeFormatForEmit.
 implied_node_format :: proc(c: ^Checker, file: ^ast.Source_File) -> Emit_Syntax {
-	name := file.file_name
-	if strings.has_suffix(name, ".mts") || strings.has_suffix(name, ".mjs") || strings.has_suffix(name, ".d.mts") { return .ES_Next }
-	if strings.has_suffix(name, ".cts") || strings.has_suffix(name, ".cjs") || strings.has_suffix(name, ".d.cts") { return .Common_JS }
-	if .Node16 <= c.module_kind && c.module_kind <= .NodeNext { return .Common_JS }
-	return .None
+	return program.get_implied_node_format_for_emit(file, c.options)
 }
 
 is_esm_format_import_importing_commonjs_format_file :: proc(usage_mode, target_mode: Emit_Syntax) -> bool {
@@ -945,7 +931,14 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 		return ambient_module
 	}
 	current_source_file := ast.get_source_file_of_node(location)
-	resolved_module := program.get_resolved_module(c.program, current_source_file, module_reference)
+	context_specifier := get_context_specifier_for_resolution(location)
+	mode: ast.Resolution_Mode
+	if context_specifier != nil && ast.is_string_literal_like(context_specifier) {
+		mode = program.get_mode_for_usage_location(current_source_file, context_specifier, c.options)
+	} else {
+		mode = program.get_default_resolution_mode_for_file(current_source_file, c.options)
+	}
+	resolved_module := program.get_resolved_module(c.program, current_source_file, module_reference, mode)
 	resolution_diagnostic: Maybe(Message)
 	if error_node != nil && resolved_module != nil {
 		resolution_diagnostic = get_resolution_diagnostic(c, resolved_module, current_source_file)
@@ -979,6 +972,9 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 		if source_file.root.symbol != nil {
 			if error_node != nil && resolved_module.is_external_library_import && !resolution_extension_is_ts_or_json(resolved_module.extension) {
 				error_on_implicit_any_module(c, false, error_node, current_source_file, resolved_module, module_reference)
+			}
+			if error_node != nil && (c.module_kind == .Node16 || c.module_kind == .Node18) {
+				check_sync_import_of_es_module(c, location, error_node, current_source_file, source_file, module_reference)
 			}
 			return get_merged_symbol(c, source_file.root.symbol)
 		}
@@ -1025,7 +1021,18 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 			if !core.get_resolve_json_module(c.options) && strings.has_suffix(module_reference, ".json") && resolution_kind != .Classic && has_json_module_emit_enabled(c) {
 				error(c, error_node, diag.Cannot_find_module_0_Consider_using_resolveJsonModule_to_import_module_with_json_extension, module_reference)
 			} else if mode == .ES_Next && resolution_is_node16_or_next && is_extensionless_relative_path_import {
-				error(c, error_node, diag.Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Consider_adding_an_extension_to_the_import_path)
+				absolute_ref := program.get_normalized_absolute_path(module_reference, program.get_directory_path(current_source_file.file_name), context.temp_allocator)
+				tsx_ext := (c.options.jsx.? or_else .None) == .Preserve ? ".jsx" : ".js"
+				suggested_extensions := [][2]string{{".mts", ".mjs"}, {".ts", ".js"}, {".cts", ".cjs"}, {".mjs", ".mjs"}, {".js", ".js"}, {".cjs", ".cjs"}, {".tsx", tsx_ext}, {".jsx", ".jsx"}, {".json", ".json"}}
+				suggested_ext := ""
+				for se in suggested_extensions {
+					if program.file_exists(c.program, strings.concatenate({absolute_ref, se[0]}, context.temp_allocator)) { suggested_ext = se[1]; break }
+				}
+				if suggested_ext != "" {
+					error(c, error_node, diag.Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Did_you_mean_0, strings.concatenate({module_reference, suggested_ext}))
+				} else {
+					error(c, error_node, diag.Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Consider_adding_an_extension_to_the_import_path)
+				}
 			} else {
 				error(c, error_node, msg, module_reference)
 			}
@@ -1077,8 +1084,32 @@ error_on_implicit_any_module :: proc(c: ^Checker, is_error: bool, error_node: ^N
 	if is_side_effect_import(error_node) {
 		return
 	}
-	chain := chain_diagnostic_messages(c, nil, diag.Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type, module_reference, resolved.resolved_file_name)
+	error_info: ^Message_Chain
+	if !program.is_external_module_name_relative(module_reference) && resolved.package_name != "" {
+		error_info = create_module_not_found_chain(c, resolved, module_reference, resolved.package_name)
+	}
+	chain := chain_diagnostic_messages(c, error_info, diag.Could_not_find_a_declaration_file_for_module_0_1_implicitly_has_an_any_type, module_reference, resolved.resolved_file_name)
 	error_or_suggestion_chain(c, is_error, error_node, chain)
+}
+
+// create_module_not_found_chain: TS createModuleNotFoundChain.
+create_module_not_found_chain :: proc(c: ^Checker, resolved: ^program.Resolved_Module, module_reference, package_name: string) -> ^Message_Chain {
+	p := c.program
+	mangled := program.mangle_scoped_package_name(package_name)
+	if alt := resolved.alternate_result; alt != "" {
+		if core.get_emit_module_resolution_kind(c.options) == .Node10 {
+			return chain_diagnostic_messages(c, nil, diag.There_are_types_at_0_but_this_result_could_not_be_resolved_under_your_current_moduleResolution_setting_Consider_updating_to_node16_nodenext_or_bundler, alt)
+		}
+		lib := strings.contains(alt, "/node_modules/@types/") ? strings.concatenate({"@types/", mangled}) : package_name
+		return chain_diagnostic_messages(c, nil, diag.There_are_types_at_0_but_this_result_could_not_be_resolved_when_respecting_package_json_exports_The_1_library_may_need_to_update_its_package_json_or_typings, alt, lib)
+	}
+	if program.types_package_exists(p, package_name) {
+		return chain_diagnostic_messages(c, nil, diag.If_the_0_package_actually_exposes_this_module_consider_sending_a_pull_request_to_amend_https_Colon_Slash_Slashgithub_com_SlashDefinitelyTyped_SlashDefinitelyTyped_Slashtree_Slashmaster_Slashtypes_Slash_1, package_name, mangled)
+	}
+	if program.package_bundles_types(p, package_name) {
+		return chain_diagnostic_messages(c, nil, diag.If_the_0_package_actually_exposes_this_module_try_adding_a_new_declaration_d_ts_file_containing_declare_module_1, package_name, module_reference)
+	}
+	return chain_diagnostic_messages(c, nil, diag.Try_npm_i_save_dev_types_Slash_1_if_it_exists_or_add_a_new_declaration_d_ts_file_containing_declare_module_0, module_reference, mangled)
 }
 
 // get_resolution_diagnostic: TS getResolutionDiagnostic (program.ts).
@@ -1498,4 +1529,102 @@ get_declaration_of_js_prototype_container :: proc(symbol: ^Symbol) -> ^Node {
 		initializer = get_declared_expando_initializer(decl)
 	}
 	return initializer != nil ? initializer : decl
+}
+
+// get_context_specifier_for_resolution: the contextSpecifier of TS resolveExternalModule.
+get_context_specifier_for_resolution :: proc(location: ^Node) -> ^Node {
+	if ast.is_string_literal_like(location) { return location }
+	if location.kind == .Module_Declaration { return location.data.(ast.Declaration).name }
+	if location.parent != nil && location.parent.kind == .Module_Declaration && location.parent.data.(ast.Declaration).name == location {
+		return location
+	}
+	if location.kind == .Import_Type {
+		arg := location.data.(ast.Import_Type).argument
+		if arg != nil && arg.kind == .Literal_Type { return arg.data.(ast.Single).child }
+	}
+	if location.kind == .Variable_Declaration {
+		init := location.data.(ast.Variable_Like).initializer
+		if init != nil && ast.is_require_call(init, true) {
+			args := ast.nodes(init.data.(ast.Call).arguments)
+			if len(args) > 0 { return args[0] }
+		}
+	}
+	for n := location; n != nil; n = n.parent {
+		if ast.is_import_call(n) {
+			args := ast.nodes(n.data.(ast.Call).arguments)
+			return len(args) > 0 ? args[0] : nil
+		}
+	}
+	for n := location; n != nil; n = n.parent {
+		if n.kind == .Import_Declaration || n.kind == .JSDoc_Import_Tag || n.kind == .Export_Declaration {
+			return ast.module_specifier_of(n)
+		}
+	}
+	for n := location; n != nil; n = n.parent {
+		if n.kind == .Import_Equals_Declaration {
+			ref := n.data.(ast.Declaration).body
+			if ref != nil && ref.kind == .External_Module_Reference { return ref.data.(ast.Single).child }
+		}
+	}
+	return nil
+}
+
+// check_sync_import_of_es_module: the node16/node18 part of TS
+// resolveExternalModule that reports a `require` of an ES module.
+check_sync_import_of_es_module :: proc(c: ^Checker, location, error_node: ^Node, current_source_file, source_file: ^ast.Source_File, module_reference: string) {
+	in_import_call := false
+	for n := location; n != nil; n = n.parent { if ast.is_import_call(n) { in_import_call = true; break } }
+	in_import_equals := find_ancestor_kind(location, .Import_Equals_Declaration) != nil
+	is_sync_import := current_source_file.implied_node_format == .Common_JS && !in_import_call || in_import_equals
+	override_host: ^Node
+	for n := location; n != nil; n = n.parent {
+		if n.kind == .Import_Type || n.kind == .Export_Declaration || n.kind == .Import_Declaration || n.kind == .JSDoc_Import_Tag { override_host = n; break }
+	}
+	if !is_sync_import || source_file.implied_node_format != .ES_Next || has_resolution_mode_override(override_host) { return }
+	if in_import_equals {
+		error(c, error_node, diag.Module_0_cannot_be_imported_using_this_construct_The_specifier_only_resolves_to_an_ES_module_which_cannot_be_imported_with_require_Use_an_ECMAScript_import_instead, module_reference)
+		return
+	}
+	details: ^Message_Chain
+	name := current_source_file.file_name
+	is_ts := strings.has_suffix(name, ".ts") && !strings.has_suffix(name, ".d.ts")
+	is_js := strings.has_suffix(name, ".js")
+	if is_ts || is_js || strings.has_suffix(name, ".tsx") || strings.has_suffix(name, ".jsx") {
+		details = create_mode_mismatch_details(c, current_source_file, is_ts ? ".mts" : is_js ? ".mjs" : "")
+	}
+	message := diag.The_current_file_is_a_CommonJS_module_whose_imports_will_produce_require_calls_however_the_referenced_file_is_an_ECMAScript_module_and_cannot_be_imported_with_require_Consider_writing_a_dynamic_import_0_call_instead
+	if override_host != nil && override_host.kind == .Import_Declaration {
+		clause := override_host.data.(ast.Module_Import_Export).clause
+		if clause != nil && clause.data.(ast.Pair).is_type_only {
+			message = diag.Type_only_import_of_an_ECMAScript_module_from_a_CommonJS_module_must_have_a_resolution_mode_attribute
+		}
+	} else if override_host != nil && override_host.kind == .Import_Type {
+		message = diag.Type_import_of_an_ECMAScript_module_from_a_CommonJS_module_must_have_a_resolution_mode_attribute
+	}
+	diagnostic_collection_add(&c.diagnostics, create_diagnostic_for_node_from_message_chain(c, ast.get_source_file_of_node(error_node), error_node,
+		chain_diagnostic_messages(c, details, message, module_reference)))
+}
+
+@(private = "file")
+has_resolution_mode_override :: proc(node: ^Node) -> bool {
+	if node == nil { return false }
+	attributes: ^Node
+	if node.kind == .Import_Type { attributes = node.data.(ast.Import_Type).attributes } else { attributes = ast.import_attributes_of(node) }
+	return program.get_resolution_mode_override(attributes) != .None
+}
+
+// create_mode_mismatch_details: TS createModeMismatchDetails.
+@(private = "file")
+create_mode_mismatch_details :: proc(c: ^Checker, file: ^ast.Source_File, target_ext: string) -> ^Message_Chain {
+	if file.package_json_directory != "" && file.package_json_type == "" {
+		pj := strings.concatenate({file.package_json_directory, file.package_json_directory == "/" ? "" : "/", "package.json"}, c.allocator)
+		if target_ext != "" {
+			return chain_diagnostic_messages(c, nil, diag.To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_add_the_field_type_Colon_module_to_1, target_ext, pj)
+		}
+		return chain_diagnostic_messages(c, nil, diag.To_convert_this_file_to_an_ECMAScript_module_add_the_field_type_Colon_module_to_0, pj)
+	}
+	if target_ext != "" {
+		return chain_diagnostic_messages(c, nil, diag.To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_create_a_local_package_json_file_with_type_Colon_module, target_ext)
+	}
+	return chain_diagnostic_messages(c, nil, diag.To_convert_this_file_to_an_ECMAScript_module_create_a_local_package_json_file_with_type_Colon_module)
 }

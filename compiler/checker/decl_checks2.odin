@@ -448,6 +448,7 @@ check_decorator :: proc(c: ^Checker, node: ^Node) {
 
 check_decorators :: proc(c: ^Checker, node: ^Node) {
 	if !has_decorators(node) || node.parent == nil || !node_can_be_decorated(c.legacy_decorators, node, node.parent, node.parent.parent) { return }
+	check_decorators_external_helpers(c, node)
 	mark_linked_references(c, node, .Decorator)
 	for m in ast.nodes(ast.node_modifiers(node)) {
 		if m.kind == .Decorator { check_decorator(c, m) }

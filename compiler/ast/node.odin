@@ -461,6 +461,11 @@ Source_File :: struct {
 	module_name:                 string, // amd-module name
 	jsx_pragmas:                 [Jsx_Pragma_Kind]Maybe(string), // first factory argument of each pragma
 	comment_directives:          [dynamic]Comment_Directive,
+	// set by the program (TS impliedNodeFormat / packageJsonScope "type")
+	implied_node_format:         Resolution_Mode,
+	implied_node_format_set:     bool,
+	package_json_type:           string,
+	package_json_directory:      string, // the package.json scope's directory ("" when none)
 }
 
 File_Reference :: struct {

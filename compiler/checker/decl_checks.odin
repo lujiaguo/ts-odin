@@ -168,7 +168,18 @@ check_signature_declaration :: proc(c: ^Checker, node: ^Node) {
 	case .Function_Type, .Function_Declaration, .Constructor_Type, .Call_Signature, .Constructor, .Construct_Signature:
 		check_grammar_function_like_declaration(c, node)
 	}
-	// External emit helpers (importHelpers) are not modelled.
+	function_flags := get_function_flags(node)
+	if function_flags & FF_Invalid == 0 {
+		if function_flags & FF_Async_Generator == FF_Async_Generator && c.language_version < .ES2018 {
+			check_external_emit_helpers(c, node, EEH_Async_Generator_Includes)
+		}
+		if function_flags & FF_Async_Generator == FF_Async && c.language_version < .ES2017 {
+			check_external_emit_helpers(c, node, EEH_Awaiter)
+		}
+		if function_flags & FF_Async_Generator != FF_Normal && c.language_version < .ES2015 {
+			check_external_emit_helpers(c, node, EEH_Generator)
+		}
+	}
 	check_type_parameters(c, get_effective_type_parameter_declarations(node))
 	check_unmatched_jsdoc_parameters(c, node)
 	for p in ast.nodes(ast.parameters_of(node)) { check_parameter(c, p) }
@@ -815,9 +826,10 @@ check_named_tuple_member :: proc(c: ^Checker, node: ^Node) {
 // attributes and returns the requested mode.
 get_resolution_mode_override :: proc(c: ^Checker, node: ^Node, report: bool) -> ast.Resolution_Mode {
 	elements := ast.nodes(node.data.(ast.List_Node).list)
+	is_assert := node.data.(ast.List_Node).op == .Assert_Keyword
 	if len(elements) != 1 {
 		if report {
-			grammar_error_on_node(c, node, diag.Type_import_attributes_should_have_exactly_one_key_resolution_mode_with_value_import_or_require)
+			grammar_error_on_node(c, node, is_assert ? diag.Type_import_assertions_should_have_exactly_one_key_resolution_mode_with_value_import_or_require : diag.Type_import_attributes_should_have_exactly_one_key_resolution_mode_with_value_import_or_require)
 		}
 		return .None
 	}
@@ -825,7 +837,7 @@ get_resolution_mode_override :: proc(c: ^Checker, node: ^Node, report: bool) -> 
 	if !ast.is_string_literal_like(elem.first) { return .None }
 	if elem.first.data.(ast.Literal).text != "resolution-mode" {
 		if report {
-			grammar_error_on_node(c, elem.first, diag.resolution_mode_is_the_only_valid_key_for_type_import_attributes)
+			grammar_error_on_node(c, elem.first, is_assert ? diag.resolution_mode_is_the_only_valid_key_for_type_import_assertions : diag.resolution_mode_is_the_only_valid_key_for_type_import_attributes)
 		}
 		return .None
 	}

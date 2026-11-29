@@ -38,6 +38,9 @@ check_variable_like_declaration :: proc(c: ^Checker, node: ^Node) {
 			append(&c.potential_unused_renamed_binding_elements_in_types, node)
 			return
 		}
+		if node.parent.kind == .Object_Binding_Pattern && v.dot_dot_dot_token != nil && c.language_version < .ES2018 {
+			check_external_emit_helpers(c, node, EEH_Rest)
+		}
 		if v.property_name != nil && v.property_name.kind == .Computed_Property_Name {
 			check_computed_property_name(c, v.property_name)
 		}
@@ -59,6 +62,9 @@ check_variable_like_declaration :: proc(c: ^Checker, node: ^Node) {
 		}
 	}
 	if ast.is_binding_pattern(v.name) {
+		if v.name.kind == .Array_Binding_Pattern && c.language_version < .ES2015 && (c.options.downlevel_iteration.? or_else false) {
+			check_external_emit_helpers(c, node, EEH_Read)
+		}
 		for e in ast.nodes(v.name.data.(ast.List_Node).list) { check_source_element(c, e) }
 	}
 	if v.initializer != nil && ast.is_part_of_parameter_declaration(node) && ast.body_of(get_containing_function(node)) == nil {
@@ -190,6 +196,9 @@ check_binding_element :: proc(c: ^Checker, node: ^Node) {
 }
 
 check_variable_declaration_list :: proc(c: ^Checker, node: ^Node) {
+	if .Using in node.flags {
+		if c.language_version < .ESNext { check_external_emit_helpers(c, node, EEH_Add_Disposable_Resource_And_Dispose_Resources) }
+	}
 	for d in ast.nodes(node.data.(ast.List_Node).list) { check_source_element(c, d) }
 }
 
@@ -398,8 +407,14 @@ check_for_of_statement :: proc(c: ^Checker, node: ^Node) {
 	check_grammar_for_in_or_for_of_statement(c, node)
 	f := node.data.(ast.For_Like)
 	container := get_containing_function_or_class_static_block(node)
-	if f.await_modifier != nil && container != nil && container.kind == .Class_Static_Block_Declaration {
-		grammar_error_on_node(c, f.await_modifier, diag.for_await_loops_cannot_be_used_inside_a_class_static_block)
+	if f.await_modifier != nil {
+		if container != nil && container.kind == .Class_Static_Block_Declaration {
+			grammar_error_on_node(c, f.await_modifier, diag.for_await_loops_cannot_be_used_inside_a_class_static_block)
+		} else if get_function_flags(container) & (FF_Invalid | FF_Async) == FF_Async && c.language_version < .ES2018 {
+			check_external_emit_helpers(c, node, EEH_For_Await_Of_Includes)
+		}
+	} else if (c.options.downlevel_iteration.? or_else false) && c.language_version < .ES2015 {
+		check_external_emit_helpers(c, node, EEH_For_Of_Includes)
 	}
 	if f.initializer.kind == .Variable_Declaration_List {
 		check_variable_declaration_list(c, f.initializer)

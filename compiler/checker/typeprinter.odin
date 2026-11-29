@@ -11,6 +11,7 @@ import "core:strings"
 import "../ast"
 import "../jsnum"
 import "../scanner"
+import "../program"
 
 DEFAULT_MAXIMUM_TRUNCATION_LENGTH :: 160
 NO_TRUNCATION_MAXIMUM_TRUNCATION_LENGTH :: 1_000_000
@@ -56,6 +57,7 @@ Printer :: struct {
 	tp_names_by_text:      map[string]bool,
 	tp_next_count:         map[string]int,
 	mapper:                ^Type_Mapper, // of the signature being printed (enterNewScope)
+	reverse_mapped_stack:  [dynamic]^Symbol,
 }
 
 Tp_Scope :: struct {
@@ -482,6 +484,11 @@ pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
 		}
 		if type.symbol != nil {
 			return pr_symbol_type_node(pr, type.symbol, false, nil)
+		}
+		c := pr.c
+		vtp := c.variance_type_parameter
+		if (type == c.marker_super_type_for_check || type == c.marker_sub_type_for_check) && vtp != nil && vtp.symbol != nil {
+			return txt(cat(type == c.marker_sub_type_for_check ? "sub-" : "super-", ast.symbol_name(vtp.symbol)))
 		}
 		return txt("?")
 	}
@@ -1048,9 +1055,31 @@ not_undefined_filter :: proc(c: ^Checker, t: ^Type, data: rawptr) -> bool {
 	return t.flags & TF_Undefined == 0
 }
 
+// shouldUsePlaceholderForProperty
+@(private = "file")
+should_use_placeholder_for_property :: proc(pr: ^Printer, prop: ^Symbol) -> bool {
+	if get_check_flags(prop) & CF_Reverse_Mapped == 0 { return false }
+	stack := pr.reverse_mapped_stack[:]
+	for p in stack { if p == prop { return true } }
+	if len(stack) > 0 {
+		pt := get_symbol_links(pr.c, stack[len(stack) - 1]).property_type
+		if pt == nil || get_object_flags(pt) & OF_Anonymous == 0 { return true }
+	}
+	depth :: 3
+	if len(stack) < depth { return false }
+	ms := get_symbol_links(pr.c, prop).mapped_type
+	for i in 0 ..< depth {
+		mt := get_symbol_links(pr.c, stack[len(stack) - 1 - i]).mapped_type
+		if (mt != nil ? mt.symbol : nil) != (ms != nil ? ms.symbol : nil) { return false }
+	}
+	return true
+}
+
 @(private = "file")
 pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string) {
 	c := pr.c
+	property_is_reverse_mapped := get_check_flags(prop) & CF_Reverse_Mapped != 0
+	use_placeholder := should_use_placeholder_for_property(pr, prop)
 	if pr.flags & TFF_Declaration_Emit != 0 && get_declaration_modifier_flags_from_symbol(c, prop) & {.Private, .Protected} != {} && c.declaration_emit_error == "" {
 		// reportPrivateInBaseOfClassExpression
 		c.declaration_emit_error = ast.symbol_name(prop)
@@ -1059,7 +1088,7 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 		// reportNonSerializableProperty
 		c.declaration_emit_error = ast.symbol_name(prop)
 	}
-	property_type := get_non_missing_type_of_symbol(c, prop)
+	property_type := use_placeholder ? c.any_type : get_non_missing_type_of_symbol(c, prop)
 	saved_enclosing := pr.enclosing
 	pr.enclosing = prop.value_declaration
 	if pr.enclosing == nil && len(prop.declarations) > 0 { pr.enclosing = prop.declarations[0] }
@@ -1130,7 +1159,15 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 			}
 		}
 	}
-	if !reused { type_node = pr_type(pr, property_type) }
+	if !reused {
+		if use_placeholder {
+			type_node = elided_placeholder(pr)
+		} else {
+			if property_is_reverse_mapped { append(&pr.reverse_mapped_stack, prop) }
+			type_node = pr_type(pr, property_type)
+			if property_is_reverse_mapped { pop(&pr.reverse_mapped_stack) }
+		}
+	}
 	readonly := is_readonly_symbol(c, prop)
 	if readonly { pr.approx += 9 }
 	append(elements, cat(pr_jsdoc(pr, prop.value_declaration), readonly ? "readonly " : "", property_name, optional ? "?" : "", ": ", type_node.s, ";"))
@@ -1242,7 +1279,7 @@ pr_property_name :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
 			return property_name_for_identifier_or_literal(name, single_quote, string_named, is_method)
 		}
 		if name_type.flags & TF_Unique_ES_Symbol != 0 {
-			meaning: Symbol_Flags = pr.flags & TFF_Declaration_Emit != 0 ? ast.SYMBOL_VALUE : {.Function_Scoped_Variable, .Block_Scoped_Variable, .Property}
+			meaning: Symbol_Flags = ast.SYMBOL_VALUE
 			return cat("[", pr_symbol_expression(pr, name_type.symbol, meaning), "]")
 		}
 	}
@@ -1700,6 +1737,9 @@ pr_lookup_symbol_chain :: proc(pr: ^Printer, symbol: ^Symbol, meaning := ast.SYM
 		if is_symbol_accessible_by_name(pr, current) { break }
 		parent := get_parent_of_symbol(c, current)
 		if parent == nil { break }
+		if depth == 0 && pr.enclosing != nil {
+			if v := variable_of_type_container(c, parent, pr.enclosing, meaning); v != nil { parent = v }
+		}
 		if parent.flags & ast.SYMBOL_MODULE != {} && len(parent.declarations) > 0 && parent.declarations[0].kind == .Source_File && !is_external_module_symbol_for_printing(parent) {
 			break
 		}
@@ -1744,7 +1784,11 @@ strip_module_extension :: proc(path: string) -> string {
 			return cat(base[:i], base[i + 2:])
 		}
 	}
-	for ext in ([]string{".d.ts", ".d.mts", ".d.cts", ".ts", ".tsx", ".js", ".jsx", ".json"}) {
+	// processEnding: .mts/.cts (and their declaration forms) always map to .mjs/.cjs
+	for pe in ([][2]string{{".d.mts", ".mjs"}, {".d.cts", ".cjs"}, {".mts", ".mjs"}, {".cts", ".cjs"}}) {
+		if strings.has_suffix(path, pe[0]) { return cat(path[:len(path) - len(pe[0])], pe[1]) }
+	}
+	for ext in ([]string{".d.ts", ".ts", ".tsx", ".js", ".jsx", ".json"}) {
 		if strings.has_suffix(path, ext) {
 			// .mts/.cts and their .d forms keep a JS extension in specifiers
 			return path[:len(path) - len(ext)]
@@ -1849,6 +1893,7 @@ get_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> string
 		return name
 	}
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
+	if spec, ok, _ := program.try_get_module_name_from_package_exports(pr.c.program, enclosing_file, file.file_name); ok { return spec }
 	return relative_module_specifier(enclosing_file.file_name, file.file_name)
 }
 
@@ -1864,6 +1909,7 @@ decl_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> strin
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
 	enclosing_file := ast.get_source_file_of_node(pr.enclosing)
 	if enclosing_file == nil { return file.file_name }
+	if spec, ok, _ := program.try_get_module_name_from_package_exports(pr.c.program, enclosing_file, file.file_name); ok { return spec }
 	spec := relative_module_specifier(enclosing_file.file_name, file.file_name, uses_extensions_on_imports(pr.c, enclosing_file))
 	if strings.contains(spec, "/node_modules/") && pr.c.declaration_emit_error == "" {
 		// reportLikelyUnsafeImportRequiredError

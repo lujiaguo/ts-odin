@@ -899,7 +899,8 @@ is_non_generic_top_level_type :: proc(type: ^Type) -> bool {
 		if declaration == nil { return false }
 		for n := declaration.parent; n != nil; n = n.parent {
 			if n.kind == .Source_File { return true }
-			if n.kind == .Module_Declaration { return false }
+			if n.kind == .Module_Declaration { continue }
+			return false
 		}
 	}
 	return false

@@ -1410,3 +1410,26 @@ is_expression :: proc(n: ^Node) -> bool {
 	}
 	return is_left_hand_side_expression_kind(n.kind)
 }
+
+walk_up_parenthesized_expressions :: proc(node: ^Node) -> ^Node {
+	n := node
+	for n != nil && n.kind == .Parenthesized_Expression { n = n.parent }
+	return n
+}
+
+is_exclusively_type_only_import_or_export :: proc(decl: ^Node) -> bool {
+	if decl.kind == .JSDoc_Import_Tag {
+		ic := decl.data.(JSDoc_Tag).import_clause
+		return ic != nil && ic.data.(Pair).is_type_only
+	}
+	d := decl.data.(Module_Import_Export)
+	if decl.kind == .Export_Declaration { return d.is_type_only }
+	return d.clause != nil && d.clause.data.(Pair).is_type_only
+}
+
+// import_attributes_of: the `with { ... }` attributes of an import/export
+// declaration or JSDoc @import tag.
+import_attributes_of :: proc(decl: ^Node) -> ^Node {
+	if decl.kind == .JSDoc_Import_Tag { return decl.data.(JSDoc_Tag).attributes }
+	return decl.data.(Module_Import_Export).attributes
+}

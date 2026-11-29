@@ -3,6 +3,7 @@ package checker
 import "core:fmt"
 import "../ast"
 import "../binder"
+import "../core"
 import "../program"
 import "../scanner"
 import diag "../diagnostics"
@@ -29,15 +30,7 @@ get_external_module_name :: proc(node: ^Node) -> ^Node {
 	return nil
 }
 
-is_exclusively_type_only_import_or_export :: proc(decl: ^Node) -> bool {
-	if decl.kind == .JSDoc_Import_Tag {
-		ic := decl.data.(ast.JSDoc_Tag).import_clause
-		return ic != nil && ic.data.(ast.Pair).is_type_only
-	}
-	d := decl.data.(ast.Module_Import_Export)
-	if decl.kind == .Export_Declaration { return d.is_type_only }
-	return d.clause != nil && d.clause.data.(ast.Pair).is_type_only
-}
+is_exclusively_type_only_import_or_export :: ast.is_exclusively_type_only_import_or_export
 
 module_supports_import_attributes :: proc(kind: Module_Kind_Alias) -> bool {
 	#partial switch kind {
@@ -342,9 +335,15 @@ check_import_binding :: proc(c: ^Checker, node: ^Node) {
 	check_collisions_for_declaration_name(c, node, name)
 	check_alias_symbol(c, node)
 	if node.kind == .Import_Specifier {
-		check_module_export_name(c, node.data.(ast.Pair).first)
+		pr := node.data.(ast.Pair)
+		check_module_export_name(c, pr.first)
+		if module_export_name_is_default(pr.first != nil ? pr.first : pr.second) && core.get_es_module_interop(c.options) &&
+		   program.get_emit_module_format_of_file(ast.get_source_file_of_node(node), c.options) < .System {
+			check_external_emit_helpers(c, node, EEH_Import_Default)
+		}
 	}
 }
+
 
 check_import_attributes :: proc(c: ^Checker, declaration: ^Node) {
 	node, module_specifier: ^Node
@@ -408,6 +407,9 @@ check_import_declaration :: proc(c: ^Checker, node: ^Node) {
 			if ic.second != nil {
 				if ic.second.kind == .Namespace_Import {
 					check_import_binding(c, ic.second)
+					if program.get_emit_module_format_of_file(ast.get_source_file_of_node(node), c.options) < .System && core.get_es_module_interop(c.options) {
+						check_external_emit_helpers(c, node, EEH_Import_Star)
+					}
 				} else {
 					resolved_module = resolve_external_module_name(c, node, d.module_specifier)
 					if resolved_module != nil {
@@ -498,6 +500,13 @@ check_export_declaration :: proc(c: ^Checker, node: ^Node) {
 				check_alias_symbol(c, d.clause)
 				check_module_export_name(c, d.clause.data.(ast.Single).child)
 			}
+			if program.get_emit_module_format_of_file(ast.get_source_file_of_node(node), c.options) < .System {
+				if d.clause != nil {
+					if core.get_es_module_interop(c.options) { check_external_emit_helpers(c, node, EEH_Import_Star) }
+				} else {
+					check_external_emit_helpers(c, node, EEH_Export_Star)
+				}
+			}
 		}
 	}
 	check_import_attributes(c, node)
@@ -527,6 +536,9 @@ check_export_specifier :: proc(c: ^Checker, node: ^Node) {
 		} else {
 			mark_linked_references(c, node, .Export_Specifier)
 		}
+	} else if core.get_es_module_interop(c.options) && program.get_emit_module_format_of_file(ast.get_source_file_of_node(node), c.options) < .System &&
+	          module_export_name_is_default(p.first != nil ? p.first : p.second) {
+		check_external_emit_helpers(c, node, EEH_Import_Default)
 	}
 }
 
@@ -544,6 +556,9 @@ check_export_assignment :: proc(c: ^Checker, node: ^Node) {
 	}
 	if !check_grammar_modifiers(c, node) && ast.get_effective_modifier_flags(node) != {} {
 		grammar_error_on_first_token(c, node, diag.An_export_assignment_cannot_have_modifiers)
+	}
+	if type_annotation_node := ast.get_effective_type_annotation_node(node); type_annotation_node != nil {
+		check_type_assignable_to(c, check_expression_cached(c, s.child), get_type_from_type_node(c, type_annotation_node), s.child)
 	}
 	verbatim := c.options.verbatim_module_syntax.? or_else false
 	sf := ast.get_source_file_of_node(node)

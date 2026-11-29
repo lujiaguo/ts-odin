@@ -6,6 +6,7 @@ import "core:strings"
 import "../ast"
 import "../checker"
 import "../core"
+import "../program"
 
 Pipeline :: struct {
 	ctx: ^Context,
@@ -54,36 +55,9 @@ pipeline_create :: proc(options: ^core.Compiler_Options, resolver: ^checker.Chec
 	return p
 }
 
-Implied_Format :: enum u8 { None, Common_JS, ES_Next }
-
-// get_implied_node_format_for_file: TS getImpliedNodeFormatForFile (no
-// package.json "type" lookup: extensionless formats default to CommonJS).
-get_implied_node_format_for_file :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options) -> Implied_Format {
-	n := sf.file_name
-	if strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs") { return .ES_Next }
-	if strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs") { return .Common_JS }
-	#partial switch core.get_emit_module_resolution_kind(options) {
-	case .Node16, .NodeNext:
-		return .Common_JS
-	}
-	return .None
-}
-
 // get_emit_module_format_of_file: TS getEmitModuleFormatOfFileWorker.
 get_emit_module_format_of_file :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options) -> core.Module_Kind {
-	mk := core.get_emit_module_kind(options)
-	implied := get_implied_node_format_for_file(sf, options)
-	n := sf.file_name
-	if mk >= .Node16 && mk <= .NodeNext {
-		#partial switch implied {
-		case .ES_Next: return .ESNext
-		case .Common_JS: return .CommonJS
-		}
-		return mk
-	}
-	if implied == .Common_JS && (strings.has_suffix(n, ".cts") || strings.has_suffix(n, ".cjs")) { return .CommonJS }
-	if implied == .ES_Next && (strings.has_suffix(n, ".mts") || strings.has_suffix(n, ".mjs")) { return .ESNext }
-	return mk
+	return program.get_emit_module_format_of_file(sf, options)
 }
 
 file_is_esm_format :: proc(sf: ^ast.Source_File, options: ^core.Compiler_Options) -> bool {

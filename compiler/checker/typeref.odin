@@ -163,10 +163,11 @@ get_type_from_class_or_interface_reference :: proc(c: ^Checker, node: ^Node, sym
 		is_js_implicit_any := !c.no_implicit_any && is_js
 		if !is_js_implicit_any && (num_type_arguments < min_type_argument_count || num_type_arguments > len(type_parameters)) {
 			type_str := type_to_string(c, type, nil, TFF_Write_Array_As_Generic_Type)
+			missing_augments_tag := is_js && node.kind == .Expression_With_Type_Arguments && (node.parent == nil || node.parent.kind != .JSDoc_Augments_Tag)
 			if min_type_argument_count == len(type_parameters) {
-				error(c, node, diag.Generic_type_0_requires_1_type_argument_s, type_str, itoa(min_type_argument_count), itoa(len(type_parameters)))
+				error(c, node, missing_augments_tag ? diag.Expected_0_type_arguments_provide_these_with_an_extends_tag : diag.Generic_type_0_requires_1_type_argument_s, type_str, itoa(min_type_argument_count), itoa(len(type_parameters)))
 			} else {
-				error(c, node, diag.Generic_type_0_requires_between_1_and_2_type_arguments, type_str, itoa(min_type_argument_count), itoa(len(type_parameters)))
+				error(c, node, missing_augments_tag ? diag.Expected_0_1_type_arguments_provide_these_with_an_extends_tag : diag.Generic_type_0_requires_between_1_and_2_type_arguments, type_str, itoa(min_type_argument_count), itoa(len(type_parameters)))
 			}
 			if !is_js {
 				return c.error_type

@@ -154,3 +154,20 @@ get_are_declaration_maps_enabled :: proc(o: ^Compiler_Options) -> bool {
 get_emit_declarations :: proc(o: ^Compiler_Options) -> bool {
 	return is_true(o.declaration) || is_true(o.composite)
 }
+
+module_resolution_supports_package_json_exports_and_imports :: proc(o: ^Compiler_Options) -> bool {
+	#partial switch get_emit_module_resolution_kind(o) {
+	case .Node16, .NodeNext, .Bundler: return true
+	}
+	return false
+}
+
+get_resolve_package_json_exports :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.resolve_package_json_exports.?; ok { return v }
+	return module_resolution_supports_package_json_exports_and_imports(o)
+}
+
+get_resolve_package_json_imports :: proc(o: ^Compiler_Options) -> bool {
+	if v, ok := o.resolve_package_json_imports.?; ok { return v }
+	return module_resolution_supports_package_json_exports_and_imports(o)
+}

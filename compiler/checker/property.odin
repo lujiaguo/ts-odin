@@ -434,6 +434,10 @@ check_property_access_expression_or_qualified_name :: proc(c: ^Checker, node, le
 	right_text := escaped_text_of(right)
 	prop: ^Symbol
 	if right.kind == .Private_Identifier {
+		if c.language_version < .ESNext || !c.use_define_for_class_fields {
+			if assignment_kind != .None { check_external_emit_helpers(c, node, EEH_Class_Private_Field_Set) }
+			if assignment_kind != .Definite { check_external_emit_helpers(c, node, EEH_Class_Private_Field_Get) }
+		}
 		lexically_scoped_symbol := lookup_symbol_for_private_identifier_declaration(c, right_text, right)
 		if assignment_kind != .None && lexically_scoped_symbol != nil && lexically_scoped_symbol.value_declaration != nil && lexically_scoped_symbol.value_declaration.kind == .Method_Declaration {
 			grammar_error_on_node(c, right, diag.Cannot_assign_to_private_method_0_Private_methods_are_not_writable, right_text)

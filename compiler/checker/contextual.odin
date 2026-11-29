@@ -47,11 +47,7 @@ get_this_type_of_object_literal_from_contextual_type :: proc(c: ^Checker, contai
 	return nil
 }
 
-walk_up_parenthesized_expressions :: proc(node: ^Node) -> ^Node {
-	n := node
-	for n != nil && n.kind == .Parenthesized_Expression { n = n.parent }
-	return n
-}
+walk_up_parenthesized_expressions :: ast.walk_up_parenthesized_expressions
 
 get_contextual_this_parameter_type :: proc(c: ^Checker, fn: ^Node) -> ^Type {
 	if fn.kind == .Arrow_Function { return nil }
