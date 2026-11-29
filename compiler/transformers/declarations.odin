@@ -356,6 +356,32 @@ attach_member_comments :: proc(n: ^Node, src: string) {
 	walk(n, &s)
 }
 
+// tryVisitSimpleTypeNode: `keyof (X)` and `(X)[K]` drop the parentheses
+// around a simple operand (the factory adds back the ones needed).
+@(private = "file")
+skip_simple_operand_parens :: proc(n: ^Node) -> ^Node {
+	simple :: proc(n: ^Node) -> ^Node {
+		inner := n
+		for inner.kind == .Parenthesized_Type { inner = inner.data.(ast.Single).child }
+		#partial switch inner.kind {
+		case .Type_Reference, .Type_Query, .Indexed_Access_Type: return inner
+		case .Type_Operator: if inner.data.(ast.Single).op == .Key_Of_Keyword { return inner }
+		}
+		return n
+	}
+	#partial switch n.kind {
+	case .Type_Operator:
+		d := n.data.(ast.Single)
+		if d.op == .Key_Of_Keyword {
+			if c := simple(d.child); c != d.child { nd := d; nd.child = c; return ef.update_node(n, nd) }
+		}
+	case .Indexed_Access_Type:
+		d := n.data.(ast.Pair)
+		if c := simple(d.first); c != d.first { nd := d; nd.first = c; u := ef.update_node(n, nd); ef.parenthesize_node_children(u); return u }
+	}
+	return n
+}
+
 @(private = "file")
 mark_synthesized :: proc(n: ^Node) {
 	walk :: proc(n: ^Node, user: rawptr) -> bool {
@@ -1859,6 +1885,7 @@ requote :: proc(t: ^D, n: ^Node, single_line := false) -> ^Node {
 			return ef.create_string_literal(lit.text)
 		}
 		r := visit_each_child(node, Visitor{fn = fn, user = st}, st.t.ctx)
+		if st.single_line { r = skip_simple_operand_parens(r) }
 		if st.single_line && (node.kind == .Tuple_Type || node.kind == .Mapped_Type) {
 			// visitExistingNodeTreeSymbols: reused tuples and mapped types print on one line
 			c := new(Node)

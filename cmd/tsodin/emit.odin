@@ -113,9 +113,12 @@ run_dts :: proc(libdir, file_name: string, forced_arg: string) -> string {
 	if !ok { return "crash cannot read\n" }
 	c := checker.create_checker(p)
 	b := strings.builder_make()
+	inputs := make(map[string]bool)
+	for sf in p.files { inputs[sf.file_name] = true }
 	for sf in p.files {
 		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json { continue }
 		if sf.is_js && !core.is_true(options.allow_js) { continue }
+		if declaration_output_name_for(sf.file_name) in inputs { continue } // emit blocked: would overwrite an input
 		checker.prepare_for_emit(c, sf)
 		text, ok := print_declaration_file(c, sf, options)
 		if !ok { continue }
