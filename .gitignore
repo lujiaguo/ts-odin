@@ -2,3 +2,5 @@
 /tsodin_dbg
 *.bin
 /node_modules/
+/tsodin2
+/tsodin_dbg*
