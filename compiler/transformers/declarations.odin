@@ -618,7 +618,7 @@ ensure_type :: proc(t: ^D, node: ^Node, ignore_private := false) -> ^Node {
 // serializeTypeOfAccessor
 @(private = "file")
 accessor_type :: proc(t: ^D, accessor: ^Node) -> ^Node {
-	getter, setter := get_all_accessors(accessor)
+	getter, setter := get_all_accessors(t.c, accessor)
 	annotation := func_or_setter_annotation(accessor)
 	if annotation == nil && getter != nil && getter != accessor { annotation = func_or_setter_annotation(getter) }
 	if annotation == nil && setter != nil && setter != accessor { annotation = func_or_setter_annotation(setter) }
@@ -642,9 +642,9 @@ func_or_setter_annotation :: proc(a: ^Node) -> ^Node {
 }
 
 @(private = "file")
-get_all_accessors :: proc(accessor: ^Node) -> (getter, setter: ^Node) {
+get_all_accessors :: proc(c: ^checker.Checker, accessor: ^Node) -> (getter, setter: ^Node) {
 	if accessor.kind == .Get_Accessor { getter = accessor } else { setter = accessor }
-	sym := accessor.symbol
+	sym := checker.get_symbol_of_declaration(c, accessor)
 	if sym == nil { return }
 	for d in sym.declarations {
 		if d.kind == .Get_Accessor && getter == nil { getter = d }

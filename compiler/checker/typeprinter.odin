@@ -97,14 +97,51 @@ pr_type_parameter_name :: proc(pr: ^Printer, tp: ^Type) -> string {
 // enterNewScope (type parameter part): copies the naming state and adds a
 // fake scope holding the type parameters, so references inside resolve to
 // them and outer ones count as shadowed.
-pr_enter_scope :: proc(pr: ^Printer, type_parameters: []^Type) -> Tp_Scope {
+pr_enter_scope :: proc(pr: ^Printer, type_parameters: []^Type, params: []^Symbol = nil) -> Tp_Scope {
+	if len(params) > 0 && pr.enclosing != nil {
+		// the "params" fake scope: the signature's parameters (and the
+		// names bound by their patterns) are visible inside it
+		saved := Tp_Scope{pr.tp_names, pr.tp_names_by_text, pr.tp_next_count, pr.enclosing, true}
+		fake := new(Node)
+		fake.kind = .Block
+		fake.flags = {.Synthesized}
+		fake.pos, fake.end = -1, -1
+		fake.parent = pr.enclosing
+		fake.locals = ast.symbol_table_make(context.allocator)
+		bind :: proc(c: ^Checker, locals: ^ast.Symbol_Table, n: ^Node) {
+			if n == nil { return }
+			#partial switch n.kind {
+			case .Object_Binding_Pattern, .Array_Binding_Pattern:
+				for e in n.data.(ast.List_Node).list.nodes {
+					if e.kind != .Binding_Element { continue }
+					en := e.data.(ast.Variable_Like).name
+					if en != nil && en.kind == .Identifier {
+						if s := get_symbol_of_declaration(c, e); s != nil { ast.symbol_table_set(locals, ast.symbol_name(s), s) }
+					} else { bind(c, locals, en) }
+				}
+			}
+		}
+		for p in params {
+			d := get_declaration_of_kind(p, .Parameter)
+			if d != nil && d.data.(ast.Variable_Like).name != nil && d.data.(ast.Variable_Like).name.kind != .Identifier {
+				bind(pr.c, fake.locals, d.data.(ast.Variable_Like).name)
+			} else {
+				ast.symbol_table_set(fake.locals, ast.symbol_name(p), p)
+			}
+		}
+		pr.enclosing = fake
+		inner := pr_enter_scope(pr, type_parameters)
+		if inner.active {
+			inner.enclosing = saved.enclosing
+			return inner
+		}
+		pr.tp_names = clone_map(saved.names)
+		pr.tp_names_by_text = clone_map(saved.by_text)
+		pr.tp_next_count = clone_map(saved.next)
+		return saved
+	}
 	if !shadows_names(pr) { return {} }
 	saved := Tp_Scope{pr.tp_names, pr.tp_names_by_text, pr.tp_next_count, pr.enclosing, true}
-	clone_map :: proc(m: map[$K]$V) -> map[K]V {
-		r := make(map[K]V)
-		for k, v in m { r[k] = v }
-		return r
-	}
 	pr.tp_names = clone_map(saved.names)
 	pr.tp_names_by_text = clone_map(saved.by_text)
 	pr.tp_next_count = clone_map(saved.next)
@@ -122,6 +159,13 @@ pr_enter_scope :: proc(pr: ^Printer, type_parameters: []^Type) -> Tp_Scope {
 		pr.enclosing = fake
 	}
 	return saved
+}
+
+@(private = "file")
+clone_map :: proc(m: map[$K]$V) -> map[K]V {
+	r := make(map[K]V)
+	for k, v in m { r[k] = v }
+	return r
 }
 
 pr_exit_scope :: proc(pr: ^Printer, saved: Tp_Scope) {
@@ -1055,6 +1099,17 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 	reused := false
 	if d := prop.value_declaration; d != nil && pr.flags & TFF_Declaration_Emit != 0 && (d.kind == .Property_Signature || d.kind == .Property_Declaration) {
 		type_node.s, reused = pr_try_reuse_annotation(pr, d, d.data.(ast.Variable_Like).type, get_non_missing_type_of_symbol(c, prop))
+	} else if d != nil && pr.flags & TFF_Declaration_Emit != 0 && d.kind == .Property_Assignment {
+		// typeFromPropertyAssignment: the type of an `as` / type assertion initializer
+		if init := d.data.(ast.Variable_Like).initializer; init != nil && (init.kind == .As_Expression || init.kind == .Type_Assertion_Expression) {
+			pair := init.data.(ast.Pair)
+			assertion := init.kind == .As_Expression ? pair.second : pair.first
+			is_const := assertion != nil && assertion.kind == .Type_Reference && assertion.data.(ast.Type_Reference).type_arguments == nil &&
+				assertion.data.(ast.Type_Reference).name.kind == .Identifier && ast.identifier_text(assertion.data.(ast.Type_Reference).name) == "const"
+			if assertion != nil && !is_const {
+				type_node.s, reused = pr_try_reuse_annotation(pr, d, assertion, get_non_missing_type_of_symbol(c, prop))
+			}
+		}
 	}
 	if !reused { type_node = pr_type(pr, property_type) }
 	readonly := is_readonly_symbol(c, prop)
@@ -1419,7 +1474,9 @@ pr_return_type :: proc(pr: ^Printer, signature: ^Signature) -> (string, bool) {
 pr_signature :: proc(pr: ^Printer, signature: ^Signature, kind: Sig_Output, name := "", optional := false) -> P {
 	c := pr.c
 	pr.approx += 3
-	scope := pr_enter_scope(pr, signature.type_parameters)
+	scope_params: []^Symbol
+	if pr.flags & TFF_Declaration_Emit != 0 && signature.declaration != nil { scope_params = signature.parameters }
+	scope := pr_enter_scope(pr, signature.type_parameters, scope_params)
 	defer pr_exit_scope(pr, scope)
 	saved_mapper := pr.mapper
 	if signature.mapper != nil { pr.mapper = signature.mapper }
@@ -1660,6 +1717,14 @@ has_non_global_augmentation_external_module_symbol :: proc(symbol: ^Symbol) -> b
 
 @(private = "file")
 strip_module_extension :: proc(path: string) -> string {
+	// declaration files for arbitrary extensions: foo.d.html.ts -> foo.html
+	if strings.has_suffix(path, ".ts") {
+		base := path[:len(path) - 3]
+		slash := strings.last_index_byte(base, '/')
+		if i := strings.last_index(base, ".d."); i > slash && i >= 0 && strings.index_byte(base[i + 3:], '/') < 0 && len(base) > i + 3 {
+			return cat(base[:i], base[i + 2:])
+		}
+	}
 	for ext in ([]string{".d.ts", ".d.mts", ".d.cts", ".ts", ".tsx", ".js", ".jsx", ".json"}) {
 		if strings.has_suffix(path, ext) {
 			// .mts/.cts and their .d forms keep a JS extension in specifiers
@@ -1672,8 +1737,43 @@ strip_module_extension :: proc(path: string) -> string {
 // relative_module_specifier: a minimal-ending specifier for target_file as
 // imported from from_file (TS moduleSpecifiers.getModuleSpecifiers with the
 // basic resolution host).
-relative_module_specifier :: proc(from_file, target_file: string) -> string {
-	target := strip_module_extension(target_file)
+// usesExtensionsOnImports: the first relative import (that could be
+// written without an extension) decides the specifier ending.
+uses_extensions_on_imports :: proc(c: ^Checker, file: ^ast.Source_File) -> bool {
+	if c.program == nil { return false }
+	// shouldAllowImportingTsExtension: the inferred preference may be .ts; not modelled
+	if c.options.allow_importing_ts_extensions.? or_else false { return false }
+	if c.options.rewrite_relative_import_extensions.? or_else false { return false }
+	imports, ok := c.program.imports[file]
+	if !ok { return false }
+	for n in imports {
+		if n == nil || n.kind != .String_Literal { continue }
+		text := n.data.(ast.Literal).text
+		if !(strings.has_prefix(text, "./") || strings.has_prefix(text, "../") || text == "." || text == "..") { continue }
+		skip := false
+		for ext in ([]string{".mts", ".mjs", ".cts", ".cjs"}) { if strings.has_suffix(text, ext) { skip = true } }
+		if skip { continue }
+		base := text[strings.last_index_byte(text, '/') + 1:]
+		return strings.index_byte(base, '.') > 0
+	}
+	return false
+}
+
+@(private = "file")
+js_ending_of :: proc(target_file: string) -> string {
+	pairs := [][2]string{{".d.ts", ".js"}, {".d.mts", ".mjs"}, {".d.cts", ".cjs"}, {".tsx", ".js"}, {".ts", ".js"}, {".mts", ".mjs"}, {".cts", ".cjs"}}
+	for p in pairs {
+		if strings.has_suffix(target_file, p[0]) {
+			stripped := strip_module_extension(target_file)
+			if stripped != target_file[:len(target_file) - len(p[0])] { return stripped } // foo.d.html.ts
+			return cat(target_file[:len(target_file) - len(p[0])], p[1])
+		}
+	}
+	return target_file
+}
+
+relative_module_specifier :: proc(from_file, target_file: string, js_ending := false) -> string {
+	target := js_ending && strings.index(target_file, "/node_modules/") < 0 ? js_ending_of(target_file) : strip_module_extension(target_file)
 	if i := strings.last_index(target, "/node_modules/"); i >= 0 {
 		pkg := target[i + len("/node_modules/"):]
 		if strings.has_prefix(pkg, "@types/") {
@@ -1683,7 +1783,7 @@ relative_module_specifier :: proc(from_file, target_file: string) -> string {
 		if strings.has_suffix(pkg, "/index") { pkg = pkg[:len(pkg) - len("/index")] }
 		return pkg
 	}
-	if strings.has_suffix(target, "/index") { target = target[:len(target) - len("/index")] }
+	if !js_ending && strings.has_suffix(target, "/index") { target = target[:len(target) - len("/index")] }
 	from_dir := from_file
 	if k := strings.last_index_byte(from_dir, '/'); k >= 0 { from_dir = from_dir[:k] } else { from_dir = "" }
 	from_parts := strings.split(from_dir, "/")
@@ -1737,7 +1837,7 @@ decl_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> strin
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
 	enclosing_file := ast.get_source_file_of_node(pr.enclosing)
 	if enclosing_file == nil { return file.file_name }
-	return relative_module_specifier(enclosing_file.file_name, file.file_name)
+	return relative_module_specifier(enclosing_file.file_name, file.file_name, uses_extensions_on_imports(pr.c, enclosing_file))
 }
 
 // symbolToExpression / createExpressionFromSymbolChain

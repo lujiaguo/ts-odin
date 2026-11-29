@@ -171,6 +171,7 @@ try_symbol_table :: proc(st: ^Accessible_State, table: ^Symbol_Table, ignore_qua
 	}
 	for from in table.symbols {
 		if .Alias in from.flags && from.escaped_name != ast.NAME_EXPORT_EQUALS && from.escaped_name != ast.NAME_DEFAULT &&
+		   !(len(from.declarations) > 0 && from.declarations[0].kind == .Namespace_Export_Declaration && st.enclosing != nil && enclosing_is_module(st.enclosing)) &&
 		   (!st.use_only_external || has_external_module_import_equals(from)) &&
 		   (!is_local_name_lookup || !has_namespace_reexport(from)) &&
 		   (ignore_qualification || get_declaration_of_kind(from, .Export_Specifier) == nil) {
@@ -185,6 +186,12 @@ try_symbol_table :: proc(st: ^Accessible_State, table: ^Symbol_Table, ignore_qua
 		return candidate_list_for_symbol(st, c.global_this_symbol, c.global_this_symbol, ignore_qualification)
 	}
 	return nil
+}
+
+@(private = "file")
+enclosing_is_module :: proc(n: ^Node) -> bool {
+	sf := ast.get_source_file_of_node(n)
+	return sf != nil && ast.is_external_module(sf)
 }
 
 @(private = "file")
