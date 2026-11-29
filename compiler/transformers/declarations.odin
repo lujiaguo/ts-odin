@@ -314,6 +314,7 @@ parse_type_text :: proc(text: string) -> ^Node {
 	if stmts == nil || len(stmts.nodes) == 0 || stmts.nodes[0].kind != .Type_Alias_Declaration { return keyword_type(.Any_Keyword) }
 	type := stmts.nodes[0].data.(ast.Declaration).body
 	if type == nil { return keyword_type(.Any_Keyword) }
+	attach_member_comments(type, src)
 	mark_synthesized(type)
 	return type
 }
@@ -331,6 +332,28 @@ parse_class_members_text :: proc(text: string) -> []^Node {
 		append(&result, m)
 	}
 	return result[:]
+}
+
+// JSDoc comments the type printer wrote in front of members become
+// synthetic leading comments of the reparsed members.
+@(private = "file")
+attach_member_comments :: proc(n: ^Node, src: string) {
+	walk :: proc(n: ^Node, user: rawptr) -> bool {
+		if n == nil { return false }
+		src := (^string)(user)^
+		#partial switch n.kind {
+		case .Property_Signature, .Method_Signature, .Get_Accessor, .Set_Accessor:
+			for r in scanner.get_leading_comment_ranges(src, n.pos, context.temp_allocator) {
+				ct := src[r.pos:r.end]
+				if !strings.has_prefix(ct, "/**") { continue }
+				ast.add_synthetic_leading_comment(n, .Multi_Line_Comment_Trivia, ct[2:len(ct) - 2], true)
+			}
+		}
+		ast.for_each_child(n, walk, user)
+		return false
+	}
+	s := src
+	walk(n, &s)
 }
 
 @(private = "file")

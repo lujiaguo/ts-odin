@@ -1014,12 +1014,12 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 				if getter := get_declaration_of_kind(prop, .Get_Accessor); getter != nil {
 					sig := get_signature_from_declaration(c, getter)
 					if mapper != nil { sig = instantiate_signature(c, sig, mapper) }
-					append(elements, cat(pr_signature(pr, sig, .Get_Accessor, property_name).s, ";"))
+					append(elements, cat(pr_jsdoc(pr, getter), pr_signature(pr, sig, .Get_Accessor, property_name).s, ";"))
 				}
 				if setter := get_declaration_of_kind(prop, .Set_Accessor); setter != nil {
 					sig := get_signature_from_declaration(c, setter)
 					if mapper != nil { sig = instantiate_signature(c, sig, mapper) }
-					append(elements, cat(pr_signature(pr, sig, .Set_Accessor, property_name).s, ";"))
+					append(elements, cat(pr_jsdoc(pr, setter), pr_signature(pr, sig, .Set_Accessor, property_name).s, ";"))
 				}
 				return
 			}
@@ -1035,7 +1035,7 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 	if prop.flags & {.Function, .Method} != {} && len(get_properties_of_object_type(c, property_type)) == 0 && !is_readonly_symbol(c, prop) {
 		signatures := get_signatures_of_type(c, filter_type(c, property_type, not_undefined_filter), .Call)
 		for s in signatures {
-			append(elements, cat(pr_signature(pr, s, .Method_Signature, property_name, optional).s, ";"))
+			append(elements, cat(pr_jsdoc(pr, s.declaration != nil ? s.declaration : prop.value_declaration), pr_signature(pr, s, .Method_Signature, property_name, optional).s, ";"))
 		}
 		if len(signatures) > 0 || !optional {
 			return
@@ -1053,7 +1053,43 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 	type_node := pr_type(pr, property_type)
 	readonly := is_readonly_symbol(c, prop)
 	if readonly { pr.approx += 9 }
-	append(elements, cat(readonly ? "readonly " : "", property_name, optional ? "?" : "", ": ", type_node.s, ";"))
+	append(elements, cat(pr_jsdoc(pr, prop.value_declaration), readonly ? "readonly " : "", property_name, optional ? "?" : "", ": ", type_node.s, ";"))
+}
+
+// preserveCommentsOn (declaration emit): the JSDoc comments of the member's
+// declaration, written in front of the member so the reparsed type keeps
+// them. Lines after the first are dedented by the comment's column, as
+// writeCommentRange re-indents relative to the first line.
+@(private = "file")
+pr_jsdoc :: proc(pr: ^Printer, decl: ^Node) -> string {
+	if pr.flags & TFF_Declaration_Emit == 0 || decl == nil || decl.pos < 0 { return "" }
+	sf := ast.get_source_file_of_node(decl)
+	if sf == nil { return "" }
+	text := sf.text
+	b := strings.builder_make()
+	for r in scanner.get_leading_comment_ranges(text, decl.pos, context.temp_allocator) {
+		ct := text[r.pos:r.end]
+		if !strings.has_prefix(ct, "/**") || ct == "/**/" { continue }
+		line_start := r.pos
+		for line_start > 0 && text[line_start - 1] != '\n' && text[line_start - 1] != '\r' { line_start -= 1 }
+		col := r.pos - line_start
+		// start on a new line: getLeadingCommentRanges skips comments that
+		// share the previous token's line
+		strings.write_byte(&b, '\n')
+		lines := strings.split_lines(ct, context.temp_allocator)
+		for line, i in lines {
+			l := line
+			if i > 0 {
+				k := 0
+				for k < col && k < len(l) && (l[k] == ' ' || l[k] == '\t') { k += 1 }
+				l = l[k:]
+				strings.write_byte(&b, '\n')
+			}
+			strings.write_string(&b, l)
+		}
+		strings.write_byte(&b, '\n')
+	}
+	return strings.to_string(b)
 }
 
 @(private = "file")
