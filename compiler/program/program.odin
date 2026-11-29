@@ -7,6 +7,7 @@ import "core:strings"
 import "../ast"
 import "../binder"
 import "../core"
+import "../jsonc"
 import "../parser"
 import diag "../diagnostics"
 
@@ -16,6 +17,7 @@ Host :: struct {
 	read_file:         proc(user: rawptr, path: string) -> (string, bool),
 	file_exists:       proc(user: rawptr, path: string) -> bool,
 	directory_exists:  proc(user: rawptr, path: string) -> bool,
+	get_directories:   proc(user: rawptr, path: string) -> []string, // child directory names (optional)
 	user:              rawptr,
 	current_directory: string,
 	default_lib_location: string, // directory holding lib.*.d.ts
@@ -77,6 +79,30 @@ types_package_exists :: proc(p: ^Program, package_name: string) -> bool {
 
 package_bundles_types :: proc(p: ^Program, package_name: string) -> bool {
 	return get_packages_map(p)[package_name] or_else false
+}
+
+INFERRED_TYPES_CONTAINING_FILE :: "__inferred type names__.ts"
+
+// get_automatic_type_directive_names: TS getAutomaticTypeDirectiveNames.
+get_automatic_type_directive_names :: proc(p: ^Program) -> []string {
+	if len(p.options.types) > 0 { return p.options.types[:] }
+	result := make([dynamic]string)
+	if p.host.get_directories == nil || p.host.directory_exists == nil { return result[:] }
+	for root in get_effective_type_roots(p) {
+		if !p.host.directory_exists(p.host.user, root) { continue }
+		for name in p.host.get_directories(p.host.user, root) {
+			package_json_path := combine_paths(combine_paths(root, name, context.temp_allocator), "package.json", context.temp_allocator)
+			is_not_needed := false
+			if file_exists(p, package_json_path) {
+				text, _ := p.host.read_file(p.host.user, package_json_path)
+				errors: [dynamic]jsonc.Json_Error
+				v := jsonc.parse_json(text, &errors)
+				if t := json_prop(v, "typings"); t != nil && t.kind == .Null { is_not_needed = true }
+			}
+			if !is_not_needed && len(name) > 0 && name[0] != '.' { append(&result, name) }
+		}
+	}
+	return result[:]
 }
 
 // lib_file_name_for: the file of a `lib` option or `/// <reference lib>`
@@ -228,6 +254,33 @@ create_program :: proc(root_names: []string, options: ^core.Compiler_Options, ho
 
 	for name in root_names {
 		process_root_file(p, name, false, false)
+	}
+	// automatic type directives (compilerOptions.types or the type roots)
+	if len(root_names) > 0 {
+		type_references := get_automatic_type_directive_names(p)
+		if len(type_references) > 0 {
+			containing := combine_paths(p.host.current_directory, INFERRED_TYPES_CONTAINING_FILE)
+			for name in type_references {
+				r := resolve_type_reference_directive(p, name, containing)
+				if r != nil {
+					r.file = process_source_file(p, r.resolved_file_name, false, false, nil, -1)
+				} else {
+					d := diag.Diagnostic{message = diag.Cannot_find_type_definition_file_for_0}
+					d.args[0] = name
+					reason_msg := len(options.types) > 0 ? diag.Entry_point_of_type_library_0_specified_in_compilerOptions : diag.Entry_point_for_implicit_type_library_0
+					reason := new(diag.Message_Chain)
+					reason^ = {text = diag.format_message(reason_msg.text, {name}, context.allocator), code = reason_msg.code, category = .Message}
+					because := new(diag.Message_Chain)
+					because^ = {text = diag.The_file_is_in_the_program_because_Colon.text, code = diag.The_file_is_in_the_program_because_Colon.code, category = .Message}
+					append(&because.next, reason)
+					head := new(diag.Message_Chain)
+					head^ = {text = diag.format(d, context.allocator), code = d.message.code, category = d.message.category}
+					append(&head.next, because)
+					d.chain = head
+					append(&p.diagnostics, d)
+				}
+			}
+		}
 	}
 	if len(root_names) > 0 && !p.skip_default_lib {
 		if len(options.lib) == 0 {

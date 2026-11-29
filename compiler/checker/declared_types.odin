@@ -572,13 +572,21 @@ is_thisless_interface :: proc(c: ^Checker, symbol: ^Symbol) -> bool {
 	return true
 }
 
-get_declared_type_of_class_or_interface :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
+get_declared_type_of_class_or_interface :: proc(c: ^Checker, symbol_in: ^Symbol) -> ^Type {
+	symbol := symbol_in
 	links := get_symbol_links(c, symbol)
+	original_links := links
 	if links.declared_type == nil {
 		kind := .Class in symbol.flags ? OF_Class : OF_Interface
-		// TODO: JS class merging (mergeJSSymbols / getAssignedClassSymbol)
+		if symbol.value_declaration != nil {
+			if merged := merge_js_symbols(c, symbol, get_assigned_class_symbol(c, symbol.value_declaration)); merged != nil {
+				symbol = merged
+				links = get_symbol_links(c, merged)
+			}
+		}
 		type := create_object_type(c, kind, symbol)
 		type.data = Interface_Data{}
+		original_links.declared_type = type
 		links.declared_type = type
 		outer_type_parameters := get_outer_type_parameters_of_class_or_interface(c, symbol)
 		local_type_parameters := get_local_type_parameters_of_class_or_interface_or_type_alias(c, symbol)
@@ -991,3 +999,27 @@ late_bind_index_signature :: proc(c: ^Checker, parent: ^Symbol, early_symbols: ^
 }
 
 _ :: strings
+
+// get_assigned_class_symbol: TS getAssignedClassSymbol.
+get_assigned_class_symbol :: proc(c: ^Checker, decl: ^Node) -> ^Symbol {
+	assignment_symbol := get_symbol_of_expando(c, decl, true)
+	if assignment_symbol == nil || assignment_symbol.exports == nil { return nil }
+	prototype := ast.symbol_table_get(assignment_symbol.exports, "prototype")
+	if prototype == nil || prototype.value_declaration == nil { return nil }
+	init := get_assigned_js_prototype(prototype.value_declaration)
+	return init != nil ? get_symbol_of_declaration(c, init) : nil
+}
+
+get_assigned_js_prototype :: proc(node: ^Node) -> ^Node {
+	if node.parent == nil { return nil }
+	parent := node.parent
+	for parent != nil && parent.kind == .Property_Access_Expression { parent = parent.parent }
+	if parent != nil && parent.kind == .Binary_Expression {
+		bd := parent.data.(ast.Binary)
+		if ast.is_prototype_access(bd.left) && bd.operator_token.kind == .Equals_Token {
+			right := ast.get_initializer_of_binary_expression(parent)
+			if right != nil && right.kind == .Object_Literal_Expression { return right }
+		}
+	}
+	return nil
+}

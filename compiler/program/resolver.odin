@@ -927,7 +927,11 @@ get_effective_type_roots :: proc(p: ^Program) -> [dynamic]string {
 @(private)
 resolve_from_type_root :: proc(st: ^Resolution_State, module_name: string) -> Path_And_Extension {
 	for root in get_effective_type_roots(st.p) {
-		candidate := combine_paths(root, module_name)
+		name_for_lookup := module_name
+		if strings.has_suffix(root, "/node_modules/@types") || strings.has_suffix(root, "/node_modules/@types/") {
+			name_for_lookup = mangle_scoped_package_name(module_name)
+		}
+		candidate := combine_paths(root, name_for_lookup)
 		dir_exists := directory_probably_exists(st.p, root)
 		if r := load_module_from_file(st, EXT_Declaration, candidate, !dir_exists); r.ok { return r }
 		pkg := get_package_json_info(st, candidate, !dir_exists)
@@ -1174,10 +1178,14 @@ package_id_name_of :: proc(p: ^Program, path: string) -> string {
 }
 
 resolve_type_reference_directive :: proc(p: ^Program, name, containing_file: string) -> ^Resolved_Module {
-	st := Resolution_State{p = p}
+	st := Resolution_State{p = p, features = get_node_resolution_features(p.options), conditions = get_conditions(p.options, .None)}
 	// primary lookup: type roots
 	for root in get_effective_type_roots(p) {
-		candidate := normalize_path(combine_paths(root, name))
+		name_for_lookup := name
+		if strings.has_suffix(root, "/node_modules/@types") || strings.has_suffix(root, "/node_modules/@types/") {
+			name_for_lookup = mangle_scoped_package_name(name)
+		}
+		candidate := normalize_path(combine_paths(root, name_for_lookup))
 		dir_exists := directory_probably_exists(p, root)
 		pkg := get_package_json_info(&st, candidate, !dir_exists)
 		if r := load_node_module_from_directory_worker(&st, EXT_Declaration, candidate, !dir_exists, pkg); r.ok {
@@ -1186,7 +1194,9 @@ resolve_type_reference_directive :: proc(p: ^Program, name, containing_file: str
 			return m
 		}
 	}
-	// secondary lookup: node_modules from the containing file
+	// secondary lookup: node_modules from the containing file (skipped for
+	// automatic type directives when typeRoots is specified)
+	if len(p.options.type_roots) > 0 && strings.has_suffix(containing_file, INFERRED_TYPES_CONTAINING_FILE) { return nil }
 	dir := get_directory_path(get_normalized_absolute_path(containing_file, p.host.current_directory))
 	if r := load_module_from_nearest_node_modules_directory(&st, EXT_Declaration, name, dir, false); r.ok {
 		m := new(Resolved_Module)

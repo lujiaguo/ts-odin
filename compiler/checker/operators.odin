@@ -770,6 +770,7 @@ check_binary_like_expression_worker :: proc(c: ^Checker, left, operator_token, r
 		return result_type
 	case .Equals_Token:
 		decl_kind := left.parent.kind == .Binary_Expression ? ast.get_assignment_declaration_kind(left.parent) : .None
+		check_assignment_declaration(c, decl_kind, bx.right_type)
 		if is_assignment_declaration(c, &bx, decl_kind) {
 			rt := bx.right_type
 			if rt.flags & TF_Object == 0 || decl_kind != .Module_Exports && decl_kind != .Prototype && !is_empty_object_type(c, rt) && !is_function_object_type(c, rt) && get_object_flags(rt) & OF_Class == 0 {
@@ -960,4 +961,24 @@ is_literal_expression_of_object :: proc(node: ^Node) -> bool {
 		return true
 	}
 	return false
+}
+
+// check_assignment_declaration: TS checkAssignmentDeclaration (a class
+// exported through `module.exports = {...}` colliding with a @typedef).
+check_assignment_declaration :: proc(c: ^Checker, kind: ast.Assignment_Declaration_Kind, right_type: ^Type) {
+	if kind != .Module_Exports { return }
+	for prop in get_properties_of_object_type(c, right_type) {
+		prop_type := get_type_of_symbol(c, prop)
+		if prop_type.symbol != nil && .Class in prop_type.symbol.flags {
+			name := prop.escaped_name
+			symbol := resolve_name(c, prop.value_declaration, name, ast.SYMBOL_TYPE, nil, false)
+			if symbol == nil { continue }
+			has_typedef := false
+			for d in symbol.declarations { if d.kind == .JSDoc_Typedef_Tag { has_typedef = true; break } }
+			if has_typedef {
+				add_duplicate_declaration_errors_for_symbols(c, symbol, diag.Duplicate_identifier_0, ast.symbol_name(prop), prop)
+				add_duplicate_declaration_errors_for_symbols(c, prop, diag.Duplicate_identifier_0, ast.symbol_name(prop), symbol)
+			}
+		}
+	}
 }

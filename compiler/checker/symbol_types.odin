@@ -830,12 +830,101 @@ is_declaration_in_constructor :: proc(expression: ^Node) -> bool {
 		this_container.kind == .Function_Expression && !ast.is_prototype_property_assignment(this_container.parent)
 }
 
+// get_initializer_type_from_assignment_declaration: TS getInitializerTypeFromAssignmentDeclaration (binary form).
 get_initializer_type_from_assignment_declaration :: proc(c: ^Checker, symbol: ^Symbol, resolved_symbol: ^Symbol, expression: ^Node) -> ^Type {
 	bin := expression.data.(ast.Binary)
-	if resolved_symbol != nil {
-		return get_type_of_symbol(c, resolved_symbol)
+	if contains_same_named_this_property(c, bin.left, bin.right) { return c.any_type }
+	kind := ast.get_assignment_declaration_kind(expression)
+	is_direct_export := false
+	if kind == .Exports_Property && ast.is_access_expression(bin.left) {
+		target := ast.expression_of(bin.left)
+		is_direct_export = ast.is_module_exports_access_expression(target) || target.kind == .Identifier && ast.is_exports_identifier(target)
 	}
-	return get_widened_literal_type(c, check_expression_cached(c, bin.right))
+	type: ^Type
+	if resolved_symbol != nil {
+		type = get_type_of_symbol(c, resolved_symbol)
+	} else if is_direct_export {
+		type = get_regular_type_of_literal_type(c, check_expression_cached(c, bin.right))
+	} else {
+		type = get_widened_literal_type(c, check_expression_cached(c, bin.right))
+	}
+	if type.flags & TF_Object != 0 && kind == .Module_Exports && symbol.escaped_name == ast.NAME_EXPORT_EQUALS {
+		exported_type := resolve_structured_type_members(c, type)
+		members := ast.symbol_table_make(c.allocator)
+		if exported_type.members != nil {
+			for name, i in exported_type.members.names { ast.symbol_table_set(members, name, exported_type.members.symbols[i]) }
+		}
+		initial_size := ast.symbol_table_len(members)
+		if resolved_symbol != nil && resolved_symbol.exports == nil { resolved_symbol.exports = ast.symbol_table_make(c.allocator) }
+		source := resolved_symbol != nil ? resolved_symbol : symbol
+		if source.exports != nil {
+			for name, i in source.exports.names {
+				sym := source.exports.symbols[i]
+				exported_member := ast.symbol_table_get(members, name)
+				if exported_member != nil && exported_member != sym && .Alias not_in sym.flags {
+					if sym.flags & ast.SYMBOL_VALUE != {} && exported_member.flags & ast.SYMBOL_VALUE != {} {
+						if sym.value_declaration != nil && exported_member.value_declaration != nil &&
+						   ast.get_source_file_of_node(sym.value_declaration) != ast.get_source_file_of_node(exported_member.value_declaration) {
+							unescaped := ast.symbol_name(sym)
+							exported_member_name := ast.get_name_of_declaration(exported_member.value_declaration)
+							if exported_member_name == nil { exported_member_name = exported_member.value_declaration }
+							add_related_info(error(c, sym.value_declaration, diag.Duplicate_identifier_0, unescaped),
+								create_diagnostic_for_node(c, exported_member_name, diag._0_was_also_declared_here, unescaped))
+							add_related_info(error(c, exported_member_name, diag.Duplicate_identifier_0, unescaped),
+								create_diagnostic_for_node(c, sym.value_declaration, diag._0_was_also_declared_here, unescaped))
+						}
+						union_sym := create_symbol(c, sym.flags | exported_member.flags, name)
+						get_symbol_links(c, union_sym).type = get_union_type(c, {get_type_of_symbol(c, sym), get_type_of_symbol(c, exported_member)})
+						union_sym.value_declaration = exported_member.value_declaration
+						decls := make([dynamic]^Node, c.allocator)
+						append(&decls, ..exported_member.declarations[:])
+						append(&decls, ..sym.declarations[:])
+						union_sym.declarations = decls
+						ast.symbol_table_set(members, name, union_sym)
+					} else {
+						ast.symbol_table_set(members, name, merge_symbol(c, sym, exported_member))
+					}
+				} else {
+					ast.symbol_table_set(members, name, sym)
+				}
+			}
+		}
+		same_size := initial_size == ast.symbol_table_len(members)
+		result := create_anonymous_type(c, same_size ? type.symbol : nil, members, exported_type.call_signatures, exported_type.construct_signatures, exported_type.index_infos)
+		if same_size {
+			if type.alias_symbol != nil {
+				result.alias_symbol = type.alias_symbol
+				result.alias_type_arguments = type.alias_type_arguments
+			}
+			if get_object_flags(type) & OF_Reference != 0 {
+				result.alias_symbol = type.symbol
+				args := get_type_arguments(c, type)
+				result.alias_type_arguments = len(args) > 0 ? args : nil
+			}
+		}
+		result.object_flags |= get_propagating_flags_of_types({type}) | get_object_flags(type) & (OF_JS_Literal | OF_Array_Literal | OF_Object_Literal)
+		if result.symbol != nil && .Class in result.symbol.flags && type == get_declared_type_of_class_or_interface(c, result.symbol) {
+			result.object_flags |= OF_Is_Class_Instance_Clone
+		}
+		return result
+	}
+	if is_empty_array_literal_type(c, type) {
+		report_implicit_any(c, expression, c.any_array_type)
+		return c.any_array_type
+	}
+	return type
+}
+
+contains_same_named_this_property :: proc(c: ^Checker, this_property, expression: ^Node) -> bool {
+	if this_property.kind != .Property_Access_Expression || ast.expression_of(this_property).kind != .This_Keyword { return false }
+	Ctx :: struct { c: ^Checker, target: ^Node }
+	ctx := Ctx{c, this_property}
+	visit :: proc(n: ^Node, user: rawptr) -> bool {
+		ctx := cast(^Ctx)user
+		if is_matching_reference(ctx.c, ctx.target, n) { return true }
+		return ast.for_each_child(n, visit, user)
+	}
+	return ast.for_each_child(expression, visit, &ctx)
 }
 
 get_js_container_object_type :: proc(c: ^Checker, decl_in: ^Node, symbol: ^Symbol, init: ^Node) -> ^Type {

@@ -6,6 +6,7 @@ package main
 import "core:fmt"
 import "core:os"
 import "core:path/slashpath"
+import "core:slice"
 import "core:strings"
 
 import "../../compiler/ast"
@@ -95,6 +96,20 @@ host_dir_exists :: proc(user: rawptr, path: string) -> bool {
 	return strings.has_prefix(path, "/.lib")
 }
 
+host_get_directories :: proc(user: rawptr, path: string) -> []string {
+	h := cast(^Test_Host)user
+	base := strings.trim_right(path, "/")
+	out := make([dynamic]string)
+	for d in h.dirs {
+		if len(d) <= len(base) + 1 || !strings.has_prefix(d, base) || d[len(base)] != '/' { continue }
+		rest := d[len(base) + 1:]
+		if strings.index_byte(rest, '/') >= 0 { continue }
+		append(&out, rest)
+	}
+	slice.sort(out[:])
+	return out[:]
+}
+
 @(private="file")
 escape_message :: proc(s: string) -> string {
 	b := strings.builder_make()
@@ -138,6 +153,7 @@ filter_by_comment_directives :: proc(sf: ^ast.Source_File, diags: []^diag.Diagno
 	used := make([]bool, len(sf.comment_directives))
 	for d, i in sf.comment_directives { directive_at[line_of(starts[:], d.pos)] = i }
 	for d in diags {
+		if !d.has_file { append(&out, d); continue }
 		line := line_of(starts[:], d.start) - 1
 		suppressed := false
 		for line >= 0 {
@@ -205,6 +221,7 @@ load_test_program :: proc(libdir, file_name: string, forced: map[string]string =
 		read_file = host_read,
 		file_exists = host_exists,
 		directory_exists = host_dir_exists,
+		get_directories = host_get_directories,
 		user = h,
 		current_directory = "/",
 		default_lib_location = "/.lib",
@@ -234,7 +251,6 @@ collect_semantic_diagnostics :: proc(p: ^program.Program, c: ^checker.Checker, s
 	}
 	for d in checker.get_diagnostics(c, sf) {
 		if d.skipped_on == "noEmit" && no_emit { continue }
-		if !d.has_file { continue }
 		append(&all, d)
 	}
 	if sf.is_js {
@@ -267,6 +283,10 @@ run_test :: proc(libdir, file_name: string) -> string {
 		if checker.skip_type_checking(c, sf) { continue }
 		filtered := collect_semantic_diagnostics(p, c, sf, no_emit)
 		for d in checker.sort_and_deduplicate(filtered[:]) {
+			if !d.has_file {
+				fmt.sbprintf(&b, "%s %d undefined NaN %s\n", sf.file_name, diag.code(d^), escape_message(diag.flatten(d^)))
+				continue
+			}
 			fmt.sbprintf(&b, "%s %d %d %d %s\n", sf.file_name, diag.code(d^), d.start, d.length, escape_message(diag.flatten(d^)))
 		}
 	}

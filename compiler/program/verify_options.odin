@@ -234,13 +234,24 @@ verify_deprecated_compiler_options :: proc(p: ^Program) {
 @(private = "file")
 verify_emit_file_paths :: proc(p: ^Program) {
 	o := p.options
+	seen := make(map[string]bool, 16, context.temp_allocator)
+	if out_file, has_out := o.out_file.?; has_out && out_file != "" {
+		// a single bundle: the outFile and its declaration file
+		has_emittable := false
+		for f in p.files { if source_file_may_be_emitted(p, f) { has_emittable = true; break } }
+		if !has_emittable { return }
+		if !core.is_true(o.emit_declaration_only) { verify(p, out_file, &seen) }
+		if core.get_emit_declarations(o) {
+			base := out_file
+			for ext in ([]string{".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"}) { if strings.has_suffix(base, ext) { base = base[:len(base) - len(ext)]; break } }
+			verify(p, strings.concatenate({base, ".d.ts"}, context.temp_allocator), &seen)
+		}
+		return
+	}
 	s, ok := o.out_dir.?
-	if ok && s != "" { return }
-	s, ok = o.out_file.?
 	if ok && s != "" { return }
 	s, ok = o.declaration_dir.?
 	if ok && s != "" { return }
-	seen := make(map[string]bool, 16, context.temp_allocator)
 	verify :: proc(p: ^Program, name: string, seen: ^map[string]bool) {
 		path := get_normalized_absolute_path(name, p.host.current_directory)
 		if _, is_input := p.files_by_path[path]; is_input {

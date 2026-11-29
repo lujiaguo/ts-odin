@@ -62,6 +62,19 @@ fs_exists :: proc(_: rawptr, path: string) -> bool {
 }
 
 @(private = "file")
+fs_get_directories :: proc(_: rawptr, path: string) -> []string {
+	fd, err := os.open(path)
+	if err != nil { return nil }
+	entries, rerr := os.read_dir(fd, -1)
+	os.close(fd)
+	if rerr != nil { return nil }
+	out := make([dynamic]string)
+	for e in entries { if e.is_dir { append(&out, strings.clone(e.name)) } }
+	slice.sort(out[:])
+	return out[:]
+}
+
+@(private = "file")
 fs_dir_exists :: proc(_: rawptr, path: string) -> bool {
 	if path == EMBEDDED_LIB_DIR || path == EMBEDDED_LIB_DIR + "/" { return true }
 	return os.is_dir(path)
@@ -173,6 +186,7 @@ execute_command_line :: proc(args: []string) -> int {
 		read_file = fs_read,
 		file_exists = fs_exists,
 		directory_exists = fs_dir_exists,
+		get_directories = fs_get_directories,
 		current_directory = cwd,
 		default_lib_location = EMBEDDED_LIB_DIR,
 	}
