@@ -4,6 +4,8 @@ package checker
 // printer for declaration emit: how a symbol can be named from a location,
 // through the scopes' symbol tables, import aliases and parent containers.
 
+import "core:slice"
+import "core:strings"
 import "../ast"
 
 @(private = "file")
@@ -301,10 +303,13 @@ with_alternative_containers :: proc(c: ^Checker, symbol, container: ^Symbol, enc
 			}
 		}
 	}
+	reexports: []^Symbol
+	if enclosing != nil { reexports = get_alternative_containing_modules(c, symbol, enclosing) }
 	if enclosing != nil && container.flags & get_qualified_left_meaning(meaning) != {} &&
 	   get_accessible_symbol_chain(c, container, enclosing, ast.SYMBOL_NAMESPACE, false) != nil {
 		append(&res, container)
 		for a in additional { append(&res, a) }
+		for a in reexports { append(&res, a) }
 		if object_literal_container != nil { append(&res, object_literal_container) }
 		return res[:]
 	}
@@ -328,7 +333,91 @@ with_alternative_containers :: proc(c: ^Checker, symbol, container: ^Symbol, enc
 	for a in additional { append(&res, a) }
 	append(&res, container)
 	if object_literal_container != nil { append(&res, object_literal_container) }
+	for a in reexports { append(&res, a) }
 	return res[:]
+}
+
+// getAlternativeContainingModules: modules that re-export the symbol,
+// preferring ones the enclosing file already imports.
+@(private = "file")
+get_alternative_containing_modules :: proc(c: ^Checker, symbol: ^Symbol, enclosing: ^Node) -> []^Symbol {
+	if c.program == nil { return nil }
+	file := ast.get_source_file_of_node(enclosing)
+	results := make([dynamic]^Symbol)
+	if file != nil {
+		if imports, ok := c.program.imports[file]; ok {
+			for ref in imports {
+				if ref == nil || ref.pos < 0 || ref.parent == nil { continue }
+				module := resolve_external_module_name(c, ref, ref, true)
+				if module == nil { continue }
+				if get_alias_for_symbol_in_container(c, module, symbol) == nil { continue }
+				append(&results, module)
+			}
+		}
+		if len(results) > 0 { return results[:] }
+	}
+	if cached, ok := c.extended_containers[symbol]; ok { return cached }
+	for f in c.program.files {
+		if !ast.is_external_module(f) || f.root == nil { continue }
+		sym := get_symbol_of_declaration(c, f.root)
+		if sym == nil || get_alias_for_symbol_in_container(c, sym, symbol) == nil { continue }
+		append(&results, sym)
+	}
+	c.extended_containers[symbol] = results[:]
+	return results[:]
+}
+
+// countPathComponents
+@(private = "file")
+count_path_components :: proc(path: string) -> int {
+	n := 0
+	for i := strings.has_prefix(path, "./") ? 2 : 0; i < len(path); i += 1 { if path[i] == '/' { n += 1 } }
+	return n
+}
+
+@(private = "file")
+chain_parent_specifier :: proc(c: ^Checker, sym: ^Symbol, enclosing: ^Node) -> (string, bool) {
+	if !symbol_has_non_global_augmentation_external_module(sym) { return "", false }
+	file: ^ast.Source_File
+	for d in sym.declarations {
+		if d.kind == .Source_File { file = d.data.(ast.Source_File_Data).file; break }
+	}
+	name := sym.escaped_name
+	if file == nil {
+		if len(name) >= 2 && name[0] == '"' { return name[1:len(name) - 1], true }
+		return name, true
+	}
+	if file.module_name != "" { return file.module_name, true }
+	ef := ast.get_source_file_of_node(enclosing)
+	if ef == nil { return file.file_name, true }
+	return relative_module_specifier(ef.file_name, file.file_name), true
+}
+
+@(private = "file")
+is_relative_specifier :: proc(s: string) -> bool {
+	return strings.has_prefix(s, "./") || strings.has_prefix(s, "../") || s == "." || s == ".." || strings.has_prefix(s, "/")
+}
+
+// sortByBestName
+@(private = "file")
+sort_parents_by_best_name :: proc(c: ^Checker, parents: []^Symbol, enclosing: ^Node) -> []^Symbol {
+	if len(parents) < 2 { return parents }
+	Entry :: struct { sym: ^Symbol, spec: string, has: bool, index: int }
+	entries := make([]Entry, len(parents), context.temp_allocator)
+	for p, i in parents {
+		spec, has := chain_parent_specifier(c, p, enclosing)
+		entries[i] = {p, spec, has, i}
+	}
+	slice.stable_sort_by_cmp(entries, proc(a, b: Entry) -> slice.Ordering {
+		if !a.has || !b.has { return .Equal }
+		ra, rb := is_relative_specifier(a.spec), is_relative_specifier(b.spec)
+		d := 0
+		if ra == rb { d = count_path_components(a.spec) - count_path_components(b.spec) } else if rb { d = -1 } else { d = 1 }
+		return d < 0 ? .Less : d > 0 ? .Greater : .Equal
+	})
+	out := make([]^Symbol, len(parents))
+	for e, i in entries { out[i] = e.sym }
+	return out
 }
 
 @(private = "file")
@@ -349,7 +438,7 @@ get_symbol_chain :: proc(c: ^Checker, symbol: ^Symbol, enclosing: ^Node, meaning
 	if depth > 16 { return end_of_chain ? one(symbol) : nil }
 	chain := get_accessible_symbol_chain(c, symbol, enclosing, meaning, false)
 	if chain == nil || needs_qualification(c, chain[0], enclosing, len(chain) == 1 ? meaning : get_qualified_left_meaning(meaning)) {
-		parents := get_containers_of_symbol(c, chain != nil ? chain[0] : symbol, enclosing, meaning)
+		parents := sort_parents_by_best_name(c, get_containers_of_symbol(c, chain != nil ? chain[0] : symbol, enclosing, meaning), enclosing)
 		for parent in parents {
 			parent_chain := get_symbol_chain(c, parent, enclosing, get_qualified_left_meaning(meaning), false, depth + 1)
 			if parent_chain == nil { continue }

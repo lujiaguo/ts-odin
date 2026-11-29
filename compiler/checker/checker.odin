@@ -98,7 +98,8 @@ Diagnostic_Collection :: struct {
 
 Checker :: struct {
 	declaration_emit_error: string, // set by the type printer in declaration emit mode
-	declaration_emit_unresolved_names: map[string]bool, // reused names that don't resolve in their own file either
+	declaration_emit_unresolved_names: map[string]bool,
+	extended_containers: map[^Symbol][]^Symbol, // getAlternativeContainingModules cache // reused names that don't resolve in their own file either
 	program:           ^program.Program,
 	options:           ^core.Compiler_Options,
 	arena:             virtual.Arena,
