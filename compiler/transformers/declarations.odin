@@ -480,7 +480,9 @@ add_undefined :: proc(n: ^Node) -> ^Node {
 		append(&r, keyword_type(.Undefined_Keyword))
 		return ef.create_node(.Union_Type, ast.List_Node{list = ef.list_of(r)})
 	}
-	return ef.create_node(.Union_Type, ast.List_Node{list = ef.lists(n, keyword_type(.Undefined_Keyword))})
+	u := ef.create_node(.Union_Type, ast.List_Node{list = ef.lists(n, keyword_type(.Undefined_Keyword))})
+	ef.parenthesize_node_children(u)
+	return u
 }
 
 @(private = "file")
@@ -544,8 +546,9 @@ ensure_type :: proc(t: ^D, node: ^Node, ignore_private := false) -> ^Node {
 		if node.kind != .Parameter || !checker.requires_adding_implicit_undefined(t.c, node, t.enclosing) {
 			return visit_node(declared, sub_visitor(t))
 		}
-		visited := visit_node(declared, sub_visitor(t))
-		if can_add_undefined(t.c, declared) { return add_undefined(visited) }
+		if can_add_undefined(t.c, declared) || !checker.type_node_contains_undefined(t.c, declared) && annotation_is_nameable(t, declared) {
+			return add_undefined(visit_node(declared, sub_visitor(t)))
+		}
 	}
 	if node.kind == .Parameter && node.parent != nil && node.parent.kind == .Set_Accessor && declared == nil {
 		return accessor_type(t, node.parent)
@@ -1359,13 +1362,7 @@ expando_namespace :: proc(t: ^D, input, clean: ^Node) -> ^Node {
 }
 
 @(private = "file")
-is_identifier_text_es_next :: proc(s: string) -> bool {
-	if len(s) == 0 { return false }
-	for r, i in s {
-		if i == 0 { if !(r == '_' || r == '$' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r > 127) { return false } } else if !(r == '_' || r == '$' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r > 127) { return false }
-	}
-	return true
-}
+is_identifier_text_es_next :: proc(s: string) -> bool { return scanner.is_identifier_text(s) }
 
 @(private = "file")
 is_non_contextual_keyword :: proc(s: string) -> bool {
@@ -1589,6 +1586,10 @@ type_from_expression :: proc(t: ^D, node: ^Node, is_const_context := false, requ
 		if is_const_type_reference(type) { return type_from_expression(t, expr, true, requires_adding_undefined) }
 		if !annotation_is_nameable(t, type) { return nil }
 		if requires_adding_undefined && t.c.strict_null_checks && !can_add_undefined(t.c, type) {
+			// serializeExistingTypeNode: reuse `T | undefined` when T has no undefined
+			if !checker.type_node_contains_undefined(t.c, type) && annotation_is_nameable(t, type) {
+				return add_undefined(requote(t, visit_node(type, sub_visitor(t)), true))
+			}
 			return type_from_text(t, checker.type_node_text(t.c, type, true, t.enclosing))
 		}
 		visited := requote(t, visit_node(type, sub_visitor(t)), true)
@@ -1775,7 +1776,7 @@ type_from_parameter :: proc(t: ^D, p: ^Node) -> ^Node {
 	if vl.type != nil {
 		in_expr := p.parent != nil && (p.parent.kind == .Arrow_Function || p.parent.kind == .Function_Expression)
 		visited := requote(t, visit_node(vl.type, sub_visitor(t)), in_expr)
-		if add && can_add_undefined(t.c, vl.type) { return add_undefined(visited) }
+		if add && (can_add_undefined(t.c, vl.type) || !checker.type_node_contains_undefined(t.c, vl.type) && annotation_is_nameable(t, vl.type)) { return add_undefined(visited) }
 		if !add { return visited }
 	} else if vl.initializer != nil && vl.name.kind == .Identifier && !is_contextually_typed(p) {
 		if r := type_from_expression(t, vl.initializer, false, add); r != nil { return r }

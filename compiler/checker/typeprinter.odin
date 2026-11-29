@@ -1057,9 +1057,16 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 }
 
 @(private = "file")
-is_string_named :: proc(d: ^Node) -> bool {
+is_string_named :: proc(c: ^Checker, d: ^Node) -> bool {
 	name := ast.get_name_of_declaration(d)
-	return name != nil && name.kind == .String_Literal
+	if name == nil { return false }
+	if name.kind == .Computed_Property_Name {
+		return check_expression(c, name.data.(ast.Single).child).flags & TF_String_Like != 0
+	}
+	if name.kind == .Element_Access_Expression {
+		return check_expression(c, name.data.(ast.Access).name).flags & TF_String_Like != 0
+	}
+	return name.kind == .String_Literal
 }
 
 @(private = "file")
@@ -1103,7 +1110,7 @@ pr_property_name :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
 	string_named := len(symbol.declarations) > 0
 	single_quote := len(symbol.declarations) > 0
 	for d in symbol.declarations {
-		if !is_string_named(d) { string_named = false }
+		if !is_string_named(c, d) { string_named = false }
 		if !is_single_quoted_string_named(d) { single_quote = false }
 	}
 	is_method := .Method in symbol.flags

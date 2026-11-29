@@ -307,6 +307,15 @@ is_import_required_by_augmentation :: proc(c: ^Checker, node: ^Node) -> bool {
 }
 
 // resolver.serializeExistingTypeNode with addUndefined
+type_node_contains_undefined :: proc(c: ^Checker, type_node: ^Node) -> bool {
+	type := get_type_from_type_node(c, type_node)
+	if type.flags & TF_Undefined != 0 { return true }
+	if type.flags & TF_Union != 0 {
+		for m in union_types(type) { if m.flags & TF_Undefined != 0 { return true } }
+	}
+	return false
+}
+
 type_node_text :: proc(c: ^Checker, type_node: ^Node, add_undefined: bool, enclosing: ^Node) -> string {
 	type := get_type_from_type_node(c, type_node)
 	if add_undefined { type = get_optional_type(c, type) }
