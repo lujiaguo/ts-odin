@@ -464,7 +464,7 @@ track_type_names :: proc(t: ^D, n: ^Node) {
 				first := expr
 				for first.kind == .Property_Access_Expression { first = first.data.(ast.Access).expression }
 				aliases: [dynamic]^Node
-				if checker.entity_name_visibility(st.t.c, ast.identifier_text(first), ast.SYMBOL_VALUE + {.Export_Value}, st.t.enclosing, &aliases) != .Accessible {
+				if vis := checker.entity_name_visibility(st.t.c, ast.identifier_text(first), ast.SYMBOL_VALUE + {.Export_Value}, st.t.enclosing, &aliases); vis == .Not_Accessible || vis == .Not_Resolved && !st.t.c.declaration_emit_unresolved_names[ast.identifier_text(first)] {
 					mark_error(st.t, ast.identifier_text(first), nil)
 				}
 				handle_aliases(st.t, aliases)

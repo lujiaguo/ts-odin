@@ -55,6 +55,7 @@ Printer :: struct {
 	tp_names:              map[Type_Id]string,
 	tp_names_by_text:      map[string]bool,
 	tp_next_count:         map[string]int,
+	mapper:                ^Type_Mapper, // of the signature being printed (enterNewScope)
 }
 
 Tp_Scope :: struct {
@@ -1050,7 +1051,12 @@ pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string)
 			}
 		}
 	}
-	type_node := pr_type(pr, property_type)
+	type_node: P
+	reused := false
+	if d := prop.value_declaration; d != nil && pr.flags & TFF_Declaration_Emit != 0 && (d.kind == .Property_Signature || d.kind == .Property_Declaration) {
+		type_node.s, reused = pr_try_reuse_annotation(pr, d, d.data.(ast.Variable_Like).type, get_non_missing_type_of_symbol(c, prop))
+	}
+	if !reused { type_node = pr_type(pr, property_type) }
 	readonly := is_readonly_symbol(c, prop)
 	if readonly { pr.approx += 9 }
 	append(elements, cat(pr_jsdoc(pr, prop.value_declaration), readonly ? "readonly " : "", property_name, optional ? "?" : "", ": ", type_node.s, ";"))
@@ -1364,7 +1370,13 @@ pr_parameter :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
 	c := pr.c
 	declaration := get_declaration_of_kind(symbol, .Parameter)
 	parameter_type := get_type_of_symbol(c, symbol)
-	type_s := pr_type(pr, parameter_type).s
+	type_s: string
+	reused := false
+	if declaration != nil && pr.flags & TFF_Declaration_Emit != 0 && declaration.parent != nil && declaration.parent.kind != .Set_Accessor &&
+	   !requires_adding_implicit_undefined(c, declaration, pr.enclosing) {
+		type_s, reused = pr_try_reuse_annotation(pr, declaration, declaration.data.(ast.Variable_Like).type, parameter_type)
+	}
+	if !reused { type_s = pr_type(pr, parameter_type).s }
 	is_rest := get_check_flags(symbol) & CF_Rest_Parameter != 0
 	is_optional := get_check_flags(symbol) & CF_Optional_Parameter != 0
 	name := ast.symbol_name(symbol)
@@ -1391,6 +1403,11 @@ pr_return_type :: proc(pr: ^Printer, signature: ^Signature) -> (string, bool) {
 	pr.flags &~= TFF_Suppress_Any_Return_Type
 	return_type := get_return_type_of_signature(c, signature)
 	if !(suppress_any && is_type_any(return_type)) {
+		if d := signature.declaration; d != nil && pr.flags & TFF_Declaration_Emit != 0 && d.kind != .Get_Accessor && d.kind != .Set_Accessor {
+			if fl, is_fl := d.data.(ast.Function_Like); is_fl && fl.type != nil {
+				if s, ok := pr_try_reuse_annotation(pr, d, fl.type, return_type); ok { return s, true }
+			}
+		}
 		if predicate := get_type_predicate_of_signature(c, signature); predicate != nil {
 			return pr_type_predicate(pr, predicate).s, true
 		}
@@ -1404,6 +1421,9 @@ pr_signature :: proc(pr: ^Printer, signature: ^Signature, kind: Sig_Output, name
 	pr.approx += 3
 	scope := pr_enter_scope(pr, signature.type_parameters)
 	defer pr_exit_scope(pr, scope)
+	saved_mapper := pr.mapper
+	if signature.mapper != nil { pr.mapper = signature.mapper }
+	defer pr.mapper = saved_mapper
 	type_params_s := ""
 	if pr.flags & TFF_Write_Type_Arguments_Of_Signature != 0 && signature.target != nil && signature.mapper != nil && len(signature.target.type_parameters) > 0 {
 		parts := make([]string, len(signature.target.type_parameters))
@@ -1843,4 +1863,443 @@ late_bound_index_signature_texts :: proc(c: ^Checker, cls: ^Node, enclosing: ^No
 symbol_to_declaration_expression_text :: proc(c: ^Checker, symbol: ^Symbol, enclosing: ^Node, meaning: Symbol_Flags) -> string {
 	pr := printer_make(c, enclosing, DECLARATION_EMIT_TFF)
 	return pr_symbol_expression(&pr, symbol, meaning)
+}
+
+// ---------------------------------------------------------------------------
+// Reuse of existing type annotations (serializeTypeAnnotationOfDeclaration /
+// tryReuseExistingTypeNode), declaration emit only. The annotation is copied
+// from its source text; entity names that don't mean the same thing at the
+// enclosing declaration are rewritten through the symbol chain, and nodes
+// that can't be reused are replaced by the printed type they denote.
+
+@(private = "file")
+Reuse :: struct {
+	pr:     ^Printer,
+	text:   string,
+	failed: bool,
+}
+
+@(private = "file")
+is_type_node_kind :: proc(k: ast.Kind) -> bool {
+	if k >= .Type_Predicate && k <= .Import_Type { return k != .Named_Tuple_Member && k != .Template_Literal_Type_Span }
+	#partial switch k {
+	case .Any_Keyword, .Unknown_Keyword, .String_Keyword, .Number_Keyword, .Big_Int_Keyword, .Boolean_Keyword,
+	     .Symbol_Keyword, .Object_Keyword, .Never_Keyword, .Void_Keyword, .Undefined_Keyword, .Intrinsic_Keyword:
+		return true
+	}
+	return false
+}
+
+@(private = "file")
+strip_comments :: proc(s: string) -> string {
+	if strings.index(s, "/") < 0 { return s }
+	b := strings.builder_make()
+	i := 0
+	for i < len(s) {
+		if s[i] == '/' && i + 1 < len(s) && s[i + 1] == '/' {
+			for i < len(s) && s[i] != '\n' { i += 1 }
+			continue
+		}
+		if s[i] == '/' && i + 1 < len(s) && s[i + 1] == '*' {
+			j := strings.index(s[i + 2:], "*/")
+			i = j < 0 ? len(s) : i + 2 + j + 2
+			strings.write_byte(&b, ' ')
+			continue
+		}
+		strings.write_byte(&b, s[i])
+		i += 1
+	}
+	return strings.to_string(b)
+}
+
+@(private = "file")
+node_start :: proc(r: ^Reuse, n: ^Node) -> int {
+	return scanner.skip_trivia(r.text, n.pos)
+}
+
+// The parenthesization a substituted child needs in its parent.
+@(private = "file")
+reuse_wrap :: proc(parent: ^Node, child: ^Node, p: P) -> string {
+	if parent == nil { return p.s }
+	#partial switch parent.kind {
+	case .Array_Type, .Optional_Type: return par_postfix(p).s
+	case .Indexed_Access_Type:
+		if child == parent.data.(ast.Pair).first { return par_postfix(p).s }
+	case .Type_Operator:
+		if parent.data.(ast.Single).op == .Readonly_Keyword { return par_readonly_operand(p).s }
+		return par_operand(p).s
+	case .Union_Type, .Intersection_Type: return par_member(p).s
+	case .Conditional_Type:
+		d := parent.data.(ast.Conditional_Type)
+		if child == d.check_type { return par_check(p).s }
+		if child == d.extends_type { return par_extends(p).s }
+	}
+	return p.s
+}
+
+@(private = "file")
+reuse_kind :: proc(n: ^Node) -> P_Kind {
+	#partial switch n.kind {
+	case .Union_Type: return .Union
+	case .Intersection_Type: return .Intersection
+	case .Function_Type: return .Function
+	case .Constructor_Type: return .Constructor
+	case .Conditional_Type: return .Conditional
+	case .Type_Operator: return .Type_Operator
+	case .Infer_Type: return .Infer
+	case .Type_Query: return .Type_Query
+	}
+	return .Other
+}
+
+// visitExistingNodeTreeSymbols: a type node that fails is replaced by its type.
+@(private = "file")
+reuse_visit :: proc(r: ^Reuse, n: ^Node) -> P {
+	if r.failed { return txt("") }
+	p, ok := reuse_worker(r, n)
+	if ok { return p }
+	if is_type_node_kind(n.kind) && n.kind != .Type_Predicate {
+		r.failed = false
+		t := get_type_from_type_node(r.pr.c, n)
+		if r.pr.mapper != nil { t = instantiate_type(r.pr.c, t, r.pr.mapper) }
+		return pr_type(r.pr, t)
+	}
+	r.failed = true
+	return txt("")
+}
+
+// The node's source text with each child replaced by its visited text.
+@(private = "file")
+reuse_copy :: proc(r: ^Reuse, n: ^Node) -> (P, bool) {
+	State :: struct { r: ^Reuse, parent: ^Node, b: strings.Builder, cursor: int }
+	st := State{r = r, parent = n, b = strings.builder_make(), cursor = node_start(r, n)}
+	walk :: proc(c: ^Node, user: rawptr) -> bool {
+		st := (^State)(user)
+		if c.pos < 0 { st.r.failed = true; return true }
+		start := node_start(st.r, c)
+		if start < st.cursor { st.r.failed = true; return true }
+		strings.write_string(&st.b, strip_comments(st.r.text[st.cursor:start]))
+		orig_kind := reuse_kind(c)
+		p := reuse_visit(st.r, c)
+		if st.r.failed { return true }
+		// a substituted child may need parentheses its source text didn't
+		s := p.kind != orig_kind ? reuse_wrap(st.parent, c, p) : p.s
+		strings.write_string(&st.b, s)
+		st.cursor = c.end
+		return false
+	}
+	ast.for_each_child(n, walk, &st)
+	if r.failed { return {}, false }
+	if st.cursor < n.end { strings.write_string(&st.b, strip_comments(r.text[st.cursor:n.end])) }
+	return P{s = strings.to_string(st.b), kind = reuse_kind(n)}, true
+}
+
+@(private = "file")
+reuse_meaning :: proc(name: ^Node, is_type_of: bool) -> Symbol_Flags {
+	if is_type_of { return ast.SYMBOL_VALUE + {.Export_Value} }
+	if name.kind == .Qualified_Name { return ast.SYMBOL_NAMESPACE }
+	return ast.SYMBOL_TYPE
+}
+
+// trackExistingEntityName: true when the name can be written as is.
+@(private = "file")
+reuse_entity_name_ok :: proc(r: ^Reuse, name: ^Node, is_type_of: bool) -> bool {
+	pr := r.pr
+	c := pr.c
+	leftmost := get_first_identifier(name)
+	if leftmost == nil || leftmost.kind != .Identifier { return false }
+	if ast.identifier_text(leftmost) == "this" { return false }
+	meaning := reuse_meaning(name, is_type_of)
+	sym := resolve_entity_name(c, leftmost, meaning, true, true)
+	if pr.enclosing != nil && !(sym != nil && .Type_Parameter in sym.flags) {
+		sym = get_export_symbol_of_value_symbol_if_exported(c, sym)
+		at := resolve_entity_name(c, leftmost, meaning, true, true, pr.enclosing)
+		if at == c.unknown_symbol { return false }
+		if at == nil && sym != nil { return false }
+		if at != nil && sym != nil && get_symbol_if_same_reference(c, get_export_symbol_of_value_symbol_if_exported(c, at), sym) == nil { return false }
+		sym = at
+	}
+	if sym == nil { return true }
+	if .Function_Scoped_Variable in sym.flags && sym.value_declaration != nil && ast.is_part_of_parameter_declaration(sym.value_declaration) {
+		return true
+	}
+	if .Type_Parameter in sym.flags { return true }
+	return is_symbol_accessible(c, sym, pr.enclosing, meaning, true)
+}
+
+@(private = "file")
+reuse_type_arguments :: proc(r: ^Reuse, args: ^ast.Node_List) -> ([]P, bool) {
+	if args == nil || len(args.nodes) == 0 { return nil, true }
+	out := make([]P, len(args.nodes))
+	for a, i in args.nodes {
+		out[i] = reuse_visit(r, a)
+		if r.failed { return nil, false }
+	}
+	return out, true
+}
+
+// serializeTypeName
+@(private = "file")
+reuse_serialize_type_name :: proc(r: ^Reuse, name: ^Node, is_type_of: bool, args: []P) -> (P, bool) {
+	c := r.pr.c
+	meaning := is_type_of ? ast.SYMBOL_VALUE : ast.SYMBOL_TYPE
+	symbol := resolve_entity_name(c, name, meaning, true)
+	if symbol == nil { return {}, false }
+	resolved := .Alias in symbol.flags ? resolve_alias(c, symbol) : symbol
+	if !is_symbol_accessible(c, symbol, r.pr.enclosing, meaning, true) { return {}, false }
+	return pr_symbol_type_node(r.pr, resolved, is_type_of, args), true
+}
+
+@(private = "file")
+reuse_name_text :: proc(r: ^Reuse, name: ^Node) -> string {
+	return strip_comments(r.text[node_start(r, name):name.end])
+}
+
+@(private = "file")
+reuse_args_text :: proc(args: []P) -> string {
+	if len(args) == 0 { return "" }
+	return cat("<", join_p(args, ", "), ">")
+}
+
+// tryVisitSimpleTypeNode: the operand of keyof / an indexed access object
+// type fails as a whole instead of being recovered on its own.
+@(private = "file")
+reuse_simple :: proc(r: ^Reuse, n: ^Node) -> (P, bool) {
+	inner := n
+	for inner.kind == .Parenthesized_Type { inner = inner.data.(ast.Single).child }
+	#partial switch inner.kind {
+	case .Type_Reference, .Type_Query, .Indexed_Access_Type:
+		return reuse_worker(r, inner)
+	case .Type_Operator:
+		if inner.data.(ast.Single).op == .Key_Of_Keyword { return reuse_worker(r, inner) }
+	}
+	p := reuse_visit(r, n)
+	return p, !r.failed
+}
+
+@(private = "file")
+reuse_type_parameters_of :: proc(c: ^Checker, list: ^ast.Node_List) -> []^Type {
+	if list == nil { return nil }
+	out := make([dynamic]^Type)
+	for tp in list.nodes {
+		if s := get_symbol_of_declaration(c, tp); s != nil { append(&out, get_declared_type_of_symbol(c, s)) }
+	}
+	return out[:]
+}
+
+@(private = "file")
+reuse_worker :: proc(r: ^Reuse, n: ^Node) -> (P, bool) {
+	pr := r.pr
+	c := pr.c
+	#partial switch n.kind {
+	case .String_Literal:
+		return txt(cat("\"", escape_string(n.data.(ast.Literal).text, '"'), "\"")), true
+	case .Identifier, .Numeric_Literal, .Big_Int_Literal, .Private_Identifier:
+		return txt(r.text[node_start(r, n):n.end]), true
+	case .Type_Reference:
+		d := n.data.(ast.Type_Reference)
+		if d.name == nil || (d.name.kind != .Identifier && d.name.kind != .Qualified_Name) { return {}, false }
+		if d.name.kind == .Identifier && ast.identifier_text(d.name) == "const" { return {}, false }
+		symbol := resolve_entity_name(c, d.name, reuse_meaning(d.name, false) == ast.SYMBOL_NAMESPACE ? ast.SYMBOL_TYPE : ast.SYMBOL_TYPE, true)
+		if symbol == nil { return {}, false }
+		if .Type_Parameter in symbol.flags {
+			if d.type_arguments != nil && len(d.type_arguments.nodes) > 0 { return {}, false }
+			declared := get_declared_type_of_symbol(c, symbol)
+			if pr.mapper != nil && instantiate_type(c, declared, pr.mapper) != declared { return {}, false }
+			pr.approx += len(ast.symbol_name(symbol))
+			return P{s = pr_type_parameter_name(pr, get_declared_type_of_symbol(c, symbol)), ref_name = ast.symbol_name(symbol)}, true
+		}
+		ok_name := reuse_entity_name_ok(r, d.name, false)
+		args, ok := reuse_type_arguments(r, d.type_arguments)
+		if !ok { return {}, false }
+		if ok_name {
+			s := reuse_name_text(r, d.name)
+			pr.approx += len(s)
+			return P{s = cat(s, reuse_args_text(args)), ref_name = d.name.kind == .Identifier && len(args) == 0 ? s : ""}, true
+		}
+		return reuse_serialize_type_name(r, d.name, false, args)
+	case .Type_Query:
+		d := n.data.(ast.Type_Reference)
+		if d.name == nil || (d.name.kind != .Identifier && d.name.kind != .Qualified_Name) { return {}, false }
+		args, ok := reuse_type_arguments(r, d.type_arguments)
+		if !ok { return {}, false }
+		if reuse_entity_name_ok(r, d.name, true) {
+			s := reuse_name_text(r, d.name)
+			pr.approx += len(s) + 7
+			return txt(cat("typeof ", s, reuse_args_text(args)), .Type_Query), true
+		}
+		return reuse_serialize_type_name(r, d.name, true, args)
+	case .Indexed_Access_Type:
+		d := n.data.(ast.Pair)
+		obj, ok := reuse_simple(r, d.first)
+		if !ok { r.failed = false; return {}, false }
+		idx := reuse_visit(r, d.second)
+		if r.failed { return {}, false }
+		return txt(cat(par_postfix(obj).s, "[", idx.s, "]")), true
+	case .Type_Operator:
+		d := n.data.(ast.Single)
+		if d.op == .Key_Of_Keyword {
+			operand, ok := reuse_simple(r, d.child)
+			if !ok { r.failed = false; return {}, false }
+			return txt(cat("keyof ", par_operand(operand).s), .Type_Operator), true
+		}
+		if d.op == .Unique_Keyword {
+			// only within the enclosing declaration
+			enc := pr.enclosing
+			for enc != nil && (.Synthesized in enc.flags) { enc = enc.parent }
+			inside := false
+			for a := n; a != nil; a = a.parent { if a == enc { inside = true; break } }
+			if !inside { return {}, false }
+		}
+		return reuse_copy(r, n)
+	case .Type_Predicate:
+		d := n.data.(ast.Triple)
+		if d.second != nil && d.second.kind == .Identifier {
+			if !reuse_entity_name_ok(r, d.second, true) {
+				// a parameter of the signature itself
+				sym := resolve_entity_name(c, d.second, ast.SYMBOL_VALUE, true, true)
+				if sym == nil || sym.value_declaration == nil || sym.value_declaration.kind != .Parameter { return {}, false }
+			}
+		}
+		return reuse_copy(r, n)
+	case .Function_Type, .Constructor_Type, .Method_Signature, .Call_Signature, .Construct_Signature:
+		fl := n.data.(ast.Function_Like)
+		if fl.type == nil { return {}, false }
+		if fl.parameters != nil {
+			for p in fl.parameters.nodes {
+				vl := p.data.(ast.Variable_Like)
+				if vl.type == nil || vl.modifiers != nil && len(vl.modifiers.nodes) > 0 { return {}, false }
+			}
+		}
+		scope := pr_enter_scope(pr, reuse_type_parameters_of(c, fl.type_parameters))
+		defer pr_exit_scope(pr, scope)
+		return reuse_copy(r, n)
+	case .Property_Signature:
+		vl := n.data.(ast.Variable_Like)
+		if vl.type == nil { return {}, false }
+		return reuse_copy(r, n)
+	case .Computed_Property_Name:
+		e := n.data.(ast.Single).child
+		if e.kind == .Identifier || e.kind == .Property_Access_Expression {
+			if !reuse_entity_name_ok(r, e, true) { return {}, false }
+			if first := get_first_identifier(e); first != nil && first.kind == .Identifier && resolve_entity_name(c, first, ast.SYMBOL_VALUE, true, true) == nil {
+				c.declaration_emit_unresolved_names[ast.identifier_text(first)] = true
+			}
+			return reuse_copy(r, n)
+		}
+		if e.kind == .String_Literal || e.kind == .Numeric_Literal { return reuse_copy(r, n) }
+		return {}, false
+	case .Property_Access_Expression:
+		return txt(reuse_name_text(r, n)), true
+	case .Mapped_Type:
+		d := n.data.(ast.Mapped_Type)
+		scope := pr_enter_scope(pr, reuse_type_parameters_of(c, d.type_parameter != nil ? &ast.Node_List{nodes = []^Node{d.type_parameter}} : nil))
+		defer pr_exit_scope(pr, scope)
+		return reuse_copy(r, n)
+	case .Conditional_Type:
+		d := n.data.(ast.Conditional_Type)
+		check := reuse_visit(r, d.check_type)
+		if r.failed { return {}, false }
+		scope := pr_enter_scope(pr, get_infer_type_parameters(c, n))
+		ext := reuse_visit(r, d.extends_type)
+		tt := reuse_visit(r, d.true_type)
+		pr_exit_scope(pr, scope)
+		if r.failed { return {}, false }
+		ff := reuse_visit(r, d.false_type)
+		if r.failed { return {}, false }
+		return txt(cat(par_check(check).s, " extends ", par_extends(ext).s, " ? ", tt.s, " : ", ff.s), .Conditional), true
+	case .Type_Parameter:
+		d := n.data.(ast.Type_Parameter)
+		sym := get_symbol_of_declaration(c, n)
+		if sym == nil || d.name == nil || d.expression != nil { return {}, false }
+		b := strings.builder_make()
+		if d.modifiers != nil {
+			for m in d.modifiers.nodes { strings.write_string(&b, reuse_name_text(r, m)); strings.write_byte(&b, ' ') }
+		}
+		strings.write_string(&b, pr_type_parameter_name(pr, get_declared_type_of_symbol(c, sym)))
+		if d.constraint != nil {
+			p := reuse_visit(r, d.constraint)
+			if r.failed { return {}, false }
+			strings.write_string(&b, " extends ")
+			strings.write_string(&b, p.s)
+		}
+		if d.default_ != nil {
+			p := reuse_visit(r, d.default_)
+			if r.failed { return {}, false }
+			strings.write_string(&b, " = ")
+			strings.write_string(&b, p.s)
+		}
+		return txt(strings.to_string(b)), true
+	case .Import_Type:
+		d := n.data.(ast.Import_Type)
+		if d.attributes != nil { return {}, false }
+		lit := d.argument
+		if lit != nil && lit.kind == .Literal_Type { lit = lit.data.(ast.Single).child }
+		if lit == nil || lit.kind != .String_Literal { return {}, false }
+		if pr.enclosing != nil && ast.get_source_file_of_node(pr.enclosing) != ast.get_source_file_of_node(n) {
+			// getModuleSpecifierOverride: the specifier as seen from the enclosing file
+			if module := resolve_external_module_name(c, lit, lit, true); module != nil {
+				name := decl_specifier_for_module_symbol(pr, module)
+				if name != "" && name != lit.data.(ast.Literal).text {
+					b := strings.builder_make()
+					if d.is_type_of { strings.write_string(&b, "typeof ") }
+					strings.write_string(&b, "import(\"")
+					strings.write_string(&b, escape_string(name, '"'))
+					strings.write_string(&b, "\")")
+					if d.qualifier != nil { strings.write_byte(&b, '.'); strings.write_string(&b, reuse_name_text(r, d.qualifier)) }
+					args, ok := reuse_type_arguments(r, d.type_arguments)
+					if !ok { return {}, false }
+					strings.write_string(&b, reuse_args_text(args))
+					return txt(strings.to_string(b), d.is_type_of ? .Type_Query : .Other), true
+				}
+			}
+		}
+		return reuse_copy(r, n)
+	case .JSDoc_All_Type, .JSDoc_Unknown_Type, .JSDoc_Nullable_Type, .JSDoc_Non_Nullable_Type, .JSDoc_Optional_Type,
+	     .JSDoc_Variadic_Type, .JSDoc_Function_Type:
+		return {}, false
+	}
+	return reuse_copy(r, n)
+}
+
+// serializeExistingTypeNode for an annotation of `decl` whose type should be
+// `type`; ok is false when the annotation can't stand for the type.
+pr_try_reuse_annotation :: proc(pr: ^Printer, decl: ^Node, annotation: ^Node, type: ^Type) -> (string, bool) {
+	c := pr.c
+	if pr.flags & TFF_Declaration_Emit == 0 || pr.enclosing == nil || annotation == nil || decl == nil { return "", false }
+	if .Synthesized in decl.flags || decl.pos < 0 || annotation.pos < 0 || ast.is_in_js_file(decl) { return "", false }
+	if get_object_flags(type) & OF_Requires_Widening != 0 { return "", false }
+	annotation_type := get_type_from_type_node(c, annotation)
+	if annotation_type == nil || is_error_type(c, annotation_type) { return "", false }
+	// canReuseTypeNode: the annotation must not change under the signature's mapper
+	if pr.mapper != nil && instantiate_type(c, annotation_type, pr.mapper) != annotation_type { return "", false }
+	// typeNodeIsEquivalentToType
+	if annotation_type != type {
+		q: ^Node
+		#partial switch decl.kind {
+		case .Property_Signature, .Property_Declaration, .Parameter: q = decl.data.(ast.Variable_Like).question_token
+		}
+		if q == nil || get_type_with_facts(c, type, TFA_NE_Undefined) != annotation_type { return "", false }
+	}
+	// existingTypeNodeIsNotReferenceOrIsReferenceWithCompatibleTypeArgumentCount
+	if get_object_flags(type) & OF_Reference != 0 && annotation.kind == .Type_Reference {
+		if s := resolve_entity_name(c, annotation.data.(ast.Type_Reference).name, ast.SYMBOL_TYPE, true); s != nil {
+			target := get_declared_type_of_symbol(c, s)
+			if target == type_target(type) {
+				args := annotation.data.(ast.Type_Reference).type_arguments
+				tps: []^Type
+				if idata, is_i := target.data.(Interface_Data); is_i { tps = idata.type_parameters }
+				if (args == nil ? 0 : len(args.nodes)) < get_min_type_argument_count(c, tps) { return "", false }
+			}
+		}
+	}
+	sf := ast.get_source_file_of_node(annotation)
+	if sf == nil { return "", false }
+	r := Reuse{pr = pr, text = sf.text}
+	p, ok := reuse_worker(&r, annotation)
+	if !ok {
+		if annotation.kind == .Type_Predicate { return "", false }
+		return pr_type(pr, annotation_type).s, true
+	}
+	return p.s, true
 }
