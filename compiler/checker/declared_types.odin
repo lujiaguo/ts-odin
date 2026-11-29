@@ -20,6 +20,13 @@ iface :: #force_inline proc(t: ^Type) -> ^Interface_Data {
 	return &t.data.(Interface_Data)
 }
 
+// this_type_of: `(type as InterfaceType).thisType`, nil when the type is not
+// a class or interface (e.g. the error type).
+this_type_of :: proc(t: ^Type) -> ^Type {
+	if d, ok := &t.data.(Interface_Data); ok { return d.this_type }
+	return nil
+}
+
 // type_ref: the Reference_Data of a TypeReference, which is either a plain
 // reference or a generic class/interface/tuple target (its own reference).
 type_ref :: proc(t: ^Type) -> ^Reference_Data {
@@ -859,9 +866,11 @@ is_private_identifier_class_element_declaration :: proc(node: ^Node) -> bool {
 resolve_declared_members :: proc(c: ^Checker, type: ^Type) -> ^Type {
 	it := iface(type)
 	if !it.declared_members_resolved {
-		it.declared_members_resolved = true
 		symbol := type.symbol
 		members := get_members_of_symbol(c, symbol)
+		// set after the members resolve: a reentrant call made while late
+		// binding sees the early members, like TS's declaredProperties check
+		it.declared_members_resolved = true
 		it.declared_properties = get_named_members(c, members)
 		it.declared_call_signatures = nil
 		it.declared_construct_signatures = nil

@@ -55,7 +55,7 @@ get_local_jsx_namespace :: proc(c: ^Checker, file: ^ast.Source_File) -> string {
 	if pragma, ok := file.jsx_pragmas[.Jsx].?; ok {
 		names.local_jsx_factory = parse_isolated_entity_name(c, pragma)
 		if names.local_jsx_factory != nil {
-			names.local_jsx_namespace = ast.identifier_text(get_first_identifier(names.local_jsx_factory))
+			names.local_jsx_namespace = escaped_text_of(get_first_identifier(names.local_jsx_factory))
 			return names.local_jsx_namespace
 		}
 	}
@@ -72,14 +72,14 @@ get_jsx_namespace :: proc(c: ^Checker, location: ^Node) -> string {
 				if pragma, ok := file.jsx_pragmas[.Jsx_Frag].?; ok {
 					names.local_jsx_fragment_factory = parse_isolated_entity_name(c, pragma)
 					if names.local_jsx_fragment_factory != nil {
-						names.local_jsx_fragment_namespace = ast.identifier_text(get_first_identifier(names.local_jsx_fragment_factory))
+						names.local_jsx_fragment_namespace = escaped_text_of(get_first_identifier(names.local_jsx_fragment_factory))
 						return names.local_jsx_fragment_namespace
 					}
 				}
 				entity := get_jsx_fragment_factory_entity(c, location)
 				if entity != nil {
 					names.local_jsx_fragment_factory = entity
-					names.local_jsx_fragment_namespace = ast.identifier_text(get_first_identifier(entity))
+					names.local_jsx_fragment_namespace = escaped_text_of(get_first_identifier(entity))
 					return names.local_jsx_fragment_namespace
 				}
 			} else {
@@ -92,7 +92,7 @@ get_jsx_namespace :: proc(c: ^Checker, location: ^Node) -> string {
 		c.jsx_namespace = "React"
 		if f, ok := c.options.jsx_factory.?; ok && f != "" {
 			c.jsx_factory_entity = parse_isolated_entity_name(c, f)
-			if c.jsx_factory_entity != nil { c.jsx_namespace = ast.identifier_text(get_first_identifier(c.jsx_factory_entity)) }
+			if c.jsx_factory_entity != nil { c.jsx_namespace = escaped_text_of(get_first_identifier(c.jsx_factory_entity)) }
 		} else if ns, ok2 := c.options.react_namespace.?; ok2 && ns != "" {
 			c.jsx_namespace = ns
 		}
@@ -165,7 +165,7 @@ mark_jsx_alias_referenced :: proc(c: ^Checker, node: ^Node) {
 	}
 	if node.kind == .Jsx_Opening_Fragment {
 		if entity := get_jsx_factory_entity(c, file.root); entity != nil {
-			resolve_name(c, location, ast.identifier_text(get_first_identifier(entity)), meaning, ref_err, true)
+			resolve_name(c, location, escaped_text_of(get_first_identifier(entity)), meaning, ref_err, true)
 		}
 	}
 }
@@ -182,7 +182,8 @@ get_jsx_namespace_container_for_implicit_import :: proc(c: ^Checker, location: ^
 	error_message := core.get_emit_module_resolution_kind(c.options) == .Classic \
 		? diag.Cannot_find_module_0_Did_you_mean_to_set_the_moduleResolution_option_to_nodenext_or_to_add_aliases_to_the_paths_option \
 		: diag.This_JSX_tag_requires_the_module_path_0_to_exist_but_none_could_be_found_Make_sure_you_have_types_for_the_appropriate_package_installed
-	mod := resolve_external_module(c, location, runtime_import, error_message, location)
+	specifier := program.get_jsx_runtime_import_specifier(c.program, file, runtime_import)
+	mod := resolve_external_module(c, specifier != nil ? specifier : location, runtime_import, error_message, location)
 	result: ^Symbol
 	if mod != nil && mod != c.unknown_symbol { result = get_merged_symbol(c, resolve_symbol(c, mod)) }
 	links.jsx_implicit_import_container = result

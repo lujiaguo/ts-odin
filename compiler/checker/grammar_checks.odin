@@ -1306,10 +1306,18 @@ check_grammar_meta_property :: proc(c: ^Checker, node: ^Node) -> bool {
 
 check_grammar_constructor_type_parameters :: proc(c: ^Checker, node: ^Node) -> bool {
 	tps := node.data.(ast.Function_Like).type_parameters
+	rpos, rend := -1, -1
 	if tps != nil {
+		rpos, rend = tps.pos, tps.end
+	} else if ast.is_in_js_file(node) {
+		if decls := ast.get_jsdoc_type_parameter_declarations(node); len(decls) > 0 {
+			rpos, rend = decls[0].pos, decls[0].end
+		}
+	}
+	if rpos >= 0 {
 		sf := ast.get_source_file_of_node(node)
-		pos := tps.pos == tps.end ? tps.pos : scanner.skip_trivia(sf.text, tps.pos)
-		return grammar_error_at_pos(c, node, pos, tps.end - pos, diag.Type_parameters_cannot_appear_on_a_constructor_declaration)
+		pos := rpos == rend ? rpos : scanner.skip_trivia(sf.text, rpos)
+		return grammar_error_at_pos(c, node, pos, rend - pos, diag.Type_parameters_cannot_appear_on_a_constructor_declaration)
 	}
 	return false
 }

@@ -558,6 +558,10 @@ get_module_instance_state_worker :: proc(node: ^Node, visited: ^map[^Node]Maybe(
 		return state
 	case .Module_Declaration:
 		return get_module_instance_state(node, visited)
+	case .Identifier:
+		// only a typedef can live in a JSDoc namespace (IdentifierIsInJSDocNamespace,
+		// which shares its bit with HasAsyncFunctions)
+		if .Has_Async_Functions in node.flags { return .Non_Instantiated }
 	}
 	return .Instantiated
 }

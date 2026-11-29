@@ -794,3 +794,11 @@ class_or_constructor_parameter_is_decorated :: proc(use_legacy_decorators: bool,
 	ctor := get_first_constructor_with_body(node)
 	return ctor != nil && child_is_decorated(use_legacy_decorators, ctor, node)
 }
+
+resolution_extension_is_ts :: proc(ext: string) -> bool {
+	switch ext {
+	case ".ts", ".tsx", ".d.ts", ".mts", ".d.mts", ".cts", ".d.cts":
+		return true
+	}
+	return false
+}

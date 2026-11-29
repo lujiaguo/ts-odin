@@ -311,8 +311,13 @@ report_implicit_any :: proc(c: ^Checker, declaration: ^Node, type: ^Type, wideni
 	case .JSDoc_Function_Type:
 		error(c, declaration, diag.Function_type_which_lacks_return_type_annotation_implicitly_has_an_0_return_type, type_as_string)
 		return
+	case .JSDoc_Signature:
+		if c.no_implicit_any && declaration.parent != nil && declaration.parent.kind == .JSDoc_Overload_Tag {
+			error(c, declaration.parent.data.(ast.JSDoc_Tag).tag_name, diag.This_overload_implicitly_returns_the_type_0_because_it_lacks_a_return_type_annotation, type_as_string)
+		}
+		return
 	case .Function_Declaration, .Method_Declaration, .Method_Signature, .Get_Accessor, .Set_Accessor, .Function_Expression, .Arrow_Function:
-		if c.no_implicit_any && ast.get_name_of_declaration(declaration) == nil {
+		if c.no_implicit_any && ast.node_name(declaration) == nil {
 			if widening_kind == .Generator_Yield {
 				error(c, declaration, diag.Generator_implicitly_has_yield_type_0_Consider_supplying_a_return_type_annotation, type_as_string)
 			} else {

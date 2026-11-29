@@ -883,6 +883,13 @@ pr_anonymous :: proc(pr: ^Printer, type: ^Type, force_class_expansion, force_exp
 		return pr_object_type(pr, type)
 	}
 	if get_object_flags(type) & OF_Instantiation_Expression_Type != 0 {
+		// reuse the `typeof f<T>` query that produced it
+		if d, ok := type.data.(Anonymous_Data); ok && d.node != nil && d.node.kind == .Type_Query && get_type_from_type_node(c, d.node) == type {
+			if sf := ast.get_source_file_of_node(d.node); sf != nil {
+				r := Reuse{pr = pr, text = sf.text}
+				if p, ok2 := reuse_worker(&r, d.node); ok2 { return p }
+			}
+		}
 		if pr.visited[type.id] {
 			return elided_placeholder(pr)
 		}
@@ -1536,6 +1543,17 @@ pr_return_type :: proc(pr: ^Printer, signature: ^Signature) -> (string, bool) {
 		if predicate := get_type_predicate_of_signature(c, signature); predicate != nil {
 			return pr_type_predicate(pr, predicate).s, true
 		}
+		// typeFromSingleReturnExpression: a lone `return x as T` reuses T
+		if d := signature.declaration; d != nil && .Synthesized not_in d.flags && d.pos >= 0 && !ast.is_in_js_file(d) && !is_error_type(c, return_type) {
+			if tn := single_return_assertion_type_node(d); tn != nil && pr.mapper == nil && get_type_from_type_node(c, tn) == return_type {
+				if pr.flags & TFF_Declaration_Emit != 0 {
+					if s, ok := pr_try_reuse_annotation(pr, d, tn, return_type); ok { return s, true }
+				} else if sf := ast.get_source_file_of_node(tn); sf != nil {
+					r := Reuse{pr = pr, text = sf.text}
+					if p, ok := reuse_worker(&r, tn); ok { return p.s, true }
+				}
+			}
+		}
 		return pr_type(pr, return_type).s, true
 	}
 	return "", false
@@ -1910,6 +1928,7 @@ get_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> string
 		return name
 	}
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
+	if spec := program.get_existing_import_specifier(pr.c.program, enclosing_file, file.file_name); spec != "" { return spec }
 	if spec, ok, _ := program.try_get_module_name_from_package_exports(pr.c.program, enclosing_file, file.file_name); ok { return spec }
 	return relative_module_specifier(enclosing_file.file_name, program.apply_types_versions_to_path(pr.c.program, file.file_name), uses_extensions_on_imports(pr.c, enclosing_file))
 }
@@ -1926,6 +1945,7 @@ decl_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> strin
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
 	enclosing_file := ast.get_source_file_of_node(pr.enclosing)
 	if enclosing_file == nil { return file.file_name }
+	if spec := program.get_existing_import_specifier(pr.c.program, enclosing_file, file.file_name); spec != "" { return spec }
 	if spec, ok, _ := program.try_get_module_name_from_package_exports(pr.c.program, enclosing_file, file.file_name); ok { return spec }
 	spec := relative_module_specifier(enclosing_file.file_name, program.apply_types_versions_to_path(pr.c.program, file.file_name), uses_extensions_on_imports(pr.c, enclosing_file))
 	if strings.contains(spec, "/node_modules/") && pr.c.declaration_emit_error == "" {
@@ -2509,4 +2529,38 @@ pr_try_reuse_annotation :: proc(pr: ^Printer, decl: ^Node, annotation: ^Node, ty
 		return pr_type(pr, annotation_type).s, true
 	}
 	return p.s, true
+}
+
+// The asserted type node of a value signature whose body is a single
+// top-level `return e as T` (or `<T>e`, or an expression body), from
+// typeFromSingleReturnExpression; nil otherwise.
+@(private = "file")
+single_return_assertion_type_node :: proc(d: ^Node) -> ^Node {
+	#partial switch d.kind {
+	case .Function_Expression, .Arrow_Function, .Method_Declaration, .Get_Accessor, .Set_Accessor, .Function_Declaration, .Constructor:
+	case: return nil
+	}
+	fl := d.data.(ast.Function_Like)
+	if fl.type != nil || fl.body == nil || ast.node_is_missing(fl.body) { return nil }
+	if get_function_flags(d) & FF_Async_Generator == FF_Async_Generator { return nil }
+	cand: ^Node
+	if fl.body.kind == .Block {
+		X :: struct { body, cand: ^Node, done: bool }
+		x := X{body = fl.body}
+		ast.for_each_return_statement(fl.body, proc(s: ^Node, u: rawptr) -> bool {
+			x := cast(^X)u
+			if s.parent != x.body || x.cand != nil { x.cand = nil; return true }
+			x.cand = ast.expression_of(s)
+			return x.cand == nil
+		}, &x)
+		cand = x.cand
+	} else {
+		cand = fl.body
+	}
+	for cand != nil && cand.kind == .Parenthesized_Expression { cand = ast.expression_of(cand) }
+	if cand == nil || !(cand.kind == .As_Expression || cand.kind == .Type_Assertion_Expression) { return nil }
+	pair := cand.data.(ast.Pair)
+	tn := cand.kind == .As_Expression ? pair.second : pair.first
+	if tn == nil || is_const_type_reference(tn) { return nil }
+	return tn
 }

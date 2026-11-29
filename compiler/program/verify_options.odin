@@ -248,10 +248,38 @@ verify_emit_file_paths :: proc(p: ^Program) {
 		}
 		return
 	}
-	s, ok := o.out_dir.?
-	if ok && s != "" { return }
-	s, ok = o.declaration_dir.?
-	if ok && s != "" { return }
+	// outDir / declarationDir: outputs mirror the inputs below the common
+	// source directory (rootDir, or the common directory of emitted files)
+	out_dir := ""
+	if s, ok := o.out_dir.?; ok && s != "" { out_dir = get_normalized_absolute_path(s, p.host.current_directory) }
+	decl_dir := out_dir
+	if s, ok := o.declaration_dir.?; ok && s != "" { decl_dir = get_normalized_absolute_path(s, p.host.current_directory) }
+	common := ""
+	if out_dir != "" || decl_dir != "" {
+		if s, ok := o.root_dir.?; ok && s != "" {
+			common = get_normalized_absolute_path(s, p.host.current_directory)
+		} else {
+			have := false
+			for f in p.files {
+				if !source_file_may_be_emitted(p, f) { continue }
+				dir := get_directory_path(f.file_name)
+				if !have { common = dir; have = true; continue }
+				// common prefix by path components
+				for common != dir && !strings.has_prefix(dir, strings.concatenate({strings.trim_right(common, "/"), "/"}, context.temp_allocator)) {
+					parent := get_directory_path(common)
+					if parent == common { break }
+					common = parent
+				}
+			}
+		}
+	}
+	relocate :: proc(name, common, dir: string) -> string {
+		if dir == "" { return name }
+		rel := name
+		prefix := strings.concatenate({strings.trim_right(common, "/"), "/"}, context.temp_allocator)
+		if strings.has_prefix(name, prefix) { rel = name[len(prefix):] } else if common == "/" { rel = strings.trim_left(name, "/") }
+		return combine_paths(dir, rel)
+	}
 	verify :: proc(p: ^Program, name: string, seen: ^map[string]bool) {
 		path := get_normalized_absolute_path(name, p.host.current_directory)
 		if _, is_input := p.files_by_path[path]; is_input && path not_in seen {
@@ -270,9 +298,9 @@ verify_emit_file_paths :: proc(p: ^Program) {
 	}
 	for f in p.files {
 		if !source_file_may_be_emitted(p, f) { continue }
-		if !core.is_true(o.emit_declaration_only) { verify(p, js_output_name(f.file_name, o), &seen) }
+		if !core.is_true(o.emit_declaration_only) { verify(p, relocate(js_output_name(f.file_name, o), common, out_dir), &seen) }
 		if core.get_emit_declarations(o) {
-			verify(p, declaration_output_name(f.file_name), &seen)
+			verify(p, relocate(declaration_output_name(f.file_name), common, decl_dir), &seen)
 		}
 	}
 }
@@ -303,8 +331,7 @@ js_output_name :: proc(name: string, options: ^core.Compiler_Options) -> string 
 	switch name[ext_at:] {
 	case ".mts", ".mjs": return strings.concatenate({base, ".mjs"})
 	case ".cts", ".cjs": return strings.concatenate({base, ".cjs"})
-	case ".jsx": return strings.concatenate({base, ".jsx"})
-	case ".tsx":
+	case ".jsx", ".tsx":
 		if j, ok := options.jsx.?; ok && j == .Preserve { return strings.concatenate({base, ".jsx"}) }
 	}
 	return strings.concatenate({base, ".js"})

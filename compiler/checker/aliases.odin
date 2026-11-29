@@ -875,7 +875,7 @@ resolve_entity_name :: proc(c: ^Checker, name: ^Node, meaning: Symbol_Flags, ign
 				}
 				if meaning & ast.SYMBOL_NAMESPACE != {} && name.parent.kind == .Qualified_Name {
 					parent_right := name.parent.data.(ast.Pair).second
-					exported_type_symbol := get_merged_symbol(c, get_symbol(c, get_exports_of_symbol(c, namespace), escaped_text_of(parent_right), ast.SYMBOL_TYPE))
+					exported_type_symbol := get_merged_symbol(c, get_symbol(c, get_exports_of_symbol(c, namespace), right_name, ast.SYMBOL_TYPE))
 					if exported_type_symbol != nil {
 						error(c, parent_right, diag.Cannot_access_0_1_because_0_is_a_type_but_not_a_namespace_Did_you_mean_to_retrieve_the_type_of_the_property_1_in_0_with_0_1,
 							symbol_to_string(c, exported_type_symbol), ast.identifier_text(parent_right))
@@ -957,7 +957,7 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 		if rd, ok := resolution_diagnostic.?; ok {
 			error(c, error_node, rd, module_reference, resolved_module.resolved_file_name)
 		}
-		resolved_using_ts_extension := resolved_using_ts_extension(module_reference)
+		resolved_using_ts_extension := resolved_module.resolved_using_ts_extension
 		if resolved_using_ts_extension && is_declaration_file_name(module_reference) {
 			import_or_export := find_import_or_export_for_ts_extension_check(location)
 			if error_node != nil && import_or_export != nil && !is_type_only_node(import_or_export) || find_ancestor_pred(location, ast.is_import_call) != nil {
@@ -974,7 +974,7 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 		   !(location.kind == .Import_Type && is_literal_import_type_node(location)) && !is_part_of_type_only_import_or_export_declaration(location) {
 			should_rewrite := checker_should_rewrite_module_specifier(module_reference, c.options)
 			// resolvedUsingTsExtension: the specifier names the resolved file itself
-			used_ts_ext := resolved_using_ts_extension && strings.has_suffix(resolved_module.resolved_file_name, module_reference[strings.last_index_byte(module_reference, '/') + 1:])
+			used_ts_ext := resolved_using_ts_extension
 			if !used_ts_ext && should_rewrite {
 				error(c, error_node, diag.This_relative_import_path_is_unsafe_to_rewrite_because_it_looks_like_a_file_name_but_actually_resolves_to_0,
 					get_relative_path_from_file(program.get_normalized_absolute_path(current_source_file.file_name, c.program.host.current_directory, context.temp_allocator), resolved_module.resolved_file_name))
@@ -994,7 +994,7 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 			return get_merged_symbol(c, source_file.root.symbol)
 		}
 		if error_node != nil && module_not_found_error != nil && !is_side_effect_import(error_node) {
-			error(c, error_node, diag.File_0_is_not_a_module, source_file.file_name)
+			error(c, error_node, diag.File_0_is_not_a_module, resolved_module.resolved_file_name)
 		}
 		return nil
 	}

@@ -540,7 +540,7 @@ bind_variable_declaration_or_binding_element :: proc(b: ^Binder, node: ^Node) {
 	if ast.is_binding_pattern(name) { return }
 	possible_variable_decl := node.kind == .Variable_Declaration ? node : node.parent.parent
 	if ast.is_in_js_file(node) && ast.is_variable_declaration_initialized_to_bare_or_accessed_require(possible_variable_decl) &&
-	   !(.Export in ast.get_combined_modifier_flags(node)) {
+	   ast.get_jsdoc_type_tag(node) == nil && !(.Export in ast.get_combined_modifier_flags(node)) {
 		declare_symbol_and_add_to_symbol_table(b, node, {.Alias}, ast.ALIAS_EXCLUDES)
 	} else if ast.is_block_or_catch_scoped(node) {
 		bind_block_scoped_declaration(b, node, {.Block_Scoped_Variable}, ast.BLOCK_SCOPED_VARIABLE_EXCLUDES)

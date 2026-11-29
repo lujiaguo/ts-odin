@@ -38,9 +38,10 @@ FEAT_Esm_Mode                 :: Features(1 << 5)
 
 @(private)
 Path_And_Extension :: struct {
-	path: string,
-	ext:  string,
-	ok:   bool,
+	path:         string,
+	ext:          string,
+	ok:           bool,
+	using_ts_ext: bool, // TS resolvedUsingTsExtension
 }
 
 file_exists :: proc(p: ^Program, path: string) -> bool {
@@ -65,6 +66,20 @@ try_file :: proc(st: ^Resolution_State, file_name: string, only_record_failures:
 // try_adding_extensions: TS tryAddingExtensions.
 @(private)
 try_adding_extensions :: proc(st: ^Resolution_State, candidate: string, extensions: Extensions, original_extension: string, only_record_failures: bool) -> Path_And_Extension {
+	r := try_adding_extensions_worker(st, candidate, extensions, original_extension, only_record_failures)
+	// resolvedUsingTsExtension: a TS result reached from a TS original extension
+	if r.ok {
+		switch original_extension {
+		case ".mts", ".d.mts": r.using_ts_ext = r.ext == ".mts" || r.ext == ".d.mts"
+		case ".cts", ".d.cts": r.using_ts_ext = r.ext == ".cts" || r.ext == ".d.cts"
+		case ".tsx", ".ts", ".d.ts": r.using_ts_ext = r.ext == ".ts" || r.ext == ".tsx" || r.ext == ".d.ts"
+		}
+	}
+	return r
+}
+
+@(private = "file")
+try_adding_extensions_worker :: proc(st: ^Resolution_State, candidate: string, extensions: Extensions, original_extension: string, only_record_failures: bool) -> Path_And_Extension {
 	only_record_failures := only_record_failures
 	if !only_record_failures {
 		dir := get_directory_path(candidate)
@@ -72,7 +87,7 @@ try_adding_extensions :: proc(st: ^Resolution_State, candidate: string, extensio
 	}
 	try_ext :: proc(st: ^Resolution_State, candidate, ext: string, only: bool) -> Path_And_Extension {
 		path := strings.concatenate({candidate, ext})
-		if f, ok := try_file(st, path, only); ok { return {f, ext, true} }
+		if f, ok := try_file(st, path, only); ok { return {f, ext, true, false} }
 		return {}
 	}
 	r: Path_And_Extension
@@ -326,9 +341,12 @@ json_truthy_or_present_nonnull :: proc(v: ^jsonc.Json_Value) -> bool {
 
 // load_file_name_from_package_json_field: TS loadFileNameFromPackageJsonField.
 @(private)
-load_file_name_from_package_json_field :: proc(st: ^Resolution_State, extensions: Extensions, candidate: string, only_record_failures: bool) -> Path_And_Extension {
+load_file_name_from_package_json_field :: proc(st: ^Resolution_State, extensions: Extensions, candidate: string, only_record_failures: bool, package_json_value := "") -> Path_And_Extension {
 	if extensions & EXT_TypeScript != 0 && has_ts_implementation_extension(candidate) || extensions & EXT_Declaration != 0 && is_declaration_file_name(candidate) {
-		if f, ok := try_file(st, candidate, only_record_failures); ok { return {f, extension_of(candidate), true} }
+		if f, ok := try_file(st, candidate, only_record_failures); ok {
+			ext := extension_of(candidate)
+			return {f, ext, true, package_json_value != "" && !strings.has_suffix(package_json_value, ext)}
+		}
 		return {}
 	}
 	return load_module_from_file_no_implicit_extensions(st, extensions, candidate, only_record_failures)
@@ -651,7 +669,7 @@ load_module_from_target_export_or_import :: proc(st: ^Resolution_State, ctx: ^Ta
 		if path_has_invalid_segment(path_segments(subpath)) { return {}, true }
 		final_path := get_normalized_absolute_path(pattern ? replace_all_stars(resolved_target, subpath) : strings.concatenate({resolved_target, subpath}), st.p.host.current_directory)
 		if r, ok := try_load_input_file_for_path(st, ctx, final_path); ok { return r, true }
-		return load_file_name_from_package_json_field(st, ctx.extensions, final_path, false), true
+		return load_file_name_from_package_json_field(st, ctx.extensions, final_path, false, t), true
 	case .Object:
 		for m in target.members {
 			cond := m.key
@@ -854,7 +872,7 @@ try_load_module_using_paths :: proc(st: ^Resolution_State, extensions: Extension
 		}
 		candidate := normalize_path(combine_paths(base_directory, path))
 		if ext := extension_of(subst); ext != "" {
-			if f, ok := try_file(st, candidate, only_record_failures); ok { return {f, ext, true}, true }
+			if f, ok := try_file(st, candidate, only_record_failures); ok { return {f, ext, true, false}, true }
 		}
 		if r := run_loader(st, loader, extensions, candidate, only_record_failures || !directory_probably_exists(st.p, get_directory_path(candidate))); r.ok {
 			return r, true
@@ -926,6 +944,8 @@ get_effective_type_roots :: proc(p: ^Program) -> [dynamic]string {
 
 @(private)
 resolve_from_type_root :: proc(st: ^Resolution_State, module_name: string) -> Path_And_Extension {
+	// only explicit typeRoots are searched
+	if len(st.p.options.type_roots) == 0 { return {} }
 	for root in get_effective_type_roots(st.p) {
 		name_for_lookup := module_name
 		if strings.has_suffix(root, "/node_modules/@types") || strings.has_suffix(root, "/node_modules/@types/") {
@@ -1161,10 +1181,34 @@ resolve_module_name :: proc(p: ^Program, module_name, containing_file: string, m
 	m := new(Resolved_Module)
 	m.resolved_file_name = r.path
 	m.extension = r.ext
+	m.resolved_using_ts_extension = r.using_ts_ext
 	m.is_external_library_import = external
 	m.alternate_result = alternate
 	if external { m.package_name = package_id_name_of(p, r.path) }
 	return m
+}
+
+// package_id_key_of: TS packageIdToString (name@version + the file's path
+// within the package) for a file inside node_modules; "" without a packageId.
+package_id_key_of :: proc(p: ^Program, path: string) -> string {
+	i := strings.last_index(path, "/node_modules/")
+	if i < 0 { return "" }
+	rest := path[i + len("/node_modules/"):]
+	seg := strings.index_byte(rest, '/')
+	if seg < 0 { return "" }
+	if rest[0] == '@' {
+		s2 := strings.index_byte(rest[seg + 1:], '/')
+		if s2 < 0 { return "" }
+		seg = seg + 1 + s2
+	}
+	st := Resolution_State{p = p}
+	root := path[:i + len("/node_modules/") + seg]
+	info := get_package_json_info(&st, root, false)
+	if info == nil || info.contents.json == nil { return "" }
+	name := json_prop(info.contents.json, "name")
+	version := json_prop(info.contents.json, "version")
+	if name == nil || name.kind != .String || version == nil || version.kind != .String { return "" }
+	return strings.concatenate({name.s, "/", path[len(root) + 1:], "@", version.s})
 }
 
 // package_id_name_of: the packageId name of a file inside node_modules (the
@@ -1203,6 +1247,14 @@ resolve_type_reference_directive :: proc(p: ^Program, name, containing_file: str
 		}
 		candidate := normalize_path(combine_paths(root, name_for_lookup))
 		dir_exists := directory_probably_exists(p, root)
+		if len(p.options.type_roots) > 0 {
+			// custom typeRoots resolve as a file or a directory, like modules
+			if r := load_module_from_file(&st, EXT_Declaration, candidate, !dir_exists); r.ok {
+				m := new(Resolved_Module)
+				m^ = {resolved_file_name = r.path, extension = r.ext}
+				return m
+			}
+		}
 		pkg := get_package_json_info(&st, candidate, !dir_exists)
 		if r := load_node_module_from_directory_worker(&st, EXT_Declaration, candidate, !dir_exists, pkg); r.ok {
 			m := new(Resolved_Module)

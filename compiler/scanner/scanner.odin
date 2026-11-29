@@ -506,7 +506,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 
 		case '\\':
 			cp := peek_unicode_escape(s)
-			if cp >= 0 && is_identifier_start(cp) {
+			if cp >= 0 && is_identifier_start_v(cp, s.language_version) {
 				s.token = scan_identifier(s)
 				return s.token
 			}
@@ -526,7 +526,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 			if after == '\\' {
 				s.pos += 1
 				cp := peek_unicode_escape(s)
-				if cp >= 0 && is_identifier_start(cp) {
+				if cp >= 0 && is_identifier_start_v(cp, s.language_version) {
 					scan_identifier(s)
 					s.token_value = intern(s, strings.concatenate({"#", s.token_value}, context.temp_allocator))
 					s.token = .Private_Identifier
@@ -538,7 +538,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 				s.token = .Private_Identifier
 				return s.token
 			}
-			if after >= 0 && is_identifier_start(after) {
+			if after >= 0 && is_identifier_start_v(after, s.language_version) {
 				s.pos += 1
 				scan_identifier(s)
 				// Keep the '#' as part of the value, as TypeScript does.
@@ -563,7 +563,7 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 				s.token = .Non_Text_File_Marker_Trivia
 				return s.token
 			}
-			if is_identifier_start(ch) {
+			if is_identifier_start_v(ch, s.language_version) {
 				s.token = scan_identifier(s)
 				return s.token
 			}
@@ -691,14 +691,14 @@ scan_identifier :: proc(s: ^Scanner) -> ast.Kind {
 
 	for s.pos < s.end {
 		ch, size := char_at(s, s.pos)
-		ok := first ? is_identifier_start(ch) : is_identifier_part(ch)
+		ok := first ? is_identifier_start_v(ch, s.language_version) : is_identifier_part_v(ch, s.language_version)
 		if ok {
 			s.pos += size
 		} else if ch == '\\' {
 			esc_start := s.pos
 			strings.write_string(&s.builder, s.text[chunk_start:s.pos])
 			cp := scan_identifier_escape(s)
-			valid := cp >= 0 && (first ? is_identifier_start(cp) : is_identifier_part(cp))
+			valid := cp >= 0 && (first ? is_identifier_start_v(cp, s.language_version) : is_identifier_part_v(cp, s.language_version))
 			if !valid {
 				s.pos = esc_start
 				if first {
@@ -988,7 +988,7 @@ scan_radix_number :: proc(s: ^Scanner, base: int, flag: Token_Flag, expected: di
 @(private)
 check_for_identifier_start_after_numeric_literal :: proc(s: ^Scanner, numeric_start: int, is_scientific: bool) {
 	ch, _ := char_at(s, s.pos)
-	if ch < 0 || !is_identifier_start(ch) { return }
+	if ch < 0 || !is_identifier_start_v(ch, s.language_version) { return }
 	identifier_start := s.pos
 	saved_value := s.token_value
 	saved_flags := s.token_flags
@@ -1156,7 +1156,7 @@ scan_escape_sequence :: proc(s: ^Scanner, flags: Escape_Flags) {
 		value, _ := strconv.parse_u64_of_base(s.text[start + 2:s.pos], 16)
 		// A surrogate pair written as two \u escapes becomes one code point
 		// (UTF-8 cannot hold the halves separately).
-		if value >= 0xD800 && value <= 0xDBFF && s.pos + 6 <= s.end && s.text[s.pos] == '\\' && s.text[s.pos + 1] == 'u' {
+		if value >= 0xD800 && value <= 0xDBFF && !(.Regular_Expression in flags && .Any_Unicode_Mode not_in flags) && s.pos + 6 <= s.end && s.text[s.pos] == '\\' && s.text[s.pos + 1] == 'u' {
 			all_hex := true
 			for i in 2 ..< 6 {
 				if !is_hex_digit(rune(s.text[s.pos + i])) { all_hex = false; break }
@@ -1197,7 +1197,7 @@ scan_escape_sequence :: proc(s: ^Scanner, flags: Escape_Flags) {
 	case '\n', 0x2028, 0x2029:
 		return
 	case:
-		if .Any_Unicode_Mode in flags || (.Regular_Expression in flags && .Annex_B not_in flags && is_identifier_part(ch)) {
+		if .Any_Unicode_Mode in flags || (.Regular_Expression in flags && .Annex_B not_in flags && is_identifier_part_v(ch, s.language_version)) {
 			error(s, diag.This_character_cannot_be_escaped_in_a_regular_expression, s.pos - size - 1, size + 1)
 		}
 		strings.write_rune(&s.builder, ch)
@@ -1608,7 +1608,7 @@ scan_jsx_identifier :: proc(s: ^Scanner) -> ast.Kind {
 scan_identifier_parts :: proc(s: ^Scanner, b: ^strings.Builder) {
 	for s.pos < s.end {
 		ch, size := char_at(s, s.pos)
-		if is_identifier_part(ch) {
+		if is_identifier_part_v(ch, s.language_version) {
 			strings.write_string(b, s.text[s.pos:s.pos + size])
 			s.pos += size
 			continue
@@ -1616,7 +1616,7 @@ scan_identifier_parts :: proc(s: ^Scanner, b: ^strings.Builder) {
 		if ch == '\\' && byte_at(s, s.pos + 1) == 'u' {
 			esc_start := s.pos
 			cp := scan_identifier_escape(s)
-			if cp >= 0 && is_identifier_part(cp) {
+			if cp >= 0 && is_identifier_part_v(cp, s.language_version) {
 				s.token_flags += {.Unicode_Escape}
 				strings.write_rune(b, cp)
 				continue
@@ -1759,7 +1759,7 @@ scan_jsdoc_token :: proc(s: ^Scanner) -> ast.Kind {
 	case '\\':
 		s.pos -= 1
 		cp := peek_unicode_escape(s)
-		if cp >= 0 && is_identifier_start(cp) {
+		if cp >= 0 && is_identifier_start_v(cp, s.language_version) {
 			b := strings.builder_make(context.temp_allocator)
 			_ = scan_identifier_escape(s)
 			strings.write_rune(&b, cp)
@@ -1771,10 +1771,10 @@ scan_jsdoc_token :: proc(s: ^Scanner) -> ast.Kind {
 		s.pos += 1
 		return set(s, .Unknown)
 	}
-	if is_identifier_start(ch) {
+	if is_identifier_start_v(ch, s.language_version) {
 		for s.pos < s.end {
 			c, sz := char_at(s, s.pos)
-			if !(is_identifier_part(c) || c == '-') { break }
+			if !(is_identifier_part_v(c, s.language_version) || c == '-') { break }
 			s.pos += sz
 		}
 		s.token_value = s.text[s.token_start:s.pos]

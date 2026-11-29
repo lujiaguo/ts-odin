@@ -602,6 +602,7 @@ check_unused_type_parameters :: proc(c: ^Checker, node: ^Node, add: Add_Unused_D
 		name := ast.identifier_text(type_parameter.data.(ast.Type_Parameter).name)
 		parent := type_parameter.parent
 		parent_tps := type_parameter_list_of(parent)
+		if parent.kind == .JSDoc_Template_Tag { parent_tps = parent.data.(ast.JSDoc_Tag).type_parameters }
 		every_unused := parent.kind != .Infer_Type && parent_tps != nil
 		if every_unused {
 			for tp in ast.nodes(parent_tps) {
@@ -614,6 +615,11 @@ check_unused_type_parameters :: proc(c: ^Checker, node: ^Node, add: Add_Unused_D
 				sf := ast.get_source_file_of_node(parent)
 				pos := parent_tps.pos - 1
 				end := scanner.skip_trivia(sf.text, parent_tps.end) + 1
+				if parent.kind == .JSDoc_Template_Tag {
+					// the whole @template tag
+					pos = scanner.skip_trivia(sf.text, parent.pos)
+					end = parent.end
+				}
 				only := len(parent_tps.nodes) == 1
 				d := only ? create_file_diagnostic(c, sf, pos, end - pos, diag._0_is_declared_but_its_value_is_never_read, name) : create_file_diagnostic(c, sf, pos, end - pos, diag.All_type_parameters_are_unused)
 				add(c, type_parameter, .Parameter, d)

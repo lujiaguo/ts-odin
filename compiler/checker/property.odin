@@ -73,7 +73,7 @@ check_property_accessibility :: proc(c: ^Checker, node: ^Node, is_super, writing
 }
 
 is_class_instance_property :: proc(node: ^Node) -> bool {
-	if ast.is_in_js_file(node) && ast.is_access_expression(node) && node.parent.kind == .Binary_Expression {
+	if ast.is_in_js_file(node) && (ast.is_access_expression(node) || node.kind == .Binary_Expression) {
 		return (!ast.is_bindable_static_access_expression(node) || !ast.is_prototype_access(ast.expression_of(node))) && !ast.is_bindable_static_name_expression(node, true)
 	}
 	return node.parent != nil && ast.is_class_like(node.parent) && node.kind == .Property_Declaration && !ast.has_syntactic_modifier(node, .Accessor)
@@ -692,7 +692,7 @@ report_nonexistent_property :: proc(c: ^Checker, prop_node: ^Node, containing_ty
 
 container_seems_to_be_empty_dom_element :: proc(c: ^Checker, containing_type: ^Type) -> bool {
 	if len(c.options.lib) == 0 { return false }
-	for l in c.options.lib { if l == "lib.dom.d.ts" { return false } }
+	for l in c.options.lib { if l == "dom" || l == "lib.dom.d.ts" { return false } }
 	if !every_contained_type_simple(containing_type, proc(t: ^Type) -> bool {
 		if t.symbol == nil { return false }
 		n := t.symbol.escaped_name

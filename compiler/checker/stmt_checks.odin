@@ -505,7 +505,7 @@ check_return_statement :: proc(c: ^Checker, node: ^Node) {
 check_return_expression :: proc(c: ^Checker, container: ^Node, unwrapped_return_type: ^Type, node: ^Node, expr: ^Node, expr_type: ^Type, in_conditional_expression := false) {
 	function_flags := get_function_flags(container)
 	if expr != nil {
-		unwrapped_expr := ast.skip_parentheses(expr)
+		unwrapped_expr := ast.is_in_js_file(node) ? ast.skip_parentheses_excluding_jsdoc_assertions(expr) : ast.skip_parentheses(expr)
 		if unwrapped_expr.kind == .Conditional_Expression {
 			ce := unwrapped_expr.data.(ast.Conditional_Expression)
 			check_return_expression(c, container, unwrapped_return_type, node, ce.when_true, check_expression(c, ce.when_true), true)

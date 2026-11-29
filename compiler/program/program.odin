@@ -30,9 +30,12 @@ Resolved_Module :: struct {
 	file:                      ^ast.Source_File,
 	package_name:              string, // packageId.name ("" when the package.json lacks a name or version)
 	alternate_result:          string, // types found when exports are ignored (TS alternateResult)
+	resolved_using_ts_extension: bool,
 }
 
 Program :: struct {
+	lib_paths:                 map[string]string, // lib file name -> the file it resolves to (libReplacement)
+	package_id_to_file:        map[string]^ast.Source_File, // TS packageIdToSourceFile
 	last_unresolved_alternate: string,
 	unresolved_alternates:     map[string]string, // file + "\x00" + mode-aware name of failed resolutions -> alternateResult
 	options:          ^core.Compiler_Options,
@@ -105,6 +108,42 @@ get_automatic_type_directive_names :: proc(p: ^Program) -> []string {
 		}
 	}
 	return result[:]
+}
+
+// path_for_lib_file: TS pathForLibFile. Unless libReplacement is false, a
+// lib resolves first as the package @typescript/lib-<name> (node10
+// resolution from the project directory), else the bundled lib file.
+path_for_lib_file :: proc(p: ^Program, lib_file_name: string) -> string {
+	if cached, ok := p.lib_paths[lib_file_name]; ok { return cached }
+	actual := combine_paths(p.host.default_lib_location, lib_file_name)
+	if v, ok := p.options.lib_replacement.?; !ok || v {
+		// getLibraryNameFromLibFileName: lib.dom.iterable.d.ts -> @typescript/lib-dom/iterable
+		components := strings.split(lib_file_name, ".", context.temp_allocator)
+		if len(components) > 1 {
+			b := strings.builder_make(context.temp_allocator)
+			strings.write_string(&b, "@typescript/lib-")
+			strings.write_string(&b, components[1])
+			for i := 2; i < len(components) && components[i] != "d"; i += 1 {
+				strings.write_byte(&b, i == 2 ? '/' : '-')
+				strings.write_string(&b, components[i])
+			}
+			library_name := strings.clone(strings.to_string(b))
+			dir := p.host.current_directory
+			if cfg, has := p.options.config_file_path.?; has && cfg != "" { dir = get_directory_path(cfg) }
+			resolve_from := combine_paths(dir, strings.concatenate({"__lib_node_modules_lookup_", lib_file_name, "__.ts"}, context.temp_allocator))
+			lib_options := new(core.Compiler_Options)
+			lib_options.module_resolution = .Node10
+			saved := p.options
+			p.options = lib_options
+			saved_alt := p.last_unresolved_alternate
+			m := resolve_module_name(p, library_name, resolve_from)
+			p.options = saved
+			p.last_unresolved_alternate = saved_alt
+			if m != nil { actual = m.resolved_file_name }
+		}
+	}
+	p.lib_paths[lib_file_name] = actual
+	return actual
 }
 
 // lib_file_name_for: the file of a `lib` option or `/// <reference lib>`
@@ -291,7 +330,7 @@ create_program :: proc(root_names: []string, options: ^core.Compiler_Options, ho
 			for lib in options.lib {
 				file_name := lib_file_name_for(lib)
 				if file_name == "" { continue } // reported by option validation
-				process_root_file(p, combine_paths(host.default_lib_location, file_name), true, false)
+				process_root_file(p, path_for_lib_file(p, file_name), true, false)
 			}
 		}
 	}
@@ -448,7 +487,7 @@ find_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_
 		p.missing_files[path] = {}
 		return nil
 	}
-	file := parser.parse_source_file(file_name, text)
+	file := parser.parse_source_file(file_name, text, int(core.get_emit_script_target(p.options)))
 	file.implied_node_format, file.package_json_type, file.package_json_directory = get_implied_node_format_for_file(p, path)
 	file.implied_node_format_set = true
 	set_external_module_indicator(file, p.options)
@@ -464,7 +503,7 @@ find_source_file :: proc(p: ^Program, file_name: string, is_default_lib, ignore_
 		for ref in file.lib_reference_directives {
 			lib := lib_file_name_for(ref.file_name)
 			if lib != "" {
-				process_root_file(p, combine_paths(p.host.default_lib_location, lib), true, true)
+				process_root_file(p, path_for_lib_file(p, lib), true, true)
 			}
 		}
 	}
@@ -495,7 +534,7 @@ process_type_reference_directives :: proc(p: ^Program, file: ^ast.Source_File) {
 		m := &p.resolved_type_reference_directives[file]
 		m[ref.file_name] = r
 		if r != nil {
-			r.file = process_source_file(p, r.resolved_file_name, false, false, file, -1)
+			r.file = process_package_source_file(p, r.resolved_file_name, file)
 		} else {
 			d := diag.Diagnostic{message = diag.Cannot_find_type_definition_file_for_0, start = ref.pos, length = ref.end - ref.pos, file = file, has_file = true}
 			d.args[0] = ref.file_name
@@ -548,7 +587,8 @@ collect_external_module_references :: proc(p: ^Program, file: ^ast.Source_File) 
 			inject_at(&imports, 0, create_synthetic_import("tslib", file))
 		}
 		if base, ok := get_jsx_implicit_import_base(p.options, file); ok {
-			append(&imports, create_synthetic_import(get_jsx_runtime_import(base, p.options), file))
+			// the synthesized JSX import is first, or after tslib
+			inject_at(&imports, core.is_true(p.options.import_helpers) ? 1 : 0, create_synthetic_import(get_jsx_runtime_import(base, p.options), file))
 		}
 	}
 	if .Possibly_Contains_Dynamic_Import in file.root.flags || file.is_js {
@@ -649,8 +689,60 @@ process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
 		if is_js && !core.get_allow_js(p.options) { continue }
 		if r.extension == ".json" && !core.get_resolve_json_module(p.options) { continue }
 		if core.is_true(p.options.no_resolve) { continue }
-		r.file = process_source_file(p, r.resolved_file_name, false, false, file, -1)
+		r.file = r.is_external_library_import ? process_package_source_file(p, r.resolved_file_name, file) : process_source_file(p, r.resolved_file_name, false, false, file, -1)
 	}
+}
+
+// process_package_source_file: findSourceFile's packageId dedupe. A file of a
+// package name@version already in the program stands in (as a redirect) for
+// the same file of another copy of that package.
+@(private)
+process_package_source_file :: proc(p: ^Program, file_name: string, referencing: ^ast.Source_File) -> ^ast.Source_File {
+	path := get_normalized_absolute_path(file_name, p.host.current_directory)
+	if existing, ok := p.files_by_path[path]; ok { return existing }
+	key := package_id_key_of(p, path)
+	if key != "" {
+		if existing, ok := p.package_id_to_file[key]; ok {
+			p.files_by_path[path] = existing
+			return existing
+		}
+	}
+	f := process_source_file(p, file_name, false, false, referencing, -1)
+	if key != "" && f != nil && key not_in p.package_id_to_file { p.package_id_to_file[strings.clone(key)] = f }
+	return f
+}
+
+// get_jsx_runtime_import_specifier: TS getJSXRuntimeImportSpecifier, the
+// synthesized JSX runtime import of a file (first, or after tslib).
+get_jsx_runtime_import_specifier :: proc(p: ^Program, file: ^ast.Source_File, text: string) -> ^ast.Node {
+	imports, ok := p.imports[file]
+	if !ok { return nil }
+	i := core.is_true(p.options.import_helpers) ? 1 : 0
+	if i < len(imports) && imports[i].pos < 0 && ast.identifier_text(imports[i]) == text { return imports[i] }
+	return nil
+}
+
+// get_existing_import_specifier: the text of the first import in `importing`
+// that brought `target_file` into the program, from computeModuleSpecifiers'
+// existingSpecifier (file include reasons of kind Import); "" when none.
+get_existing_import_specifier :: proc(p: ^Program, importing: ^ast.Source_File, target_file: string) -> string {
+	res, ok := p.resolved_modules[importing]
+	if !ok { return "" }
+	target_mode := get_default_resolution_mode_for_file(importing, p.options)
+	names := make([dynamic]^ast.Node, context.temp_allocator)
+	append(&names, ..p.imports[importing][:])
+	for a in p.module_augmentations[importing] {
+		if a.kind == .String_Literal { append(&names, a) }
+	}
+	for n in names {
+		name := ast.identifier_text(n)
+		mode := get_mode_for_usage_location(importing, n, p.options)
+		r := res[mode_aware_key(name, mode)]
+		if r == nil || r.file == nil || r.file.file_name != target_file { continue }
+		if mode != .None && target_mode != .None && mode != target_mode { continue }
+		return name
+	}
+	return ""
 }
 
 // get_unresolved_alternate_result: the alternateResult of a failed resolution.

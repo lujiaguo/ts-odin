@@ -98,7 +98,7 @@ Mark :: struct {
 
 // parse_source_file parses `text` into a new Source_File. The text is
 // borrowed and must outlive the result; free it with ast.source_file_destroy.
-parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
+parse_source_file :: proc(file_name: string, text: string, language_version := 99) -> ^ast.Source_File {
 	file := new(ast.Source_File)
 	file.file_name = file_name
 	file.text = text
@@ -126,6 +126,7 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 	if file.is_json { p.context_flags += {.JavaScript_File} }
 	if file.is_declaration_file { p.context_flags += {.Ambient} }
 	scanner.init(&p.s, text, true, variant, allocator)
+	p.s.language_version = language_version
 	p.s.on_error = scan_error
 	p.s.on_error_user = &p
 

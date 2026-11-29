@@ -177,6 +177,8 @@ get_apparent_type_of_intersection_type :: proc(c: ^Checker, type: ^Type, this_ar
 }
 
 get_resolved_type_parameter_default :: proc(c: ^Checker, type_parameter: ^Type) -> ^Type {
+	// a mapper may have replaced the type parameter (e.g. by the wildcard type)
+	if _, ok := type_parameter.data.(Type_Parameter_Data); !ok { return c.no_constraint_type }
 	tp := type_param(type_parameter)
 	if tp.default_type == nil {
 		if tp.target != nil {

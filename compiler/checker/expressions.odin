@@ -128,10 +128,10 @@ try_get_this_type_at :: proc(c: ^Checker, node: ^Node, include_global_this := tr
 			if is_in_js && class_name != nil {
 				class_symbol := check_expression(c, class_name).symbol
 				if class_symbol != nil && class_symbol.members != nil && .Function in class_symbol.flags {
-					this_type = iface(get_declared_type_of_symbol(c, class_symbol)).this_type
+					this_type = this_type_of(get_declared_type_of_symbol(c, class_symbol))
 				}
 			} else if is_js_constructor(c, container) {
-				this_type = iface(get_declared_type_of_symbol(c, get_merged_symbol(c, container.symbol))).this_type
+				this_type = this_type_of(get_declared_type_of_symbol(c, get_merged_symbol(c, container.symbol)))
 			}
 			if this_type == nil { this_type = get_contextual_this_parameter_type(c, container) }
 		}
@@ -139,7 +139,7 @@ try_get_this_type_at :: proc(c: ^Checker, node: ^Node, include_global_this := tr
 	}
 	if container.parent != nil && ast.is_class_like(container.parent) {
 		symbol := get_symbol_of_declaration(c, container.parent)
-		type := ast.is_static(container) ? get_type_of_symbol(c, symbol) : iface(get_declared_type_of_symbol(c, symbol)).this_type
+		type := ast.is_static(container) ? get_type_of_symbol(c, symbol) : this_type_of(get_declared_type_of_symbol(c, symbol))
 		return get_flow_type_of_reference(c, node, type)
 	}
 	if container.kind == .Source_File {
@@ -164,7 +164,7 @@ get_explicit_this_type :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	}
 	if container.parent != nil && ast.is_class_like(container.parent) {
 		symbol := get_symbol_of_declaration(c, container.parent)
-		return ast.is_static(container) ? get_type_of_symbol(c, symbol) : iface(get_declared_type_of_symbol(c, symbol)).this_type
+		return ast.is_static(container) ? get_type_of_symbol(c, symbol) : this_type_of(get_declared_type_of_symbol(c, symbol))
 	}
 	return nil
 }

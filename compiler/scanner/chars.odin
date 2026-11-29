@@ -227,3 +227,18 @@ skip_conflict_marker_at :: proc(text: string, pos: int) -> int {
 	}
 	return pos
 }
+
+// is_identifier_start_v / is_identifier_part_v: TS isIdentifierStart/Part
+// with a language version (a core.Script_Target ordinal); below ES2015 the
+// ES5 tables apply.
+is_identifier_start_v :: proc(ch: rune, language_version: int) -> bool {
+	if language_version >= 2 { return is_identifier_start(ch) }
+	return is_ascii_letter(ch) || ch == '$' || ch == '_' ||
+		(ch > 0x7F && lookup_in_unicode_map(ch, UNICODE_ES5_IDENTIFIER_START[:]))
+}
+
+is_identifier_part_v :: proc(ch: rune, language_version: int) -> bool {
+	if language_version >= 2 { return is_identifier_part(ch) }
+	return is_word_character(ch) || ch == '$' ||
+		(ch > 0x7F && lookup_in_unicode_map(ch, UNICODE_ES5_IDENTIFIER_PART[:]))
+}

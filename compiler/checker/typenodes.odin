@@ -624,7 +624,14 @@ is_variable_declaration_in_variable_statement :: proc(node: ^Node) -> bool {
 	return node.parent != nil && node.parent.kind == .Variable_Declaration_List && node.parent.parent != nil && node.parent.parent.kind == .Variable_Statement
 }
 
-get_es_symbol_like_type_for_node :: proc(c: ^Checker, node: ^Node) -> ^Type {
+get_es_symbol_like_type_for_node :: proc(c: ^Checker, node_in: ^Node) -> ^Type {
+	node := node_in
+	if ast.is_in_js_file(node) && node.kind == .JSDoc_Type_Expression {
+		if host := ast.get_jsdoc_host(node); host != nil {
+			v := ast.get_single_variable_of_variable_statement(host)
+			node = v != nil ? v : host
+		}
+	}
 	if is_valid_es_symbol_declaration(node) {
 		symbol := get_symbol_of_node(c, node)
 		if symbol != nil {

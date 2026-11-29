@@ -511,7 +511,20 @@ is_class_content_exit :: proc(w: ^Regex_Worker, ch: rune) -> bool {
 @(private = "file")
 first_code_point :: proc(s: string) -> (rune, int) {
 	if len(s) == 0 { return -1, 0 }
+	if len(s) >= 3 && s[0] == 0xED && s[1] >= 0xA0 {
+		// a WTF-8 encoded lone surrogate
+		return rune(s[0] & 0x0F) << 12 | rune(s[1] & 0x3F) << 6 | rune(s[2] & 0x3F), 3
+	}
 	return utf8.decode_rune_in_string(s)
+}
+
+@(private = "file")
+wtf8_unit :: proc(cp: rune) -> string {
+	b := make([]u8, 3, context.temp_allocator)
+	b[0] = u8(0xE0 | (cp >> 12))
+	b[1] = u8(0x80 | ((cp >> 6) & 0x3F))
+	b[2] = u8(0x80 | (cp & 0x3F))
+	return string(b)
 }
 
 @(private = "file")
@@ -935,6 +948,20 @@ rx_scan_word_characters :: proc(w: ^Regex_Worker) -> string {
 @(private = "file")
 rx_scan_source_character :: proc(w: ^Regex_Worker) -> string {
 	s := w.s
+	if !w.any_unicode_mode && s.pos < s.end {
+		// outside unicode mode an astral character is two UTF-16 units: its
+		// high half spans the first two UTF-8 bytes, its low half the rest
+		if s.text[s.pos] >= 0xF0 {
+			cp, _ := utf8.decode_rune_in_string(s.text[s.pos:])
+			s.pos += 2
+			return wtf8_unit(0xD800 + ((cp - 0x10000) >> 10))
+		}
+		if s.pos >= 2 && s.text[s.pos - 2] >= 0xF0 && s.text[s.pos] & 0xC0 == 0x80 {
+			cp, _ := utf8.decode_rune_in_string(s.text[s.pos - 2:])
+			s.pos += 2
+			return wtf8_unit(0xDC00 + ((cp - 0x10000) & 0x3FF))
+		}
+	}
 	_, size := char_at(s, s.pos)
 	s.pos += size
 	return size > 0 ? s.text[s.pos - size:s.pos] : ""

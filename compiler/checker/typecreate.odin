@@ -61,7 +61,10 @@ create_type_parameter :: proc(c: ^Checker, symbol: ^Symbol = nil) -> ^Type {
 }
 
 type_param :: #force_inline proc(t: ^Type) -> ^Type_Parameter_Data {
-	return &t.data.(Type_Parameter_Data)
+	if d, ok := &t.data.(Type_Parameter_Data); ok { return d }
+	// a mapper may substitute a non-type-parameter (e.g. the wildcard type)
+	// where TS reads TypeParameter fields that are then undefined
+	return new(Type_Parameter_Data, context.temp_allocator)
 }
 
 // is_reserved_member_name: starts with two underscores but the third
