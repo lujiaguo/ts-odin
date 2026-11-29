@@ -285,7 +285,7 @@ type_to_string :: proc(c: ^Checker, type: ^Type, enclosing: ^Node = nil, flags :
 	if no_truncation { f |= TFF_No_Truncation }
 	pr := printer_make(c, enclosing, f)
 	result := pr_type(&pr, type).s
-	if pr.truncating && f & TFF_Declaration_Emit != 0 && f & TFF_No_Truncation != 0 && c.declaration_emit_error == "" {
+	if (pr.truncating || len(result) > NO_TRUNCATION_MAXIMUM_TRUNCATION_LENGTH) && f & TFF_Declaration_Emit != 0 && f & TFF_No_Truncation != 0 && c.declaration_emit_error == "" {
 		// reportTruncationError
 		c.declaration_emit_error = "..."
 	}
