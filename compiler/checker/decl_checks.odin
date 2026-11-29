@@ -170,6 +170,7 @@ check_signature_declaration :: proc(c: ^Checker, node: ^Node) {
 	}
 	// External emit helpers (importHelpers) are not modelled.
 	check_type_parameters(c, get_effective_type_parameter_declarations(node))
+	check_unmatched_jsdoc_parameters(c, node)
 	for p in ast.nodes(ast.parameters_of(node)) { check_parameter(c, p) }
 	type := node.data.(ast.Function_Like).type
 	if type != nil { check_source_element(c, type) }
@@ -182,6 +183,19 @@ check_signature_declaration_diagnostics :: proc(c: ^Checker, data: rawptr) {
 	check_collision_with_arguments_in_generated_code(c, node)
 	return_type_node := ast.get_effective_return_type_node(node)
 	return_type_error_location := return_type_node
+	if ast.is_in_js_file(node) {
+		type_tag := ast.get_jsdoc_type_tag(node)
+		if type_tag != nil {
+			te := ast.jsdoc_tag(type_tag).type_expression
+			if te != nil && te.data.(ast.Single).child.kind == .Type_Reference {
+				signature := get_single_call_signature(c, get_type_from_type_node(c, te))
+				if signature != nil && signature.declaration != nil {
+					return_type_node = ast.get_effective_return_type_node(signature.declaration)
+					return_type_error_location = te.data.(ast.Single).child
+				}
+			}
+		}
+	}
 	if c.no_implicit_any && return_type_node == nil {
 		#partial switch node.kind {
 		case .Construct_Signature:
@@ -559,7 +573,7 @@ check_type_argument_constraints :: proc(c: ^Checker, node: ^Node, type_parameter
 			mapper = create_type_mapper(c, type_parameters, type_arguments)
 		}
 		error_node := i < len(type_argument_nodes) ? type_argument_nodes[i] : node
-		result = check_type_assignable_to(c, type_arguments[i], instantiate_type(c, constraint, mapper), error_node, diag.Type_0_does_not_satisfy_the_constraint_1) && result
+		result = result && check_type_assignable_to(c, type_arguments[i], instantiate_type(c, constraint, mapper), error_node, diag.Type_0_does_not_satisfy_the_constraint_1)
 	}
 	return result
 }

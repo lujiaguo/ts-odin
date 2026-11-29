@@ -147,6 +147,9 @@ get_error_span_for_node :: proc(f: ^ast.Source_File, node: ^ast.Node) -> Text_Sp
 	case .Satisfies_Expression:
 		pos := scanner.skip_trivia(f.text, node.data.(ast.Pair).first.end)
 		return get_span_of_token_at_position(f, pos)
+	case .JSDoc_Satisfies_Tag:
+		pos := scanner.skip_trivia(f.text, node.data.(ast.JSDoc_Tag).tag_name.pos)
+		return get_span_of_token_at_position(f, pos)
 	case .Constructor:
 		start := scanner.skip_trivia(f.text, node.pos)
 		s: scanner.Scanner

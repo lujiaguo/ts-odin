@@ -37,6 +37,7 @@ Token_Flag :: enum u8 {
 	Contains_Invalid_Separator,
 	Hex_Escape,
 	Precedes_JSX_Text,
+	Preceding_JSDoc_Leading_Asterisks,
 }
 Token_Flags :: bit_set[Token_Flag; u32]
 
@@ -84,6 +85,9 @@ Scanner :: struct {
 
 	// `// @ts-ignore` / `// @ts-expect-error` comments seen so far
 	comment_directives: [dynamic]ast.Comment_Directive,
+	// > 0 while scanning a type inside a JSDoc comment: a `*` at the start
+	// of a line is decoration (setSkipJsDocLeadingAsterisks)
+	skip_jsdoc_leading_asterisks: int,
 }
 
 // init prepares `s` to scan `text`. Token values are allocated from
@@ -204,7 +208,7 @@ char_at :: #force_inline proc(s: ^Scanner, pos: int) -> (ch: rune, size: int) {
 
 @(private)
 byte_at :: #force_inline proc(s: ^Scanner, pos: int) -> rune {
-	if pos >= s.end || pos < 0 { return -1 }
+	if pos >= len(s.text) || pos < 0 { return -1 }
 	return rune(s.text[pos])
 }
 
@@ -311,6 +315,11 @@ scan :: proc(s: ^Scanner) -> ast.Kind {
 				return finish(s, 2, .Asterisk_Asterisk_Token)
 			}
 			s.pos += 1
+			if s.skip_jsdoc_leading_asterisks > 0 && .Preceding_JSDoc_Leading_Asterisks not_in s.token_flags && .Preceding_Line_Break in s.token_flags {
+				// decoration at the start of a JSDoc comment line
+				s.token_flags += {.Preceding_JSDoc_Leading_Asterisks}
+				continue
+			}
 			if .Preceding_JSDoc_Comment in s.token_flags {
 				// TypeScript drops the JSDoc flag on a stray '*' after a doc comment.
 				s.token_flags -= {.Preceding_JSDoc_Comment}
@@ -1676,4 +1685,106 @@ skip_js_white_space :: proc(text: string, pos: int) -> int {
 		pos += size
 	}
 	return pos
+}
+
+// ---------------------------------------------------------------------------
+// JSDoc
+
+set_skip_jsdoc_leading_asterisks :: proc(s: ^Scanner, skip: bool) {
+	s.skip_jsdoc_leading_asterisks += skip ? 1 : -1
+}
+
+// scan_jsdoc_comment_text_token: text up to a line break, a backtick, `{`
+// or a `@` that can start a tag.
+scan_jsdoc_comment_text_token :: proc(s: ^Scanner, in_backticks: bool) -> ast.Kind {
+	s.full_start = s.pos
+	s.token_start = s.pos
+	s.token_flags = {}
+	if s.pos >= s.end {
+		s.token = .End_Of_File
+		return s.token
+	}
+	for s.pos < s.end {
+		ch, size := char_at(s, s.pos)
+		if is_line_break(ch) || ch == '`' { break }
+		if !in_backticks {
+			if ch == '{' { break }
+			if ch == '@' && s.pos - 1 >= 0 && is_white_space_single_line(rune(s.text[s.pos - 1])) {
+				next, _ := char_at(s, s.pos + 1)
+				if !(s.pos + 1 < s.end && is_white_space_like(next)) { break }
+			}
+		}
+		s.pos += size
+	}
+	if s.pos == s.token_start { return scan_jsdoc_token(s) }
+	s.token_value = s.text[s.token_start:s.pos]
+	s.token = .JSDoc_Comment_Text_Token
+	return s.token
+}
+
+scan_jsdoc_token :: proc(s: ^Scanner) -> ast.Kind {
+	s.full_start = s.pos
+	s.token_start = s.pos
+	s.token_flags = {}
+	if s.pos >= s.end {
+		s.token = .End_Of_File
+		return s.token
+	}
+	ch, size := char_at(s, s.pos)
+	s.pos += size
+	set :: proc(s: ^Scanner, k: ast.Kind) -> ast.Kind { s.token = k; return k }
+	switch ch {
+	case '\t', '\v', '\f', ' ':
+		for s.pos < s.end && is_white_space_single_line(rune(s.text[s.pos])) { s.pos += 1 }
+		return set(s, .Whitespace_Trivia)
+	case '@': return set(s, .At_Token)
+	case '\r', '\n':
+		if ch == '\r' && byte_at(s, s.pos) == '\n' { s.pos += 1 }
+		s.token_flags += {.Preceding_Line_Break}
+		return set(s, .New_Line_Trivia)
+	case '*': return set(s, .Asterisk_Token)
+	case '{': return set(s, .Open_Brace_Token)
+	case '}': return set(s, .Close_Brace_Token)
+	case '[': return set(s, .Open_Bracket_Token)
+	case ']': return set(s, .Close_Bracket_Token)
+	case '(': return set(s, .Open_Paren_Token)
+	case ')': return set(s, .Close_Paren_Token)
+	case '<': return set(s, .Less_Than_Token)
+	case '>': return set(s, .Greater_Than_Token)
+	case '=': return set(s, .Equals_Token)
+	case ',': return set(s, .Comma_Token)
+	case '.': return set(s, .Dot_Token)
+	case '`': return set(s, .Backtick_Token)
+	case '#': return set(s, .Hash_Token)
+	case '\\':
+		s.pos -= 1
+		cp := peek_unicode_escape(s)
+		if cp >= 0 && is_identifier_start(cp) {
+			b := strings.builder_make(context.temp_allocator)
+			_ = scan_identifier_escape(s)
+			strings.write_rune(&b, cp)
+			s.token_flags += {.Unicode_Escape}
+			scan_identifier_parts(s, &b)
+			s.token_value = intern(s, strings.to_string(b))
+			return identifier_token(s)
+		}
+		s.pos += 1
+		return set(s, .Unknown)
+	}
+	if is_identifier_start(ch) {
+		for s.pos < s.end {
+			c, sz := char_at(s, s.pos)
+			if !(is_identifier_part(c) || c == '-') { break }
+			s.pos += sz
+		}
+		s.token_value = s.text[s.token_start:s.pos]
+		if byte_at(s, s.pos) == '\\' {
+			b := strings.builder_make(context.temp_allocator)
+			strings.write_string(&b, s.token_value)
+			scan_identifier_parts(s, &b)
+			s.token_value = intern(s, strings.to_string(b))
+		}
+		return identifier_token(s)
+	}
+	return set(s, .Unknown)
 }

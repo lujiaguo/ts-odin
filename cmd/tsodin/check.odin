@@ -237,6 +237,15 @@ collect_semantic_diagnostics :: proc(p: ^program.Program, c: ^checker.Checker, s
 		if !d.has_file { continue }
 		append(&all, d)
 	}
+	if sf.is_js {
+		for &jd in sf.jsdoc_diagnostics {
+			nd := new(diag.Diagnostic)
+			nd^ = jd
+			nd.file = sf
+			nd.has_file = true
+			append(&all, nd)
+		}
+	}
 	return filter_by_comment_directives(sf, all[:])
 }
 

@@ -14,23 +14,47 @@ get_signature_from_declaration :: proc(c: ^Checker, declaration: ^Node) -> ^Sign
 		flags := SIGF_None
 		min_argument_count := 0
 		this_parameter: ^Symbol
+		this_tag: ^Node = ast.is_in_js_file(declaration) ? ast.get_first_jsdoc_tag(declaration, .JSDoc_This_Tag) : nil
 		has_this_parameter := false
 		iife := ast.get_immediately_invoked_function_expression(declaration)
+		is_js_construct_signature := ast.is_jsdoc_construct_signature(declaration)
+		fl := declaration.data.(ast.Function_Like)
+		params: []^Node = fl.parameters != nil ? fl.parameters.nodes : nil
 		is_untyped_signature_in_js_file := iife == nil && ast.is_in_js_file(declaration) && is_value_signature_declaration(declaration) &&
+			ast.get_first_jsdoc_tag(declaration, .JSDoc_Parameter_Tag) == nil && !any_parameter_has_jsdoc_type(params) &&
+			ast.get_jsdoc_type(declaration) == nil &&
 			get_contextual_signature_for_function_like_declaration(c, declaration) == nil
 		if is_untyped_signature_in_js_file {
 			flags |= SIGF_Is_Untyped_Signature_In_JS_File
 		}
-		fl := declaration.data.(ast.Function_Like)
-		params: []^Node = fl.parameters != nil ? fl.parameters.nodes : nil
-		for param, i in params {
-			pv := param.data.(ast.Variable_Like)
+		// A JSDoc construct signature's first parameter is its return type.
+		for i := is_js_construct_signature ? 1 : 0; i < len(params); i += 1 {
+			param := params[i]
+			if ast.is_in_js_file(param) && param.kind == .JSDoc_This_Tag {
+				this_tag = param
+				continue
+			}
 			param_symbol := param.symbol
-			type := pv.type
-			if param_symbol != nil && .Property in param_symbol.flags && !ast.is_binding_pattern(pv.name) {
+			type: ^Node
+			name: ^Node
+			has_initializer := false
+			is_rest := false
+			if param.kind == .JSDoc_Parameter_Tag {
+				d := param.data.(ast.JSDoc_Tag)
+				type = ast.type_of_type_expression(d.type_expression)
+				name = d.name
+				is_rest = type != nil && type.kind == .JSDoc_Variadic_Type
+			} else {
+				pv := param.data.(ast.Variable_Like)
+				type = pv.type
+				name = pv.name
+				has_initializer = pv.initializer != nil
+				is_rest = is_rest_parameter_node(param)
+			}
+			if param_symbol != nil && .Property in param_symbol.flags && !ast.is_binding_pattern(name) {
 				param_symbol = resolve_name(c, param, param_symbol.escaped_name, ast.SYMBOL_VALUE, nil, false)
 			}
-			if i == 0 && param_symbol.escaped_name == ast.NAME_THIS {
+			if i == 0 && param_symbol != nil && param_symbol.escaped_name == ast.NAME_THIS {
 				has_this_parameter = true
 				this_parameter = param.symbol
 			} else {
@@ -39,7 +63,7 @@ get_signature_from_declaration :: proc(c: ^Checker, declaration: ^Node) -> ^Sign
 			if type != nil && type.kind == .Literal_Type {
 				flags |= SIGF_Has_Literal_Types
 			}
-			is_optional_parameter := has_effective_question_token(param) || pv.initializer != nil || pv.dot_dot_dot_token != nil ||
+			is_optional_parameter := has_effective_question_token(param) || has_initializer || is_rest ||
 				iife != nil && len(parameters) > len(iife.data.(ast.Call).arguments.nodes) && type == nil
 			if !is_optional_parameter {
 				min_argument_count = len(parameters)
@@ -52,12 +76,18 @@ get_signature_from_declaration :: proc(c: ^Checker, declaration: ^Node) -> ^Sign
 				this_parameter = get_annotated_accessor_this_parameter(other)
 			}
 		}
+		if this_tag != nil {
+			if te := this_tag.data.(ast.JSDoc_Tag).type_expression; te != nil {
+				this_parameter = create_symbol_with_type(c, create_symbol(c, {.Function_Scoped_Variable}, ast.NAME_THIS), get_type_from_type_node(c, te))
+			}
+		}
+		host_declaration := declaration.kind == .JSDoc_Signature ? ast.get_effective_jsdoc_host(declaration) : declaration
 		class_type: ^Type
-		if declaration.kind == .Constructor {
-			class_type = get_declared_type_of_class_or_interface(c, get_merged_symbol(c, declaration.parent.symbol))
+		if host_declaration != nil && host_declaration.kind == .Constructor {
+			class_type = get_declared_type_of_class_or_interface(c, get_merged_symbol(c, host_declaration.parent.symbol))
 		}
 		type_parameters := class_type != nil ? iface(class_type).local_type_parameters : get_type_parameters_from_declaration(c, declaration)
-		if has_rest_parameter(declaration) {
+		if has_rest_parameter(declaration) || ast.is_in_js_file(declaration) && maybe_add_js_synthetic_rest_parameter(c, declaration, &parameters) {
 			flags |= SIGF_Has_Rest_Parameter
 		}
 		if declaration.kind == .Constructor_Type && ast.has_syntactic_modifier(declaration, .Abstract) ||
@@ -67,6 +97,63 @@ get_signature_from_declaration :: proc(c: ^Checker, declaration: ^Node) -> ^Sign
 		links.resolved_signature = create_signature(c, declaration, type_parameters, this_parameter, parameters[:], nil, nil, min_argument_count, flags)
 	}
 	return links.resolved_signature
+}
+
+@(private = "file")
+any_parameter_has_jsdoc_type :: proc(params: []^Node) -> bool {
+	for p in params {
+		if p.kind == .Parameter && ast.get_jsdoc_type(p) != nil { return true }
+	}
+	return false
+}
+
+// is_rest_parameter_node: TS isRestParameter (a `...` parameter, or a
+// JSDoc parameter whose type is variadic).
+is_rest_parameter_node :: proc(node: ^Node) -> bool {
+	if node.kind == .JSDoc_Parameter_Tag {
+		t := ast.type_of_type_expression(node.data.(ast.JSDoc_Tag).type_expression)
+		return t != nil && t.kind == .JSDoc_Variadic_Type
+	}
+	pv := node.data.(ast.Variable_Like)
+	if pv.dot_dot_dot_token != nil { return true }
+	return pv.type != nil && pv.type.kind == .JSDoc_Variadic_Type
+}
+
+// maybe_add_js_synthetic_rest_parameter: a JS function gets a synthetic
+// rest parameter if it references `arguments` and its last @param is variadic
+// (or it has no parameters).
+maybe_add_js_synthetic_rest_parameter :: proc(c: ^Checker, declaration: ^Node, parameters: ^[dynamic]^Symbol) -> bool {
+	if declaration.kind == .JSDoc_Signature || !contains_arguments_reference(c, declaration) { return false }
+	params := ast.parameters_of(declaration)
+	last_param: ^Node = params != nil && len(params.nodes) > 0 ? params.nodes[len(params.nodes) - 1] : nil
+	last_param_tags: []^Node
+	if last_param != nil {
+		last_param_tags = ast.get_jsdoc_parameter_tags(last_param)
+	} else {
+		last_param_tags = ast.get_all_jsdoc_tags_of_kind(declaration, .JSDoc_Parameter_Tag)
+	}
+	variadic: ^Node
+	for t in last_param_tags {
+		te := ast.type_of_type_expression(t.data.(ast.JSDoc_Tag).type_expression)
+		if te != nil && te.kind == .JSDoc_Variadic_Type {
+			variadic = te
+			break
+		}
+	}
+	args := create_symbol(c, {.Function_Scoped_Variable, .Block_Scoped_Variable}, "args", CF_Rest_Parameter)
+	links := get_symbol_links(c, args)
+	if variadic != nil {
+		links.type = create_array_type(c, get_type_from_type_node(c, variadic.data.(ast.Single).child))
+		if len(parameters) > 0 { pop(parameters) }
+	} else {
+		args.check_flags |= CF_Deferred_Type
+		links.deferral_parent = c.never_type
+		links.deferral_constituents = make([]^Type, 1, c.allocator)
+		links.deferral_constituents[0] = c.any_array_type
+		links.deferral_write_constituents = links.deferral_constituents
+	}
+	append(parameters, args)
+	return true
 }
 
 is_value_signature_declaration :: proc(node: ^Node) -> bool {
@@ -81,7 +168,7 @@ has_rest_parameter :: proc(declaration: ^Node) -> bool {
 	fl, ok := declaration.data.(ast.Function_Like)
 	if !ok || fl.parameters == nil || len(fl.parameters.nodes) == 0 { return false }
 	last := fl.parameters.nodes[len(fl.parameters.nodes) - 1]
-	return last.data.(ast.Variable_Like).dot_dot_dot_token != nil
+	return is_rest_parameter_node(last)
 }
 
 contains_arguments_reference :: proc(c: ^Checker, declaration: ^Node) -> bool {
@@ -141,7 +228,24 @@ get_signatures_of_symbol :: proc(c: ^Checker, symbol: ^Symbol) -> []^Signature {
 				continue
 			}
 		}
-		append(&result, get_signature_from_declaration(c, decl))
+		if ast.is_in_js_file(decl) && len(decl.jsdoc) > 0 {
+			tags := ast.get_all_jsdoc_tags_of_kind(decl, .JSDoc_Overload_Tag)
+			if len(tags) > 0 {
+				for tag in tags {
+					jsdoc_signature := ast.jsdoc_tag(tag).type_expression
+					if jsdoc_signature.data.(ast.Function_Like).type == nil && decl.kind != .Constructor {
+						report_implicit_any(c, jsdoc_signature, c.any_type)
+					}
+					append(&result, get_signature_from_declaration(c, jsdoc_signature))
+				}
+				continue
+			}
+		}
+		sig: ^Signature
+		if decl.kind != .Function_Expression && decl.kind != .Arrow_Function && !ast.is_object_literal_method(decl) {
+			sig = get_signature_of_type_tag(c, decl)
+		}
+		append(&result, sig != nil ? sig : get_signature_from_declaration(c, decl))
 	}
 	return result[:]
 }
@@ -164,8 +268,20 @@ get_type_predicate_of_signature :: proc(c: ^Checker, signature: ^Signature) -> ^
 		} else {
 			type: ^Node
 			if signature.declaration != nil { type = get_effective_return_type_node(signature.declaration) }
-			if type != nil {
-				signature.resolved_type_predicate = type.kind == .Type_Predicate ? create_type_predicate_from_type_predicate_node(c, type, signature) : c.no_type_predicate
+			jsdoc_predicate: ^Type_Predicate
+			if type == nil && signature.declaration != nil {
+				jsdoc_signature := get_signature_of_type_tag(c, signature.declaration)
+				if jsdoc_signature != nil && signature != jsdoc_signature {
+					jsdoc_predicate = get_type_predicate_of_signature(c, jsdoc_signature)
+					if jsdoc_predicate == c.no_type_predicate { jsdoc_predicate = nil }
+				}
+			}
+			if type != nil || jsdoc_predicate != nil {
+				if type != nil && type.kind == .Type_Predicate {
+					signature.resolved_type_predicate = create_type_predicate_from_type_predicate_node(c, type, signature)
+				} else {
+					signature.resolved_type_predicate = jsdoc_predicate != nil ? jsdoc_predicate : c.no_type_predicate
+				}
 			} else if signature.declaration != nil && is_function_like_declaration(signature.declaration) &&
 			          (signature.resolved_return_type == nil || signature.resolved_return_type.flags & TF_Boolean != 0) && get_parameter_count(c, signature) > 0 {
 				signature.resolved_type_predicate = c.no_type_predicate
@@ -249,15 +365,62 @@ get_return_type_from_annotation :: proc(c: ^Checker, declaration: ^Node) -> ^Typ
 		return get_declared_type_of_class_or_interface(c, get_merged_symbol(c, declaration.parent.symbol))
 	}
 	type_node := get_effective_return_type_node(declaration)
+	if declaration.kind == .JSDoc_Signature {
+		root := ast.get_jsdoc_root(declaration)
+		if root != nil && root.parent != nil && root.parent.kind == .Constructor && type_node == nil {
+			return get_declared_type_of_class_or_interface(c, get_merged_symbol(c, root.parent.parent.symbol))
+		}
+	}
+	if ast.is_jsdoc_construct_signature(declaration) {
+		return get_type_from_type_node(c, ast.parameters_of(declaration).nodes[0].data.(ast.Variable_Like).type)
+	}
 	if type_node != nil {
 		return get_type_from_type_node(c, type_node)
 	}
 	if declaration.kind == .Get_Accessor && has_bindable_name(c, declaration) {
+		if ast.is_in_js_file(declaration) {
+			if t := get_type_for_declaration_from_jsdoc_comment(c, declaration); t != nil { return t }
+		}
 		setter := get_declaration_of_kind(get_symbol_of_declaration(c, declaration), .Set_Accessor)
 		setter_type := get_annotated_accessor_type(c, setter)
 		if setter_type != nil {
 			return setter_type
 		}
+	}
+	return get_return_type_of_type_tag(c, declaration)
+}
+
+// get_signature_of_type_tag: TS getSignatureOfTypeTag. A JS function
+// declaration or expression may take its signature from a @type tag.
+get_signature_of_type_tag :: proc(c: ^Checker, node: ^Node) -> ^Signature {
+	if node == nil || !(ast.is_in_js_file(node) && is_function_like_declaration(node)) { return nil }
+	type_tag := ast.get_jsdoc_type_tag(node)
+	if type_tag == nil { return nil }
+	te := ast.jsdoc_tag(type_tag).type_expression
+	if te == nil { return nil }
+	return get_single_call_signature(c, get_type_from_type_node(c, te))
+}
+
+get_parameter_type_of_type_tag :: proc(c: ^Checker, func: ^Node, parameter: ^Node) -> ^Type {
+	signature := get_signature_of_type_tag(c, func)
+	if signature == nil { return nil }
+	pos := -1
+	for p, i in ast.nodes(ast.parameters_of(func)) { if p == parameter { pos = i; break } }
+	if pos < 0 { return nil }
+	return parameter.data.(ast.Variable_Like).dot_dot_dot_token != nil ? get_rest_type_at_position(c, signature, pos) : get_type_at_position(c, signature, pos)
+}
+
+get_return_type_of_type_tag :: proc(c: ^Checker, node: ^Node) -> ^Type {
+	signature := get_signature_of_type_tag(c, node)
+	return signature != nil ? get_return_type_of_signature(c, signature) : nil
+}
+
+get_type_for_this_expression_from_jsdoc :: proc(c: ^Checker, node: ^Node) -> ^Type {
+	if this_tag := ast.get_first_jsdoc_tag(node, .JSDoc_This_Tag); this_tag != nil {
+		if te := ast.jsdoc_tag(this_tag).type_expression; te != nil { return get_type_from_type_node(c, te) }
+	}
+	if signature := get_signature_of_type_tag(c, node); signature != nil {
+		return get_this_type_of_signature(c, signature)
 	}
 	return nil
 }
@@ -599,4 +762,10 @@ get_parent_symbol_of_type_parameter :: proc(c: ^Checker, type_parameter: ^Type) 
 	tp := get_declaration_of_kind(type_parameter.symbol, .Type_Parameter)
 	host := tp.parent
 	return host != nil ? get_symbol_of_node(c, host) : nil
+}
+
+get_type_for_declaration_from_jsdoc_comment :: proc(c: ^Checker, declaration: ^Node) -> ^Type {
+	jsdoc_type := ast.get_jsdoc_type(declaration)
+	if jsdoc_type != nil { return get_type_from_type_node(c, jsdoc_type) }
+	return nil
 }

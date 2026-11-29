@@ -125,6 +125,7 @@ get_contextually_typed_parameter_type :: proc(c: ^Checker, parameter: ^Node) -> 
 
 get_contextual_type_for_variable_like_declaration :: proc(c: ^Checker, declaration: ^Node, context_flags: Context_Flags) -> ^Type {
 	type_node := ast.get_effective_type_annotation_node(declaration)
+	if type_node == nil && ast.is_in_js_file(declaration) { type_node = get_jsdoc_satisfies_type_node(declaration) }
 	if type_node != nil { return get_type_from_type_node(c, type_node) }
 	#partial switch declaration.kind {
 	case .Parameter:
@@ -790,6 +791,16 @@ get_contextual_type :: proc(c: ^Checker, node: ^Node, context_flags: Context_Fla
 	case .Template_Span:
 		return get_contextual_type_for_substitution_expression(c, parent.parent, node)
 	case .Parenthesized_Expression, .Non_Null_Expression:
+		if parent.kind == .Parenthesized_Expression && ast.is_in_js_file(parent) {
+			if is_jsdoc_satisfies_expression(parent) {
+				return get_type_from_type_node(c, get_jsdoc_satisfies_type_node(parent))
+			}
+			// Like in check_parenthesized_expression, a `/** @type {xyz} */` comment before a parenthesized expression acts as a type cast.
+			if type_tag := ast.get_jsdoc_type_tag(parent); type_tag != nil {
+				te := ast.type_of_type_expression(ast.jsdoc_tag(type_tag).type_expression)
+				if te != nil && !is_const_type_reference(te) { return get_type_from_type_node(c, te) }
+			}
+		}
 		return get_contextual_type(c, parent, context_flags)
 	case .Satisfies_Expression:
 		return get_type_from_type_node(c, parent.data.(ast.Pair).second)
@@ -979,6 +990,7 @@ get_contextual_signature_for_function_like_declaration :: proc(c: ^Checker, node
 }
 
 get_contextual_signature :: proc(c: ^Checker, node: ^Node) -> ^Signature {
+	if type_tag_signature := get_signature_of_type_tag(c, node); type_tag_signature != nil { return type_tag_signature }
 	type := get_apparent_type_of_contextual_type(c, node, CTX_Signature)
 	if type == nil { return nil }
 	if type.flags & TF_Union == 0 { return get_contextual_call_signature(c, type, node) }

@@ -24,6 +24,7 @@ Context_Flag :: enum u8 {
 	Ambient,
 	JavaScript_File,
 	In_With_Statement,
+	JSDoc,
 }
 Context_Flags :: bit_set[Context_Flag; u16]
 
@@ -76,6 +77,14 @@ Parser :: struct {
 	// NodeFlags for the Source_File: the initial context plus
 	// Possibly_Contains_Dynamic_Import / Possibly_Contains_Import_Meta.
 	source_flags: ast.Node_Flags,
+	// JSDoc parsing: the tags of the comment being parsed
+	jsdoc_tags: [dynamic]^Node,
+	jsdoc_links: [dynamic]^Node,
+	// jsdoc_see_or_link_only: in TS files only JSDoc comments containing
+	// @see or @link are parsed (TS JSDocParsingMode.ParseForTypeErrors).
+	jsdoc_see_or_link_only: bool,
+	has_deprecated_tag: bool,
+	simple_arrow_parameters: map[^Node]struct{},
 }
 
 // Mark captures everything speculative parsing has to undo.
@@ -101,12 +110,14 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 	_ = virtual.arena_init_growing(&file.arena)
 	allocator := virtual.arena_allocator(&file.arena)
 	file.diagnostics = make([dynamic]diag.Diagnostic, allocator)
+	file.jsdoc_diagnostics = make([dynamic]diag.Diagnostic, allocator)
 
 	p: Parser
 	p.file = file
 	p.allocator = allocator
 	p.top_level = true
 	p.not_parenthesized_arrow = make(map[int]struct{}, allocator)
+	p.simple_arrow_parameters = make(map[^Node]struct{}, allocator)
 	variant := scanner.Language_Variant.Standard
 	if file.is_js || strings.has_suffix(file_name, ".tsx") {
 		variant = .JSX
@@ -120,6 +131,14 @@ parse_source_file :: proc(file_name: string, text: string) -> ^ast.Source_File {
 
 	next_token(&p)
 	file.root = file.is_json ? parse_json_text_worker(&p) : parse_source_file_worker(&p)
+	if file.is_js {
+		ast.jsdoc_clear_cache()
+		attach_jsdoc_comments(&p, file.root)
+	} else if !file.is_json && contains_see_or_link(file.text) {
+		ast.jsdoc_clear_cache()
+		p.jsdoc_see_or_link_only = true
+		attach_jsdoc_comments(&p, file.root)
+	}
 	process_pragmas(&p)
 	file.comment_directives = p.s.comment_directives
 	file.node_count = p.node_count
@@ -399,6 +418,7 @@ context_node_flags :: #force_inline proc(c: Context_Flags) -> ast.Node_Flags {
 		.Ambient = .Ambient,
 		.JavaScript_File = .JavaScript_File,
 		.In_With_Statement = .In_With_Statement,
+		.JSDoc = .JSDoc,
 	}
 	r: ast.Node_Flags
 	for f in c { r += {table[f]} }
@@ -540,7 +560,7 @@ is_identifier :: proc(p: ^Parser) -> bool {
 
 create_identifier :: proc(p: ^Parser, is_ident: bool, message: Maybe(diag.Message) = nil, private_identifier_message: Maybe(diag.Message) = nil) -> ^Node {
 	if is_ident {
-		pos := node_pos(p)
+		pos := .Preceding_JSDoc_Leading_Asterisks in p.s.token_flags ? p.s.token_start : node_pos(p)
 		original := token(p)
 		text := p.s.token_value
 		// TypeScript's IdentifierHasExtendedUnicodeEscape shares the Contains_This bit

@@ -294,7 +294,7 @@ replace_modifiers :: proc(node: ^Node, mods: ^List) -> ^Node {
 	case ast.Statement_Like:       d.modifiers = mods
 	case ast.Identifier, ast.Literal, ast.Single, ast.Pair, ast.Triple, ast.List_Node, ast.Type_Reference, ast.Conditional_Type,
 	     ast.Import_Type, ast.Mapped_Type, ast.Access, ast.Call, ast.Tagged_Template, ast.Binary, ast.Conditional_Expression,
-	     ast.For_Like, ast.Case_Clause, ast.Template, ast.Source_File_Data, ast.Jsx_Element, ast.Jsx_Opening, ast.Synthetic:
+	     ast.For_Like, ast.Case_Clause, ast.Template, ast.Source_File_Data, ast.Jsx_Element, ast.Jsx_Opening, ast.Synthetic, ast.JSDoc_Data, ast.JSDoc_Tag, ast.JSDoc_Type_Literal_Data:
 		return node
 	}
 	return ef.update_node(node, data)

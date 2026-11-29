@@ -777,7 +777,11 @@ get_type_parameters_from_declaration :: proc(c: ^Checker, declaration: ^Node) ->
 	for node in get_effective_type_parameter_declarations(declaration) {
 		append_unique(&result, get_declared_type_of_type_parameter(c, node.symbol))
 	}
-	return len(result) > 0 ? result[:] : nil
+	if len(result) > 0 { return result[:] }
+	if declaration.kind == .Function_Declaration {
+		if sig := get_signature_of_type_tag(c, declaration); sig != nil { return sig.type_parameters }
+	}
+	return nil
 }
 
 symbols_to_array :: proc(c: ^Checker, symbols: ^Symbol_Table) -> []^Symbol {
@@ -789,7 +793,7 @@ symbols_to_array :: proc(c: ^Checker, symbols: ^Symbol_Table) -> []^Symbol {
 }
 
 has_effective_question_token :: proc(node: ^Node) -> bool {
-	return ast.question_token(node) != nil
+	return ast.question_token(node) != nil || is_optional_jsdoc_property_like_tag(node) || node.kind == .Parameter && is_jsdoc_optional_parameter(node)
 }
 
 is_optional_parameter :: proc(c: ^Checker, node: ^Node) -> bool {

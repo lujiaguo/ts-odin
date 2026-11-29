@@ -7,6 +7,7 @@ import "core:fmt"
 import "core:strings"
 
 import "../ast"
+import "../binder"
 import diag "../diagnostics"
 
 get_type_list_id :: proc(types: []^Type) -> string {
@@ -340,6 +341,7 @@ get_type_reference_type :: proc(c: ^Checker, node: ^Node, symbol_in: ^Symbol) ->
 	if symbol == c.unknown_symbol {
 		return c.error_type
 	}
+	if e := get_expando_symbol(c, symbol); e != nil { symbol = e }
 	if symbol.flags & {.Class, .Interface} != {} {
 		return get_type_from_class_or_interface_reference(c, node, symbol)
 	}
@@ -350,7 +352,97 @@ get_type_reference_type :: proc(c: ^Checker, node: ^Node, symbol_in: ^Symbol) ->
 	if res != nil {
 		return check_no_type_arguments(c, node, symbol) ? get_regular_type_of_literal_type(c, res) : c.error_type
 	}
+	if symbol.flags & ast.SYMBOL_VALUE != {} && is_jsdoc_type_reference(node) {
+		if jsdoc_type := get_type_from_jsdoc_value_reference(c, node, symbol); jsdoc_type != nil {
+			return jsdoc_type
+		}
+		// Resolve the type reference as a Type for the purpose of reporting errors.
+		resolve_type_reference_name(c, node, ast.SYMBOL_TYPE)
+		return get_type_of_symbol(c, symbol)
+	}
 	return c.error_type
+}
+
+is_jsdoc_type_reference :: proc(node: ^Node) -> bool {
+	return .JSDoc in node.flags && (node.kind == .Type_Reference || node.kind == .Import_Type)
+}
+
+// get_type_from_jsdoc_value_reference: a JSDoc TypeReference may be to a
+// value, but resolve it as a type anyway (e.g. import('./b').ConstructorFunction).
+get_type_from_jsdoc_value_reference :: proc(c: ^Checker, node: ^Node, symbol: ^Symbol) -> ^Type {
+	links := get_node_links(c, node)
+	if links.resolved_jsdoc_type == nil {
+		value_type := get_type_of_symbol(c, symbol)
+		type_type := value_type
+		if symbol.value_declaration != nil {
+			is_import_type_with_qualifier := node.kind == .Import_Type && node.data.(ast.Import_Type).qualifier != nil
+			if value_type.symbol != nil && value_type.symbol != symbol && is_import_type_with_qualifier {
+				type_type = get_type_reference_type(c, node, value_type.symbol)
+			}
+		}
+		links.resolved_jsdoc_type = type_type
+	}
+	return links.resolved_jsdoc_type
+}
+
+// get_expando_symbol: TS getExpandoSymbol.
+get_expando_symbol :: proc(c: ^Checker, symbol: ^Symbol) -> ^Symbol {
+	decl := symbol.value_declaration
+	if decl == nil || !ast.is_in_js_file(decl) || .Type_Alias in symbol.flags || get_expando_initializer(decl, false) != nil {
+		return nil
+	}
+	init := decl.kind == .Variable_Declaration ? get_declared_expando_initializer(decl) : binder.get_assigned_expando_initializer(decl)
+	if init != nil {
+		if init_symbol := get_symbol_of_node(c, init); init_symbol != nil {
+			return merge_js_symbols(c, init_symbol, symbol)
+		}
+	}
+	return nil
+}
+
+is_jsdoc_index_signature :: proc(node: ^Node) -> bool {
+	if node.kind != .Type_Reference { return false }
+	d := node.data.(ast.Type_Reference)
+	if d.name.kind != .Identifier || ast.identifier_text(d.name) != "Object" { return false }
+	args := ast.nodes(d.type_arguments)
+	return len(args) == 2 && (args[0].kind == .String_Keyword || args[0].kind == .Number_Keyword)
+}
+
+// get_intended_type_from_jsdoc_type_reference: TS getIntendedTypeFromJSDocTypeReference.
+get_intended_type_from_jsdoc_type_reference :: proc(c: ^Checker, node: ^Node) -> ^Type {
+	if node.kind != .Type_Reference { return nil }
+	d := node.data.(ast.Type_Reference)
+	if d.name.kind != .Identifier { return nil }
+	type_args := ast.nodes(d.type_arguments)
+	switch ast.identifier_text(d.name) {
+	case "String": check_no_type_arguments(c, node); return c.string_type
+	case "Number": check_no_type_arguments(c, node); return c.number_type
+	case "BigInt": check_no_type_arguments(c, node); return c.bigint_type
+	case "Boolean": check_no_type_arguments(c, node); return c.boolean_type
+	case "Void": check_no_type_arguments(c, node); return c.void_type
+	case "Undefined": check_no_type_arguments(c, node); return c.undefined_type
+	case "Null": check_no_type_arguments(c, node); return c.null_type
+	case "Function", "function": check_no_type_arguments(c, node); return c.global_function_type
+	case "array": return len(type_args) == 0 && !c.no_implicit_any ? c.any_array_type : nil
+	case "promise": return len(type_args) == 0 && !c.no_implicit_any ? create_promise_type(c, c.any_type) : nil
+	case "Object":
+		if len(type_args) == 2 {
+			if is_jsdoc_index_signature(node) {
+				indexed := get_type_from_type_node(c, type_args[0])
+				target := get_type_from_type_node(c, type_args[1])
+				index_infos: []^Index_Info
+				if indexed == c.string_type || indexed == c.number_type {
+					index_infos = make([]^Index_Info, 1, c.allocator)
+					index_infos[0] = create_index_info(c, indexed, target, false)
+				}
+				return create_anonymous_type(c, nil, c.empty_symbols, nil, nil, index_infos)
+			}
+			return c.any_type
+		}
+		check_no_type_arguments(c, node)
+		return !c.no_implicit_any ? c.any_type : nil
+	}
+	return nil
 }
 
 get_no_infer_type :: proc(c: ^Checker, type: ^Type) -> ^Type {
@@ -415,8 +507,9 @@ get_conditional_flow_type_of_type :: proc(c: ^Checker, type: ^Type, node_in: ^No
 	node := node_in
 	constraints: [dynamic]^Type
 	covariant := true
-	for node != nil && !ast.is_statement(node) {
+	for node != nil && !ast.is_statement(node) && node.kind != .JSDoc {
 		parent := node.parent
+		if parent == nil { break }
 		if parent.kind == .Parameter {
 			covariant = !covariant
 		}
@@ -470,8 +563,24 @@ get_type_from_type_reference :: proc(c: ^Checker, node: ^Node) -> ^Type {
 			return links.resolved_type
 		}
 		meaning := ast.SYMBOL_TYPE
-		symbol := resolve_type_reference_name(c, node, meaning)
-		type := get_type_reference_type(c, node, symbol)
+		symbol: ^Symbol
+		type: ^Type
+		if is_jsdoc_type_reference(node) {
+			type = get_intended_type_from_jsdoc_type_reference(c, node)
+			if type == nil {
+				symbol = resolve_type_reference_name(c, node, meaning, true)
+				if symbol == c.unknown_symbol {
+					symbol = resolve_type_reference_name(c, node, meaning + ast.SYMBOL_VALUE)
+				} else {
+					resolve_type_reference_name(c, node, meaning) // Resolve again to mark errors, if any
+				}
+				type = get_type_reference_type(c, node, symbol)
+			}
+		}
+		if type == nil {
+			symbol = resolve_type_reference_name(c, node, meaning)
+			type = get_type_reference_type(c, node, symbol)
+		}
 		links.resolved_symbol = symbol
 		links.resolved_type = type
 	}

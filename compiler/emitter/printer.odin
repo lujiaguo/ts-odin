@@ -837,7 +837,7 @@ collect_child_lists :: proc(n: ^Node, out: ^[dynamic]^Node_List) {
 	case ast.Module_Import_Export: add(out, d.modifiers)
 	case ast.Identifier, ast.Literal, ast.Single, ast.Pair, ast.Triple, ast.Type_Parameter, ast.Conditional_Type,
 	     ast.Import_Type, ast.Mapped_Type, ast.Access, ast.Tagged_Template, ast.Binary, ast.Conditional_Expression,
-	     ast.For_Like, ast.Jsx_Opening, ast.Synthetic:
+	     ast.For_Like, ast.Jsx_Opening, ast.Synthetic, ast.JSDoc_Data, ast.JSDoc_Tag, ast.JSDoc_Type_Literal_Data:
 	}
 }
 

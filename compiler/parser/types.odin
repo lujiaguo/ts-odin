@@ -852,9 +852,23 @@ parse_jsdoc_parameter :: proc(p: ^Parser) -> ^Node {
 }
 
 parse_jsdoc_type :: proc(p: ^Parser) -> ^Node {
+	scanner.set_skip_jsdoc_leading_asterisks(&p.s, true)
 	pos := node_pos(p)
+	if parse_optional(p, .Module_Keyword) {
+		module_tag := new_node(p, .JSDoc_Namepath_Type, ast.Single{})
+		terminate: for {
+			#partial switch token(p) {
+			case .Close_Brace_Token, .End_Of_File, .Comma_Token, .Whitespace_Trivia:
+				break terminate
+			}
+			next_token_jsdoc(p)
+		}
+		scanner.set_skip_jsdoc_leading_asterisks(&p.s, false)
+		return finish(p, module_tag, pos)
+	}
 	has_dot_dot_dot := parse_optional(p, .Dot_Dot_Dot_Token)
 	type := parse_type_or_type_predicate(p)
+	scanner.set_skip_jsdoc_leading_asterisks(&p.s, false)
 	if has_dot_dot_dot {
 		type = finish(p, new_node(p, .JSDoc_Variadic_Type, ast.Single{child = type}), pos)
 	}

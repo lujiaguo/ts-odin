@@ -58,13 +58,35 @@ get_syntactic_modifier_flags :: proc(n: ^Node) -> Modifier_Flags {
 	if mods := node_modifiers(n); mods != nil {
 		for m in mods.nodes { flags += modifier_to_flag(m.kind) }
 	}
-	if .Nested_Namespace in n.flags { flags += {.Export} }
+	if .Nested_Namespace in n.flags || n.kind == .Identifier && .Has_Async_Functions in n.flags && .JSDoc in n.flags { flags += {.Export} }
 	return flags
 }
 
-// get_effective_modifier_flags: JSDoc modifiers (@public etc.) are not
-// parsed yet, so this is the syntactic set.
-get_effective_modifier_flags :: get_syntactic_modifier_flags
+// get_effective_modifier_flags: syntactic modifiers plus, in JS files, the
+// JSDoc modifier tags (@public, @private, @protected, @readonly, @override,
+// @deprecated).
+get_effective_modifier_flags :: proc(n: ^Node) -> Modifier_Flags {
+	flags := get_syntactic_modifier_flags(n)
+	if .JavaScript_File in n.flags && n.parent != nil && n.kind != .Parameter && n.kind > .Of_Keyword {
+		flags += get_jsdoc_modifier_flags(n)
+	}
+	return flags
+}
+
+get_jsdoc_modifier_flags :: proc(n: ^Node) -> Modifier_Flags {
+	flags: Modifier_Flags
+	for tag in get_jsdoc_tags(n) {
+		#partial switch tag.kind {
+		case .JSDoc_Public_Tag: flags += {.Public}
+		case .JSDoc_Private_Tag: flags += {.Private}
+		case .JSDoc_Protected_Tag: flags += {.Protected}
+		case .JSDoc_Readonly_Tag: flags += {.Readonly}
+		case .JSDoc_Override_Tag: flags += {.Override}
+		case .JSDoc_Deprecated_Tag: flags += {.Deprecated}
+		}
+	}
+	return flags
+}
 
 has_syntactic_modifier :: proc(n: ^Node, f: Modifier_Flag) -> bool {
 	return f in get_syntactic_modifier_flags(n)
@@ -251,7 +273,7 @@ is_function_like_declaration_kind :: proc(k: Kind) -> bool {
 is_function_like_kind :: proc(k: Kind) -> bool {
 	#partial switch k {
 	case .Method_Signature, .Call_Signature, .Construct_Signature, .Index_Signature, .Function_Type,
-	     .JSDoc_Function_Type, .Constructor_Type:
+	     .JSDoc_Function_Type, .JSDoc_Signature, .Constructor_Type:
 		return true
 	}
 	return is_function_like_declaration_kind(k)
@@ -336,7 +358,7 @@ is_declaration_kind :: proc(k: Kind) -> bool {
 	     .Namespace_Export_Declaration, .Namespace_Import, .Namespace_Export, .Parameter,
 	     .Property_Assignment, .Property_Declaration, .Property_Signature, .Set_Accessor,
 	     .Shorthand_Property_Assignment, .Type_Alias_Declaration, .Type_Parameter,
-	     .Variable_Declaration, .Named_Tuple_Member:
+	     .Variable_Declaration, .Named_Tuple_Member, .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Property_Tag:
 		return true
 	}
 	return false
@@ -344,8 +366,7 @@ is_declaration_kind :: proc(k: Kind) -> bool {
 
 is_declaration :: proc(n: ^Node) -> bool {
 	if n.kind == .Type_Parameter {
-		// JSDoc template tags are not parsed yet
-		return true
+		return (n.parent != nil && n.parent.kind != .JSDoc_Template_Tag) || is_in_js_file(n)
 	}
 	return is_declaration_kind(n.kind)
 }
@@ -453,6 +474,14 @@ is_outermost_optional_chain :: proc(n: ^Node) -> bool {
 skip_parentheses :: proc(n: ^Node) -> ^Node {
 	n := n
 	for n != nil && n.kind == .Parenthesized_Expression { n = n.data.(Single).child }
+	return n
+}
+
+// skip_parentheses_excluding_jsdoc_assertions: TS skipParentheses(n, true);
+// stops at a parenthesized JSDoc type assertion `/** @type {T} */ (x)`.
+skip_parentheses_excluding_jsdoc_assertions :: proc(n: ^Node) -> ^Node {
+	n := n
+	for n != nil && n.kind == .Parenthesized_Expression && !is_jsdoc_type_assertion(n) { n = n.data.(Single).child }
 	return n
 }
 
@@ -907,8 +936,53 @@ get_non_assigned_name_of_declaration :: proc(decl: ^Node) -> ^Node {
 	case .Element_Access_Expression:
 		if is_bindable_static_element_access_expression(decl) { return decl.data.(Access).name }
 		return nil
+	case .JSDoc_Property_Tag, .JSDoc_Parameter_Tag:
+		name := decl.data.(JSDoc_Tag).name
+		if name != nil && name.kind == .Qualified_Name { return name.data.(Pair).second }
+		return name
+	case .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag:
+		if name := decl.data.(JSDoc_Tag).name; name != nil { return name }
+		return name_for_nameless_jsdoc_typedef(decl)
+	case .JSDoc_Enum_Tag:
+		return name_for_nameless_jsdoc_typedef(decl)
 	}
 	return node_name(decl)
+}
+
+@(private = "file")
+get_declaration_identifier :: proc(n: ^Node) -> ^Node {
+	name := get_name_of_declaration(n)
+	return name != nil && name.kind == .Identifier ? name : nil
+}
+
+// name_for_nameless_jsdoc_typedef: TS nameForNamelessJSDocTypedef.
+name_for_nameless_jsdoc_typedef :: proc(decl: ^Node) -> ^Node {
+	if decl.parent == nil { return nil }
+	host := decl.parent.parent
+	if host == nil { return nil }
+	if is_declaration(host) { return get_declaration_identifier(host) }
+	#partial switch host.kind {
+	case .Variable_Statement:
+		if v := get_single_variable_of_variable_statement(host); v != nil { return get_declaration_identifier(v) }
+	case .Expression_Statement:
+		expr := host.data.(Single).child
+		if expr.kind == .Binary_Expression && expr.data.(Binary).operator_token.kind == .Equals_Token {
+			expr = expr.data.(Binary).left
+		}
+		#partial switch expr.kind {
+		case .Property_Access_Expression:
+			return expr.data.(Access).name
+		case .Element_Access_Expression:
+			arg := expr.data.(Access).name
+			if arg != nil && arg.kind == .Identifier { return arg }
+		}
+	case .Parenthesized_Expression:
+		return get_declaration_identifier(host.data.(Single).child)
+	case .Labeled_Statement:
+		st := host.data.(Pair).second
+		if st != nil && (is_declaration(st) || is_expression_node(st)) { return get_declaration_identifier(st) }
+	}
+	return nil
 }
 
 get_name_of_declaration :: proc(decl: ^Node) -> ^Node {
@@ -1191,7 +1265,7 @@ is_call_or_new_expression :: proc(node: ^Node) -> bool {
 
 is_type_alias :: proc(node: ^Node) -> bool {
 	#partial switch node.kind {
-	case .Type_Alias_Declaration:
+	case .Type_Alias_Declaration, .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Enum_Tag:
 		return true
 	}
 	return false
@@ -1258,16 +1332,24 @@ parameter_is_this_keyword :: proc(parameter: ^Node) -> bool {
 // get_effective_type_annotation_node: the type annotation of a declaration
 // (JSDoc types are not consulted).
 get_effective_type_annotation_node :: proc(node: ^Node) -> ^Node {
+	t: ^Node
 	#partial switch d in node.data {
-	case Variable_Like: return d.type
-	case Function_Like: return d.type
+	case Variable_Like: t = d.type
+	case Function_Like: t = d.type
 	}
-	return nil
+	if t != nil || !is_in_js_file(node) || node.kind == .Type_Alias_Declaration { return t }
+	return get_jsdoc_type_annotation(node)
 }
 
 get_effective_return_type_node :: proc(node: ^Node) -> ^Node {
-	if d, ok := node.data.(Function_Like); ok { return d.type }
-	return nil
+	if node.kind == .JSDoc_Signature {
+		rt := node.data.(Function_Like).type
+		return rt != nil ? type_of_type_expression(jsdoc_tag(rt).type_expression) : nil
+	}
+	t: ^Node
+	if d, ok := node.data.(Function_Like); ok { t = d.type }
+	if t != nil || !is_in_js_file(node) { return t }
+	return get_jsdoc_return_type(node)
 }
 
 has_context_sensitive_parameters :: proc(node: ^Node) -> bool {

@@ -108,8 +108,15 @@ real_main :: proc() {
 			if f := transmute(u32)n.flags & 0x60fe86f; f != 0 {
 				fmt.sbprintf(w, " f=%x", f)
 			}
+			if n.kind >= .JSDoc && n.kind <= .JSDoc_Import_Tag {
+				#partial switch d in n.data {
+				case ast.JSDoc_Data: if d.comment != "" { fmt.sbprintf(w, " c=%q", d.comment) }
+				case ast.JSDoc_Tag: if d.comment != "" { fmt.sbprintf(w, " c=%q", d.comment) }
+				}
+			}
 			strings.write_byte(w, '\n')
 			free_all(context.temp_allocator)
+			for j in n.jsdoc { dump(j, user) }
 			ast.for_each_child(n, dump, user)
 			return false
 		}

@@ -300,7 +300,8 @@ check_object_literal :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal) 
 	in_const_context := is_const_context(c, node)
 	check_flags := in_const_context ? CF_Readonly : 0
 	is_in_javascript := ast.is_in_js_file(node) && !ast.get_source_file_of_node(node).is_json
-	st.is_js_object_literal = contextual_type == nil && is_in_javascript
+	enum_tag: ^Node = is_in_javascript ? ast.get_first_jsdoc_tag(node, .JSDoc_Enum_Tag) : nil
+	st.is_js_object_literal = contextual_type == nil && is_in_javascript && enum_tag == nil
 	st.object_flags = OF_Fresh_Literal
 	properties := ast.list_of(node).nodes
 	for elem in properties {
@@ -321,6 +322,14 @@ check_object_literal :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal) 
 				type = check_expression_for_mutable_location(c, !st.in_destructuring_pattern && vl.initializer != nil ? vl.initializer : vl.name, check_mode)
 			} else {
 				type = check_object_literal_method(c, member_decl, check_mode)
+			}
+			if is_in_javascript {
+				if jsdoc_type := get_type_for_declaration_from_jsdoc_comment(c, member_decl); jsdoc_type != nil {
+					check_type_assignable_to(c, type, jsdoc_type, member_decl)
+					type = jsdoc_type
+				} else if enum_tag != nil && ast.jsdoc_tag(enum_tag).type_expression != nil {
+					check_type_assignable_to(c, type, get_type_from_type_node(c, ast.jsdoc_tag(enum_tag).type_expression), member_decl)
+				}
 			}
 			st.object_flags |= get_object_flags(type) & OF_Propagating_Flags
 			name_type: ^Type

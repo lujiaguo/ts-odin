@@ -79,6 +79,10 @@ Binder :: struct {
 
 	unreachable_flow:          ^Flow_Node,
 	reported_unreachable_flow: ^Flow_Node,
+
+	// JSDoc type aliases and @import tags, bound after the file
+	delayed_type_aliases: [dynamic]^Node,
+	jsdoc_imports:        [dynamic]^Node,
 }
 
 // Ids are shared by every file in a program, as in TypeScript.
@@ -112,8 +116,12 @@ bind_source_file :: proc(file: ^ast.Source_File, options: ^core.Compiler_Options
 	b.unreachable_flow = create_flow_node(&b, {.Unreachable}, nil, nil)
 	b.reported_unreachable_flow = create_flow_node(&b, {.Unreachable}, nil, nil)
 
+	b.delayed_type_aliases = make([dynamic]^Node, b.allocator)
+	b.jsdoc_imports = make([dynamic]^Node, b.allocator)
 	bind(&b, file.root)
 	file.symbol_count = b.symbol_count
+	delayed_bind_jsdoc_typedef_tag(&b)
+	bind_jsdoc_imports(&b)
 }
 
 @(private)
@@ -232,7 +240,7 @@ get_declaration_name :: proc(b: ^Binder, node: ^Node) -> (string, bool) {
 	#partial switch node.kind {
 	case .Constructor:
 		return ast.NAME_CONSTRUCTOR, true
-	case .Function_Type, .Call_Signature:
+	case .Function_Type, .Call_Signature, .JSDoc_Signature:
 		return ast.NAME_CALL, true
 	case .Constructor_Type, .Construct_Signature:
 		return ast.NAME_NEW, true
@@ -382,7 +390,7 @@ report_duplicate :: proc(b: ^Binder, symbol: ^Symbol, node: ^Node, includes: Sym
 
 @(private)
 declare_module_member :: proc(b: ^Binder, node: ^Node, symbol_flags, symbol_excludes: Symbol_Flags) -> ^Symbol {
-	has_export_modifier := .Export in ast.get_combined_modifier_flags(node)
+	has_export_modifier := .Export in ast.get_combined_modifier_flags(node) || jsdoc_treat_as_exported(node)
 	container := b.container
 	if .Alias in symbol_flags {
 		if node.kind == .Export_Specifier || (node.kind == .Import_Equals_Declaration && has_export_modifier) {
@@ -408,6 +416,21 @@ declare_module_member :: proc(b: ^Binder, node: ^Node, symbol_flags, symbol_excl
 }
 
 @(private)
+jsdoc_treat_as_exported :: proc(node_in: ^Node) -> bool {
+	node := node_in
+	if node.parent != nil && node.kind == .Module_Declaration { node = node.parent }
+	if !ast.is_jsdoc_type_alias(node) { return false }
+	// treat the typedef as exported if it has an explicit name, or
+	if node.kind != .JSDoc_Enum_Tag && node.data.(ast.JSDoc_Tag).full_name != nil { return true }
+	// the thing a nameless typedef pulls its name from is implicitly a direct export
+	decl_name := ast.get_name_of_declaration(node)
+	if decl_name == nil || decl_name.parent == nil { return false }
+	if ast.is_property_access_entity_name_expression(decl_name.parent) && is_top_level_namespace_assignment(decl_name.parent) { return true }
+	if ast.is_declaration(decl_name.parent) && .Export in ast.get_combined_modifier_flags(decl_name.parent) { return true }
+	return false
+}
+
+@(private)
 declare_symbol_and_add_to_symbol_table :: proc(b: ^Binder, node: ^Node, symbol_flags, symbol_excludes: Symbol_Flags) -> ^Symbol {
 	c := b.container
 	#partial switch c.kind {
@@ -423,11 +446,11 @@ declare_symbol_and_add_to_symbol_table :: proc(b: ^Binder, node: ^Node, symbol_f
 		return declare_symbol(b, c.symbol.members, c.symbol, node, symbol_flags, symbol_excludes)
 	case .Enum_Declaration:
 		return declare_symbol(b, c.symbol.exports, c.symbol, node, symbol_flags, symbol_excludes)
-	case .Type_Literal, .Object_Literal_Expression, .Interface_Declaration, .Jsx_Attributes:
+	case .Type_Literal, .JSDoc_Type_Literal, .Object_Literal_Expression, .Interface_Declaration, .Jsx_Attributes:
 		return declare_symbol(b, c.symbol.members, c.symbol, node, symbol_flags, symbol_excludes)
 	case .Function_Type, .Constructor_Type, .Call_Signature, .Construct_Signature, .Index_Signature,
 	     .Method_Declaration, .Method_Signature, .Constructor, .Get_Accessor, .Set_Accessor,
-	     .Function_Declaration, .Function_Expression, .Arrow_Function, .JSDoc_Function_Type,
+	     .Function_Declaration, .Function_Expression, .Arrow_Function, .JSDoc_Function_Type, .JSDoc_Signature,
 	     .Class_Static_Block_Declaration, .Type_Alias_Declaration, .Mapped_Type:
 		return declare_symbol(b, c.locals, nil, node, symbol_flags, symbol_excludes)
 	}
@@ -452,7 +475,7 @@ bind_block_scoped_declaration :: proc(b: ^Binder, node: ^Node, symbol_flags, sym
 		declare_module_member(b, node, symbol_flags, symbol_excludes)
 		return
 	case .Source_File:
-		if ast.is_external_or_common_js_module(b.file) {
+		if b.container != nil && b.container.kind == .Source_File && ast.is_external_or_common_js_module(b.file) {
 			declare_module_member(b, node, symbol_flags, symbol_excludes)
 			return
 		}
@@ -584,8 +607,11 @@ node_has_name :: proc(statement: ^Node, name: string) -> bool {
 get_container_flags :: proc(node: ^Node) -> Container_Flags {
 	#partial switch node.kind {
 	case .Class_Expression, .Class_Declaration, .Enum_Declaration, .Object_Literal_Expression,
-	     .Type_Literal, .Jsx_Attributes:
+	     .Type_Literal, .JSDoc_Type_Literal, .Jsx_Attributes:
 		return {.Is_Container}
+	case .JSDoc_Import_Tag:
+		// a container, so that import bindings are scoped correctly
+		return {.Is_Container, .Is_Control_Flow_Container, .Has_Locals}
 	case .Interface_Declaration:
 		return {.Is_Container, .Is_Interface}
 	case .Module_Declaration, .Type_Alias_Declaration, .Mapped_Type, .Index_Signature:
@@ -598,7 +624,7 @@ get_container_flags :: proc(node: ^Node) -> Container_Flags {
 				.Is_Object_Literal_Or_Class_Expression_Method_Or_Accessor}
 		}
 		return {.Is_Container, .Is_Control_Flow_Container, .Has_Locals, .Is_Function_Like}
-	case .Constructor, .Function_Declaration, .Method_Signature, .Call_Signature, .JSDoc_Function_Type,
+	case .Constructor, .Function_Declaration, .Method_Signature, .Call_Signature, .JSDoc_Function_Type, .JSDoc_Signature,
 	     .Function_Type, .Construct_Signature, .Constructor_Type, .Class_Static_Block_Declaration:
 		return {.Is_Container, .Is_Control_Flow_Container, .Has_Locals, .Is_Function_Like}
 	case .Function_Expression, .Arrow_Function:
@@ -753,6 +779,11 @@ bind :: proc(b: ^Binder, node: ^Node) {
 		} else {
 			bind_container(b, node, container_flags)
 		}
+		b.parent = save_parent
+	} else if len(node.jsdoc) > 0 {
+		save_parent := b.parent
+		if node.kind == .End_Of_File { b.parent = node }
+		bind_jsdoc(b, node)
 		b.parent = save_parent
 	}
 	b.in_strict_mode = save_in_strict_mode

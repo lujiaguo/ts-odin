@@ -1245,7 +1245,7 @@ is_reachable_flow_node :: proc(c: ^Checker, flow: ^ast.Flow_Node) -> bool {
 }
 
 is_false_expression :: proc(expr: ^Node) -> bool {
-	node := ast.skip_parentheses(expr)
+	node := ast.skip_parentheses_excluding_jsdoc_assertions(expr)
 	if node.kind == .False_Keyword { return true }
 	if node.kind == .Binary_Expression {
 		b := node.data.(ast.Binary)
@@ -1546,7 +1546,7 @@ get_type_at_flow_assignment :: proc(c: ^Checker, fs: ^Flow_State, flow: ^ast.Flo
 }
 
 narrow_type_by_assertion :: proc(c: ^Checker, fs: ^Flow_State, type: ^Type, expr: ^Node) -> ^Type {
-	node := ast.skip_parentheses(expr)
+	node := ast.skip_parentheses_excluding_jsdoc_assertions(expr)
 	if node.kind == .False_Keyword { return c.unreachable_never_type }
 	if node.kind == .Binary_Expression {
 		b := node.data.(ast.Binary)

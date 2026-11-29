@@ -163,6 +163,9 @@ check_function_or_constructor_symbol_worker :: proc(c: ^Checker, symbol: ^Symbol
 			previous_declaration = node
 			if !in_ambient_context_or_interface { last_seen_non_ambient_declaration = node }
 		}
+		if ast.is_in_js_file(node) && ast.is_function_like(node) && len(node.jsdoc) > 0 {
+			has_overloads = len(ast.get_all_jsdoc_tags_of_kind(node, .JSDoc_Overload_Tag)) > 0
+		}
 	}
 	if multiple_constructor_implementation {
 		for d in function_declarations { error(c, d, diag.Multiple_constructor_implementations_are_not_allowed) }
@@ -211,7 +214,9 @@ check_function_or_constructor_symbol_worker :: proc(c: ^Checker, symbol: ^Symbol
 			body_signature := get_signature_from_declaration(c, body_declaration)
 			for signature in signatures {
 				if !is_implementation_compatible_with_overload(c, body_signature, signature) {
-					add_related_info(error(c, signature.declaration, diag.This_overload_signature_is_not_compatible_with_its_implementation_signature),
+					error_node := signature.declaration
+					if error_node != nil && error_node.kind == .JSDoc_Signature { error_node = ast.jsdoc_tag(error_node.parent).tag_name }
+					add_related_info(error(c, error_node, diag.This_overload_signature_is_not_compatible_with_its_implementation_signature),
 						create_diagnostic_for_node(c, body_declaration, diag.The_implementation_signature_is_declared_here))
 					break
 				}
@@ -238,7 +243,7 @@ check_exports_on_merged_declarations :: proc(c: ^Checker, node: ^Node) {
 get_declaration_spaces :: proc(c: ^Checker, decl: ^Node) -> int {
 	d := decl
 	#partial switch d.kind {
-	case .Interface_Declaration, .Type_Alias_Declaration:
+	case .Interface_Declaration, .Type_Alias_Declaration, .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Enum_Tag:
 		return DS_Export_Type
 	case .Module_Declaration:
 		return ast.is_ambient_module(d) || binder.get_module_instance_state(d) != .Non_Instantiated ? DS_Export_Namespace | DS_Export_Value : DS_Export_Namespace
@@ -497,6 +502,16 @@ check_function_or_method_declaration :: proc(c: ^Checker, node: ^Node) {
 			}
 		}
 	}, node)
+	// A js function declaration can have a @type tag instead of a return type node, but that type must have a call signature
+	if ast.is_in_js_file(node) {
+		type_tag := ast.get_jsdoc_type_tag(node)
+		if type_tag != nil {
+			te := ast.jsdoc_tag(type_tag).type_expression
+			if te != nil && get_contextual_call_signature(c, get_type_from_type_node(c, te), node) == nil {
+				error(c, te.data.(ast.Single).child, diag.The_type_of_a_function_declaration_must_match_the_function_s_signature)
+			}
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------

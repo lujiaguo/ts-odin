@@ -491,7 +491,11 @@ collect_dynamic_imports :: proc(root: ^ast.Node, is_js: bool, imports: ^[dynamic
 				lit := arg.data.(ast.Single).child
 				if lit != nil && lit.kind == .String_Literal { append(st.imports, lit) }
 			}
+		} else if n.kind == .JSDoc_Import_Tag {
+			spec := n.data.(ast.JSDoc_Tag).module_specifier
+			if spec != nil && spec.kind == .String_Literal { append(st.imports, spec) }
 		}
+		if st.is_js { for j in n.jsdoc { visit(j, user) } }
 		ast.for_each_child(n, visit, user)
 		return false
 	}

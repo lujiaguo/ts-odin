@@ -122,6 +122,7 @@ try_get_this_type_at :: proc(c: ^Checker, node: ^Node, include_global_this := tr
 	is_in_js := ast.is_in_js_file(node)
 	if ast.is_function_like(container) && (!is_in_parameter_initializer_before_containing_function(node) || get_this_parameter(container) != nil) {
 		this_type := get_this_type_of_declaration(c, container)
+		if this_type == nil && is_in_js { this_type = get_type_for_this_expression_from_jsdoc(c, container) }
 		if this_type == nil {
 			class_name := get_class_name_from_prototype_method(container)
 			if is_in_js && class_name != nil {

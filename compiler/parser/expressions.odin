@@ -226,6 +226,7 @@ parse_yield_expression :: proc(p: ^Parser) -> ^Node {
 parse_simple_arrow_function_expression :: proc(p: ^Parser, pos: int, identifier: ^Node, allow_return_type_in_arrow_function: bool, async_modifier: ^Node_List) -> ^Node {
 	parameter := new_node(p, .Parameter, ast.Variable_Like{name = identifier})
 	finish(p, parameter, identifier.pos, identifier.end)
+	if .JavaScript_File in p.context_flags { p.simple_arrow_parameters[parameter] = {} }
 	nodes := make([]^Node, 1, p.allocator)
 	nodes[0] = parameter
 	parameters := make_list(p, nodes, parameter.pos, parameter.end)

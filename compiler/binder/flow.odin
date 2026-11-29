@@ -262,6 +262,7 @@ bind_children :: proc(b: ^Binder, node: ^Node) {
 	if check_unreachable(b, node) {
 		node.flow_node = nil
 		bind_each_child(b, node)
+		bind_jsdoc(b, node)
 		b.in_assignment_pattern = save_in_assignment_pattern
 		return
 	}
@@ -336,9 +337,14 @@ bind_children :: proc(b: ^Binder, node: ^Node) {
 		// as well as their children that are valid assignment targets.
 		b.in_assignment_pattern = save_in_assignment_pattern
 		bind_each_child(b, node)
+	case .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Enum_Tag:
+		bind_jsdoc_type_alias(b, node)
+	case .JSDoc_Import_Tag:
+		bind_jsdoc_import_tag(b, node)
 	case:
 		bind_each_child(b, node)
 	}
+	bind_jsdoc(b, node)
 	b.in_assignment_pattern = save_in_assignment_pattern
 }
 

@@ -30,6 +30,10 @@ get_external_module_name :: proc(node: ^Node) -> ^Node {
 }
 
 is_exclusively_type_only_import_or_export :: proc(decl: ^Node) -> bool {
+	if decl.kind == .JSDoc_Import_Tag {
+		ic := decl.data.(ast.JSDoc_Tag).import_clause
+		return ic != nil && ic.data.(ast.Pair).is_type_only
+	}
 	d := decl.data.(ast.Module_Import_Export)
 	if decl.kind == .Export_Declaration { return d.is_type_only }
 	return d.clause != nil && d.clause.data.(ast.Pair).is_type_only
@@ -343,8 +347,17 @@ check_import_binding :: proc(c: ^Checker, node: ^Node) {
 }
 
 check_import_attributes :: proc(c: ^Checker, declaration: ^Node) {
-	d := declaration.data.(ast.Module_Import_Export)
-	node := d.attributes
+	node, module_specifier: ^Node
+	is_type_only: bool
+	if declaration.kind == .JSDoc_Import_Tag {
+		jd := declaration.data.(ast.JSDoc_Tag)
+		node, module_specifier = jd.attributes, jd.module_specifier
+		is_type_only = jd.import_clause != nil && jd.import_clause.data.(ast.Pair).is_type_only
+	} else {
+		d := declaration.data.(ast.Module_Import_Export)
+		node, module_specifier = d.attributes, d.module_specifier
+		is_type_only = declaration.kind == .Import_Declaration ? d.clause != nil && d.clause.data.(ast.Pair).is_type_only : d.is_type_only
+	}
 	if node == nil { return }
 	import_attributes_type := get_global_import_attributes_type(c, true)
 	if import_attributes_type != c.empty_object_type {
@@ -362,11 +375,10 @@ check_import_attributes :: proc(c: ^Checker, declaration: ^Node) {
 		grammar_error_on_first_token(c, node, diag.Import_assertions_have_been_replaced_by_import_attributes_Use_with_instead_of_assert)
 		return
 	}
-	if d.module_specifier != nil && get_emit_syntax_for_module_specifier_expression(c, d.module_specifier) == .Common_JS {
+	if module_specifier != nil && get_emit_syntax_for_module_specifier_expression(c, module_specifier) == .Common_JS {
 		grammar_error_on_node(c, node, is_import_attributes ? diag.Import_attributes_are_not_allowed_on_statements_that_compile_to_CommonJS_require_calls : diag.Import_assertions_are_not_allowed_on_statements_that_compile_to_CommonJS_require_calls)
 		return
 	}
-	is_type_only := declaration.kind == .Import_Declaration ? d.clause != nil && d.clause.data.(ast.Pair).is_type_only : d.is_type_only
 	if is_type_only {
 		grammar_error_on_node(c, node, is_import_attributes ? diag.Import_attributes_cannot_be_used_with_type_only_imports_or_exports : diag.Import_assertions_cannot_be_used_with_type_only_imports_or_exports)
 		return

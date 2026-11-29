@@ -204,6 +204,9 @@ check_grammar_modifiers :: proc(c: ^Checker, node: ^Node) -> bool {
 				return grammar_error_on_node(c, node, diag.A_class_member_cannot_have_the_0_keyword, ast.token_text(.Const_Keyword))
 			}
 			parent := node.parent
+			if parent != nil && parent.kind == .JSDoc_Template_Tag {
+				if h := ast.get_effective_jsdoc_host(parent); h != nil { parent = h }
+			}
 			if node.kind == .Type_Parameter {
 				#partial switch parent.kind {
 				case .Function_Declaration, .Function_Expression, .Arrow_Function, .Method_Declaration, .Constructor, .Get_Accessor, .Set_Accessor,
@@ -402,7 +405,14 @@ check_grammar_modifiers :: proc(c: ^Checker, node: ^Node) -> bool {
 			in_out_flag: ast.Modifier_Flag = modifier.kind == .In_Keyword ? .In : .Out
 			in_out_text := modifier.kind == .In_Keyword ? "in" : "out"
 			parent := node.parent
-			if node.kind != .Type_Parameter || parent != nil && !(parent.kind == .Interface_Declaration || ast.is_class_like(parent) || parent.kind == .Type_Alias_Declaration) {
+			if parent != nil && parent.kind == .JSDoc_Template_Tag {
+				if h := ast.get_effective_jsdoc_host(parent); h != nil {
+					parent = h
+				} else if root := ast.get_jsdoc_root(parent); root != nil {
+					for t in ast.jsdoc_tags_of(root) { if t.kind == .JSDoc_Typedef_Tag { parent = t; break } }
+				}
+			}
+			if node.kind != .Type_Parameter || parent != nil && !(parent.kind == .Interface_Declaration || ast.is_class_like(parent) || parent.kind == .Type_Alias_Declaration || parent.kind == .JSDoc_Typedef_Tag) {
 				return grammar_error_on_node(c, modifier, diag._0_modifier_can_only_appear_on_a_type_parameter_of_a_class_interface_or_type_alias, in_out_text)
 			}
 			if in_out_flag in flags {

@@ -21,7 +21,9 @@ OEK_All :: OEK_Parentheses | OEK_Assertions | OEK_Satisfies | OEK_Expressions_Wi
 
 is_outer_expression :: proc(node: ^Node, kinds := OEK_All) -> bool {
 	#partial switch node.kind {
-	case .Parenthesized_Expression: return kinds & OEK_Parentheses != 0
+	case .Parenthesized_Expression:
+		if kinds & OEK_Exclude_JSDoc_Type_Assertion != 0 && ast.is_jsdoc_type_assertion(node) { return false }
+		return kinds & OEK_Parentheses != 0
 	case .Type_Assertion_Expression, .As_Expression: return kinds & OEK_Type_Assertions != 0
 	case .Satisfies_Expression: return kinds & (OEK_Type_Assertions | OEK_Satisfies) != 0
 	case .Expression_With_Type_Arguments: return kinds & OEK_Expressions_With_Type_Arguments != 0
@@ -415,7 +417,9 @@ check_type_arguments :: proc(c: ^Checker, signature: ^Signature, type_argument_n
 }
 
 get_effective_check_node :: proc(argument: ^Node) -> ^Node {
-	return skip_outer_expressions(argument, OEK_Parentheses | OEK_Satisfies)
+	flags := OEK_Parentheses | OEK_Satisfies
+	if ast.is_in_js_file(argument) { flags |= OEK_Exclude_JSDoc_Type_Assertion }
+	return skip_outer_expressions(argument, flags)
 }
 
 Await_Info_Ctx :: struct {
@@ -719,7 +723,12 @@ get_argument_arity_error :: proc(c: ^Checker, node: ^Node, signatures: []^Signat
 			pi := closest_signature.this_parameter != nil ? len(args) + 1 : len(args)
 			if pi < len(params) {
 				parameter := params[pi]
-				pd := parameter.data.(ast.Variable_Like)
+				pd: ast.Variable_Like
+				if parameter.kind == .JSDoc_Parameter_Tag {
+					pd.name = ast.jsdoc_tag(parameter).name
+				} else {
+					pd = parameter.data.(ast.Variable_Like)
+				}
 				parameter_error: ^Diagnostic
 				if ast.is_binding_pattern(pd.name) {
 					parameter_error = create_diagnostic_for_node(c, parameter, diag.An_argument_matching_this_binding_pattern_was_not_provided)
@@ -1254,6 +1263,13 @@ resolve_call_expression :: proc(c: ^Checker, node: ^Node, candidates_out_array: 
 			}
 		}
 	}
+	// If the function is explicitly marked with `@class`, then it must be constructed.
+	for s in call_signatures {
+		if s.declaration != nil && ast.is_in_js_file(s.declaration) && ast.get_first_jsdoc_tag(s.declaration, .JSDoc_Class_Tag) != nil {
+			error(c, node, diag.Value_of_type_0_is_not_callable_Did_you_mean_to_include_new, type_to_string(c, func_type))
+			return resolve_error_call(c, node)
+		}
+	}
 	return resolve_call(c, node, call_signatures, candidates_out_array, check_mode, call_chain_flags)
 }
 
@@ -1569,6 +1585,8 @@ is_js_constructor :: proc(c: ^Checker, node: ^Node) -> bool {
 		if init != nil && init.kind == .Function_Expression { fn = init }
 	}
 	if fn != nil {
+		// If the node has a @class or @constructor tag, treat it like a constructor.
+		if ast.get_first_jsdoc_tag(node, .JSDoc_Class_Tag) != nil { return true }
 		if walk_up_parenthesized_expressions(fn.parent).kind == .Property_Assignment { return false }
 		symbol := get_symbol_of_declaration(c, fn)
 		return symbol != nil && symbol.members != nil && len(symbol.members.symbols) > 0
@@ -1640,7 +1658,9 @@ check_call_expression :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal)
 	if call.expression.kind == .Super_Keyword { return c.void_type }
 	if node.kind == .New_Expression {
 		declaration := signature.declaration
-		if declaration != nil && declaration.kind != .Constructor && declaration.kind != .Construct_Signature && declaration.kind != .Constructor_Type && !is_js_constructor(c, declaration) {
+		if declaration != nil && declaration.kind != .Constructor && declaration.kind != .Construct_Signature && declaration.kind != .Constructor_Type &&
+		   !(declaration.kind == .JSDoc_Signature && is_jsdoc_signature_of_constructor(declaration)) &&
+		   !ast.is_jsdoc_construct_signature(declaration) && !is_js_constructor(c, declaration) {
 			if c.no_implicit_any {
 				error(c, node, diag.new_expression_whose_target_lacks_a_construct_signature_implicitly_has_an_any_type)
 			}
@@ -1719,4 +1739,9 @@ is_symbol_or_symbol_for_call :: proc(c: ^Checker, node: ^Node) -> bool {
 	global_es_symbol := get_global_es_symbol_constructor_symbol(c, false)
 	if global_es_symbol == nil { return false }
 	return global_es_symbol == resolve_name(c, left, "Symbol", ast.SYMBOL_VALUE, nil, false)
+}
+
+is_jsdoc_signature_of_constructor :: proc(declaration: ^Node) -> bool {
+	root := ast.get_jsdoc_root(declaration)
+	return root != nil && root.parent != nil && root.parent.kind == .Constructor
 }

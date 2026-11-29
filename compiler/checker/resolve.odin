@@ -49,8 +49,9 @@ resolve_name_helper :: proc(c: ^Checker, location_in: ^Node, name: string, meani
 				use_result := true
 				if ast.is_function_like(location) && last_location != nil && last_location != ast.body_of(location) {
 					fd := location.data.(ast.Function_Like)
-					if meaning & result.flags & ast.SYMBOL_TYPE != {} {
-						use_result = .Type_Parameter in result.flags ? (.Synthesized in last_location.flags || last_location == fd.type || last_location.kind == .Parameter || last_location.kind == .Type_Parameter) : false
+					if meaning & result.flags & ast.SYMBOL_TYPE != {} && last_location.kind != .JSDoc {
+						use_result = .Type_Parameter in result.flags ? (.Synthesized in last_location.flags || last_location == fd.type || last_location.kind == .Parameter ||
+							last_location.kind == .JSDoc_Parameter_Tag || last_location.kind == .JSDoc_Return_Tag || last_location.kind == .Type_Parameter) : false
 					}
 					if meaning & result.flags & ast.SYMBOL_VARIABLE != {} {
 						if use_outer_variable_scope_in_parameter(c, result, location, last_location) {
@@ -91,8 +92,7 @@ resolve_name_helper :: proc(c: ^Checker, location_in: ^Node, name: string, meani
 			if name != ast.NAME_DEFAULT {
 				result = lookup(c, for_suggestion, module_exports, name, meaning & ast.SYMBOL_MODULE_MEMBER)
 				if result != nil {
-					if location.kind == .Source_File && source_file_of(location).common_js_module_indicator != nil {
-						// no JSDoc typedefs yet: none of the declarations is a JSDoc type alias
+					if location.kind == .Source_File && source_file_of(location).common_js_module_indicator != nil && !has_jsdoc_type_alias_declaration(result) {
 						result = nil
 					} else {
 						break loop
@@ -218,12 +218,24 @@ resolve_name_helper :: proc(c: ^Checker, location_in: ^Node, name: string, meani
 			if last_location != nil && last_location == d.first && ast.module_specifier_of(location.parent.parent) != nil {
 				location = location.parent.parent.parent
 			}
+		case .JSDoc_Typedef_Tag, .JSDoc_Callback_Tag, .JSDoc_Enum_Tag, .JSDoc_Import_Tag:
+			// js type aliases do not resolve names from their host, so skip past it
+			if root := ast.get_jsdoc_root(location); root != nil { location = root.parent }
 		}
 		if is_self_reference_location(location, last_location) {
 			last_self_reference_location = location
 		}
 		last_location = location
-		location = location.parent
+		#partial switch location.kind {
+		case .JSDoc_Template_Tag:
+			next := ast.get_effective_container_for_jsdoc_template_tag(location)
+			location = next != nil ? next : location.parent
+		case .JSDoc_Parameter_Tag, .JSDoc_Return_Tag:
+			next := ast.get_host_signature_from_jsdoc(location)
+			location = next != nil ? next : location.parent
+		case:
+			location = location.parent
+		}
 	}
 
 	if is_use && result != nil && (last_self_reference_location == nil || result != last_self_reference_location.symbol) {
@@ -344,8 +356,15 @@ is_self_reference_location :: proc(node, last_location: ^Node) -> bool {
 
 is_type_parameter_symbol_declared_in_container :: proc(symbol: ^Symbol, container: ^Node) -> bool {
 	for decl in symbol.declarations {
-		if decl.kind == .Type_Parameter && decl.parent == container {
-			return true
+		if decl.kind == .Type_Parameter {
+			in_template := decl.parent.kind == .JSDoc_Template_Tag
+			parent := in_template ? ast.get_jsdoc_host(decl.parent) : decl.parent
+			if parent == container {
+				if in_template {
+					for t in ast.jsdoc_tags_of(decl.parent.parent) { if ast.is_jsdoc_type_alias(t) { return false } }
+				}
+				return true
+			}
 		}
 	}
 	return false
@@ -920,6 +939,13 @@ is_same_scope_descendent_of :: proc(initial, parent, stop_at: ^Node) -> bool {
 		if ast.is_function_like(n) && (ast.get_immediately_invoked_function_expression(n) == nil || get_function_flags(n) & FF_Async_Generator != 0) {
 			return false
 		}
+	}
+	return false
+}
+
+has_jsdoc_type_alias_declaration :: proc(symbol: ^Symbol) -> bool {
+	for d in symbol.declarations {
+		if ast.is_jsdoc_type_alias(d) { return true }
 	}
 	return false
 }

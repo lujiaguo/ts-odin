@@ -10,9 +10,17 @@ import diag "../diagnostics"
 // bind_worker creates the symbol for one node (TypeScript's bindWorker).
 @(private)
 bind_worker :: proc(b: ^Binder, node: ^Node) {
+	if node.kind >= .JSDoc_All_Type && node.kind <= .JSDoc_Import_Tag && bind_jsdoc_worker(b, node) { return }
 	#partial switch node.kind {
 	// Strict mode checks
 	case .Identifier, .This_Keyword:
+		if node.kind == .Identifier && .Has_Async_Functions in node.flags && .JSDoc in node.flags {
+			// a typedef name inside a JSDoc namespace (IdentifierIsInJSDocNamespace)
+			parent_node := node.parent
+			for parent_node != nil && !ast.is_jsdoc_type_alias(parent_node) { parent_node = parent_node.parent }
+			if parent_node != nil { bind_block_scoped_declaration(b, parent_node, {.Type_Alias}, ast.TYPE_ALIAS_EXCLUDES) }
+			break
+		}
 		if b.current_flow != nil { node.flow_node = b.current_flow }
 		if node.kind == .Identifier { check_contextual_identifier(b, node) }
 	case .Qualified_Name:
@@ -23,7 +31,19 @@ bind_worker :: proc(b: ^Binder, node: ^Node) {
 		check_private_identifier(b, node)
 	case .Property_Access_Expression, .Element_Access_Expression:
 		if b.current_flow != nil && is_narrowable_reference(node) { node.flow_node = b.current_flow }
-		// isSpecialPropertyDeclaration needs a JSDoc @type tag; JSDoc is not parsed yet.
+		if is_special_property_declaration(node) {
+			// TS bindSpecialPropertyDeclaration
+			expr := node.data.(ast.Access).expression
+			if expr.kind == .This_Keyword {
+				bind_this_property_assignment(b, node)
+			} else if ast.is_bindable_static_access_expression(node) && node.parent.parent.kind == .Source_File {
+				if ast.is_prototype_access(expr) {
+					bind_prototype_property_assignment(b, node, node.parent)
+				} else {
+					bind_static_property_assignment(b, node)
+				}
+			}
+		}
 		if ast.is_in_js_file(node) && b.file.common_js_module_indicator != nil &&
 		   ast.is_module_exports_access_expression(node) &&
 		   lookup_symbol_for_name(b.file, b.block_scope_container, "module") == nil {
@@ -595,7 +615,9 @@ get_infer_type_container :: proc(node: ^Node) -> ^Node {
 
 @(private)
 bind_type_parameter :: proc(b: ^Binder, node: ^Node) {
-	if node.parent.kind == .Infer_Type {
+	if node.parent.kind == .JSDoc_Template_Tag {
+		bind_jsdoc_template_type_parameter(b, node)
+	} else if node.parent.kind == .Infer_Type {
 		if c := get_infer_type_container(node.parent); c != nil {
 			if c.locals == nil { c.locals = table(b) }
 			declare_symbol(b, c.locals, nil, node, {.Type_Parameter}, ast.TYPE_PARAMETER_EXCLUDES)
@@ -606,4 +628,13 @@ bind_type_parameter :: proc(b: ^Binder, node: ^Node) {
 	} else {
 		declare_symbol_and_add_to_symbol_table(b, node, {.Type_Parameter}, ast.TYPE_PARAMETER_EXCLUDES)
 	}
+}
+
+// is_special_property_declaration: TS isSpecialPropertyDeclaration, a
+// `/** @type {T} */ this.x;` expression statement in a JS file.
+@(private)
+is_special_property_declaration :: proc(expr: ^Node) -> bool {
+	return ast.is_in_js_file(expr) && expr.parent != nil && expr.parent.kind == .Expression_Statement &&
+		(expr.kind != .Element_Access_Expression || ast.is_literal_like_element_access(expr)) &&
+		ast.get_jsdoc_type_tag(expr.parent) != nil
 }

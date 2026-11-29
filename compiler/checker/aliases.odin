@@ -9,6 +9,7 @@ import "core:strings"
 import "../ast"
 import "../core"
 import "../program"
+import "../binder"
 import diag "../diagnostics"
 
 get_any_import_syntax :: proc(node: ^Node) -> ^Node {
@@ -833,9 +834,13 @@ resolve_entity_name :: proc(c: ^Checker, name: ^Node, meaning: Symbol_Flags, ign
 	if name.kind == .Identifier {
 		message := meaning == namespace_meaning || .Synthesized in name.flags ? diag.Cannot_find_namespace_0 : get_cannot_find_name_diagnostic_for_name(c, get_first_identifier(name))
 		loc := location != nil ? location : name
-		symbol = get_merged_symbol(c, resolve_name(c, loc, escaped_text_of(name), meaning, ignore_errors ? nil : message, true, false, name))
+		symbol_from_js_prototype: ^Symbol
+		if ast.is_in_js_file(name) && .Synthesized not_in name.flags {
+			symbol_from_js_prototype = resolve_entity_name_from_assignment_declaration(c, name, meaning)
+		}
+		symbol = get_merged_symbol(c, resolve_name(c, loc, escaped_text_of(name), meaning, ignore_errors || symbol_from_js_prototype != nil ? nil : message, true, false, name))
 		if symbol == nil {
-			return nil
+			return get_merged_symbol(c, symbol_from_js_prototype)
 		}
 	} else if name.kind == .Qualified_Name || name.kind == .Property_Access_Expression {
 		left, right: ^Node
@@ -1433,4 +1438,64 @@ resolve_external_module_type_by_literal :: proc(c: ^Checker, name: ^Node) -> ^Ty
 		}
 	}
 	return c.any_type
+}
+
+// resolve_entity_name_from_assignment_declaration: TS
+// resolveEntityNameFromAssignmentDeclaration. For prototype-property methods
+// like `A.prototype.m = function () ...`, names also resolve in the scope of `A`.
+resolve_entity_name_from_assignment_declaration :: proc(c: ^Checker, name: ^Node, meaning: Symbol_Flags) -> ^Symbol {
+	if name.parent != nil && name.parent.kind == .Type_Reference && .JSDoc in name.parent.flags {
+		if secondary := get_assignment_declaration_location(c, name.parent); secondary != nil {
+			return resolve_name(c, secondary, escaped_text_of(name), meaning, nil, true, false, name)
+		}
+	}
+	return nil
+}
+
+get_assignment_declaration_location :: proc(c: ^Checker, node: ^Node) -> ^Node {
+	for n := node; n != nil; n = n.parent {
+		if !(ast.is_jsdoc_kind(n.kind) || .JSDoc in n.flags) { break }
+		if ast.is_jsdoc_type_alias(n) { return nil }
+	}
+	host := ast.get_jsdoc_host(node)
+	if host != nil && host.kind == .Expression_Statement {
+		expr := host.data.(ast.Single).child
+		if ast.is_prototype_property_assignment(expr) {
+			if symbol := get_symbol_of_declaration(c, expr.data.(ast.Binary).left); symbol != nil {
+				return get_declaration_of_js_prototype_container(symbol)
+			}
+		}
+	}
+	if host != nil && host.kind == .Function_Expression && host.parent != nil && ast.is_prototype_property_assignment(host.parent) &&
+	   host.parent.parent != nil && host.parent.parent.kind == .Expression_Statement {
+		if symbol := get_symbol_of_declaration(c, host.parent.data.(ast.Binary).left); symbol != nil {
+			return get_declaration_of_js_prototype_container(symbol)
+		}
+	}
+	if host != nil && (ast.is_object_literal_method(host) || host.kind == .Property_Assignment) && host.parent != nil &&
+	   host.parent.parent != nil && host.parent.parent.kind == .Binary_Expression &&
+	   ast.get_assignment_declaration_kind(host.parent.parent) == .Prototype {
+		if symbol := get_symbol_of_declaration(c, host.parent.parent.data.(ast.Binary).left); symbol != nil {
+			return get_declaration_of_js_prototype_container(symbol)
+		}
+	}
+	sig := ast.get_effective_jsdoc_host(node)
+	if sig != nil && ast.is_function_like(sig) {
+		symbol := get_symbol_of_declaration(c, sig)
+		return symbol != nil ? symbol.value_declaration : nil
+	}
+	return nil
+}
+
+get_declaration_of_js_prototype_container :: proc(symbol: ^Symbol) -> ^Node {
+	if symbol.parent == nil { return nil }
+	decl := symbol.parent.value_declaration
+	if decl == nil { return nil }
+	initializer: ^Node
+	if ast.is_assignment_declaration(decl) {
+		initializer = binder.get_assigned_expando_initializer(decl)
+	} else if has_only_expression_initializer(decl) {
+		initializer = get_declared_expando_initializer(decl)
+	}
+	return initializer != nil ? initializer : decl
 }

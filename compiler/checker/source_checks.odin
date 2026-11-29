@@ -20,6 +20,7 @@ is_statement_kind :: proc(k: ast.Kind) -> bool {
 
 check_source_element_worker :: proc(c: ^Checker, node: ^Node) {
 	if get_node_check_flags(c, node) & NCF_Partially_Type_Checked != 0 { return }
+	check_jsdoc_tags_of_node(c, node)
 	kind := node.kind
 	if is_statement_kind(kind) && node.flow_node != nil && !is_reachable_flow_node(c, node.flow_node) {
 		auc, has := c.options.allow_unreachable_code.?
@@ -84,15 +85,17 @@ check_source_element_worker :: proc(c: ^Checker, node: ^Node) {
 	case .Export_Assignment: check_export_assignment(c, node)
 	case .Empty_Statement, .Debugger_Statement: check_grammar_statement_in_ambient_context(c, node)
 	case .Missing_Declaration: check_missing_declaration(c, node)
-	case .JSDoc_Function_Type, .JSDoc_Non_Nullable_Type, .JSDoc_Nullable_Type, .JSDoc_All_Type, .JSDoc_Unknown_Type, .JSDoc_Optional_Type:
+	case .JSDoc_Function_Type, .JSDoc_Non_Nullable_Type, .JSDoc_Nullable_Type, .JSDoc_All_Type, .JSDoc_Unknown_Type:
+		if kind == .JSDoc_Function_Type { check_jsdoc_function_type(c, node) }
 		check_jsdoc_type_is_in_js_file(c, node)
 		ast.for_each_child(node, proc(n: ^Node, user: rawptr) -> bool {
 			check_source_element(cast(^Checker)user, n)
 			return false
 		}, c)
 	case .JSDoc_Variadic_Type:
-		check_jsdoc_type_is_in_js_file(c, node)
-		check_source_element(c, node.data.(ast.Single).child)
+		check_jsdoc_variadic_type(c, node)
+	case:
+		check_jsdoc_node(c, node)
 	}
 }
 

@@ -1097,14 +1097,16 @@ parse_import_equals_declaration :: proc(p: ^Parser, pos: int, modifiers: ^Node_L
 	}), pos)
 }
 
-parse_import_clause :: proc(p: ^Parser, identifier: ^Node, pos: int, is_type_only: bool, is_defer := false) -> ^Node {
+parse_import_clause :: proc(p: ^Parser, identifier: ^Node, pos: int, is_type_only: bool, is_defer := false, skip_jsdoc_leading_asterisks := false) -> ^Node {
 	named_bindings: ^Node
 	if identifier == nil || parse_optional(p, .Comma_Token) {
+		if skip_jsdoc_leading_asterisks { scanner.set_skip_jsdoc_leading_asterisks(&p.s, true) }
 		if token(p) == .Asterisk_Token {
 			named_bindings = parse_namespace_import(p)
 		} else {
 			named_bindings = parse_named_imports_or_exports(p, .Named_Imports)
 		}
+		if skip_jsdoc_leading_asterisks { scanner.set_skip_jsdoc_leading_asterisks(&p.s, false) }
 	}
 	return finish(p, new_node(p, .Import_Clause, ast.Pair{first = identifier, second = named_bindings, is_type_only = is_type_only, is_defer = is_defer}), pos)
 }

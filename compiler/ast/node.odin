@@ -77,6 +77,47 @@ Node :: struct {
 	original:       ^Node,
 	emit_node:      ^Emit_Node,
 	transform_flags: Transform_Flags, // computed lazily (see get_transform_flags)
+	// JSDoc comments attached by the parser (node.jsDoc), JS files only
+	jsdoc:          []^Node,
+}
+
+// JSDoc: the comment text and the tags.
+JSDoc_Data :: struct {
+	comment: string,
+	tags:    ^Node_List,
+	// links: the names of the {@link ...} tags in the comment and in the
+	// comments of its tags (the links themselves are kept as text).
+	links:   []^Node,
+}
+
+// All JSDoc tags. Which fields are used depends on the kind:
+//   parameter/property: name (entity name), type_expression, is_bracketed, is_name_first
+//   return/type/this/enum/throws/satisfies: type_expression
+//   template: constraint (a JSDoc_Type_Expression), type_parameters
+//   typedef: type_expression (JSDoc_Type_Expression or JSDoc_Type_Literal), full_name
+//   callback/overload: type_expression (JSDoc_Signature), full_name
+//   augments/implements: class_ (Expression_With_Type_Arguments)
+//   see: name (JSDoc_Name_Reference)
+//   import: import_clause, module_specifier, attributes
+JSDoc_Tag :: struct {
+	tag_name:         ^Node,
+	comment:          string,
+	type_expression:  ^Node,
+	name:             ^Node,
+	full_name:        ^Node,
+	constraint:       ^Node,
+	type_parameters:  ^Node_List,
+	class_:           ^Node,
+	import_clause:    ^Node,
+	module_specifier: ^Node,
+	attributes:       ^Node,
+	is_bracketed:     bool,
+	is_name_first:    bool,
+}
+
+JSDoc_Type_Literal_Data :: struct {
+	property_tags: ^Node_List,
+	is_array_type: bool,
 }
 
 Node_Data :: union {
@@ -109,6 +150,9 @@ Node_Data :: union {
 	Jsx_Element,
 	Jsx_Opening,
 	Synthetic,
+	JSDoc_Data,
+	JSDoc_Tag,
+	JSDoc_Type_Literal_Data,
 }
 
 // Synthetic_Expression: created by the checker for spread tuple elements and
@@ -389,6 +433,7 @@ Source_File :: struct {
 	text:        string, // borrowed; must outlive the Source_File
 	root:        ^Node,  // kind == .Source_File
 	diagnostics: [dynamic]diag.Diagnostic,
+	jsdoc_diagnostics: [dynamic]diag.Diagnostic, // JSDoc parse errors (checkJs only)
 	is_js:       bool,
 	is_declaration_file: bool,
 	is_json:     bool,
@@ -467,6 +512,7 @@ node_name :: proc(n: ^Node) -> ^Node {
 	case Class_Like:     return d.name
 	case Declaration:    return d.name
 	case Type_Parameter: return d.name
+	case JSDoc_Tag:      return d.name
 	case Access:         if n.kind == .Property_Access_Expression { return d.name }
 	case Pair:
 		#partial switch n.kind {
@@ -530,6 +576,7 @@ nodes :: #force_inline proc(l: ^Node_List) -> []^Node {
 
 module_specifier_of :: proc(n: ^Node) -> ^Node {
 	if d, ok := n.data.(Module_Import_Export); ok { return d.module_specifier }
+	if n.kind == .JSDoc_Import_Tag { return n.data.(JSDoc_Tag).module_specifier }
 	return nil
 }
 

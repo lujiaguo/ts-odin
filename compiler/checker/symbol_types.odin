@@ -8,6 +8,7 @@ import "core:strings"
 
 import "../ast"
 import "../program"
+import "../binder"
 import diag "../diagnostics"
 
 // ---------------------------------------------------------------------------
@@ -517,12 +518,12 @@ get_binding_element_type_from_parent_type :: proc(c: ^Checker, declaration: ^Nod
 }
 
 is_null_or_undefined :: proc(c: ^Checker, node: ^Node) -> bool {
-	expr := ast.skip_parentheses(node)
+	expr := ast.skip_parentheses_excluding_jsdoc_assertions(node)
 	return expr.kind == .Null_Keyword || expr.kind == .Identifier && get_resolved_symbol(c, expr) == c.undefined_symbol
 }
 
 is_empty_array_literal :: proc(node: ^Node) -> bool {
-	expr := ast.skip_parentheses(node)
+	expr := ast.skip_parentheses_excluding_jsdoc_assertions(node)
 	return expr.kind == .Array_Literal_Expression && ast.list_len(expr.data.(ast.List_Node).list) == 0
 }
 
@@ -546,7 +547,7 @@ get_type_for_variable_like_declaration :: proc(c: ^Checker, declaration: ^Node, 
 	if ast.is_binding_pattern(declaration.parent) {
 		return get_type_for_binding_element(c, declaration)
 	}
-	is_property := declaration.kind == .Property_Declaration && !has_accessor_modifier(declaration) || declaration.kind == .Property_Signature
+	is_property := declaration.kind == .Property_Declaration && !has_accessor_modifier(declaration) || declaration.kind == .Property_Signature || declaration.kind == .JSDoc_Property_Tag
 	is_optional := include_optionality && is_optional_declaration(c, declaration)
 
 	declared_type := try_get_type_from_effective_type_node(c, declaration)
@@ -587,6 +588,7 @@ get_type_for_variable_like_declaration :: proc(c: ^Checker, declaration: ^Node, 
 				return get_return_type_of_signature(c, getter_signature)
 			}
 		}
+		if t := get_parameter_type_of_type_tag(c, func, declaration); t != nil { return t }
 		type: ^Type
 		if declaration.symbol.escaped_name == ast.NAME_THIS {
 			type = get_contextual_this_parameter_type(c, func)
@@ -719,6 +721,15 @@ get_flow_type_of_property :: proc(c: ^Checker, reference: ^Node, prop: ^Symbol) 
 // `C.prototype.m = ...`). Simplified: no JSDoc annotations and no
 // Object.defineProperty declarations yet.
 get_widened_type_for_assignment_declaration :: proc(c: ^Checker, symbol: ^Symbol, resolved_symbol: ^Symbol = nil) -> ^Type {
+	// function/class/{} initializers are themselves containers, so they won't merge in the same way as other initializers
+	if container := binder.get_assigned_expando_initializer(symbol.value_declaration); container != nil && ast.is_in_js_file(container) {
+		tag := ast.get_jsdoc_type_tag(container)
+		if tag != nil && ast.jsdoc_tag(tag).type_expression != nil {
+			return get_type_from_type_node(c, ast.jsdoc_tag(tag).type_expression)
+		}
+		if t := get_js_container_object_type(c, symbol.value_declaration, symbol, container); t != nil { return t }
+		return get_widened_literal_type(c, check_expression_cached(c, container))
+	}
 	type: ^Type
 	defined_in_constructor := false
 	defined_in_method := false
@@ -728,6 +739,7 @@ get_widened_type_for_assignment_declaration :: proc(c: ^Checker, symbol: ^Symbol
 	if type == nil {
 		types := make([dynamic]^Type, c.allocator)
 		in_ctor := make([dynamic]bool, c.allocator)
+		jsdoc_type: ^Type
 		for declaration in symbol.declarations {
 			expression: ^Node
 			if declaration.kind == .Binary_Expression || declaration.kind == .Call_Expression {
@@ -736,8 +748,9 @@ get_widened_type_for_assignment_declaration :: proc(c: ^Checker, symbol: ^Symbol
 				expression = declaration.parent.kind == .Binary_Expression ? declaration.parent : declaration
 			}
 			if expression == nil { continue }
+			kind := ast.is_access_expression(expression) ? ast.get_assignment_declaration_property_access_kind(expression) : ast.get_assignment_declaration_kind(expression)
 			ctor := false
-			if expression.kind == .Binary_Expression && is_this_property(expression.data.(ast.Binary).left) {
+			if kind == .This_Property || expression.kind == .Binary_Expression && is_possibly_aliased_this_property(c, expression, kind) {
 				if is_declaration_in_constructor(expression) {
 					defined_in_constructor = true
 					ctor = true
@@ -745,33 +758,41 @@ get_widened_type_for_assignment_declaration :: proc(c: ^Checker, symbol: ^Symbol
 					defined_in_method = true
 				}
 			}
-			if expression.kind == .Binary_Expression {
-				append(&types, get_initializer_type_from_assignment_declaration(c, symbol, resolved_symbol, expression))
-			} else if expression.kind == .Call_Expression {
-				append(&types, resolved_symbol != nil ? get_type_of_symbol(c, resolved_symbol) : c.any_type)
-			} else {
-				append(&types, c.never_type)
+			if expression.kind != .Call_Expression {
+				jsdoc_type = get_annotated_type_for_assignment_declaration(c, jsdoc_type, expression, symbol, declaration)
 			}
-			append(&in_ctor, ctor)
-		}
-		if len(types) == 0 {
-			return c.error_type
-		}
-		constructor_types := make([dynamic]^Type, c.allocator)
-		if defined_in_constructor {
-			for t, i in types { if in_ctor[i] { append(&constructor_types, t) } }
-		}
-		if defined_in_method {
-			if prop_type := get_type_of_property_in_base_class(c, symbol); prop_type != nil {
-				append(&constructor_types, prop_type)
-				defined_in_constructor = true
+			if jsdoc_type == nil {
+				if expression.kind == .Binary_Expression {
+					append(&types, get_initializer_type_from_assignment_declaration(c, symbol, resolved_symbol, expression))
+				} else if expression.kind == .Call_Expression {
+					append(&types, get_initializer_type_from_define_property_call(c, resolved_symbol, expression))
+				} else {
+					append(&types, c.never_type)
+				}
+				append(&in_ctor, ctor)
 			}
 		}
-		source_types := types[:]
-		for t in constructor_types {
-			if t.flags & ~TF_Nullable != 0 { source_types = constructor_types[:]; break }
+		type = jsdoc_type
+		if type == nil {
+			if len(types) == 0 {
+				return c.error_type
+			}
+			constructor_types := make([dynamic]^Type, c.allocator)
+			if defined_in_constructor {
+				for t, i in types { if in_ctor[i] { append(&constructor_types, t) } }
+			}
+			if defined_in_method {
+				if prop_type := get_type_of_property_in_base_class(c, symbol); prop_type != nil {
+					append(&constructor_types, prop_type)
+					defined_in_constructor = true
+				}
+			}
+			source_types := types[:]
+			for t in constructor_types {
+				if t.flags & ~TF_Nullable != 0 { source_types = constructor_types[:]; break }
+			}
+			type = get_union_type(c, source_types)
 		}
-		type = get_union_type(c, source_types)
 	}
 	widened := get_widened_type(c, add_optionality(c, type, false, defined_in_method && !defined_in_constructor))
 	if symbol.value_declaration != nil && ast.is_in_js_file(symbol.value_declaration) &&
@@ -1100,7 +1121,8 @@ get_type_of_variable_or_parameter_or_property_worker :: proc(c: ^Checker, symbol
 			type = try_get_type_from_effective_type_node(c, declaration)
 			if type == nil { type = check_object_literal_method(c, declaration, CM_Normal) }
 		} else if declaration.kind == .Parameter || declaration.kind == .Property_Declaration || declaration.kind == .Property_Signature ||
-		          declaration.kind == .Variable_Declaration || declaration.kind == .Binding_Element {
+		          declaration.kind == .Variable_Declaration || declaration.kind == .Binding_Element ||
+		          declaration.kind == .JSDoc_Property_Tag || declaration.kind == .JSDoc_Parameter_Tag {
 			type = get_widened_type_for_variable_like_declaration(c, declaration, true)
 		} else if declaration.kind == .Enum_Declaration {
 			type = get_type_of_func_class_enum_module(c, symbol)
@@ -1425,4 +1447,43 @@ get_non_missing_type_of_symbol :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 
 get_check_flags :: proc(symbol: ^Symbol) -> u32 {
 	return symbol.check_flags
+}
+
+get_annotated_type_for_assignment_declaration :: proc(c: ^Checker, declared_type: ^Type, expression: ^Node, symbol: ^Symbol, declaration: ^Node) -> ^Type {
+	if type_node := get_effective_type_annotation_node(expression.parent); type_node != nil {
+		type := get_widened_type(c, get_type_from_type_node(c, type_node))
+		if declared_type == nil {
+			return type
+		} else if !is_error_type(c, declared_type) && !is_error_type(c, type) && !is_type_identical_to(c, declared_type, type) {
+			error_next_variable_or_property_declaration_must_have_same_type(c, nil, declared_type, declaration, type)
+		}
+	}
+	if symbol.parent != nil && symbol.parent.value_declaration != nil {
+		possibly_annotated := get_function_expression_parent_symbol_or_symbol(c, symbol.parent)
+		if possibly_annotated.value_declaration != nil {
+			if type_node := get_effective_type_annotation_node(possibly_annotated.value_declaration); type_node != nil {
+				if annotation_symbol := get_property_of_type(c, get_type_from_type_node(c, type_node), symbol.escaped_name); annotation_symbol != nil {
+					return get_non_missing_type_of_symbol(c, annotation_symbol)
+				}
+			}
+		}
+	}
+	return declared_type
+}
+
+// get_initializer_type_from_define_property_call: the call branch of TS
+// getInitializerTypeFromAssignmentDeclaration (Object.defineProperty).
+get_initializer_type_from_define_property_call :: proc(c: ^Checker, resolved_symbol: ^Symbol, expression: ^Node) -> ^Type {
+	if resolved_symbol != nil { return get_type_of_symbol(c, resolved_symbol) }
+	args := ast.nodes(expression.data.(ast.Call).arguments)
+	if len(args) < 3 { return c.any_type }
+	object_lit_type := check_expression_cached(c, args[2])
+	if value_type := get_type_of_property_of_type(c, object_lit_type, "value"); value_type != nil { return value_type }
+	if get_func := get_type_of_property_of_type(c, object_lit_type, "get"); get_func != nil {
+		if get_sig := get_single_call_signature(c, get_func); get_sig != nil { return get_return_type_of_signature(c, get_sig) }
+	}
+	if set_func := get_type_of_property_of_type(c, object_lit_type, "set"); set_func != nil {
+		if set_sig := get_single_call_signature(c, set_func); set_sig != nil { return get_type_of_first_parameter_of_signature(c, set_sig) }
+	}
+	return c.any_type
 }

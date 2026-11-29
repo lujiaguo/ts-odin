@@ -88,11 +88,31 @@ append_type_parameters :: proc(c: ^Checker, type_parameters: ^[dynamic]^Type, de
 }
 
 get_effective_type_parameter_declarations :: proc(node: ^Node) -> []^Node {
+	if node.kind == .JSDoc_Signature {
+		if node.parent != nil && node.parent.kind == .JSDoc_Overload_Tag {
+			if root := ast.get_jsdoc_root(node.parent); root != nil {
+				return ast.jsdoc_template_type_parameters_of_comment(root)
+			}
+		}
+		return nil
+	}
+	if ast.is_jsdoc_type_alias(node) {
+		return ast.jsdoc_template_type_parameters_of_comment(node.parent)
+	}
 	list: ^ast.Node_List
 	#partial switch d in node.data {
 	case ast.Class_Like: list = d.type_parameters
 	case ast.Function_Like: list = d.type_parameters
 	case ast.Declaration: list = d.type_parameters
+	}
+	if list != nil && len(list.nodes) > 0 { return list.nodes }
+	if ast.is_in_js_file(node) {
+		decls := ast.get_jsdoc_type_parameter_declarations(node)
+		if len(decls) > 0 { return decls }
+		type_tag := ast.get_jsdoc_type(node)
+		if type_tag != nil && type_tag.kind == .Function_Type {
+			if tps := type_tag.data.(ast.Function_Like).type_parameters; tps != nil { return tps.nodes }
+		}
 	}
 	return list != nil ? list.nodes : nil
 }
@@ -122,7 +142,8 @@ get_outer_type_parameters :: proc(c: ^Checker, node_in: ^Node, include_this_type
 		#partial switch kind {
 		case .Class_Declaration, .Class_Expression, .Interface_Declaration, .Call_Signature, .Construct_Signature, .Method_Signature,
 		     .Function_Type, .Constructor_Type, .JSDoc_Function_Type, .Function_Declaration, .Method_Declaration, .Function_Expression,
-		     .Arrow_Function, .Type_Alias_Declaration, .Mapped_Type, .Conditional_Type:
+		     .Arrow_Function, .Type_Alias_Declaration, .Mapped_Type, .Conditional_Type,
+		     .JSDoc_Template_Tag, .JSDoc_Typedef_Tag, .JSDoc_Enum_Tag, .JSDoc_Callback_Tag:
 			outer_type_parameters := get_outer_type_parameters(c, node, include_this_types)
 			if (kind == .Function_Expression || kind == .Arrow_Function || ast.is_object_literal_method(node)) && is_context_sensitive(c, node) {
 				sigs := get_signatures_of_type(c, get_type_of_symbol(c, get_symbol_of_declaration(c, node)), .Call)
@@ -146,6 +167,14 @@ get_outer_type_parameters :: proc(c: ^Checker, node_in: ^Node, include_this_type
 				this_type = iface(get_declared_type_of_class_or_interface(c, get_symbol_of_declaration(c, node))).this_type
 			}
 			if this_type != nil { append(&result, this_type) }
+			return len(result) > 0 ? result[:] : nil
+		case .JSDoc_Parameter_Tag:
+			if param := ast.get_parameter_from_jsdoc(node); param != nil { node = param }
+		case .JSDoc:
+			outer_type_parameters := get_outer_type_parameters(c, node, include_this_types)
+			result := make([dynamic]^Type, c.allocator)
+			append(&result, ..outer_type_parameters)
+			append_type_parameters(c, &result, ast.jsdoc_template_type_parameters_of_comment(node))
 			return len(result) > 0 ? result[:] : nil
 		}
 	}
@@ -171,7 +200,7 @@ get_local_type_parameters_of_class_or_interface_or_type_alias :: proc(c: ^Checke
 	result := make([dynamic]^Type, c.allocator)
 	for node in symbol.declarations {
 		if node.kind == .Interface_Declaration || node.kind == .Class_Declaration || node.kind == .Class_Expression ||
-		   is_js_constructor(c, node) || node.kind == .Type_Alias_Declaration {
+		   is_js_constructor(c, node) || ast.is_type_alias(node) {
 			append_type_parameters(c, &result, get_effective_type_parameter_declarations(node))
 		}
 	}
@@ -215,7 +244,12 @@ get_class_like_declaration_of_symbol :: proc(symbol: ^Symbol) -> ^Node {
 // get_effective_base_type_node: the Expression_With_Type_Arguments of a
 // class's `extends` clause.
 get_effective_base_type_node :: proc(node: ^Node) -> ^Node {
-	return get_class_extends_heritage_element(node)
+	base_type := get_class_extends_heritage_element(node)
+	if base_type != nil && ast.is_in_js_file(node) {
+		// Prefer an @augments tag because it may have type parameters.
+		if tag := ast.get_first_jsdoc_tag(node, .JSDoc_Augments_Tag); tag != nil { return ast.jsdoc_tag(tag).class_ }
+	}
+	return base_type
 }
 
 get_class_extends_heritage_element :: proc(node: ^Node) -> ^Node {
@@ -237,6 +271,13 @@ get_heritage_clause :: proc(node: ^Node, kind: ast.Kind) -> ^Node {
 }
 
 get_effective_implements_type_nodes :: proc(node: ^Node) -> []^Node {
+	if ast.is_in_js_file(node) {
+		tags := ast.get_all_jsdoc_tags_of_kind(node, .JSDoc_Implements_Tag)
+		if len(tags) == 0 { return nil }
+		result := make([]^Node, len(tags), context.temp_allocator)
+		for t, i in tags { result[i] = ast.jsdoc_tag(t).class_ }
+		return result
+	}
 	clause := get_heritage_clause(node, .Implements_Keyword)
 	if clause == nil { return nil }
 	l := clause.data.(ast.List_Node).list
@@ -568,10 +609,10 @@ get_declared_type_of_type_alias :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 		}
 		declaration: ^Node
 		for d in symbol.declarations {
-			if d.kind == .Type_Alias_Declaration { declaration = d; break }
+			if ast.is_type_alias(d) { declaration = d; break }
 		}
 		assert(declaration != nil, "Type alias symbol with no valid declaration found")
-		type_node := declaration.data.(ast.Declaration).body
+		type_node := ast.is_jsdoc_type_alias(declaration) ? declaration.data.(ast.JSDoc_Tag).type_expression : declaration.data.(ast.Declaration).body
 		type := type_node != nil ? get_type_from_type_node(c, type_node) : c.error_type
 		if pop_type_resolution(c) {
 			type_parameters := get_local_type_parameters_of_class_or_interface_or_type_alias(c, symbol)
@@ -588,8 +629,12 @@ get_declared_type_of_type_alias :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 			}
 		} else {
 			type = c.error_type
-			name := ast.node_name(declaration)
-			error(c, name != nil ? name : declaration, diag.Type_alias_0_circularly_references_itself, symbol_to_string(c, symbol))
+			if declaration.kind == .JSDoc_Enum_Tag {
+				error(c, ast.type_of_type_expression(ast.jsdoc_tag(declaration).type_expression), diag.Type_alias_0_circularly_references_itself, symbol_to_string(c, symbol))
+			} else {
+				name := ast.node_name(declaration)
+				error(c, name != nil ? name : declaration, diag.Type_alias_0_circularly_references_itself, symbol_to_string(c, symbol))
+			}
 		}
 		if links.declared_type == nil { links.declared_type = type }
 	}
@@ -718,7 +763,12 @@ is_thisless_type_parameter :: proc(node: ^Node) -> bool {
 }
 
 get_effective_constraint_of_type_parameter :: proc(node: ^Node) -> ^Node {
-	return node.data.(ast.Type_Parameter).constraint
+	if cn := node.data.(ast.Type_Parameter).constraint; cn != nil { return cn }
+	if node.parent != nil && node.parent.kind == .JSDoc_Template_Tag {
+		d := ast.jsdoc_tag(node.parent)
+		if tps := ast.nodes(d.type_parameters); len(tps) > 0 && tps[0] == node { return d.constraint }
+	}
+	return nil
 }
 
 is_thisless_variable_like_declaration :: proc(node: ^Node) -> bool {

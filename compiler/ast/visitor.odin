@@ -100,6 +100,33 @@ for_each_child :: proc(node: ^Node, visit: Visitor, user: rawptr) -> bool {
 		return v(d.opening, visit, user) || vl(d.children, visit, user) || v(d.closing, visit, user)
 	case Jsx_Opening:
 		return v(d.tag_name, visit, user) || vl(d.type_arguments, visit, user) || v(d.attributes, visit, user)
+	case JSDoc_Data:
+		return vl(d.tags, visit, user)
+	case JSDoc_Type_Literal_Data:
+		return vl(d.property_tags, visit, user)
+	case JSDoc_Tag:
+		if v(d.tag_name, visit, user) { return true }
+		#partial switch node.kind {
+		case .JSDoc_Parameter_Tag, .JSDoc_Property_Tag:
+			if d.is_name_first { return v(d.name, visit, user) || v(d.type_expression, visit, user) }
+			return v(d.type_expression, visit, user) || v(d.name, visit, user)
+		case .JSDoc_Typedef_Tag:
+			if d.type_expression != nil && d.type_expression.kind == .JSDoc_Type_Expression {
+				return v(d.type_expression, visit, user) || v(d.full_name, visit, user)
+			}
+			return v(d.full_name, visit, user) || v(d.type_expression, visit, user)
+		case .JSDoc_Callback_Tag:
+			return v(d.full_name, visit, user) || v(d.type_expression, visit, user)
+		case .JSDoc_Template_Tag:
+			return v(d.constraint, visit, user) || vl(d.type_parameters, visit, user)
+		case .JSDoc_Augments_Tag, .JSDoc_Implements_Tag:
+			return v(d.class_, visit, user)
+		case .JSDoc_See_Tag:
+			return v(d.name, visit, user)
+		case .JSDoc_Import_Tag:
+			return v(d.import_clause, visit, user) || v(d.module_specifier, visit, user) || v(d.attributes, visit, user)
+		}
+		return v(d.type_expression, visit, user)
 	}
 	return false
 }
@@ -109,6 +136,10 @@ set_parent_pointers :: proc(root: ^Node) {
 	walk :: proc(n: ^Node, user: rawptr) -> bool {
 		n.parent = (^Node)(user)
 		for_each_child(n, walk, n)
+		for j in n.jsdoc {
+			j.parent = n
+			for_each_child(j, walk, j)
+		}
 		return false
 	}
 	for_each_child(root, walk, root)

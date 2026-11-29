@@ -104,6 +104,9 @@ check_grammar_tagged_template_chain :: proc(c: ^Checker, node: ^Node) -> bool {
 }
 
 assertion_type_and_expression :: proc(node: ^Node) -> (type, expression: ^Node) {
+	if node.kind == .Parenthesized_Expression {
+		return ast.get_jsdoc_type_assertion_type(node), ast.expression_of(node)
+	}
 	d := node.data.(ast.Pair)
 	if node.kind == .Type_Assertion_Expression { return d.first, d.second }
 	return d.second, d.first
@@ -144,7 +147,7 @@ Assertion_Lazy_Ctx :: struct { expr_type, target_type: ^Type, err_node: ^Node }
 
 check_assertion_deferred :: proc(c: ^Checker, node: ^Node) {
 	type, _ := assertion_type_and_expression(node)
-	err_node := node
+	err_node := node.kind == .Parenthesized_Expression ? type : node
 	links := get_node_links(c, node)
 	if links.assertion_expression_type == nil { return }
 	expr_type := get_regular_type_of_object_literal(c, get_base_type_of_literal_type(c, links.assertion_expression_type))
@@ -316,7 +319,7 @@ check_satisfies_expression_worker :: proc(c: ^Checker, expression, target: ^Node
 	expr_type := check_expression(c, expression, check_mode)
 	target_type := get_type_from_type_node(c, target)
 	if is_error_type(c, target_type) { return target_type }
-	error_node := ast.find_ancestor(target.parent, proc(n: ^Node) -> bool { return n.kind == .Satisfies_Expression })
+	error_node := ast.find_ancestor(target.parent, proc(n: ^Node) -> bool { return n.kind == .Satisfies_Expression || n.kind == .JSDoc_Satisfies_Tag })
 	check_type_assignable_to_and_optionally_elaborate(c, expr_type, target_type, error_node, expression, diag.Type_0_does_not_satisfy_the_expected_type_1)
 	return expr_type
 }
@@ -554,8 +557,8 @@ check_expression_cached :: proc(c: ^Checker, node: ^Node, check_mode := CM_Norma
 }
 
 is_type_assertion :: proc(node_in: ^Node) -> bool {
-	node := ast.skip_parentheses(node_in)
-	return node.kind == .Type_Assertion_Expression || node.kind == .As_Expression
+	node := ast.skip_parentheses_excluding_jsdoc_assertions(node_in)
+	return node.kind == .Type_Assertion_Expression || node.kind == .As_Expression || ast.is_jsdoc_type_assertion(node)
 }
 
 get_effective_initializer :: proc(declaration: ^Node) -> ^Node {
@@ -570,6 +573,11 @@ walk_up_binding_elements_and_patterns :: proc(binding: ^Node) -> ^Node {
 
 check_declaration_initializer :: proc(c: ^Checker, declaration: ^Node, check_mode: Check_Mode, contextual_type: ^Type = nil) -> ^Type {
 	initializer := get_effective_initializer(declaration)
+	if ast.is_in_js_file(declaration) {
+		if type_node := get_jsdoc_satisfies_type_node(declaration); type_node != nil {
+			return check_satisfies_expression_worker(c, initializer, type_node, check_mode)
+		}
+	}
 	type := get_quick_type_of_expression(c, initializer)
 	if type == nil {
 		if contextual_type != nil {
@@ -852,7 +860,12 @@ get_type_of_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
 }
 
 get_quick_type_of_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
-	expr := ast.skip_parentheses(node)
+	expr := ast.skip_parentheses_excluding_jsdoc_assertions(node)
+	if ast.is_jsdoc_type_assertion(expr) {
+		type := ast.get_jsdoc_type_assertion_type(expr)
+		if !is_const_type_reference(type) { return get_type_from_type_node(c, type) }
+	}
+	expr = ast.skip_parentheses(node)
 	if expr.kind == .Await_Expression {
 		type := get_quick_type_of_expression(c, ast.expression_of(expr))
 		return type != nil ? get_awaited_type(c, type) : nil
@@ -918,7 +931,26 @@ is_in_right_side_of_import_or_export_assignment :: proc(node_in: ^Node) -> bool 
 }
 
 check_parenthesized_expression :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal) -> ^Type {
+	if len(node.jsdoc) > 0 {
+		if is_jsdoc_satisfies_expression(node) {
+			return check_satisfies_expression_worker(c, ast.expression_of(node), get_jsdoc_satisfies_type_node(node), check_mode)
+		}
+		if ast.is_jsdoc_type_assertion(node) {
+			return check_assertion_worker(c, node, check_mode)
+		}
+	}
 	return check_expression(c, ast.expression_of(node), check_mode)
+}
+
+is_jsdoc_satisfies_expression :: proc(node: ^Node) -> bool {
+	return ast.is_in_js_file(node) && node.kind == .Parenthesized_Expression && len(node.jsdoc) > 0 &&
+		ast.get_first_jsdoc_tag(node, .JSDoc_Satisfies_Tag) != nil
+}
+
+get_jsdoc_satisfies_type_node :: proc(node: ^Node) -> ^Node {
+	tag := ast.get_first_jsdoc_tag(node, .JSDoc_Satisfies_Tag)
+	if tag == nil { return nil }
+	return ast.type_of_type_expression(tag.data.(ast.JSDoc_Tag).type_expression)
 }
 
 check_synthetic_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {

@@ -206,7 +206,7 @@ visit_each_child :: proc(node: ^Node, v: Visitor, ctx: ^Context) -> ^Node {
 	vn :: visit_node
 	vl :: visit_nodes
 	switch d in node.data {
-	case ast.Identifier, ast.Literal, ast.Synthetic:
+	case ast.Identifier, ast.Literal, ast.Synthetic, ast.JSDoc_Data, ast.JSDoc_Tag, ast.JSDoc_Type_Literal_Data:
 		return node
 	case ast.Single:
 		nd := d

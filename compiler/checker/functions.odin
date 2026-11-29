@@ -207,8 +207,31 @@ get_non_array_rest_type :: proc(c: ^Checker, signature: ^Signature) -> ^Type {
 // isOptionalDeclaration (utilities.ts): only an explicit `?` makes a declaration optional
 is_optional_declaration :: proc(c: ^Checker, declaration: ^Node) -> bool {
 	#partial switch declaration.kind {
-	case .Property_Declaration, .Property_Signature, .Parameter:
+	case .Property_Declaration, .Property_Signature:
 		return ast.question_token(declaration) != nil
+	case .Parameter:
+		return ast.question_token(declaration) != nil || is_jsdoc_optional_parameter(declaration)
+	case .JSDoc_Property_Tag, .JSDoc_Parameter_Tag:
+		return is_optional_jsdoc_property_like_tag(declaration)
+	}
+	return false
+}
+
+is_optional_jsdoc_property_like_tag :: proc(node: ^Node) -> bool {
+	if node.kind != .JSDoc_Property_Tag && node.kind != .JSDoc_Parameter_Tag { return false }
+	d := node.data.(ast.JSDoc_Tag)
+	if d.is_bracketed { return true }
+	t := ast.type_of_type_expression(d.type_expression)
+	return t != nil && t.kind == .JSDoc_Optional_Type
+}
+
+// is_jsdoc_optional_parameter: TS isJSDocOptionalParameter.
+is_jsdoc_optional_parameter :: proc(node: ^Node) -> bool {
+	if !ast.is_in_js_file(node) { return false }
+	t := node.data.(ast.Variable_Like).type
+	if t != nil && t.kind == .JSDoc_Optional_Type { return true }
+	for tag in ast.get_jsdoc_parameter_tags(node) {
+		if is_optional_jsdoc_property_like_tag(tag) { return true }
 	}
 	return false
 }
@@ -617,9 +640,9 @@ check_and_aggregate_return_expression_types :: proc(c: ^Checker, fn: ^Node, chec
 			x.has_return_with_no_expression = true
 			return false
 		}
-		expr = skip_parentheses(expr)
+		expr = ast.skip_parentheses_excluding_jsdoc_assertions(expr)
 		if x.function_flags & FF_Async != 0 && expr.kind == .Await_Expression {
-			expr = skip_parentheses(ast.expression_of(expr))
+			expr = ast.skip_parentheses_excluding_jsdoc_assertions(ast.expression_of(expr))
 		}
 		if expr.kind == .Call_Expression {
 			callee := ast.expression_of(expr)
@@ -687,7 +710,7 @@ get_type_predicate_from_body :: proc(c: ^Checker, fn: ^Node) -> ^Type_Predicate 
 }
 
 check_if_expression_refines_any_parameter :: proc(c: ^Checker, fn: ^Node, expr_in: ^Node) -> ^Type_Predicate {
-	expr := skip_parentheses(expr_in)
+	expr := ast.skip_parentheses_excluding_jsdoc_assertions(expr_in)
 	return_type := check_expression_cached(c, expr)
 	if return_type.flags & TF_Boolean == 0 { return nil }
 	for param, i in ast.parameters_of(fn).nodes {

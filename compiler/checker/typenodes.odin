@@ -333,6 +333,9 @@ get_type_from_type_literal_or_function_or_constructor_type_node :: proc(c: ^Chec
 			type := create_object_type(c, OF_Anonymous, node.symbol)
 			type.alias_symbol = alias_symbol
 			type.alias_type_arguments = get_type_arguments_for_alias_symbol(c, alias_symbol)
+			if node.kind == .JSDoc_Type_Literal && node.data.(ast.JSDoc_Type_Literal_Data).is_array_type {
+				type = create_array_type(c, type)
+			}
 			links.resolved_type = type
 		}
 	}
@@ -341,7 +344,7 @@ get_type_from_type_literal_or_function_or_constructor_type_node :: proc(c: ^Chec
 
 get_alias_symbol_for_type_node :: proc(c: ^Checker, node: ^Node) -> ^Symbol {
 	host := node.parent
-	for host.kind == .Parenthesized_Type || host.kind == .Type_Operator && host.data.(ast.Single).op == .Readonly_Keyword {
+	for host.kind == .Parenthesized_Type || host.kind == .JSDoc_Type_Expression || host.kind == .Type_Operator && host.data.(ast.Single).op == .Readonly_Keyword {
 		host = host.parent
 	}
 	return ast.is_type_alias(host) ? get_symbol_of_declaration(c, host) : nil
@@ -736,13 +739,13 @@ get_type_from_type_node_worker :: proc(c: ^Checker, node: ^Node) -> ^Type {
 		return add_optionality(c, get_type_from_type_node(c, node.data.(ast.Single).child))
 	case .Named_Tuple_Member:
 		return get_type_from_named_tuple_type_node(c, node)
-	case .Parenthesized_Type, .JSDoc_Non_Nullable_Type:
+	case .Parenthesized_Type, .JSDoc_Non_Nullable_Type, .JSDoc_Type_Expression:
 		return get_type_from_type_node(c, node.data.(ast.Single).child)
 	case .Rest_Type:
 		return get_type_from_rest_type_node(c, node)
 	case .JSDoc_Variadic_Type:
 		return get_type_from_jsdoc_variadic_type(c, node)
-	case .Function_Type, .Constructor_Type, .Type_Literal, .JSDoc_Function_Type:
+	case .Function_Type, .Constructor_Type, .Type_Literal, .JSDoc_Function_Type, .JSDoc_Type_Literal, .JSDoc_Signature:
 		return get_type_from_type_literal_or_function_or_constructor_type_node(c, node)
 	case .Type_Operator:
 		return get_type_from_type_operator_node(c, node)
@@ -772,6 +775,30 @@ get_type_from_jsdoc_nullable_type_node :: proc(c: ^Checker, node: ^Node) -> ^Typ
 }
 
 get_type_from_jsdoc_variadic_type :: proc(c: ^Checker, node: ^Node) -> ^Type {
-	// TODO(jsdoc): rest parameter positions.
-	return create_array_type(c, get_type_from_type_node(c, node.data.(ast.Single).child))
+	type := get_type_from_type_node(c, node.data.(ast.Single).child)
+	parent := node.parent
+	param_tag := parent != nil ? parent.parent : nil
+	if parent != nil && parent.kind == .JSDoc_Type_Expression && param_tag != nil && param_tag.kind == .JSDoc_Parameter_Tag {
+		// Else we will add a diagnostic, see check_jsdoc_variadic_type.
+		host := ast.get_host_signature_from_jsdoc(param_tag)
+		is_callback_tag := param_tag.parent != nil && param_tag.parent.parent != nil && param_tag.parent.parent.kind == .JSDoc_Callback_Tag
+		if host != nil || is_callback_tag {
+			// Only return an array type if the corresponding parameter is marked as a rest parameter, or if there are no parameters.
+			params: []^Node
+			if is_callback_tag {
+				params = ast.nodes(ast.parameters_of(ast.jsdoc_tag(param_tag.parent.parent).type_expression))
+			} else {
+				params = ast.nodes(ast.parameters_of(host))
+			}
+			last_param: ^Node = len(params) > 0 ? params[len(params) - 1] : nil
+			symbol := get_parameter_symbol_from_jsdoc(c, param_tag)
+			if last_param == nil || symbol != nil && last_param.symbol == symbol && is_rest_parameter_node(last_param) {
+				return create_array_type(c, type)
+			}
+		}
+	}
+	if parent != nil && parent.kind == .Parameter && parent.parent != nil && parent.parent.kind == .JSDoc_Function_Type {
+		return create_array_type(c, type)
+	}
+	return add_optionality(c, type)
 }
