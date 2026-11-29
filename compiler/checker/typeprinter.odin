@@ -285,6 +285,10 @@ type_to_string :: proc(c: ^Checker, type: ^Type, enclosing: ^Node = nil, flags :
 	if no_truncation { f |= TFF_No_Truncation }
 	pr := printer_make(c, enclosing, f)
 	result := pr_type(&pr, type).s
+	if pr.truncating && f & TFF_Declaration_Emit != 0 && f & TFF_No_Truncation != 0 && c.declaration_emit_error == "" {
+		// reportTruncationError
+		c.declaration_emit_error = "..."
+	}
 	if type == c.unresolved_type { result = cat("/*unresolved*/ ", result) }
 	max_length := no_truncation ? NO_TRUNCATION_MAXIMUM_TRUNCATION_LENGTH * 2 : DEFAULT_MAXIMUM_TRUNCATION_LENGTH * 2
 	if len(result) >= max_length {
@@ -433,6 +437,10 @@ pr_type :: proc(pr: ^Printer, type_in: ^Type) -> P {
 	if type.flags & TF_ES_Symbol != 0 { pr.approx += 6; return txt("symbol") }
 	if type.flags & TF_Non_Primitive != 0 { pr.approx += 6; return txt("object") }
 	if is_this_type_parameter(type) {
+		if pr.flags & TFF_In_Object_Type_Literal != 0 && pr.flags & TFF_Declaration_Emit != 0 && c.declaration_emit_error == "" {
+			// reportInaccessibleThisError
+			c.declaration_emit_error = "this"
+		}
 		pr.approx += 4
 		return txt("this")
 	}
@@ -944,7 +952,10 @@ pr_object_type :: proc(pr: ^Printer, type: ^Type) -> P {
 		}
 		return pr_type(pr, get_intersection_type(c, types[:]))
 	}
+	saved_flags := pr.flags
+	pr.flags |= TFF_In_Object_Type_Literal
 	members := pr_type_elements(pr, resolved)
+	pr.flags = saved_flags
 	pr.approx += 2
 	if len(members) == 0 { return txt("{}") }
 	return txt(cat("{ ", join_s(members, " "), " }"))
@@ -1040,6 +1051,14 @@ not_undefined_filter :: proc(c: ^Checker, t: ^Type, data: rawptr) -> bool {
 @(private = "file")
 pr_add_property :: proc(pr: ^Printer, prop: ^Symbol, elements: ^[dynamic]string) {
 	c := pr.c
+	if pr.flags & TFF_Declaration_Emit != 0 && get_declaration_modifier_flags_from_symbol(c, prop) & {.Private, .Protected} != {} && c.declaration_emit_error == "" {
+		// reportPrivateInBaseOfClassExpression
+		c.declaration_emit_error = ast.symbol_name(prop)
+	}
+	if pr.flags & TFF_Declaration_Emit != 0 && is_late_bound_name(prop.escaped_name) && len(prop.declarations) == 0 && c.declaration_emit_error == "" {
+		// reportNonSerializableProperty
+		c.declaration_emit_error = ast.symbol_name(prop)
+	}
 	property_type := get_non_missing_type_of_symbol(c, prop)
 	saved_enclosing := pr.enclosing
 	pr.enclosing = prop.value_declaration
@@ -1775,6 +1794,14 @@ js_ending_of :: proc(target_file: string) -> string {
 relative_module_specifier :: proc(from_file, target_file: string, js_ending := false) -> string {
 	target := js_ending && strings.index(target_file, "/node_modules/") < 0 ? js_ending_of(target_file) : strip_module_extension(target_file)
 	if i := strings.last_index(target, "/node_modules/"); i >= 0 {
+		// the outermost node_modules that the importing file can see
+		for j := 0; j < len(target); {
+			k := strings.index(target[j:], "/node_modules/")
+			if k < 0 { break }
+			k += j
+			if strings.has_prefix(from_file, cat(target[:k], "/")) || k == 0 { i = k; break }
+			j = k + 1
+		}
 		pkg := target[i + len("/node_modules/"):]
 		if strings.has_prefix(pkg, "@types/") {
 			pkg = pkg[len("@types/"):]
@@ -1837,7 +1864,12 @@ decl_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> strin
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
 	enclosing_file := ast.get_source_file_of_node(pr.enclosing)
 	if enclosing_file == nil { return file.file_name }
-	return relative_module_specifier(enclosing_file.file_name, file.file_name, uses_extensions_on_imports(pr.c, enclosing_file))
+	spec := relative_module_specifier(enclosing_file.file_name, file.file_name, uses_extensions_on_imports(pr.c, enclosing_file))
+	if strings.contains(spec, "/node_modules/") && pr.c.declaration_emit_error == "" {
+		// reportLikelyUnsafeImportRequiredError
+		pr.c.declaration_emit_error = spec
+	}
+	return spec
 }
 
 // symbolToExpression / createExpressionFromSymbolChain
