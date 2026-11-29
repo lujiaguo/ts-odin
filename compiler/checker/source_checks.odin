@@ -189,10 +189,12 @@ skip_type_checking :: proc(c: ^Checker, sf: ^ast.Source_File) -> bool {
 	if sf.is_js && !sf.is_declaration_file {
 		if d, ok := sf.check_js_directive.?; ok { return !d.enabled }
 		v, has := o.check_js.?
-		return !(has && v)
+		// plain JS (checkJs unset) is checked, with only plainJSErrors kept
+		return has && !v
 	}
 	return false
 }
+
 
 // contains_parse_error: TS containsParseError (approximated by a walk for
 // nodes the parser marked as erroneous).

@@ -390,7 +390,7 @@ create_checker :: proc(p: ^program.Program) -> ^Checker {
 
 	c.globals = ast.symbol_table_make(c.allocator)
 	c.undefined_symbol = create_symbol(c, {.Property}, "undefined")
-	c.global_this_symbol = create_symbol(c, {.Value_Module}, "globalThis", CF_Readonly)
+	c.global_this_symbol = create_symbol(c, {.Value_Module, .Namespace_Module}, "globalThis", CF_Readonly)
 	c.global_this_symbol.exports = c.globals
 	ast.symbol_table_set(c.globals, c.global_this_symbol.escaped_name, c.global_this_symbol)
 	c.arguments_symbol = create_symbol(c, {.Property}, "arguments")
@@ -503,7 +503,7 @@ diagnostics_equal :: proc(d1, d2: ^Diagnostic) -> bool {
 	// TS diagnosticsEqualityComparer: compareDiagnostics without message
 	// chain content beyond the head text.
 	return diag_file_name(d1) == diag_file_name(d2) && d1.start == d2.start && d1.length == d2.length &&
-		diag.code(d1^) == diag.code(d2^) && diag_text(d1) == diag_text(d2) && compare_related_information(d1, d2) == 0
+		diag.code(d1^) == diag.code(d2^) && diag_text(d1) == diag_text(d2)
 }
 
 diagnostic_collection_add :: proc(dc: ^Diagnostic_Collection, d: ^Diagnostic) {

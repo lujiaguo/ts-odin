@@ -317,7 +317,7 @@ check_class_for_static_property_name_conflicts :: proc(c: ^Checker, node: ^Node)
 			report = true
 		}
 		if report {
-			pr := Printer{c = c}
+			pr := Printer{c = c, no_context = true}
 			class_name := get_name_of_symbol_as_written(&pr, get_symbol_of_declaration(c, node), false)
 			error(c, member_name_node, diag.Static_property_0_conflicts_with_built_in_property_Function_0_of_constructor_function_1, member_name, class_name)
 		}

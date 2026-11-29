@@ -311,7 +311,7 @@ check_alias_symbol :: proc(c: ^Checker, node: ^Node) {
 		}
 		if verbatim && !is_type_only_import_or_export_declaration(node) && .Ambient not_in node.flags && .Const_Enum in target_flags {
 			const_enum_declaration := target.value_declaration
-			if const_enum_declaration != nil && .Ambient in const_enum_declaration.flags && !should_preserve_const_enums(c) {
+			if const_enum_declaration != nil && .Ambient in const_enum_declaration.flags {
 				error(c, node, diag.Cannot_access_ambient_const_enums_when_0_is_enabled, c.isolated_modules_like_flag_name)
 			}
 		}

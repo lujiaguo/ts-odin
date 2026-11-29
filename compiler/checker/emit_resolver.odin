@@ -55,7 +55,7 @@ is_value_alias_declaration :: proc(c: ^Checker, node: ^Node) -> bool {
 }
 
 is_referenced_alias_declaration :: proc(c: ^Checker, node: ^Node, check_children := false) -> bool {
-	if is_alias_symbol_declaration(node) {
+	if is_alias_symbol_declaration(c, node) {
 		symbol := get_symbol_of_declaration(c, node)
 		if symbol != nil {
 			links := get_symbol_links(c, symbol)

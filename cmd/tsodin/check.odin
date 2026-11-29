@@ -97,6 +97,9 @@ host_dir_exists :: proc(user: rawptr, path: string) -> bool {
 }
 
 host_get_directories :: proc(user: rawptr, path: string) -> []string {
+	// the reference harness host's getDirectories returns [] (no automatic
+	// type directive inclusion)
+	if true { return nil }
 	h := cast(^Test_Host)user
 	base := strings.trim_right(path, "/")
 	out := make([dynamic]string)
@@ -235,6 +238,29 @@ load_test_program :: proc(libdir, file_name: string, forced: map[string]string =
 // diagnostics, filtered by `@ts-ignore` / `@ts-expect-error` comments.
 collect_semantic_diagnostics :: proc(p: ^program.Program, c: ^checker.Checker, sf: ^ast.Source_File, no_emit: bool) -> [dynamic]^diag.Diagnostic {
 	all := make([dynamic]^diag.Diagnostic)
+	if !sf.is_declaration_file && checker.is_plain_js_file(sf, c.options.check_js) {
+		for &bd in sf.bind_diagnostics {
+			if !checker.is_plain_js_error(diag.code(bd)) { continue }
+			nd := new(diag.Diagnostic)
+			nd^ = bd
+			nd.file = sf
+			nd.has_file = true
+			append(&all, nd)
+		}
+		for d in checker.get_diagnostics(c, sf) {
+			if !checker.is_plain_js_error(diag.code(d^)) { continue }
+			if d.skipped_on == "noEmit" && no_emit { continue }
+			append(&all, d)
+		}
+		if pds, ok := p.file_diagnostics[sf]; ok {
+			for pd in pds {
+				nd := new(diag.Diagnostic)
+				nd^ = pd
+				append(&all, nd)
+			}
+		}
+		return all
+	}
 	for &bd in sf.bind_diagnostics {
 		nd := new(diag.Diagnostic)
 		nd^ = bd

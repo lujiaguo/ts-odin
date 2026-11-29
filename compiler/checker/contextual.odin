@@ -4,6 +4,7 @@ import "core:fmt"
 import "core:strconv"
 
 import "../ast"
+import "../binder"
 
 // Contextual typing (TS checker.ts getContainingObjectLiteral ..
 // getContextualSignature).
@@ -357,18 +358,8 @@ is_defaulted_expando_initializer :: proc(node: ^Node) -> bool {
 	} else {
 		return false
 	}
-	if !ast.is_in_js_file(node) { return false }
 	b := node.data.(ast.Binary)
-	return b.operator_token.kind == .Bar_Bar_Token && ast.is_entity_name_expression(name) && is_same_entity_name(name, b.left)
-}
-
-is_same_entity_name :: proc(name, initializer: ^Node) -> bool {
-	if name.kind == .Identifier && initializer.kind == .Identifier { return ast.identifier_text(name) == ast.identifier_text(initializer) }
-	if name.kind == .Property_Access_Expression && initializer.kind == .Property_Access_Expression {
-		return ast.identifier_text(name.data.(ast.Access).name) == ast.identifier_text(initializer.data.(ast.Access).name) &&
-			is_same_entity_name(ast.expression_of(name), ast.expression_of(initializer))
-	}
-	return false
+	return binder.get_expando_initializer(b.right, ast.is_prototype_access(name)) != nil && ast.is_entity_name_expression(name) && binder.is_same_entity_name(name, b.left)
 }
 
 get_symbol_for_expression :: proc(c: ^Checker, e: ^Node) -> ^Symbol {

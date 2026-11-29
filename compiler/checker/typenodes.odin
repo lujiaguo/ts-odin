@@ -654,7 +654,13 @@ get_this_type :: proc(c: ^Checker, node: ^Node) -> ^Type {
 	if parent != nil && parent.kind == .Object_Literal_Expression && parent.parent.kind == .Binary_Expression && ast.get_assignment_declaration_kind(parent.parent) == .Prototype {
 		return iface(get_declared_type_of_class_or_interface(c, get_symbol_of_node(c, parent.parent.data.(ast.Binary).left).parent)).this_type
 	}
-	// TODO(jsdoc): `@return {this}` on prototype property assignments.
+	// /** @return {this} */ x.prototype.m = function() { ... }
+	if .JSDoc in node.flags {
+		host := ast.get_host_signature_from_jsdoc(node)
+		if host != nil && host.kind == .Function_Expression && host.parent != nil && host.parent.kind == .Binary_Expression && ast.get_assignment_declaration_kind(host.parent) == .Prototype_Property {
+			return iface(get_declared_type_of_class_or_interface(c, get_symbol_of_node(c, host.parent.data.(ast.Binary).left).parent)).this_type
+		}
+	}
 	if container != nil && is_js_constructor(c, container) && is_node_descendant_of(node, container.data.(ast.Function_Like).body) {
 		return iface(get_declared_type_of_class_or_interface(c, get_symbol_of_declaration(c, container))).this_type
 	}

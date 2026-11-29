@@ -986,6 +986,12 @@ check_grammar_type_operator_node :: proc(c: ^Checker, node: ^Node) -> bool {
 			return grammar_error_on_node(c, s.child, diag._0_expected, ast.token_text(.Symbol_Keyword))
 		}
 		parent := walk_up_parenthesized_types(node.parent)
+		if ast.is_in_js_file(parent) && parent.kind == .JSDoc_Type_Expression {
+			if host := ast.get_jsdoc_host(parent); host != nil {
+				v := ast.get_single_variable_of_variable_statement(host)
+				parent = v != nil ? v : host
+			}
+		}
 		#partial switch parent.kind {
 		case .Variable_Declaration:
 			v := parent.data.(ast.Variable_Like)
@@ -999,7 +1005,7 @@ check_grammar_type_operator_node :: proc(c: ^Checker, node: ^Node) -> bool {
 				return grammar_error_on_node(c, v.name, diag.A_variable_whose_type_is_a_unique_symbol_type_must_be_const)
 			}
 		case .Property_Declaration:
-			if !ast.is_static(parent) || !ast.has_syntactic_modifier(parent, .Readonly) {
+			if !ast.is_static(parent) || .Readonly not_in get_effective_modifier_flags(parent) {
 				return grammar_error_on_node(c, ast.node_name(parent), diag.A_property_of_a_class_whose_type_is_a_unique_symbol_type_must_be_both_static_and_readonly)
 			}
 		case .Property_Signature:
@@ -1064,7 +1070,7 @@ check_grammar_method :: proc(c: ^Checker, node: ^Node) -> bool {
 }
 
 check_grammar_break_or_continue_statement :: proc(c: ^Checker, node: ^Node) -> bool {
-	label := ast.expression_of(node)
+	label := node.data.(ast.Single).child
 	for current := node; current != nil; current = current.parent {
 		if ast.is_function_like_or_class_static_block_declaration(current) {
 			return grammar_error_on_node(c, node, diag.Jump_target_cannot_cross_function_boundary)

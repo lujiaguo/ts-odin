@@ -1332,6 +1332,7 @@ parameter_is_this_keyword :: proc(parameter: ^Node) -> bool {
 // get_effective_type_annotation_node: the type annotation of a declaration
 // (JSDoc types are not consulted).
 get_effective_type_annotation_node :: proc(node: ^Node) -> ^Node {
+	if node.kind == .Function_Declaration && !is_in_js_file(node) { return nil }
 	t: ^Node
 	#partial switch d in node.data {
 	case Variable_Like: t = d.type

@@ -140,3 +140,49 @@ try_get_module_name_from_package_exports :: proc(p: ^Program, importing_file: ^a
 	}
 	return "", false, true
 }
+
+// apply_types_versions_to_path: for a file in a node_modules package without
+// "exports" whose package.json "typesVersions" maps a path pattern onto it,
+// the path the pattern's key gives (TS tryDirectoryWithPackageJson's
+// tryGetModuleNameFromPaths step). Returns target unchanged otherwise.
+apply_types_versions_to_path :: proc(p: ^Program, target: string) -> string {
+	if p == nil { return target }
+	i := strings.last_index(target, "/node_modules/")
+	if i < 0 { return target }
+	rest := target[i + len("/node_modules/"):]
+	seg := strings.index_byte(rest, '/')
+	if seg < 0 { return target }
+	if rest[0] == '@' {
+		s2 := strings.index_byte(rest[seg + 1:], '/')
+		if s2 < 0 { return target }
+		seg = seg + 1 + s2
+	}
+	package_root := target[:i + len("/node_modules/") + seg]
+	st := Resolution_State{p = p}
+	info := get_package_json_info(&st, package_root, false)
+	if info == nil || info.contents.json == nil { return target }
+	if core.get_resolve_package_json_exports(p.options) {
+		if e := json_prop(info.contents.json, "exports"); e != nil && e.kind != .Null { return target }
+	}
+	paths := get_version_paths(info)
+	if paths == nil { return target }
+	sub := remove_file_extension_for_spec(target[len(package_root) + 1:])
+	for m in paths.members {
+		if m.value == nil || m.value.kind != .Array { continue }
+		for v in m.value.items {
+			if v.kind != .String { continue }
+			pattern := remove_file_extension_for_spec(v.s)
+			star := strings.index_byte(pattern, '*')
+			if star < 0 {
+				if pattern == sub { return strings.concatenate({package_root, "/", m.key}) }
+				continue
+			}
+			prefix, suffix := pattern[:star], pattern[star + 1:]
+			if len(sub) >= len(prefix) + len(suffix) && strings.has_prefix(sub, prefix) && strings.has_suffix(sub, suffix) {
+				matched := sub[len(prefix):len(sub) - len(suffix)]
+				return strings.concatenate({package_root, "/", replace_first_star(m.key, matched)})
+			}
+		}
+	}
+	return target
+}

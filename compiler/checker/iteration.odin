@@ -777,7 +777,11 @@ unwrap_return_type :: proc(c: ^Checker, return_type: ^Type, function_flags: int)
 		if return_iteration_type == nil { return c.error_type }
 		return is_async ? get_awaited_type_no_alias(c, unwrap_awaited_type(c, return_iteration_type)) : return_iteration_type
 	}
-	return is_async ? get_awaited_type_no_alias(c, return_type) : return_type
+	if is_async {
+		t := get_awaited_type_no_alias(c, return_type)
+		return t != nil ? t : c.error_type
+	}
+	return return_type
 }
 
 is_unwrapped_return_type_undefined_void_or_any :: proc(c: ^Checker, fn: ^Node, return_type: ^Type) -> bool {

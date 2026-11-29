@@ -281,7 +281,6 @@ bind_potentially_missing_namespaces :: proc(b: ^Binder, namespace_symbol: ^Symbo
 	return namespace_symbol
 }
 
-@(private)
 get_expando_initializer :: proc(initializer: ^Node, is_prototype_assignment: bool) -> ^Node {
 	if initializer.kind == .Call_Expression {
 		e := ast.skip_parentheses(initializer.data.(ast.Call).expression)
@@ -296,7 +295,6 @@ get_expando_initializer :: proc(initializer: ^Node, is_prototype_assignment: boo
 	return nil
 }
 
-@(private)
 is_same_entity_name :: proc(name, initializer: ^Node) -> bool {
 	if ast.is_property_name_literal(name) && ast.is_property_name_literal(initializer) {
 		return ast.identifier_text(name) == ast.identifier_text(initializer)

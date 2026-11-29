@@ -33,6 +33,8 @@ Resolved_Module :: struct {
 }
 
 Program :: struct {
+	last_unresolved_alternate: string,
+	unresolved_alternates:     map[string]string, // file + "\x00" + mode-aware name of failed resolutions -> alternateResult
 	options:          ^core.Compiler_Options,
 	host:             Host,
 	root_names:       []string,
@@ -485,7 +487,8 @@ resolve_tripleslash_reference :: proc(module_name, containing_file: string) -> s
 @(private)
 process_type_reference_directives :: proc(p: ^Program, file: ^ast.Source_File) {
 	for ref in file.type_reference_directives {
-		r := resolve_type_reference_directive(p, ref.file_name, file.file_name)
+		mode := ref.resolution_mode != .None ? ref.resolution_mode : get_default_resolution_mode_for_file(file, p.options)
+		r := resolve_type_reference_directive(p, ref.file_name, file.file_name, mode)
 		if p.resolved_type_reference_directives[file] == nil {
 			p.resolved_type_reference_directives[file] = make(map[string]^Resolved_Module)
 		}
@@ -493,6 +496,11 @@ process_type_reference_directives :: proc(p: ^Program, file: ^ast.Source_File) {
 		m[ref.file_name] = r
 		if r != nil {
 			r.file = process_source_file(p, r.resolved_file_name, false, false, file, -1)
+		} else {
+			d := diag.Diagnostic{message = diag.Cannot_find_type_definition_file_for_0, start = ref.pos, length = ref.end - ref.pos, file = file, has_file = true}
+			d.args[0] = ref.file_name
+			if p.file_diagnostics[file] == nil { p.file_diagnostics[file] = make([dynamic]diag.Diagnostic) }
+			append(&p.file_diagnostics[file], d)
 		}
 	}
 }
@@ -562,7 +570,7 @@ collect_dynamic_imports :: proc(root: ^ast.Node, is_js: bool, imports: ^[dynamic
 		if n.kind == .Call_Expression {
 			d := n.data.(ast.Call)
 			args := ast.nodes(d.arguments)
-			is_import := d.expression.kind == .Import_Keyword
+			is_import := ast.is_import_call(n)
 			is_require := st.is_js && ast.is_require_call(n, true)
 			if (is_import || is_require) && len(args) > 0 {
 				a := args[0]
@@ -627,6 +635,9 @@ process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
 		if key in resolutions { continue }
 		r := resolve_module_name(p, name, file.file_name, mode)
 		resolutions[strings.clone(key)] = r
+		if r == nil && p.last_unresolved_alternate != "" {
+			p.unresolved_alternates[strings.concatenate({file.file_name, "\x00", key})] = p.last_unresolved_alternate
+		}
 	}
 	p.resolved_modules[file] = resolutions
 	for n in names {
@@ -640,6 +651,11 @@ process_imported_modules :: proc(p: ^Program, file: ^ast.Source_File) {
 		if core.is_true(p.options.no_resolve) { continue }
 		r.file = process_source_file(p, r.resolved_file_name, false, false, file, -1)
 	}
+}
+
+// get_unresolved_alternate_result: the alternateResult of a failed resolution.
+get_unresolved_alternate_result :: proc(p: ^Program, file: ^ast.Source_File, name: string, mode: ast.Resolution_Mode = .None) -> string {
+	return p.unresolved_alternates[strings.concatenate({file.file_name, "\x00", mode_aware_key(name, mode)}, context.temp_allocator)]
 }
 
 get_resolved_module :: proc(p: ^Program, file: ^ast.Source_File, name: string, mode: ast.Resolution_Mode = .None) -> ^Resolved_Module {

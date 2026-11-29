@@ -67,7 +67,7 @@ check_variable_like_declaration :: proc(c: ^Checker, node: ^Node) {
 		}
 		for e in ast.nodes(v.name.data.(ast.List_Node).list) { check_source_element(c, e) }
 	}
-	if v.initializer != nil && ast.is_part_of_parameter_declaration(node) && ast.body_of(get_containing_function(node)) == nil {
+	if v.initializer != nil && ast.is_part_of_parameter_declaration(node) && ast.node_is_missing(ast.body_of(get_containing_function(node))) {
 		error(c, node, diag.A_parameter_initializer_is_only_allowed_in_a_function_or_constructor_implementation)
 		return
 	}
@@ -99,7 +99,8 @@ check_variable_like_declaration :: proc(c: ^Checker, node: ^Node) {
 		return
 	}
 	symbol := get_symbol_of_declaration(c, node)
-	if .Alias in symbol.flags && ast.is_variable_declaration_initialized_to_bare_or_accessed_require(node) {
+	if .Alias in symbol.flags && (ast.is_variable_declaration_initialized_to_bare_or_accessed_require(node) ||
+	   node.kind == .Binding_Element && node.parent.parent.kind == .Variable_Declaration && ast.is_variable_declaration_initialized_to_bare_or_accessed_require(node.parent.parent)) {
 		check_alias_symbol(c, node)
 		return
 	}

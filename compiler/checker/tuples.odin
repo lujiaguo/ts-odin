@@ -395,9 +395,21 @@ slice_tuple_type :: proc(c: ^Checker, type: ^Type, index: int, end_skip_count :=
 		r := get_rest_array_type_of_tuple_type(c, type)
 		return r != nil ? r : create_tuple_type(c, nil)
 	}
+	// Array.prototype.slice semantics: negative indices count from the end, all clamp
+	js_range :: proc(lo, hi, n: int) -> (int, int) {
+		l := lo < 0 ? max(n + lo, 0) : min(lo, n)
+		h := hi < 0 ? max(n + hi, 0) : min(hi, n)
+		return l, max(h, l)
+	}
+	args := get_type_arguments(c, type)
+	lo, hi := js_range(index, end_index, len(args))
+	flo, fhi := js_range(index, end_index, len(tuple.element_flags))
 	labels: []^Node
-	if tuple.labeled_element_declarations != nil { labels = tuple.labeled_element_declarations[index:end_index] }
-	return create_tuple_type(c, get_type_arguments(c, type)[index:end_index], tuple.element_flags[index:end_index], false, labels)
+	if tuple.labeled_element_declarations != nil {
+		llo, lhi := js_range(index, end_index, len(tuple.labeled_element_declarations))
+		labels = tuple.labeled_element_declarations[llo:lhi]
+	}
+	return create_tuple_type(c, args[lo:hi], tuple.element_flags[flo:fhi], false, labels)
 }
 
 get_known_keys_of_tuple_type :: proc(c: ^Checker, type: ^Type) -> ^Type {

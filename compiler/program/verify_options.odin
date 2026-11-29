@@ -254,7 +254,7 @@ verify_emit_file_paths :: proc(p: ^Program) {
 	if ok && s != "" { return }
 	verify :: proc(p: ^Program, name: string, seen: ^map[string]bool) {
 		path := get_normalized_absolute_path(name, p.host.current_directory)
-		if _, is_input := p.files_by_path[path]; is_input {
+		if _, is_input := p.files_by_path[path]; is_input && path not_in seen {
 			chain: ^diag.Message_Chain
 			if !is_set_str(p.options.config_file_path) {
 				chain = chain_of(nil, diag.Adding_a_tsconfig_json_file_will_help_organize_projects_that_contain_both_TypeScript_and_JavaScript_files_Learn_more_at_https_Colon_Slash_Slashaka_ms_Slashtsconfig)
@@ -280,12 +280,18 @@ verify_emit_file_paths :: proc(p: ^Program) {
 @(private = "file")
 is_set_str :: proc(v: Maybe(string)) -> bool { s, ok := v.?; return ok && s != "" }
 
-@(private = "file")
 source_file_may_be_emitted :: proc(p: ^Program, f: ^ast.Source_File) -> bool {
 	if f.is_declaration_file { return false }
 	if strings.has_prefix(f.file_name, "/.lib/") { return false }
 	if strings.has_suffix(f.file_name, ".json") { return false }
-	for part in ([]string{"/node_modules/"}) { if strings.contains(f.file_name, part) { return false } }
+	if strings.contains(f.file_name, "/node_modules/") {
+		// files found searching node_modules are external libraries; a root
+		// file under node_modules is not
+		for r in p.root_names {
+			if get_normalized_absolute_path(r, p.host.current_directory, context.temp_allocator) == f.file_name { return true }
+		}
+		return false
+	}
 	return true
 }
 

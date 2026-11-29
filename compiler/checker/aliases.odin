@@ -24,13 +24,13 @@ get_any_import_syntax :: proc(node: ^Node) -> ^Node {
 
 get_declaration_of_alias_symbol :: proc(c: ^Checker, symbol: ^Symbol) -> ^Node {
 	#reverse for d in symbol.declarations {
-		if is_alias_symbol_declaration(d) { return d }
+		if is_alias_symbol_declaration(c, d) { return d }
 	}
 	return nil
 }
 
 // is_alias_symbol_declaration: TS isAliasSymbolDeclaration.
-is_alias_symbol_declaration :: proc(node: ^Node) -> bool {
+is_alias_symbol_declaration :: proc(c: ^Checker, node: ^Node) -> bool {
 	#partial switch node.kind {
 	case .Import_Equals_Declaration, .Namespace_Export_Declaration, .Namespace_Import, .Namespace_Export,
 	     .Import_Specifier, .Export_Specifier, .Shorthand_Property_Assignment:
@@ -42,7 +42,7 @@ is_alias_symbol_declaration :: proc(node: ^Node) -> bool {
 	case .Binary_Expression:
 		if ast.get_assignment_declaration_kind(node) == .Module_Exports && ast.export_assignment_is_alias(node) { return true }
 	case .Property_Assignment:
-		return is_aliasable_or_js_expression(ast.initializer(node))
+		return is_aliasable_or_js_expression(c, ast.initializer(node))
 	case .Variable_Declaration:
 		return ast.is_variable_declaration_initialized_to_bare_or_accessed_require(node)
 	case .Binding_Element:
@@ -50,13 +50,13 @@ is_alias_symbol_declaration :: proc(node: ^Node) -> bool {
 	}
 	if ast.is_access_expression(node) && node.parent.kind == .Binary_Expression {
 		b := node.parent.data.(ast.Binary)
-		return b.left == node && b.operator_token.kind == .Equals_Token && is_aliasable_or_js_expression(b.right)
+		return b.left == node && b.operator_token.kind == .Equals_Token && is_aliasable_or_js_expression(c, b.right)
 	}
 	return false
 }
 
-is_aliasable_or_js_expression :: proc(e: ^Node) -> bool {
-	return ast.is_aliasable_expression(e) || e.kind == .Function_Expression && is_js_constructor(nil, e)
+is_aliasable_or_js_expression :: proc(c: ^Checker, e: ^Node) -> bool {
+	return ast.is_aliasable_expression(e) || e.kind == .Function_Expression && is_js_constructor(c, e)
 }
 
 get_target_of_import_equals_declaration :: proc(c: ^Checker, node: ^Node, dont_resolve_alias: bool) -> ^Symbol {
@@ -939,6 +939,7 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 		mode = program.get_default_resolution_mode_for_file(current_source_file, c.options)
 	}
 	resolved_module := program.get_resolved_module(c.program, current_source_file, module_reference, mode)
+	resolution_mode := mode
 	resolution_diagnostic: Maybe(Message)
 	if error_node != nil && resolved_module != nil {
 		resolution_diagnostic = get_resolution_diagnostic(c, resolved_module, current_source_file)
@@ -948,6 +949,8 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 		rd, has_rd := resolution_diagnostic.?
 		if !has_rd || rd.code == diag.Module_0_was_resolved_to_1_but_jsx_is_not_set.code {
 			source_file = resolved_module.file
+			// host.getSourceFile: the file may be in the program for another reason (e.g. as a root)
+			if source_file == nil { source_file = program.get_source_file(c.program, resolved_module.resolved_file_name) }
 		}
 	}
 	if source_file != nil {
@@ -966,6 +969,18 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 			if error_node != nil && !(import_or_export != nil && is_type_only_node(import_or_export) || find_ancestor_kind(location, .Import_Type) != nil) {
 				ts_extension := try_extract_ts_extension(module_reference)
 				error(c, error_node, diag.An_import_path_can_only_end_with_a_0_extension_when_allowImportingTsExtensions_is_enabled, ts_extension)
+			}
+		} else if core.is_true(c.options.rewrite_relative_import_extensions) && .Ambient not_in location.flags && !is_declaration_file_name(module_reference) &&
+		   !(location.kind == .Import_Type && is_literal_import_type_node(location)) && !is_part_of_type_only_import_or_export_declaration(location) {
+			should_rewrite := checker_should_rewrite_module_specifier(module_reference, c.options)
+			// resolvedUsingTsExtension: the specifier names the resolved file itself
+			used_ts_ext := resolved_using_ts_extension && strings.has_suffix(resolved_module.resolved_file_name, module_reference[strings.last_index_byte(module_reference, '/') + 1:])
+			if !used_ts_ext && should_rewrite {
+				error(c, error_node, diag.This_relative_import_path_is_unsafe_to_rewrite_because_it_looks_like_a_file_name_but_actually_resolves_to_0,
+					get_relative_path_from_file(program.get_normalized_absolute_path(current_source_file.file_name, c.program.host.current_directory, context.temp_allocator), resolved_module.resolved_file_name))
+			} else if used_ts_ext && !should_rewrite && program.source_file_may_be_emitted(c.program, source_file) {
+				ext := module_reference[strings.last_index_byte(module_reference, '.'):]
+				error(c, error_node, diag.This_import_uses_a_0_extension_to_resolve_to_an_input_TypeScript_file_but_will_not_be_rewritten_during_emit_because_it_is_not_a_relative_path, ext)
 			}
 		}
 
@@ -1033,6 +1048,10 @@ resolve_external_module :: proc(c: ^Checker, location: ^Node, module_reference: 
 				} else {
 					error(c, error_node, diag.Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Consider_adding_an_extension_to_the_import_path)
 				}
+			} else if alt := program.get_unresolved_alternate_result(c.program, current_source_file, module_reference, resolution_mode); alt != "" {
+				tmp := program.Resolved_Module{alternate_result = alt}
+				error_info := create_module_not_found_chain(c, &tmp, module_reference, module_reference)
+				error_or_suggestion_chain(c, true, error_node, chain_diagnostic_messages(c, error_info, msg, module_reference))
 			} else {
 				error(c, error_node, msg, module_reference)
 			}
@@ -1627,4 +1646,30 @@ create_mode_mismatch_details :: proc(c: ^Checker, file: ^ast.Source_File, target
 		return chain_diagnostic_messages(c, nil, diag.To_convert_this_file_to_an_ECMAScript_module_change_its_file_extension_to_0_or_create_a_local_package_json_file_with_type_Colon_module, target_ext)
 	}
 	return chain_diagnostic_messages(c, nil, diag.To_convert_this_file_to_an_ECMAScript_module_create_a_local_package_json_file_with_type_Colon_module)
+}
+
+// checker_should_rewrite_module_specifier: TS shouldRewriteModuleSpecifier.
+checker_should_rewrite_module_specifier :: proc(specifier: string, options: ^core.Compiler_Options) -> bool {
+	if !core.is_true(options.rewrite_relative_import_extensions) { return false }
+	if !program.path_is_relative(specifier) || is_declaration_file_name(specifier) { return false }
+	for e in ([]string{".ts", ".tsx", ".mts", ".cts"}) { if strings.has_suffix(specifier, e) { return true } }
+	return false
+}
+
+// get_relative_path_from_file: TS getRelativePathFromFile (with the
+// leading "./" of ensurePathIsNonModuleName).
+get_relative_path_from_file :: proc(from_file, to_file: string) -> string {
+	from_dir := from_file[:max(strings.last_index_byte(from_file, '/'), 0)]
+	from_parts := strings.split(from_dir, "/", context.temp_allocator)
+	to_parts := strings.split(to_file, "/", context.temp_allocator)
+	common := 0
+	for common < len(from_parts) && common < len(to_parts) - 1 && from_parts[common] == to_parts[common] { common += 1 }
+	b := strings.builder_make()
+	ups := len(from_parts) - common
+	if ups == 0 { strings.write_string(&b, "./") } else { for _ in 0 ..< ups { strings.write_string(&b, "../") } }
+	for part, i in to_parts[common:] {
+		if i > 0 { strings.write_byte(&b, '/') }
+		strings.write_string(&b, part)
+	}
+	return strings.to_string(b)
 }

@@ -454,20 +454,25 @@ check_yield_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
 // expression_result_is_unused: TS expressionResultIsUnused.
 expression_result_is_unused :: proc(node_in: ^Node) -> bool {
 	node := node_in
-	for node.parent.kind == .Parenthesized_Expression { node = node.parent }
 	for {
 		parent := node.parent
+		if parent.kind == .Parenthesized_Expression { node = parent; continue }
 		if parent.kind == .Expression_Statement || parent.kind == .Void_Expression { return true }
 		if parent.kind == .For_Statement {
 			d := parent.data.(ast.For_Like)
-			if d.initializer == node || d.incrementor == node { return true }
-			return false
+			return d.initializer == node || d.incrementor == node
+		}
+		if parent.kind == .Comma_List_Expression {
+			elems := ast.nodes(parent.data.(ast.List_Node).list)
+			if len(elems) == 0 || node != elems[len(elems) - 1] { return true }
+			node = parent
+			continue
 		}
 		if parent.kind == .Binary_Expression && parent.data.(ast.Binary).operator_token.kind == .Comma_Token {
-			if node != parent.data.(ast.Binary).left { return false }
-			return true
+			if node == parent.data.(ast.Binary).left { return true }
+			node = parent
+			continue
 		}
-		if parent.kind == .Arrow_Function { return false }
 		return false
 	}
 }
@@ -961,6 +966,7 @@ get_jsdoc_satisfies_type_node :: proc(node: ^Node) -> ^Node {
 }
 
 check_synthetic_expression :: proc(c: ^Checker, node: ^Node) -> ^Type {
+	if node.data.(ast.Synthetic).is_spread { return get_indexed_access_type(c, synthetic_type(node), c.number_type) }
 	return synthetic_type(node)
 }
 

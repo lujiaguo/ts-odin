@@ -42,6 +42,7 @@ Depth_Key :: struct {
 }
 
 Printer :: struct {
+	no_context: bool, // getNameOfSymbolAsWritten without a NodeBuilderContext
 	c:                     ^Checker,
 	flags:                 Type_Format_Flags,
 	enclosing:             ^Node,
@@ -324,10 +325,12 @@ symbol_to_string :: proc(c: ^Checker, symbol: ^Symbol, enclosing: ^Node = nil, m
 	if flags & SFF_Use_Alias_Defined_Outside_Current_Scope != 0 { tff |= TFF_Use_Alias_Defined_Outside_Current_Scope }
 	pr := printer_make(c, enclosing, tff)
 	pr.no_symbol_chain = flags & SFF_Do_Not_Include_Symbol_Chain != 0
-	if flags & SFF_Write_Computed_Props != 0 && symbol.value_declaration != nil {
-		name := ast.get_name_of_declaration(symbol.value_declaration)
-		if name != nil && name.kind == .Computed_Property_Name {
-			return text_of_node(name)
+	if flags & SFF_Write_Computed_Props != 0 {
+		if symbol.value_declaration != nil {
+			name := ast.get_name_of_declaration(symbol.value_declaration)
+			if name != nil && name.kind == .Computed_Property_Name {
+				return text_of_node(name)
+			}
 		}
 		name_type := get_symbol_links(c, symbol).name_type
 		if name_type != nil && name_type.flags & (TF_Enum_Literal | TF_Unique_ES_Symbol) != 0 {
@@ -1434,7 +1437,18 @@ pr_type_parameter :: proc(pr: ^Printer, tp: ^Type) -> string {
 	strings.write_string(&b, name)
 	if constraint := get_constraint_of_type_parameter(c, tp); constraint != nil {
 		strings.write_string(&b, " extends ")
-		strings.write_string(&b, pr_type(pr, constraint).s)
+		// typeToTypeNodeHelperWithPossibleReusableTypeNode
+		reused := false
+		if cd := get_constraint_declaration(tp); pr.flags & TFF_Declaration_Emit == 0 && cd != nil && cd.kind == .Type_Reference && .Synthesized not_in cd.flags && cd.pos >= 0 && get_type_from_type_node(c, cd) == constraint {
+			if sf := ast.get_source_file_of_node(cd); sf != nil {
+				r := Reuse{pr = pr, text = sf.text}
+				if p, ok := reuse_worker(&r, cd); ok {
+					strings.write_string(&b, p.s)
+					reused = true
+				}
+			}
+		}
+		if !reused { strings.write_string(&b, pr_type(pr, constraint).s) }
 	}
 	if default_type := get_default_from_type_parameter(c, tp); default_type != nil {
 		strings.write_string(&b, " = ")
@@ -1634,7 +1648,7 @@ name_of_symbol_from_name_type :: proc(pr: ^Printer, symbol: ^Symbol) -> (string,
 
 // getNameOfSymbolAsWritten
 get_name_of_symbol_as_written :: proc(pr: ^Printer, symbol: ^Symbol, in_initial_entity_name: bool) -> string {
-	if symbol.escaped_name == ast.NAME_DEFAULT && pr.flags & TFF_Use_Alias_Defined_Outside_Current_Scope == 0 &&
+	if !pr.no_context && symbol.escaped_name == ast.NAME_DEFAULT && pr.flags & TFF_Use_Alias_Defined_Outside_Current_Scope == 0 &&
 	   (!in_initial_entity_name || len(symbol.declarations) == 0) {
 		return "default"
 	}
@@ -1689,6 +1703,8 @@ is_external_module_symbol_for_printing :: proc(symbol: ^Symbol) -> bool {
 is_symbol_accessible_by_name :: proc(pr: ^Printer, symbol: ^Symbol) -> bool {
 	c := pr.c
 	meaning := ast.SYMBOL_TYPE + ast.SYMBOL_VALUE + ast.SYMBOL_NAMESPACE + {.Alias}
+	// enum members are not in any symbol table forEachSymbolTableInScope visits
+	if .Enum_Member in symbol.flags { return false }
 	found: ^Symbol
 	if pr.enclosing == nil {
 		// no location: only the global scope is searched
@@ -1737,7 +1753,7 @@ pr_lookup_symbol_chain :: proc(pr: ^Printer, symbol: ^Symbol, meaning := ast.SYM
 		if is_symbol_accessible_by_name(pr, current) { break }
 		parent := get_parent_of_symbol(c, current)
 		if parent == nil { break }
-		if depth == 0 && pr.enclosing != nil {
+		if depth == 0 {
 			if v := variable_of_type_container(c, parent, pr.enclosing, meaning); v != nil { parent = v }
 		}
 		if parent.flags & ast.SYMBOL_MODULE != {} && len(parent.declarations) > 0 && parent.declarations[0].kind == .Source_File && !is_external_module_symbol_for_printing(parent) {
@@ -1854,7 +1870,6 @@ relative_module_specifier :: proc(from_file, target_file: string, js_ending := f
 		if strings.has_suffix(pkg, "/index") { pkg = pkg[:len(pkg) - len("/index")] }
 		return pkg
 	}
-	if !js_ending && strings.has_suffix(target, "/index") { target = target[:len(target) - len("/index")] }
 	from_dir := from_file
 	if k := strings.last_index_byte(from_dir, '/'); k >= 0 { from_dir = from_dir[:k] } else { from_dir = "" }
 	from_parts := strings.split(from_dir, "/")
@@ -1872,7 +1887,9 @@ relative_module_specifier :: proc(from_file, target_file: string, js_ending := f
 		if i > 0 { strings.write_byte(&b, '/') }
 		strings.write_string(&b, part)
 	}
-	return strings.to_string(b)
+	rel := strings.to_string(b)
+	if !js_ending && strings.has_suffix(rel, "/index") { rel = rel[:len(rel) - len("/index")] }
+	return rel
 }
 
 // getSpecifierForModuleSymbol
@@ -1894,7 +1911,7 @@ get_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> string
 	}
 	if file == nil { return is_ambient_name ? name[1:len(name) - 1] : name }
 	if spec, ok, _ := program.try_get_module_name_from_package_exports(pr.c.program, enclosing_file, file.file_name); ok { return spec }
-	return relative_module_specifier(enclosing_file.file_name, file.file_name)
+	return relative_module_specifier(enclosing_file.file_name, program.apply_types_versions_to_path(pr.c.program, file.file_name), uses_extensions_on_imports(pr.c, enclosing_file))
 }
 
 // getSpecifierForModuleSymbol for declaration emit: a relative (or package) specifier.
@@ -1910,7 +1927,7 @@ decl_specifier_for_module_symbol :: proc(pr: ^Printer, symbol: ^Symbol) -> strin
 	enclosing_file := ast.get_source_file_of_node(pr.enclosing)
 	if enclosing_file == nil { return file.file_name }
 	if spec, ok, _ := program.try_get_module_name_from_package_exports(pr.c.program, enclosing_file, file.file_name); ok { return spec }
-	spec := relative_module_specifier(enclosing_file.file_name, file.file_name, uses_extensions_on_imports(pr.c, enclosing_file))
+	spec := relative_module_specifier(enclosing_file.file_name, program.apply_types_versions_to_path(pr.c.program, file.file_name), uses_extensions_on_imports(pr.c, enclosing_file))
 	if strings.contains(spec, "/node_modules/") && pr.c.declaration_emit_error == "" {
 		// reportLikelyUnsafeImportRequiredError
 		pr.c.declaration_emit_error = spec
@@ -1989,6 +2006,18 @@ pr_symbol_type_node :: proc(pr: ^Printer, symbol: ^Symbol, is_type_of: bool, typ
 		strings.write_string(&b, "\")")
 		start = 1
 		is_import = true
+	} else if has_non_global_augmentation_external_module_symbol(chain[0]) {
+		// getSpecifierForModuleSymbol without a resolver host: the file name in full
+		file_name := ""
+		for d in chain[0].declarations { if d.kind == .Source_File { file_name = d.data.(ast.Source_File_Data).file.file_name; break } }
+		if file_name != "" {
+			pr.approx += len(file_name) + 10
+			strings.write_string(&b, "import(\"")
+			strings.write_string(&b, file_name)
+			strings.write_string(&b, "\")")
+			start = 1
+			is_import = true
+		}
 	}
 	for i in start ..< len(chain) {
 		name := get_name_of_symbol_as_written(pr, chain[i], i == 0)

@@ -1135,17 +1135,29 @@ resolve_module_name :: proc(p: ^Program, module_name, containing_file: string, m
 		st := Resolution_State{p = p, features = features, request_containing_directory = containing_directory}
 		st.conditions = get_conditions(o, cond_mode)
 		r, external = node_module_name_resolver_worker(&st, module_name, containing_directory, extensions)
-		if st.resolved_package_directory && !is_external_module_name_relative(module_name) && r.ok && external {
-			wanted_types_but_got_js := !extension_is_ok(EXT_TypeScript | EXT_Declaration, r.ext)
-			if wanted_types_but_got_js && features & FEAT_Exports != 0 && slice_contains(st.conditions, "import") {
+		if st.resolved_package_directory && !is_external_module_name_relative(module_name) {
+			wanted_types_but_got_js := r.ok && !extension_is_ok(EXT_TypeScript | EXT_Declaration, r.ext)
+			if r.ok && external && wanted_types_but_got_js && features & FEAT_Exports != 0 && slice_contains(st.conditions, "import") {
 				diagnostic_state := Resolution_State{p = p, features = features & ~FEAT_Exports, conditions = st.conditions, request_containing_directory = containing_directory}
+				if r2, ext2 := node_module_name_resolver_worker(&diagnostic_state, module_name, containing_directory, EXT_TypeScript | EXT_Declaration); r2.ok && ext2 {
+					alternate = r2.path
+				}
+			} else if (!r.ok || wanted_types_but_got_js) && kind == .Node10 {
+				conds := make([dynamic]string)
+				append(&conds, "import", "types")
+				append(&conds, ..o.custom_conditions[:])
+				diagnostic_state := Resolution_State{p = p, features = FEAT_All, conditions = conds[:], request_containing_directory = containing_directory}
 				if r2, ext2 := node_module_name_resolver_worker(&diagnostic_state, module_name, containing_directory, EXT_TypeScript | EXT_Declaration); r2.ok && ext2 {
 					alternate = r2.path
 				}
 			}
 		}
 	}
-	if !r.ok { return nil }
+	p.last_unresolved_alternate = ""
+	if !r.ok {
+		p.last_unresolved_alternate = alternate
+		return nil
+	}
 	m := new(Resolved_Module)
 	m.resolved_file_name = r.path
 	m.extension = r.ext
@@ -1177,8 +1189,12 @@ package_id_name_of :: proc(p: ^Program, path: string) -> string {
 	return name.s
 }
 
-resolve_type_reference_directive :: proc(p: ^Program, name, containing_file: string) -> ^Resolved_Module {
-	st := Resolution_State{p = p, features = get_node_resolution_features(p.options), conditions = get_conditions(p.options, .None)}
+resolve_type_reference_directive :: proc(p: ^Program, name, containing_file: string, mode: ast.Resolution_Mode = .None) -> ^Resolved_Module {
+	features := get_node_resolution_features(p.options)
+	if mode != .None { features |= FEAT_All }
+	mrk := core.get_emit_module_resolution_kind(p.options)
+	if mode == .ES_Next && (mrk == .Node16 || mrk == .NodeNext) { features |= FEAT_Esm_Mode }
+	st := Resolution_State{p = p, features = features, conditions = features & FEAT_Exports != 0 ? get_conditions(p.options, mode) : nil}
 	// primary lookup: type roots
 	for root in get_effective_type_roots(p) {
 		name_for_lookup := name

@@ -1414,8 +1414,11 @@ get_type_of_alias :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 			}
 		}
 		if links.type == nil {
-			// TODO: duplicated CommonJS exports (getFlowTypeFromCommonJSExport)
-			if declared_type != nil {
+			if export_symbol != nil && is_duplicated_common_js_export(export_symbol.declarations[:]) && len(symbol.declarations) > 0 {
+				links.type = get_flow_type_from_common_js_export(c, export_symbol)
+			} else if is_duplicated_common_js_export(symbol.declarations[:]) {
+				links.type = c.auto_type
+			} else if declared_type != nil {
 				links.type = declared_type
 			} else if get_symbol_flags(c, target_symbol) & ast.SYMBOL_VALUE != {} {
 				links.type = get_type_of_symbol(c, target_symbol)
@@ -1430,6 +1433,31 @@ get_type_of_alias :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 		}
 	}
 	return links.type
+}
+
+// get_flow_type_from_common_js_export: TS getFlowTypeFromCommonJSExport.
+get_flow_type_from_common_js_export :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
+	root := symbol.declarations[0]
+	for root.parent != nil { root = root.parent }
+	access_name := ast.unescape_leading_underscores(symbol.escaped_name)
+	all_module_exports := true
+	for d in symbol.declarations {
+		if !(ast.is_in_js_file(d) && ast.is_access_expression(d) && ast.is_module_exports_access_expression(ast.expression_of(d))) { all_module_exports = false; break }
+	}
+	reference: ^Node
+	if all_module_exports {
+		module_exports := create_synthetic_property_access(c, create_synthetic_identifier(c, "module"), "exports")
+		module_exports.data.(ast.Access).expression.parent = module_exports
+		reference = create_synthetic_property_access(c, module_exports, access_name)
+		module_exports.parent = reference
+	} else {
+		exports := create_synthetic_identifier(c, "exports")
+		reference = create_synthetic_property_access(c, exports, access_name)
+		exports.parent = reference
+	}
+	reference.parent = root
+	if root.kind == .Source_File { reference.flow_node = root.data.(ast.Source_File_Data).end_flow_node }
+	return get_flow_type_of_reference(c, reference, c.auto_type, c.undefined_type)
 }
 
 get_type_of_instantiated_symbol :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {

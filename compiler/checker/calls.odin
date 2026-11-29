@@ -3,6 +3,7 @@ package checker
 import "core:fmt"
 
 import "../ast"
+import "../binder"
 import "../scanner"
 import "../utils"
 import diag "../diagnostics"
@@ -642,6 +643,7 @@ get_error_node_for_call_node :: proc(call_like: ^Node) -> ^Node {
 		tag := call_like.data.(ast.Tagged_Template).tag
 		return tag.kind == .Property_Access_Expression ? tag.data.(ast.Access).name : tag
 	}
+	if ast.is_jsx_opening_like_element(call_like) { return call_like.data.(ast.Jsx_Opening).tag_name }
 	return call_like
 }
 
@@ -1616,7 +1618,7 @@ get_symbol_of_expando :: proc(c: ^Checker, node: ^Node, allow_declaration: bool)
 				name = gp.data.(ast.Binary).left
 				decl = name
 			}
-			if name == nil || !ast.is_bindable_static_name_expression(name) || !is_same_entity_name(name, bd.left) { return nil }
+			if name == nil || !ast.is_bindable_static_name_expression(name) || !binder.is_same_entity_name(name, bd.left) { return nil }
 		}
 	} else if allow_declaration && node.kind == .Function_Declaration {
 		name = node.data.(ast.Function_Like).name

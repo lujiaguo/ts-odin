@@ -397,7 +397,7 @@ check_private_identifier_property_access :: proc(c: ^Checker, left_type: ^Type, 
 			}
 		}
 		class_name := ast.node_name(type_class)
-		error(c, right, diag.Property_0_is_not_accessible_outside_class_1_because_it_has_a_private_identifier, diag_name, class_name != nil ? declaration_name_to_string(class_name) : "(Anonymous class)")
+		error(c, right, diag.Property_0_is_not_accessible_outside_class_1_because_it_has_a_private_identifier, diag_name, class_name != nil ? declaration_name_to_string(class_name) : "(anonymous)")
 		return true
 	}
 	return false
