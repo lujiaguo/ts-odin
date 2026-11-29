@@ -104,7 +104,10 @@ transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Opti
 }
 
 @(private = "file")
-referenced_declaration_file_name :: proc(sf: ^ast.Source_File, name: string) -> string {
+referenced_declaration_file_name :: proc(sf: ^ast.Source_File, name_in: string) -> string {
+	// getRelativePathToDirectoryOrUrl yields no leading "./"
+	name := name_in
+	for strings.has_prefix(name, "./") { name = name[2:] }
 	for ext in ([]string{".d.ts", ".d.mts", ".d.cts"}) {
 		if strings.has_suffix(name, ext) { return name }
 	}
@@ -474,7 +477,12 @@ ensure_no_initializer :: proc(t: ^D, node: ^Node) -> ^Node {
 		lit := ef.create_node(.Big_Int_Literal, ast.Literal{text = v.text})
 		return v.negative ? ef.create_prefix_unary(.Minus_Token, lit) : lit
 	case .Enum:
-		return entity_expression_from_text(v.text)
+		e := entity_expression_from_text(v.text)
+		first := strings.split(v.text, ".")[0]
+		aliases: [dynamic]^Node
+		if checker.entity_name_visibility(t.c, first, ast.SYMBOL_VALUE + {.Export_Value}, t.enclosing, &aliases) == .Not_Accessible { t.has_errors = true }
+		handle_aliases(t, aliases)
+		return e
 	}
 	return nil
 }
@@ -656,7 +664,7 @@ is_internal_declaration :: proc(t: ^D, node: ^Node) -> bool {
 		ranges := scanner.get_leading_comment_ranges(text, pos, context.temp_allocator)
 		for r in ranges {
 			c := text[r.pos:r.end]
-			if strings.has_prefix(c, "/**") && strings.contains(c, "@internal") { return true }
+			if strings.contains(c, "@internal") { return true }
 		}
 		return false
 	}
@@ -1040,7 +1048,7 @@ transform_import_declaration_worker :: proc(t: ^D, decl: ^Node, d: ast.Module_Im
 		nb: ^Node
 		if len(elems) > 0 {
 			nl := cd.second.data.(ast.List_Node)
-			if len(elems) != len(nl.list.nodes) { nl.list = ef.list_of(elems) }
+			nl.list = ef.list_of(elems)
 			nb = ef.update_node(cd.second, nl)
 		}
 		return update(decl, d, new_clause(d.clause, cd, visible_default, nb))
@@ -1221,7 +1229,11 @@ transform_top_level_declaration :: proc(t: ^D, input: ^Node) -> ^Node {
 }
 
 @(private = "file")
-number_text :: proc(v: f64) -> string { return ef.number_to_string(v) }
+number_text :: proc(v: f64) -> string {
+	if v != v { return "NaN" }
+	if v > 1.7976931348623157e308 { return "Infinity" }
+	return ef.number_to_string(v)
+}
 
 @(private = "file")
 has_scope_marker :: proc(l: ^List) -> bool {

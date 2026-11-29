@@ -1615,8 +1615,11 @@ can_use_original_text :: proc(p: ^Printer, node: ^Node) -> bool {
 @(private)
 get_literal_text :: proc(p: ^Printer, node: ^Node, never_ascii_escape, jsx_attribute_escape: bool) -> string {
 	sf := p.current_source_file
-	if sf != nil && can_use_original_text(p, node) && ast.get_source_file_of_node(node) == sf {
-		return source_text_of_node(sf, node)
+	if sf != nil && can_use_original_text(p, node) {
+		// a declaration file built from the source shares its text
+		if nsf := ast.get_source_file_of_node(node); nsf == sf || nsf != nil && raw_data(nsf.text) == raw_data(sf.text) && len(nsf.text) == len(sf.text) {
+			return source_text_of_node(sf, node)
+		}
 	}
 	lit := node.data.(ast.Literal)
 	#partial switch node.kind {

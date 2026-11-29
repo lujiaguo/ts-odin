@@ -1577,8 +1577,58 @@ is_js_constructor :: proc(c: ^Checker, node: ^Node) -> bool {
 }
 
 get_symbol_of_expando :: proc(c: ^Checker, node: ^Node, allow_declaration: bool) -> ^Symbol {
-	// TODO: JS expando assignments are not modelled yet.
-	return nil
+	if node.parent == nil { return nil }
+	name, decl: ^Node
+	parent := node.parent
+	if parent.kind == .Variable_Declaration && parent.data.(ast.Variable_Like).initializer == node {
+		if !ast.is_in_js_file(node) && !(is_var_const_like(c, parent) && ast.is_function_like_declaration(node)) { return nil }
+		name = parent.data.(ast.Variable_Like).name
+		decl = parent
+	} else if parent.kind == .Binary_Expression {
+		bd := parent.data.(ast.Binary)
+		if bd.operator_token.kind == .Equals_Token && (allow_declaration || bd.right == node) {
+			name = bd.left
+			decl = name
+		} else if bd.operator_token.kind == .Bar_Bar_Token || bd.operator_token.kind == .Question_Question_Token {
+			gp := parent.parent
+			if gp != nil && gp.kind == .Variable_Declaration && gp.data.(ast.Variable_Like).initializer == parent {
+				name = gp.data.(ast.Variable_Like).name
+				decl = gp
+			} else if gp != nil && gp.kind == .Binary_Expression && gp.data.(ast.Binary).operator_token.kind == .Equals_Token && (allow_declaration || gp.data.(ast.Binary).right == parent) {
+				name = gp.data.(ast.Binary).left
+				decl = name
+			}
+			if name == nil || !ast.is_bindable_static_name_expression(name) || !is_same_entity_name(name, bd.left) { return nil }
+		}
+	} else if allow_declaration && node.kind == .Function_Declaration {
+		name = node.data.(ast.Function_Like).name
+		decl = node
+	}
+	if decl == nil || name == nil || (!allow_declaration && get_expando_initializer(node, ast.is_prototype_access(name)) == nil) { return nil }
+	return get_symbol_of_node(c, decl)
+}
+
+// mergeJSSymbols
+merge_js_symbols :: proc(c: ^Checker, target, source: ^Symbol) -> ^Symbol {
+	if source == nil { return nil }
+	links := get_symbol_links(c, source)
+	id := symbol_id(target)
+	if links.inferred_class_symbol != nil {
+		if r, ok := links.inferred_class_symbol[id]; ok { return r }
+	}
+	inferred := .Transient in target.flags ? target : clone_symbol(c, target)
+	if inferred.exports == nil { inferred.exports = ast.symbol_table_make(c.allocator) }
+	if inferred.members == nil { inferred.members = ast.symbol_table_make(c.allocator) }
+	inferred.flags += source.flags & {.Class}
+	if source.exports != nil && len(source.exports.symbols) > 0 { merge_symbol_table(c, inferred.exports, source.exports) }
+	if source.members != nil && len(source.members.symbols) > 0 { merge_symbol_table(c, inferred.members, source.members) }
+	if links.inferred_class_symbol == nil {
+		m := new(map[u32]^Symbol, c.allocator)
+		m^ = make(map[u32]^Symbol, c.allocator)
+		links.inferred_class_symbol = m
+	}
+	links.inferred_class_symbol[symbol_id(inferred)] = inferred
+	return inferred
 }
 
 check_call_expression :: proc(c: ^Checker, node: ^Node, check_mode := CM_Normal) -> ^Type {

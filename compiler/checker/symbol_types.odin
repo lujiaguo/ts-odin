@@ -1231,11 +1231,22 @@ get_base_type_variable_of_class :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 
 get_type_of_func_class_enum_module :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {
 	links := get_symbol_links(c, symbol)
+	original := links
 	if links.type == nil {
-		// TODO: JS expando merging (getSymbolOfExpando / mergeJSSymbols)
-		links.type = get_type_of_func_class_enum_module_worker(c, symbol)
+		sym := symbol
+		if symbol.value_declaration != nil {
+			if expando := get_symbol_of_expando(c, symbol.value_declaration, false); expando != nil {
+				if merged := merge_js_symbols(c, symbol, expando); merged != nil {
+					sym = merged
+					links = get_symbol_links(c, merged)
+				}
+			}
+		}
+		t := get_type_of_func_class_enum_module_worker(c, sym)
+		links.type = t
+		original.type = t
 	}
-	return links.type
+	return original.type
 }
 
 get_type_of_func_class_enum_module_worker :: proc(c: ^Checker, symbol: ^Symbol) -> ^Type {

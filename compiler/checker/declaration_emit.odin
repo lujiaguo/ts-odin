@@ -152,7 +152,7 @@ Literal_Const_Value :: struct {
 literal_const_value :: proc(c: ^Checker, node: ^Node) -> Literal_Const_Value {
 	type := get_type_of_symbol(c, get_symbol_of_declaration(c, node))
 	if type.flags & TF_Enum_Like != 0 {
-		return {kind = .Enum, text = symbol_to_string(c, type.symbol, node, ast.SYMBOL_VALUE)}
+		return {kind = .Enum, text = symbol_to_declaration_expression_text(c, type.symbol, node, ast.SYMBOL_VALUE)}
 	}
 	if type == c.true_type || type == c.regular_true_type { return {kind = .True} }
 	if type == c.false_type || type == c.regular_false_type { return {kind = .False} }

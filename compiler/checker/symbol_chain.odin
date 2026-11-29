@@ -301,6 +301,23 @@ with_alternative_containers :: proc(c: ^Checker, symbol, container: ^Symbol, enc
 		if object_literal_container != nil { append(&res, object_literal_container) }
 		return res[:]
 	}
+	// a variable in scope with the container's type acting as a namespace
+	// (eg `Symbol` when looking up `Symbol.toStringTag`)
+	if container.flags & get_qualified_left_meaning(meaning) == {} && container.flags & ast.SYMBOL_TYPE != {} && meaning == ast.SYMBOL_VALUE {
+		declared := get_declared_type_of_symbol(c, container)
+		if declared.flags & TF_Object != 0 {
+			State :: struct { c: ^Checker, declared: ^Type, left: Symbol_Flags }
+			st := State{c, declared, get_qualified_left_meaning(meaning)}
+			found := for_each_symbol_table_in_scope(c, enclosing, &st, proc(user: rawptr, table: ^Symbol_Table, _, _: bool) -> []^Symbol {
+				st := (^State)(user)
+				for sym in table.symbols {
+					if sym.flags & st.left != {} && get_type_of_symbol(st.c, sym) == st.declared { return one(sym) }
+				}
+				return nil
+			})
+			if len(found) > 0 { append(&res, found[0]) }
+		}
+	}
 	for a in additional { append(&res, a) }
 	append(&res, container)
 	if object_literal_container != nil { append(&res, object_literal_container) }

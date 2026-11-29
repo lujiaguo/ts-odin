@@ -110,6 +110,8 @@ pr_enter_scope :: proc(pr: ^Printer, type_parameters: []^Type) -> Tp_Scope {
 	if pr.enclosing != nil && len(type_parameters) > 0 {
 		fake := new(Node)
 		fake.kind = .Block
+		fake.flags = {.Synthesized}
+		fake.pos, fake.end = -1, -1
 		fake.parent = pr.enclosing
 		fake.locals = ast.symbol_table_make(context.allocator)
 		for tp in type_parameters {
@@ -831,7 +833,9 @@ pr_anonymous :: proc(pr: ^Printer, type: ^Type, force_class_expansion, force_exp
 		use_name := false
 		if .Class in symbol.flags && !force_class_expansion && get_base_type_variable_of_class(c, symbol) == nil {
 			use_name = true
-			if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && symbol.value_declaration != nil && symbol.value_declaration.kind == .Class_Expression {
+			if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && symbol.value_declaration != nil && ast.is_class_like(symbol.value_declaration) &&
+			   (symbol.value_declaration.kind != .Class_Declaration ||
+				   pr.flags & TFF_Declaration_Emit != 0 && !is_symbol_accessible(c, symbol, pr.enclosing, is_type_of ? ast.SYMBOL_VALUE : ast.SYMBOL_TYPE, true)) {
 				use_name = false
 			}
 		}
@@ -1090,6 +1094,9 @@ pr_property_name :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
 	c := pr.c
 	if symbol.value_declaration != nil {
 		if n := ast.get_name_of_declaration(symbol.value_declaration); n != nil && n.kind == .Private_Identifier {
+			if pr.flags & TFF_Declaration_Emit != 0 && pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 {
+				return cat("\"__#private@", ast.identifier_text(n), "\"")
+			}
 			return ast.identifier_text(n)
 		}
 	}
@@ -1112,7 +1119,8 @@ pr_property_name :: proc(pr: ^Printer, symbol: ^Symbol) -> string {
 			return property_name_for_identifier_or_literal(name, single_quote, string_named, is_method)
 		}
 		if name_type.flags & TF_Unique_ES_Symbol != 0 {
-			return cat("[", pr_symbol_expression(pr, name_type.symbol, {.Function_Scoped_Variable, .Block_Scoped_Variable, .Property}), "]")
+			meaning: Symbol_Flags = pr.flags & TFF_Declaration_Emit != 0 ? ast.SYMBOL_VALUE : {.Function_Scoped_Variable, .Block_Scoped_Variable, .Property}
+			return cat("[", pr_symbol_expression(pr, name_type.symbol, meaning), "]")
 		}
 	}
 	return property_name_for_identifier_or_literal(ast.symbol_name(symbol), single_quote, string_named, is_method)
@@ -1179,7 +1187,9 @@ pr_type_reference :: proc(pr: ^Printer, type: ^Type) -> P {
 		if readonly { return txt("readonly []", .Type_Operator) }
 		return txt("[]")
 	}
-	if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && type.symbol != nil && type.symbol.value_declaration != nil && type.symbol.value_declaration.kind == .Class_Expression {
+	if pr.flags & TFF_Write_Class_Expression_As_Type_Literal != 0 && type.symbol != nil && type.symbol.value_declaration != nil && ast.is_class_like(type.symbol.value_declaration) &&
+	   (type.symbol.value_declaration.kind == .Class_Expression ||
+		   pr.flags & TFF_Declaration_Emit != 0 && !is_symbol_accessible(c, type.symbol, pr.enclosing, ast.SYMBOL_VALUE, true)) {
 		return pr_anonymous(pr, type, false, false)
 	}
 
@@ -1779,4 +1789,10 @@ late_bound_index_signature_texts :: proc(c: ^Checker, cls: ^Node, enclosing: ^No
 		}
 	}
 	return result[:]
+}
+
+// symbolToExpression in declaration emit mode.
+symbol_to_declaration_expression_text :: proc(c: ^Checker, symbol: ^Symbol, enclosing: ^Node, meaning: Symbol_Flags) -> string {
+	pr := printer_make(c, enclosing, DECLARATION_EMIT_TFF)
+	return pr_symbol_expression(&pr, symbol, meaning)
 }
