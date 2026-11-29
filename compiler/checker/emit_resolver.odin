@@ -367,3 +367,16 @@ resolver_is_binding_captured_by_node :: proc(c: ^Checker, node_in, decl_in: ^Nod
 	decl := ast.get_parse_tree_node(decl_in)
 	return node != nil && decl != nil && (decl.kind == .Variable_Declaration || decl.kind == .Binding_Element) && is_binding_captured_by_node(c, node, decl)
 }
+
+// resolver_get_external_module_file_from_declaration: TS getExternalModuleFileFromDeclaration.
+resolver_get_external_module_file_from_declaration :: proc(c: ^Checker, declaration: ^Node) -> ^ast.Source_File {
+	if c == nil || declaration == nil || ast.get_source_file_of_node(declaration) == nil { return nil }
+	specifier := declaration.kind == .Module_Declaration ? ast.node_name(declaration) : get_external_module_name(declaration)
+	if specifier == nil { return nil }
+	module_symbol := resolve_external_module_name_worker(c, specifier, specifier, nil, true)
+	if module_symbol == nil { return nil }
+	for d in module_symbol.declarations {
+		if d.kind == .Source_File { return d.data.(ast.Source_File_Data).file }
+	}
+	return nil
+}

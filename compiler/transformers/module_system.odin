@@ -102,7 +102,7 @@ collect_dependency_groups :: proc(t: ^SY, external_imports: []^Node) -> [dynamic
 	group_indices := make(map[string]int)
 	groups := make([dynamic]Dependency_Group)
 	for external_import in external_imports {
-		external_module_name := get_external_module_name_literal(external_import)
+		external_module_name := get_external_module_name_literal(external_import, t.resolver)
 		if external_module_name != nil {
 			text := external_module_name.data.(ast.Literal).text
 			if gi, ok := group_indices[text]; ok {
@@ -678,7 +678,7 @@ sys_visitor_worker :: proc(t: ^SY, node: ^Node, value_is_discarded: bool) -> ^No
 
 @(private = "file")
 visit_import_call_expression_s :: proc(t: ^SY, node: ^Node) -> ^Node {
-	external_module_name := get_external_module_name_literal(node)
+	external_module_name := get_external_module_name_literal(node, t.resolver)
 	args := node.data.(ast.Call).arguments
 	first_argument := len(list_nodes(args)) > 0 ? visit_node(args.nodes[0], sv(t)) : nil
 	argument := first_argument

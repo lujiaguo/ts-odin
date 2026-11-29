@@ -405,7 +405,7 @@ collect_asynchronous_dependencies :: proc(t: ^M, node: ^Node, include_non_amd: b
 		}
 	}
 	for import_node in t.current_module_info.external_imports {
-		external_module_name := get_external_module_name_literal(import_node)
+		external_module_name := get_external_module_name_literal(import_node, t.resolver)
 		import_alias_name := get_local_name_for_external_import(import_node, sf)
 		if external_module_name != nil {
 			if include_non_amd && import_alias_name != nil {
@@ -489,7 +489,7 @@ transform_umd_module :: proc(t: ^M, node: ^Node) -> ^Node {
 
 @(private = "file")
 get_amd_import_expression_for_import :: proc(t: ^M, node: ^Node) -> ^Node {
-	if node.kind == .Import_Equals_Declaration || node.kind == .Export_Declaration || get_external_module_name_literal(node) == nil { return nil }
+	if node.kind == .Import_Equals_Declaration || node.kind == .Export_Declaration || get_external_module_name_literal(node, t.resolver) == nil { return nil }
 	name := get_local_name_for_external_import(node, current_sf(t))
 	expr := get_helper_expression_for_import(t, node, name)
 	if expr == name { return nil }
@@ -835,12 +835,14 @@ visit_pre_or_postfix_unary_expression :: proc(t: ^M, node: ^Node, value_is_disca
 @(private = "file")
 visit_import_call_expression :: proc(t: ^M, node: ^Node) -> ^Node {
 	if t.module_kind == .None && t.language_version >= .ES2020 { return visit_each_child(node, cv(t), t.ctx) }
-	external_module_name := get_external_module_name_literal(node)
+	external_module_name := get_external_module_name_literal(node, t.resolver)
 	args := node.data.(ast.Call).arguments
 	first_argument := len(list_nodes(args)) > 0 ? visit_node(args.nodes[0], cv(t)) : nil
 	argument := first_argument
 	if external_module_name != nil && (first_argument == nil || first_argument.kind != .String_Literal || first_argument.data.(ast.Literal).text != external_module_name.data.(ast.Literal).text) {
 		argument = external_module_name
+	} else if first_argument != nil && should_rewrite_or_shim_call(ast.get_original_node(node), t.options) {
+		argument = first_argument.kind == .String_Literal ? rewrite_module_specifier(first_argument, t.options) : create_rewrite_relative_import_extensions_helper(t.ctx, first_argument)
 	}
 	contains_lexical_this := ast.get_transform_flags(node) & ast.TF_CONTAINS_LEXICAL_THIS != 0
 	if m, ok := t.options.module.?; ok {
@@ -935,9 +937,16 @@ get_helper_expression_for_import :: proc(t: ^M, node: ^Node, inner: ^Node) -> ^N
 	return inner
 }
 
-get_external_module_name_literal :: proc(import_node: ^Node) -> ^Node {
+// get_external_module_name_literal: TS getExternalModuleNameLiteral (an
+// `/// <amd-module name>` of the imported file renames the specifier).
+get_external_module_name_literal :: proc(import_node: ^Node, resolver: ^checker.Checker = nil) -> ^Node {
 	module_name := get_external_module_name(import_node)
-	if module_name != nil && module_name.kind == .String_Literal { return ef.create_string_literal(module_name.data.(ast.Literal).text) }
+	if module_name != nil && module_name.kind == .String_Literal {
+		if file := checker.resolver_get_external_module_file_from_declaration(resolver, import_node); file != nil && file.module_name != "" {
+			return ef.create_string_literal(file.module_name)
+		}
+		return ef.create_string_literal(module_name.data.(ast.Literal).text)
+	}
 	return nil
 }
 
@@ -994,8 +1003,8 @@ visit_top_level_import_declaration :: proc(t: ^M, node: ^Node) -> ^Node {
 
 @(private = "file")
 create_require_call :: proc(t: ^M, import_node: ^Node) -> ^Node {
-	module_name := get_external_module_name_literal(import_node)
-	args := module_name != nil ? ef.list1(module_name) : ef.create_node_array(nil)
+	module_name := get_external_module_name_literal(import_node, t.resolver)
+	args := module_name != nil ? ef.list1(rewrite_module_specifier(module_name, t.options)) : ef.create_node_array(nil)
 	return ef.create_call(ef.create_identifier("require"), nil, args)
 }
 

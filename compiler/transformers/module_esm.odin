@@ -106,16 +106,48 @@ esm_visitor :: proc(user: rawptr, node: ^Node) -> ^Node {
 		}
 		return node
 	case .Export_Declaration:
-		return esm_visit_export_declaration(t, node)
+		return esm_visit_export_declaration(t, rewrite_import_or_export_specifier(t, node))
+	case .Import_Declaration:
+		return rewrite_import_or_export_specifier(t, node)
+	}
+	if core.is_true(t.options.rewrite_relative_import_extensions) && ast.get_transform_flags(node) & ast.TF_CONTAINS_DYNAMIC_IMPORT != 0 {
+		return esm_rewrite_visitor(t, node)
 	}
 	return node
+}
+
+// esm_rewrite_visitor: rewrite (or shim) the specifiers of dynamic imports.
+@(private = "file")
+esm_rewrite_visitor :: proc(user: rawptr, node: ^Node) -> ^Node {
+	t := cast(^E)user
+	if ast.get_transform_flags(node) & ast.TF_CONTAINS_DYNAMIC_IMPORT == 0 { return node }
+	if node.kind == .Call_Expression && node.data.(ast.Call).expression.kind == .Import_Keyword && should_rewrite_or_shim_call(node, t.options) {
+		d := node.data.(ast.Call)
+		args := make([dynamic]^Node)
+		for a, i in d.arguments.nodes {
+			append(&args, i == 0 ? rewrite_or_shim_argument(t.ctx, a, t.options) : visit_node(a, Visitor{esm_rewrite_visitor, t}))
+		}
+		d.arguments = ef.set_list_range(ef.list_of(args), d.arguments)
+		return ef.update_node(node, d)
+	}
+	return visit_each_child(node, Visitor{esm_rewrite_visitor, t}, t.ctx)
+}
+
+@(private = "file")
+rewrite_import_or_export_specifier :: proc(t: ^E, node: ^Node) -> ^Node {
+	if !core.is_true(t.options.rewrite_relative_import_extensions) { return node }
+	d := node.data.(ast.Module_Import_Export)
+	updated := rewrite_module_specifier(d.module_specifier, t.options)
+	if updated == d.module_specifier { return node }
+	d.module_specifier = updated
+	return ef.update_node(node, d)
 }
 
 @(private = "file")
 create_require_call :: proc(t: ^E, import_node: ^Node) -> ^Node {
 	module_name := get_external_module_name(import_node)
 	args := make([dynamic]^Node)
-	if module_name != nil && module_name.kind == .String_Literal { append(&args, ef.clone_node(module_name)) }
+	if module_name != nil && module_name.kind == .String_Literal { append(&args, rewrite_module_specifier(ef.clone_node(module_name), t.options)) }
 	if ctx_module_kind(t.ctx) == .Preserve {
 		return ef.create_call(ef.create_identifier("require"), nil, ef.list_of(args))
 	}

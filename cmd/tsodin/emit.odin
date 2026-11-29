@@ -20,9 +20,9 @@ output_name_for :: proc(name: string, options: ^core.Compiler_Options) -> string
 	base := name[:ext_at]
 	ext := name[ext_at:]
 	switch ext {
-	case ".mts": return strings.concatenate({base, ".mjs"})
-	case ".cts": return strings.concatenate({base, ".cjs"})
-	case ".tsx":
+	case ".mts", ".mjs": return strings.concatenate({base, ".mjs"})
+	case ".cts", ".cjs": return strings.concatenate({base, ".cjs"})
+	case ".tsx", ".jsx":
 		if j, ok := options.jsx.?; ok && j == .Preserve { return strings.concatenate({base, ".jsx"}) }
 	}
 	return strings.concatenate({base, ".js"})
@@ -43,10 +43,17 @@ run_emit :: proc(libdir, file_name: string, forced_arg: string) -> string {
 	b := strings.builder_make()
 	input_names := make(map[string]bool)
 	for sf in p.files { input_names[sf.file_name] = true }
+	// TS5056: an output written by several inputs is blocked
+	output_counts := make(map[string]int)
+	for sf in p.files {
+		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json { continue }
+		output_counts[output_name_for(sf.file_name, options)] += 1
+	}
 	for sf in p.files {
 		if strings.has_prefix(sf.file_name, "/.lib/") || sf.is_declaration_file || sf.is_json { continue }
 		out_name := output_name_for(sf.file_name, options)
 		if out_name in input_names { continue } // TS5055: would overwrite an input file
+		if output_counts[out_name] > 1 { continue }
 		checker.prepare_for_emit(c, sf)
 		pl := transformers.pipeline_create(options, c)
 		ctx := pl.ctx
