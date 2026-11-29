@@ -1540,7 +1540,12 @@ pr_lookup_symbol_chain :: proc(pr: ^Printer, symbol: ^Symbol, meaning := ast.SYM
 			r[0] = symbol
 			return r
 		}
-		return get_symbol_chain(c, symbol, pr.enclosing, meaning, true)
+		chain := get_symbol_chain(c, symbol, pr.enclosing, meaning, true)
+		// trackSymbol: the declaration emitter reports a symbol it cannot name
+		if !is_symbol_accessible(c, symbol, pr.enclosing, meaning, true) && c.declaration_emit_error == "" {
+			c.declaration_emit_error = ast.symbol_name(symbol)
+		}
+		return chain
 	}
 	if .Type_Parameter in symbol.flags || pr.no_symbol_chain ||
 	   (pr.enclosing == nil && pr.flags & TFF_Use_Fully_Qualified_Type == 0) {

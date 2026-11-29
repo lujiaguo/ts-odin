@@ -97,6 +97,7 @@ Diagnostic_Collection :: struct {
 }
 
 Checker :: struct {
+	declaration_emit_error: string, // set by the type printer in declaration emit mode
 	program:           ^program.Program,
 	options:           ^core.Compiler_Options,
 	arena:             virtual.Arena,

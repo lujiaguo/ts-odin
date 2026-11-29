@@ -19,6 +19,7 @@ import "../../compiler/emitter"
 import "../../compiler/program"
 import "../../compiler/transformers"
 import diag "../../compiler/diagnostics"
+import "../../compiler/utils"
 
 TS_VERSION :: "5.9.3"
 
@@ -214,7 +215,9 @@ execute_command_line :: proc(args: []string) -> int {
 	emit_skipped := core.is_true(options.no_emit) || core.is_true(options.no_emit_on_error) && error_count > 0
 	if !emit_skipped {
 		if c == nil { c = checker.create_checker(p) }
-		emit_program(p, c, options, cwd, &emitted, &all)
+		before := len(all)
+		if emit_program(p, c, options, cwd, &emitted, &all) { emit_skipped = true }
+		for d in all[before:] { if diag_category(d) == .Error { error_count += 1 } }
 	}
 
 	sorted := sort_diagnostics(all[:])
@@ -466,10 +469,10 @@ make_directories :: proc(dir: string) {
 }
 
 @(private = "file")
-emit_program :: proc(p: ^program.Program, c: ^checker.Checker, options: ^core.Compiler_Options, cwd: string, emitted: ^[dynamic]string, diags: ^[dynamic]diag.Diagnostic) {
+emit_program :: proc(p: ^program.Program, c: ^checker.Checker, options: ^core.Compiler_Options, cwd: string, emitted: ^[dynamic]string, diags: ^[dynamic]diag.Diagnostic) -> (skipped: bool) {
 	if of, ok := options.out_file.?; ok && of != "" {
 		append(diags, make_global(diag.Option_0_cannot_be_specified_with_option_1, "outFile", "tsodin (not supported yet)"))
-		return
+		return true
 	}
 	common_dir := common_source_directory(p, options, cwd)
 	inputs := make(map[string]bool, len(p.files), context.temp_allocator)
@@ -506,8 +509,50 @@ emit_program :: proc(p: ^program.Program, c: ^checker.Checker, options: ^core.Co
 				append(emitted, map_name)
 			}
 		}
+		if (core.is_true(options.declaration) || core.is_true(options.composite)) && !sf.is_js {
+			decl_name := declaration_output_path(sf, options, common_dir)
+			if decl_name in inputs { continue }
+			checker.prepare_for_emit(c, sf)
+			text, ok := print_declaration_file(c, sf, options)
+			if !ok {
+				e := transformers.last_declaration_error
+				if e.node != nil && e.node.pos >= 0 {
+					d := utils.create_diagnostic_for_node(sf, e.node, diag.Declaration_emit_for_this_file_requires_using_private_name_0_An_explicit_type_annotation_may_unblock_declaration_emit, e.name)
+					d.file = sf
+					d.has_file = true
+					append(diags, d)
+				} else {
+					append(diags, make_global(diag.Declaration_emit_for_this_file_requires_using_private_name_0_An_explicit_type_annotation_may_unblock_declaration_emit, e.name))
+				}
+				skipped = true
+				continue
+			}
+			if new_line != "\n" { text, _ = strings.replace_all(text, "\n", new_line) }
+			make_directories(program.get_directory_path(decl_name))
+			if !os.write_entire_file(decl_name, transmute([]byte)text) {
+				append(diags, make_global(diag.Could_not_write_file_0_Colon_1, decl_name, "write failed"))
+				continue
+			}
+			append(emitted, decl_name)
+		}
 	}
 	_ = runtime.Allocator{}
+	return
+}
+
+// getDeclarationEmitOutputFilePath
+@(private = "file")
+declaration_output_path :: proc(f: ^ast.Source_File, options: ^core.Compiler_Options, common_dir: string) -> string {
+	name := f.file_name
+	dir := ""
+	if dd, ok := options.declaration_dir.?; ok && dd != "" { dir = dd } else if od, ok := options.out_dir.?; ok && od != "" { dir = od }
+	if dir != "" {
+		rel := name
+		prefix := strings.concatenate({strings.trim_right(common_dir, "/"), "/"})
+		if strings.has_prefix(name, prefix) { rel = name[len(prefix):] } else { rel = strings.trim_left(name, "/") }
+		name = program.combine_paths(dir, rel)
+	}
+	return declaration_output_name_for(name)
 }
 
 // print_with_source_map prints a file, with its source map and

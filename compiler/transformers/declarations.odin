@@ -27,6 +27,26 @@ Decl_Transformer :: struct {
 	late_map:          map[^Node]^Node,
 	strip_internal:    bool,
 	has_errors:        bool, // a declaration emit (accessibility) error: tsc does not write the file
+	err_name:          string,
+	err_node:          ^Node,
+	current:           ^Node, // the parse tree declaration being transformed
+}
+
+Declaration_Error :: struct {
+	name: string,
+	node: ^Node,
+}
+
+// set by transform_declarations when it returns ok=false
+last_declaration_error: Declaration_Error
+
+@(private = "file")
+mark_error :: proc(t: ^D, name: string, node: ^Node) {
+	if !t.has_errors {
+		t.err_name = name
+		t.err_node = node != nil && node.pos >= 0 ? node : t.current
+	}
+	t.has_errors = true
 }
 
 @(private = "file")
@@ -55,6 +75,7 @@ transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Opti
 	t.enclosing = root
 	t.needs_declare = true
 	t.strip_internal = core.is_true(options.strip_internal)
+	c.declaration_emit_error = ""
 	t.late_map = make(map[^Node]^Node)
 
 	statements := visit_nodes(sfd.statements, stmt_visitor(t))
@@ -100,6 +121,7 @@ transform_declarations :: proc(c: ^checker.Checker, options: ^core.Compiler_Opti
 	n.symbol = root.symbol
 	n.locals = root.locals
 	ast.set_original_node(n, root)
+	if t.has_errors { last_declaration_error = {t.err_name, t.err_node} }
 	return n, !t.has_errors
 }
 
@@ -137,7 +159,7 @@ handle_aliases :: proc(t: ^D, aliases: [dynamic]^Node) {
 @(private = "file")
 check_entity_name_visibility :: proc(t: ^D, entity: ^Node) {
 	aliases: [dynamic]^Node
-	if checker.is_entity_name_visible(t.c, entity, t.enclosing, &aliases) == .Not_Accessible { t.has_errors = true }
+	if checker.is_entity_name_visible(t.c, entity, t.enclosing, &aliases) == .Not_Accessible { mark_error(t, checker.entity_name_to_string(entity), entity) }
 	handle_aliases(t, aliases)
 }
 
@@ -356,8 +378,19 @@ mark_lists :: proc(n: ^Node) {
 // it uses must be visible from the enclosing declaration (marking aliases).
 @(private = "file")
 track_type_names :: proc(t: ^D, n: ^Node) {
-	State :: struct { t: ^D }
-	st := State{t}
+	State :: struct { t: ^D, local_names: map[string]bool }
+	st := State{t, make(map[string]bool, context.temp_allocator)}
+	// type parameters declared inside the printed type itself
+	collect :: proc(n: ^Node, user: rawptr) -> bool {
+		if n == nil { return false }
+		st := (^State)(user)
+		if n.kind == .Type_Parameter {
+			if nm := n.data.(ast.Type_Parameter).name; nm != nil { st.local_names[ast.identifier_text(nm)] = true }
+		}
+		ast.for_each_child(n, collect, user)
+		return false
+	}
+	collect(n, &st)
 	walk :: proc(n: ^Node, user: rawptr) -> bool {
 		if n == nil { return false }
 		st := (^State)(user)
@@ -370,8 +403,9 @@ track_type_names :: proc(t: ^D, n: ^Node) {
 				meaning: checker.Symbol_Flags = ast.SYMBOL_TYPE
 				if n.kind == .Type_Query { meaning = ast.SYMBOL_VALUE + {.Export_Value} } else if name.kind == .Qualified_Name { meaning = ast.SYMBOL_NAMESPACE }
 				aliases: [dynamic]^Node
-				if checker.entity_name_visibility(st.t.c, ast.identifier_text(first), meaning, st.t.enclosing, &aliases) == .Not_Accessible {
-					st.t.has_errors = true
+				vis := checker.entity_name_visibility(st.t.c, ast.identifier_text(first), meaning, st.t.enclosing, &aliases)
+				if vis == .Not_Accessible {
+					mark_error(st.t, ast.identifier_text(first), nil)
 				}
 				handle_aliases(st.t, aliases)
 			}
@@ -382,7 +416,7 @@ track_type_names :: proc(t: ^D, n: ^Node) {
 				for first.kind == .Property_Access_Expression { first = first.data.(ast.Access).expression }
 				aliases: [dynamic]^Node
 				if checker.entity_name_visibility(st.t.c, ast.identifier_text(first), ast.SYMBOL_VALUE + {.Export_Value}, st.t.enclosing, &aliases) != .Accessible {
-					st.t.has_errors = true
+					mark_error(st.t, ast.identifier_text(first), nil)
 				}
 				handle_aliases(st.t, aliases)
 			}
@@ -395,6 +429,10 @@ track_type_names :: proc(t: ^D, n: ^Node) {
 
 @(private = "file")
 type_from_text :: proc(t: ^D, text: string) -> ^Node {
+	if t.c.declaration_emit_error != "" {
+		mark_error(t, t.c.declaration_emit_error, nil)
+		t.c.declaration_emit_error = ""
+	}
 	n := parse_type_text(text)
 	track_type_names(t, n)
 	return n
@@ -480,7 +518,7 @@ ensure_no_initializer :: proc(t: ^D, node: ^Node) -> ^Node {
 		e := entity_expression_from_text(v.text)
 		first := strings.split(v.text, ".")[0]
 		aliases: [dynamic]^Node
-		if checker.entity_name_visibility(t.c, first, ast.SYMBOL_VALUE + {.Export_Value}, t.enclosing, &aliases) == .Not_Accessible { t.has_errors = true }
+		if checker.entity_name_visibility(t.c, first, ast.SYMBOL_VALUE + {.Export_Value}, t.enclosing, &aliases) == .Not_Accessible { mark_error(t, first, node) }
 		handle_aliases(t, aliases)
 		return e
 	}
@@ -498,6 +536,7 @@ entity_expression_from_text :: proc(text: string) -> ^Node {
 // ensureType
 @(private = "file")
 ensure_type :: proc(t: ^D, node: ^Node, ignore_private := false) -> ^Node {
+	if node.pos >= 0 { t.current = node }
 	if !ignore_private && ast.has_syntactic_modifier(node, .Private) { return nil }
 	if should_print_with_initializer(t, node) { return nil }
 	declared := declared_type_of(node)
@@ -720,6 +759,7 @@ finish_component :: proc(t: ^D, input, result: ^Node) -> ^Node {
 }
 
 visit_declaration_subtree :: proc(t: ^D, input: ^Node) -> ^Node {
+	if input.pos >= 0 && is_declaration_kind(input) { t.current = input }
 	if should_strip_internal(t, input) { return nil }
 	if is_declaration_kind(input) {
 		if is_declaration_and_not_visible(t, input) { return nil }
@@ -1088,6 +1128,7 @@ finish_top :: proc(t: ^D, input, node: ^Node) -> ^Node {
 }
 
 transform_top_level_declaration :: proc(t: ^D, input: ^Node) -> ^Node {
+	if input.pos >= 0 { t.current = input }
 	for i := len(t.late_marked) - 1; i >= 0; i -= 1 {
 		if t.late_marked[i] == input { ordered_remove(&t.late_marked, i) }
 	}
